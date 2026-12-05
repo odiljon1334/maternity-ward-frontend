@@ -8,6 +8,8 @@ import {
   BarChart3,
   History,
   Inbox,
+  FileText,
+  Landmark,
 } from "lucide-react";
 
 export interface PanelNavItem {
@@ -29,6 +31,7 @@ export const PANEL_NAV: PanelNavItem[] = [
   { href: "/panel/users", label: "Foydalanuvchilar", icon: Users },
   { href: "/panel/leads", label: "Yangi so'rovlar", icon: Inbox },
   { href: "/panel/payments", label: "To'lovlar", icon: CreditCard },
+  { href: "/panel/invoices", label: "Hisob-varaqlar", icon: FileText },
   {
     href: "/panel/subscriptions",
     label: "Daromad tahlili",
@@ -39,5 +42,6 @@ export const PANEL_NAV: PanelNavItem[] = [
     label: "Ruxsatlar",
     icon: ShieldCheck,
   },
+  { href: "/panel/rekvizitlar", label: "Rekvizitlar", icon: Landmark },
   { href: "/panel/audit", label: "Audit log", icon: History },
 ];

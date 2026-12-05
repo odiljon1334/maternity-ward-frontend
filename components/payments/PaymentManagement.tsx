@@ -226,7 +226,7 @@ function AddPaymentModal({
                 })}
                 type="number"
                 className="input-field"
-                placeholder="599000"
+                placeholder="600000"
               />
             </div>
             <div>
