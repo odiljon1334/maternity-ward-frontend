@@ -28,7 +28,7 @@ export function HeroSection({ onOpenDemo, onOpenTrial, onOpenTutorials }: HeroSe
   const orgConfig = {
     clinic: {
       name: "Toshkent Viloyat Tug'ruqxonasi",
-      sub: "MaternityCare Moduli &bull; 24/7 Navbatchilik",
+      sub: "MaternityCare Moduli • 24/7 Navbatchilik",
       domain: "tugruqxona.staffpluspro.uz",
       badge: "MaternityCare Edition",
       stat: "148 nafar shifokor va hamshira",
@@ -36,7 +36,7 @@ export function HeroSection({ onOpenDemo, onOpenTrial, onOpenTutorials }: HeroSe
     },
     factory: {
       name: "Artel Texnopark 2-Sex",
-      sub: "Sanoat Moduli &bull; 3 Smenali Ishlab Chiqarish",
+      sub: "Sanoat Moduli • 3 Smenali Ishlab Chiqarish",
       domain: "artel-plant.staffpluspro.uz",
       badge: "Industry Edition",
       stat: "1 240 nafar ishchi va usta",
@@ -44,7 +44,7 @@ export function HeroSection({ onOpenDemo, onOpenTrial, onOpenTutorials }: HeroSe
     },
     office: {
       name: "Orient FinTech Group",
-      sub: "Korporativ Modul &bull; Har kungi turli grafik",
+      sub: "Korporativ Modul • Har kungi turli grafik",
       domain: "orient.staffpluspro.uz",
       badge: "Corporate Edition",
       stat: "85 nafar mutaxassis",
