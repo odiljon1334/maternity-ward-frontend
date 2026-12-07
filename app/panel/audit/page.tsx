@@ -1,396 +1,155 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-
-import { useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { toast } from "sonner";
 import {
-  AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
-  History,
-  RefreshCw,
-  ShieldCheck,
-  Trash2,
+  Calculator, Check, CheckCheck, Database, Download, Eraser, FileText, FileUp, History, Image, KeyRound, LogIn, LogOut, Pencil, Plus, RefreshCw,
+  ShieldAlert, Trash2, UserPlus, UserX, X,
 } from "lucide-react";
-import { auditLogsApi } from "@/lib/api";
+import { auditLogsApi, hospitalsApi, usersApi } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { Ava, Pager, Pill, ROLE } from "@/components/panel/ui";
 
-type AuditRecord = {
-  id: string;
-  userId?: string | null;
-  hospitalId?: string | null;
-  action: string;
-  entity: string;
-  entityId?: string | null;
-  details?: Record<string, unknown> | null;
-  ip?: string | null;
-  createdAt: string;
+type Rec = { id: string; userId?: string | null; hospitalId?: string | null; action: string; entity: string; entityId?: string | null; details?: Record<string, unknown> | null; ip?: string | null; createdAt: string };
+const AL: Record<string, [string, React.ElementType, "" | "ok" | "bad" | "chg"]> = {
+  LOGIN: ["Kirish", LogIn, ""], LOGIN_FAILED: ["Kirish xatosi", ShieldAlert, "bad"], LOGOUT: ["Chiqish", LogOut, ""], REGISTER: ["Ro‘yxatdan o‘tkazish", UserPlus, "ok"],
+  CREATE: ["Yaratish", Plus, "ok"], UPDATE: ["Tahrirlash", Pencil, "chg"], UPDATE_PHOTO: ["Rasmni yangilash", Image, "chg"], DELETE: ["O‘chirish", Trash2, "bad"],
+  FIRE: ["Ishdan bo‘shatish", UserX, "bad"], IMPORT_CSV: ["CSV import", FileUp, ""], GENERATE: ["Hisoblash", Calculator, ""], APPROVE: ["Tasdiqlash", CheckCheck, "ok"],
+  EXPORT: ["Eksport", Download, ""], CHANGE_PASSWORD: ["Parolni o‘zgartirish", KeyRound, "chg"], CLEAR_LOGS: ["Loglarni tozalash", Eraser, "bad"],
 };
-
-type AuditResponse = {
-  records: AuditRecord[];
-  total: number;
-  page: number;
-  limit: number;
-  pages: number;
+const EL: Record<string, string> = {
+  User: "Foydalanuvchi", Employee: "Xodim", Hospital: "Muassasa", PayrollRecord: "Ish haqi", Payment: "To‘lov", AttendanceRecord: "Davomat",
+  Schedule: "Grafik", Department: "Bo‘lim", Position: "Lavozim", TrialLead: "LEAD", AuditLog: "Audit log",
 };
-
-const ACTION_LABELS: Record<string, string> = {
-  LOGIN: "Kirish",
-  LOGIN_FAILED: "Kirish xatosi",
-  LOGOUT: "Chiqish",
-  REGISTER: "Ro'yxatdan o'tkazish",
-  CREATE: "Yaratish",
-  UPDATE: "Tahrirlash",
-  UPDATE_PHOTO: "Rasmni yangilash",
-  DELETE: "O'chirish",
-  FIRE: "Ishdan bo'shatish",
-  IMPORT_CSV: "CSV import",
-  GENERATE: "Hisoblash",
-  APPROVE: "Tasdiqlash",
-  EXPORT: "Eksport",
-  CHANGE_PASSWORD: "Parolni o'zgartirish",
-  CLEAR_LOGS: "Loglarni tozalash",
-};
-
-const ENTITY_LABELS: Record<string, string> = {
-  User: "Foydalanuvchi",
-  Employee: "Xodim",
-  Hospital: "Muassasa",
-  PayrollRecord: "Ish haqi",
-  Payment: "To'lov",
-  AttendanceRecord: "Davomat",
-  Schedule: "Grafik",
-  Department: "Bo'lim",
-  Position: "Lavozim",
-  TrialLead: "LEAD",
-  AuditLog: "Audit log",
-};
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("uz-UZ", {
-    timeZone: "Asia/Tashkent",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).format(new Date(value));
-}
-
-function detailText(details?: Record<string, unknown> | null) {
-  if (!details) return "—";
-  const preferred =
-    details.reason ??
-    details.fullName ??
-    details.filename ??
-    details.username ??
-    (details.deletedCount !== undefined
-      ? `${String(details.deletedCount)} ta o'chirildi`
-      : undefined);
-  if (preferred !== undefined) return String(preferred);
-  const serialized = JSON.stringify(details);
-  return serialized.length > 120
-    ? `${serialized.slice(0, 117)}...`
-    : serialized;
-}
-
-function actionStyle(action: string) {
-  if (["DELETE", "FIRE", "LOGIN_FAILED", "CLEAR_LOGS"].includes(action))
-    return "border-red-500/20 bg-red-500/10 text-red-500";
-  if (["CREATE", "REGISTER", "LOGIN", "APPROVE"].includes(action))
-    return "border-emerald-500/20 bg-emerald-500/10 text-emerald-500";
-  return "border-indigo-500/20 bg-indigo-500/10 text-indigo-500";
-}
+const TONE: Record<string, string> = { "": "text-[var(--text-primary)]", ok: "text-[var(--success-strong)]", bad: "text-[var(--danger-strong)]", chg: "text-[var(--warning-strong)]" };
+const DANGER = ["LOGIN_FAILED", "DELETE", "FIRE", "CLEAR_LOGS"];
+const LIMIT = 20;
+const tz = (v: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Tashkent", ...o }).format(new Date(v));
 
 export default function PanelAuditPage() {
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [action, setAction] = useState("");
   const [entity, setEntity] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
   const [clearOpen, setClearOpen] = useState(false);
-  const [clearDays, setClearDays] = useState(90);
-  const limit = 25;
+  const [days, setDays] = useState(90);
 
-  const { data, isLoading, isError, isFetching, refetch } =
-    useQuery<AuditResponse>({
-      queryKey: ["panel-audit", action, entity, page],
-      queryFn: () =>
-        auditLogsApi.list({
-          action: action || undefined,
-          entity: entity || undefined,
-          page,
-          limit,
-        }),
-      placeholderData: (previous) => previous,
-    });
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
+    queryKey: ["panel-audit", action, entity, page],
+    queryFn: () => auditLogsApi.list({ action: action || undefined, entity: entity || undefined, page, limit: LIMIT }),
+    placeholderData: (p) => p,
+  });
+  // Audit yozuvida faqat ID'lar bor — ism/rol va muassasa kodi ro'yxatlardan ulanadi
+  const usersQ = useQuery({ queryKey: ["audit-users"], queryFn: () => usersApi.list({ limit: 500 }), staleTime: 300_000 });
+  const hospQ = useQuery({ queryKey: ["hospitals"], queryFn: () => hospitalsApi.list(), staleTime: 300_000 });
+  const uById = useMemo(() => new Map((((usersQ.data as any)?.data ?? []) as any[]).map((u) => [u.id, u])), [usersQ.data]);
+  const hById = useMemo(() => new Map(((hospQ.data as any[]) ?? []).map((h) => [h.id, h])), [hospQ.data]);
+  const R: Rec[] = (data as any)?.records ?? [];
+  const total = Number((data as any)?.total ?? 0), pages = Number((data as any)?.pages ?? 1);
+  const danger = R.filter((r) => DANGER.includes(r.action)).length;
 
-  const clearMutation = useMutation({
-    mutationFn: (days: number) => auditLogsApi.clearOldLogs(days),
-    onSuccess: (result: { deleted?: number }) => {
-      toast.success(`${result.deleted ?? 0} ta eski audit yozuvi o'chirildi`);
-      setClearOpen(false);
-      setPage(1);
-      queryClient.invalidateQueries({ queryKey: ["panel-audit"] });
-    },
-    onError: () => toast.error("Audit yozuvlarini tozalab bo'lmadi"),
+  const clear = useMutation({
+    mutationFn: (d: number) => auditLogsApi.clearOldLogs(d),
+    onSuccess: (r: { deleted?: number }) => { toast.success(`${r.deleted ?? 0} ta yozuv o‘chirildi`); setClearOpen(false); setPage(1); qc.invalidateQueries({ queryKey: ["panel-audit"] }); },
+    onError: () => toast.error("Audit yozuvlarini tozalab bo‘lmadi"),
   });
 
-  const records = data?.records ?? [];
-  const total = data?.total ?? 0;
-  const totalPages = data?.pages ?? 1;
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="text-[10px] font-semibold tracking-wider text-indigo-500">
-            XAVFSIZLIK TARIXI
-          </div>
-          <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-[var(--text-primary)]">
-            Audit log
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Tizimda bajarilgan muhim amallar va xavfsizlik hodisalari.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="btn-secondary"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`}
-            />
-            Yangilash
-          </button>
-          <button
-            onClick={() => setClearOpen(true)}
-            className="btn-secondary text-red-500"
-          >
-            <Trash2 className="h-4 w-4" /> Eski loglarni tozalash
-          </button>
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          { label: "Jami yozuv", value: total, icon: History },
-          { label: "Joriy sahifa", value: records.length, icon: ShieldCheck },
-          {
-            label: "Xavfli hodisalar",
-            value: records.filter((record) =>
-              ["LOGIN_FAILED", "DELETE", "FIRE"].includes(record.action),
-            ).length,
-            icon: AlertTriangle,
-          },
-        ].map(({ label, value, icon: Icon }) => (
-          <div key={label} className="card flex items-center gap-4 p-4">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-500">
-              <Icon className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="text-xl font-semibold text-[var(--text-primary)]">
-                {value}
-              </div>
-              <div className="text-xs text-[var(--text-muted)]">{label}</div>
-            </div>
+    <>
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {([["Jami yozuv", isLoading ? "—" : total, Database], ["Joriy sahifa", `${page} / ${pages || 1}`, FileText], ["Xavfli hodisalar", danger, ShieldAlert]] as const).map(([l, v, I], j) => (
+          <div key={l} className={cn("card oc-row flex flex-col gap-2 px-4 py-3.5", j === 2 && danger && "!border-[color-mix(in_oklch,var(--danger)_35%,var(--border))]")} style={{ animationDelay: `${j * 40}ms` }}>
+            <span className="flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">{l}<I className="h-4 w-4" /></span>
+            <b className={cn("text-[26px] font-semibold leading-none tracking-[-.02em] tabular-nums", j === 2 && danger && "text-[var(--danger-strong)]")}>{v}</b>
           </div>
         ))}
-      </div>
+      </section>
 
-      <div className="card flex flex-wrap items-center gap-3 p-4">
-        <select
-          value={action}
-          onChange={(event) => {
-            setAction(event.target.value);
-            setPage(1);
-          }}
-          className="input-field w-auto min-w-48"
-        >
-          <option value="">Barcha amallar</option>
-          {Object.entries(ACTION_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
+      <section className="card oc-row flex flex-wrap items-center gap-2.5 px-3.5 py-3" style={{ animationDelay: "80ms" }}>
+        <select value={action} onChange={(e) => { setAction(e.target.value); setPage(1); setOpen(null); }} aria-label="Amal" className="input-field !w-auto">
+          <option value="">Barcha amallar</option>{Object.entries(AL).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}
         </select>
-        <select
-          value={entity}
-          onChange={(event) => {
-            setEntity(event.target.value);
-            setPage(1);
-          }}
-          className="input-field w-auto min-w-48"
-        >
-          <option value="">Barcha obyektlar</option>
-          {Object.entries(ENTITY_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
+        <select value={entity} onChange={(e) => { setEntity(e.target.value); setPage(1); setOpen(null); }} aria-label="Obyekt" className="input-field !w-auto">
+          <option value="">Barcha obyektlar</option>{Object.entries(EL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
         {(action || entity) && (
-          <button
-            onClick={() => {
-              setAction("");
-              setEntity("");
-              setPage(1);
-            }}
-            className="btn-ghost text-xs"
-          >
-            Filtrlarni tozalash
-          </button>
+          <button type="button" onClick={() => { setAction(""); setEntity(""); setPage(1); }} className="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><X className="h-4 w-4" />Filtrni tozalash</button>
         )}
-      </div>
+        <span className="flex-1" />
+        <button type="button" onClick={() => void refetch()} disabled={isFetching} aria-label="Yangilash" className="grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]"><RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} /></button>
+        <button type="button" onClick={() => setClearOpen(true)} className="btn-secondary !min-h-10 !text-[13px]"><Trash2 className="h-4 w-4 text-[var(--danger)]" />Eski loglarni tozalash</button>
+      </section>
 
-      <div className="card overflow-hidden">
-        {isLoading ? (
-          <div className="p-10 text-center text-sm text-[var(--text-muted)]">
-            Yuklanmoqda...
-          </div>
-        ) : isError ? (
-          <div className="p-10 text-center text-sm text-red-500">
-            Audit yozuvlarini yuklab bo&apos;lmadi
-          </div>
-        ) : records.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[var(--text-muted)]">
-            Audit yozuvi topilmadi
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] text-sm">
-              <thead>
-                <tr className="border-b border-[var(--border)] text-left text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                  <th className="px-5 py-3 font-medium">Vaqt</th>
-                  <th className="px-5 py-3 font-medium">Amal</th>
-                  <th className="px-5 py-3 font-medium">Obyekt</th>
-                  <th className="px-5 py-3 font-medium">Foydalanuvchi</th>
-                  <th className="px-5 py-3 font-medium">Tafsilot</th>
-                  <th className="px-5 py-3 font-medium">IP</th>
-                </tr>
-              </thead>
-              <tbody className={isFetching ? "opacity-60" : ""}>
-                {records.map((record) => (
-                  <tr
-                    key={record.id}
-                    className="border-b border-[var(--border)] align-top last:border-0 hover:bg-[var(--bg-hover)]"
-                  >
-                    <td className="whitespace-nowrap px-5 py-3 font-mono text-xs text-[var(--text-muted)]">
-                      {formatDate(record.createdAt)}
-                    </td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${actionStyle(record.action)}`}
-                      >
-                        {ACTION_LABELS[record.action] || record.action}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3">
-                      <div className="text-[var(--text-primary)]">
-                        {ENTITY_LABELS[record.entity] || record.entity}
-                      </div>
-                      {record.entityId && (
-                        <div className="font-mono text-[10px] text-[var(--text-muted)]">
-                          {record.entityId.slice(0, 12)}
-                        </div>
+      <section className="card oc-row overflow-hidden" style={{ animationDelay: "120ms" }}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px] text-left text-sm">
+            <thead><tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--text-muted)]">
+              {["Vaqt", "Foydalanuvchi", "Amal", "Obyekt", "Muassasa", "Tafsilot"].map((t) => <th key={t} className="whitespace-nowrap px-[18px] py-3">{t}</th>)}
+            </tr></thead>
+            <tbody>
+              {isLoading ? [0, 1, 2, 3, 4].map((i) => <tr key={i}><td colSpan={6} className="px-[18px] py-2"><div className="h-10 animate-pulse rounded-[10px] bg-[var(--bg-soft)]" /></td></tr>)
+                : isError ? <tr><td colSpan={6} className="px-5 py-12 text-center text-[13px] text-[var(--danger-strong)]">Audit yozuvlarini yuklab bo‘lmadi. <button type="button" className="font-semibold underline" onClick={() => void refetch()}>Qayta urinish</button></td></tr>
+                : R.length ? R.map((r, i) => {
+                  const A = AL[r.action] ?? [r.action, History, ""], AIcon = A[1], u = r.userId ? uById.get(r.userId) : null, h = r.hospitalId ? hById.get(r.hospitalId) : null;
+                  const name = u?.employee?.fullName || u?.username || (r.details?.username as string) || (r.userId ? `${r.userId.slice(0, 8)}…` : "Tizim");
+                  const isOpen = open === r.id, det = r.details && Object.keys(r.details).length > 0;
+                  return (
+                    <Fragment key={r.id}>
+                      <tr className={cn("oc-row border-b border-[var(--border)] hover:bg-[var(--bg-soft)]", isOpen && "border-b-0 bg-[var(--bg-soft)]")} style={{ animationDelay: `${i * 15}ms` }}>
+                        <td className="px-[18px] py-2.5"><b className="block font-semibold tabular-nums">{tz(r.createdAt, { hour: "2-digit", minute: "2-digit" })}</b><small className="text-xs tabular-nums text-[var(--text-muted)]">{tz(r.createdAt, { day: "2-digit", month: "2-digit", year: "numeric" })}</small></td>
+                        <td className="px-[18px] py-2.5"><div className="flex items-center gap-2.5"><Ava name={name} size={28} /><div className="min-w-0"><b className="block truncate text-[13px] font-semibold">{name}</b>
+                          {u?.role && <Pill className={cn("!px-[7px] !py-px !text-[10px]", ROLE[u.role]?.[1])}>{ROLE[u.role]?.[0] ?? u.role}</Pill>}</div></div></td>
+                        <td className="px-[18px] py-2.5"><span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold", TONE[A[2]])}><AIcon className="h-4 w-4" />{A[0]}</span></td>
+                        <td className="px-[18px] py-2.5"><span className="font-medium">{EL[r.entity] ?? r.entity}</span>{r.entityId && <div className="font-mono text-xs text-[var(--text-muted)]" title={r.entityId}>{r.entityId.slice(0, 12)}</div>}</td>
+                        <td className="px-[18px] py-2.5 text-[13px] text-[var(--text-muted)]">{h ? <span className="font-mono">{h.code}</span> : r.hospitalId ? "—" : "Platforma"}</td>
+                        <td className="px-[18px] py-2.5">{det || r.ip ? (
+                          <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.id)} className="rounded-[9px] px-2.5 py-1 text-[12.5px] font-semibold text-[var(--brand-strong)] hover:bg-[var(--brand-soft)]">{isOpen ? "Yopish" : "Ko‘rish"}</button>
+                        ) : <span className="text-[13px] text-[var(--text-muted)]">—</span>}</td>
+                      </tr>
+                      {isOpen && (
+                        <tr className="border-b border-[var(--border)] bg-[var(--bg-soft)]"><td colSpan={6} className="px-[18px] pb-3">
+                          <pre className="max-h-64 overflow-auto rounded-[12px] bg-[var(--bg-card)] p-3 font-mono text-xs leading-relaxed">{JSON.stringify({ ...(r.details ?? {}), ip: r.ip, entityId: r.entityId }, null, 2)}</pre>
+                        </td></tr>
                       )}
-                    </td>
-                    <td className="px-5 py-3 text-xs text-[var(--text-muted)]">
-                      {record.details?.username
-                        ? `@${String(record.details.username)}`
-                        : record.userId?.slice(0, 12) || "Tizim"}
-                    </td>
-                    <td className="max-w-[300px] px-5 py-3 text-xs text-[var(--text-muted)]">
-                      <span className="block break-words">
-                        {detailText(record.details)}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3 font-mono text-xs text-[var(--text-muted)]">
-                      {record.ip || "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[var(--border)] px-5 py-3">
-            <span className="text-xs text-[var(--text-muted)]">
-              {(page - 1) * limit + 1}–{Math.min(page * limit, total)} / {total}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                disabled={page <= 1 || isFetching}
-                onClick={() => setPage((value) => Math.max(1, value - 1))}
-                className="btn-ghost p-1.5 disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <span className="text-xs text-[var(--text-primary)]">
-                {page} / {totalPages}
-              </span>
-              <button
-                disabled={page >= totalPages || isFetching}
-                onClick={() =>
-                  setPage((value) => Math.min(totalPages, value + 1))
-                }
-                className="btn-ghost p-1.5 disabled:opacity-40"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+                    </Fragment>
+                  );
+                }) : <tr><td colSpan={6}><div className="flex flex-col items-center px-5 py-14 text-center text-[13px] text-[var(--text-muted)]"><History className="mb-2 h-8 w-8 opacity-60" />Yozuvlar topilmadi</div></td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <Pager page={page} pages={pages || 1} total={total} onGo={(p) => { setPage(p); setOpen(null); }} />
+      </section>
 
       {clearOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="card w-full max-w-sm p-6">
-            <div className="flex items-center gap-3">
-              <span className="rounded-xl bg-red-500/10 p-2.5 text-red-500">
-                <Trash2 className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="font-semibold text-[var(--text-primary)]">
-                  Eski loglarni tozalash
-                </h2>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Bu amalni ortga qaytarib bo&apos;lmaydi.
-                </p>
+        <DialogPrimitive.Root open onOpenChange={(o) => !o && setClearOpen(false)}>
+          <DialogPrimitive.Portal>
+            <DialogPrimitive.Overlay className="ui-dialog-backdrop" />
+            <DialogPrimitive.Content className="ui-dialog-panel !flex !max-w-[420px] !flex-col !p-0">
+              <div className="flex flex-col items-start gap-2.5 px-5 pb-2 pt-6">
+                <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[var(--danger-soft)] text-[var(--danger-strong)]"><Trash2 className="h-5 w-5" /></span>
+                <DialogPrimitive.Title className="text-[17px] font-semibold">Eski loglarni tozalash</DialogPrimitive.Title>
+                <DialogPrimitive.Description className="text-[13.5px] leading-relaxed text-[var(--text-muted)]">Tanlangan muddatdan eski yozuvlar <b className="text-[var(--text-primary)]">butunlay o‘chiriladi</b>. Bu amalning o‘zi ham audit logga yoziladi.</DialogPrimitive.Description>
               </div>
-            </div>
-            <select
-              value={clearDays}
-              onChange={(event) => setClearDays(Number(event.target.value))}
-              className="input-field mt-5"
-            >
-              <option value={30}>30 kundan eski</option>
-              <option value={60}>60 kundan eski</option>
-              <option value={90}>90 kundan eski</option>
-              <option value={180}>180 kundan eski</option>
-            </select>
-            <div className="mt-5 flex gap-3">
-              <button
-                onClick={() => setClearOpen(false)}
-                className="btn-secondary flex-1"
-              >
-                Bekor qilish
-              </button>
-              <button
-                onClick={() => clearMutation.mutate(clearDays)}
-                disabled={clearMutation.isPending}
-                className="flex-1 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-              >
-                {clearMutation.isPending ? "Tozalanmoqda..." : "Tozalash"}
-              </button>
-            </div>
-          </div>
-        </div>
+              <div className="flex flex-col gap-1.5 px-5 py-3">
+                {[30, 60, 90, 180].map((d) => (
+                  <label key={d} className={cn("flex cursor-pointer items-center gap-3 rounded-[14px] border p-3 hover:bg-[var(--bg-soft)]", days === d ? "border-[var(--brand)]" : "border-[var(--border)]")}>
+                    <input type="radio" name="od" checked={days === d} onChange={() => setDays(d)} className="h-[18px] w-[18px] accent-[var(--brand)]" /><b className="font-semibold">{d} kundan eski</b>
+                  </label>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 border-t border-[var(--border)] px-5 py-3.5">
+                <DialogPrimitive.Close className="btn-secondary">Bekor qilish</DialogPrimitive.Close>
+                <button type="button" disabled={clear.isPending} onClick={() => clear.mutate(days)} className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--danger)] px-4 text-sm font-semibold text-white hover:brightness-105 disabled:opacity-60">
+                  {clear.isPending ? "O‘chirilmoqda..." : <><Check className="h-4 w-4" />O‘chirish</>}
+                </button>
+              </div>
+            </DialogPrimitive.Content>
+          </DialogPrimitive.Portal>
+        </DialogPrimitive.Root>
       )}
-    </div>
+    </>
   );
 }

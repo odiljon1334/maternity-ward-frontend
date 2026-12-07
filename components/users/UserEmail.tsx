@@ -15,9 +15,9 @@ export function UserEmailCell({ email, verifiedAt }: { email?: string | null; ve
   return (
     <div className="flex items-center gap-1.5">
       {verifiedAt ? (
-        <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-500" aria-label="Tasdiqlangan" />
+        <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--success-strong)]" aria-label="Tasdiqlangan" />
       ) : (
-        <MailWarning className="h-4 w-4 shrink-0 text-amber-500" aria-label="Tasdiqlanmagan" />
+        <MailWarning className="h-4 w-4 shrink-0 text-[var(--warning-strong)]" aria-label="Tasdiqlanmagan" />
       )}
       <span className="break-all text-[var(--text-primary)]">{email}</span>
     </div>
