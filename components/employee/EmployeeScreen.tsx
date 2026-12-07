@@ -1,19 +1,22 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Bell, ChevronLeft } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { notificationsApi } from "@/lib/api";
+import { authApi, notificationsApi } from "@/lib/api";
 import { Topbar } from "@/components/layout/Topbar";
-import { cn } from "@/lib/utils";
+import { meView } from "@/lib/me";
+import { useAuthStore } from "@/stores/auth";
+import { cn, getInitials } from "@/lib/utils";
+
+const greet = (h = new Date().getHours()) =>
+  h >= 5 && h < 11 ? "Xayrli tong" : h >= 11 && h < 17 ? "Xayrli kun" : h >= 17 && h < 22 ? "Xayrli kech" : "Xayrli tun";
 
 /**
- * Xodim sahifalari uchun umumiy qobiq (check-in dizayni bilan bir xil).
- *
- * Mobilda: yumshoq fon, katta sarlavha (kesilmaydi — kerak bo'lsa ikki
- * qatorga o'tadi), bildirishnoma tugmasi. Ichidagi `.card`, `--text-*`
- * ranglari check-in palitrasiga o'tadi (globals.css → `.ci-screen`).
- * Kompyuterda: odatiy Topbar.
+ * Xodim kabineti qobig'i (dizayn spp-emp: .ea / .eh / .mth).
+ * Mobil: salomlashish + bildirishnoma + avatar, ostida sahifa sarlavhasi va amal.
+ * Kompyuter: odatiy Topbar, sarlavha qatoridan faqat amal (masalan oy tanlash) qoladi.
  */
 export function EmployeeScreen({
   title,
@@ -27,17 +30,22 @@ export function EmployeeScreen({
   subtitle?: string;
   /** "Ko'proq" menyusidan ochiladigan sahifalarda orqaga qaytish */
   backHref?: string;
-  /** Sarlavha yonidagi qo'shimcha tugma (masalan "Yangi so'rov") */
+  /** Sarlavha yonidagi amal (oy tanlash, "Yangi so'rov" va h.k.) */
   action?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
+  const user = useAuthStore((s) => s.user);
   const { data: unread = 0 } = useQuery({
     queryKey: ["notif-count"],
     queryFn: () => notificationsApi.unreadCount(),
     refetchInterval: 30_000,
     staleTime: 15_000,
   });
+  const { data: profile } = useQuery({ queryKey: ["auth-profile"], queryFn: () => authApi.profile() });
+  const me = meView(profile, user?.username, user?.role);
+  const first = me.name.split(" ").filter(Boolean)[1] ?? me.name.split(" ")[0];
+  const n = unread as number;
 
   return (
     <div className="ci ci-screen min-h-full bg-[var(--ci-bg)] text-[var(--ci-ink)] sm:bg-transparent sm:text-[var(--text-primary)]">
@@ -45,40 +53,37 @@ export function EmployeeScreen({
         <Topbar title={title} subtitle={subtitle} />
       </div>
 
-      <header className="flex items-start gap-3 px-5 pb-2 pt-5 sm:hidden">
-        {backHref && (
-          <Link
-            href={backHref}
-            aria-label="Orqaga"
-            className="mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[14px] border border-[var(--ci-border)] bg-[var(--ci-card)] text-[var(--ci-ink)]"
-          >
-            <ChevronLeft className="h-5 w-5" />
+      <div className={cn("mx-auto flex w-full max-w-[440px] flex-col gap-3.5 px-4 pb-6 sm:max-w-3xl sm:px-6 sm:pt-6", className)}>
+        <header className="flex items-center gap-3 pb-1 pt-[18px] sm:hidden">
+          {backHref && (
+            <Link href={backHref} aria-label="Orqaga" className="grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)]">
+              <ChevronLeft className="h-5 w-5" />
+            </Link>
+          )}
+          <div className="min-w-0 flex-1">
+            <small className="block text-[12.5px] text-[var(--text-muted)]">{greet()},</small>
+            <b className="block truncate text-[19px] font-semibold tracking-[-.01em]">{first}</b>
+          </div>
+          <Link href="/dashboard/notifications" aria-label={n ? `Bildirishnomalar, ${n} ta yangi` : "Bildirishnomalar"}
+            className="relative grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)]">
+            <Bell className="h-[19px] w-[19px]" />
+            {n > 0 && <em className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[var(--danger)] px-[5px] text-center text-[10.5px] font-bold not-italic leading-[18px] text-white shadow-[0_0_0_2px_var(--ci-bg)]">{n > 99 ? "99+" : n}</em>}
           </Link>
-        )}
-        <div className="min-w-0 flex-1">
-          <h1 className="break-words text-[22px] font-extrabold leading-tight tracking-[-0.4px]">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="mt-0.5 line-clamp-2 text-[12.5px] font-medium text-[var(--ci-muted)]">
-              {subtitle}
-            </p>
-          )}
-        </div>
-        {action}
-        <Link
-          href="/dashboard/notifications"
-          aria-label="Bildirishnomalar"
-          className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[14px] border border-[var(--ci-border)] bg-[var(--ci-card)] text-[var(--ci-ink)]"
-        >
-          <Bell className="h-5 w-5" />
-          {(unread as number) > 0 && (
-            <span className="absolute right-[10px] top-2 box-content h-2 w-2 rounded-full border-2 border-[var(--ci-card)] bg-[var(--ci-orange)]" />
-          )}
-        </Link>
-      </header>
+          <Link href="/dashboard/profile" aria-label="Profilim" className="grid h-[42px] w-[42px] flex-none place-items-center overflow-hidden rounded-[14px] bg-[var(--brand)] text-sm font-bold text-white">
+            {me.photo ? <img src={me.photo} alt="" className="h-full w-full object-cover" /> : getInitials(me.name)}
+          </Link>
+        </header>
 
-      <div className={cn("pb-6", className)}>{children}</div>
+        <div className={cn("oc-row flex items-center gap-2", !action && "sm:hidden")}>
+          <h1 className="min-w-0 flex-1 text-[21px] font-semibold tracking-[-.02em] sm:invisible">
+            {title}
+            {subtitle && <small className="block text-[12.5px] font-medium tracking-normal text-[var(--text-muted)]">{subtitle}</small>}
+          </h1>
+          {action}
+        </div>
+
+        {children}
+      </div>
     </div>
   );
 }

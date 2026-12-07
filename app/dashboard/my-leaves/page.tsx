@@ -1,489 +1,196 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-
-import { useState, useRef, useEffect } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
+import { toast } from "sonner";
 import {
-  Plus, CalendarDays, Clock, CheckCircle2, XCircle,
-  Loader2, ChevronDown, X, Sparkles, Umbrella,
-  Calendar as CalendarIcon,
+  AlertCircle, Baby, Ban, Check, Hourglass, MessageSquareQuote, Palmtree, Plus, Send, Thermometer, UserRound, WalletMinimal, X, type LucideIcon,
 } from "lucide-react";
 import { leaveApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import dayjs from "dayjs";
-import "dayjs/locale/uz-latn";
-import { useAuthStore } from "@/stores/auth";
+import { useConfirmation } from "@/components/ui";
 import { EmployeeScreen } from "@/components/employee/EmployeeScreen";
-dayjs.locale("uz-latn");
+import { ECard, Sheet } from "@/components/employee/ui";
 
-// ─── Konstantalar ─────────────────────────────────────────────────────────────
-
-const LEAVE_TYPES = [
-  { value: "VACATION",  label: "Yillik ta'til",     emoji: "🏖", color: "text-[var(--brand-strong)] bg-[var(--brand-soft)] border-[var(--brand-soft)]" },
-  { value: "SICK",      label: "Kasallik",           emoji: "🤒", color: "text-[var(--danger-strong)] bg-[var(--danger-soft)] border-[var(--danger-soft)]" },
-  { value: "PERSONAL",  label: "Shaxsiy sabab",      emoji: "🏠", color: "text-[var(--warning-strong)] bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
-  { value: "MATERNITY", label: "Tug'ruq ta'tili",    emoji: "🤱", color: "text-[var(--brand-strong)] bg-[var(--brand-soft)] border-[var(--brand-soft)]" },
-  { value: "UNPAID",    label: "Haqsiz ta'til",      emoji: "📋", color: "text-[var(--text-muted)] bg-[var(--bg-soft)] border-[var(--border)]" },
-];
-
-const STATUS_CONFIG: Record<string, { label: string; cls: string; icon: any }> = {
-  PENDING:   { label: "Kutilmoqda", cls: "bg-[var(--warning-soft)] text-[var(--warning-strong)] border-[var(--warning-soft)]",   icon: Clock },
-  APPROVED:  { label: "Tasdiqlandi", cls: "bg-[var(--success-soft)] text-[var(--success-strong)] border-[var(--success-soft)]", icon: CheckCircle2 },
-  REJECTED:  { label: "Rad etildi", cls: "bg-[var(--danger-soft)] text-[var(--danger-strong)] border-[var(--danger-soft)]",      icon: XCircle },
-  CANCELLED: { label: "Bekor qilindi", cls: "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]",   icon: X },
+const LT: Record<string, [string, LucideIcon, string]> = {
+  VACATION: ["Yillik ta’til", Palmtree, "bg-[var(--brand-soft)] text-[var(--brand-strong)]"],
+  SICK: ["Kasallik", Thermometer, "bg-[oklch(95%_.03_350)] text-[oklch(50%_.12_350)] dark:bg-[oklch(32%_.04_350)] dark:text-[oklch(86%_.06_350)]"],
+  MATERNITY: ["Tug‘ruq ta’tili", Baby, "bg-[oklch(95%_.03_300)] text-[oklch(48%_.11_300)] dark:bg-[oklch(32%_.05_300)] dark:text-[oklch(86%_.06_300)]"],
+  UNPAID: ["Haqsiz ta’til", WalletMinimal, "bg-[var(--bg-soft)] text-[var(--text-primary)]"],
+  PERSONAL: ["Shaxsiy sabab", UserRound, "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
 };
+const ST: Record<string, [string, LucideIcon, string]> = {
+  PENDING: ["Kutilmoqda", Hourglass, "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
+  APPROVED: ["Tasdiqlandi", Check, "bg-[var(--success-soft)] text-[var(--success-strong)]"],
+  REJECTED: ["Rad etildi", X, "bg-[var(--danger-soft)] text-[var(--danger-strong)]"],
+  CANCELLED: ["Bekor qilindi", Ban, "bg-[var(--bg-soft)] text-[var(--text-muted)]"],
+};
+const TABS = [["", "Jami so‘rovlar"], ["PENDING", "Kutilayotgan"], ["APPROVED", "Tasdiqlangan"], ["REJECTED", "Rad etilgan"], ["CANCELLED", "Bekor qilingan"]] as const;
+const dmy = (d: any) => dayjs(d).format("DD.MM.YYYY");
+const nDays = (a: any, b: any) => dayjs(b).startOf("day").diff(dayjs(a).startOf("day"), "day") + 1;
 
-function leaveTypeConfig(type: string) {
-  return LEAVE_TYPES.find((t) => t.value === type) ?? { label: type, emoji: "📋", color: "text-[var(--text-muted)] bg-[var(--bg-soft)] border-[var(--border)]" };
-}
-
-function formatDate(d: string | Date) {
-  return dayjs(d).format("DD.MM.YYYY");
-}
-
-// ─── Yangi so'rov formasi (Modal) ─────────────────────────────────────────────
-
-function NewLeaveForm({ onClose }: { onClose: () => void }) {
-  const qc = useQueryClient();
-  const [form, setForm] = useState({
-    type:      "VACATION",
-    startDate: "",
-    endDate:   "",
-    reason:    "",
-  });
-  const [error, setError] = useState<string | null>(null);
-  const [isOpenSelect, setIsOpenSelect] = useState(false);
-
-  const mutation = useMutation({
-    mutationFn: () => leaveApi.create(form),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-leaves"] });
-      onClose();
-    },
-    onError: (e: any) => {
-      setError(e?.response?.data?.message ?? "Xatolik yuz berdi");
-    },
-  });
-
-  const daysCount =
-    form.startDate && form.endDate
-      ? dayjs(form.endDate).diff(dayjs(form.startDate), "day") + 1
-      : 0;
-
-  const canSubmit =
-    !mutation.isPending &&
-    form.type &&
-    form.startDate &&
-    form.endDate &&
-    daysCount > 0 &&
-    daysCount <= 365;
-
-  const selectedType = LEAVE_TYPES.find((t) => t.value === form.type) ?? LEAVE_TYPES[0];
-
+function NextLeave({ list }: { list: any[] }) {
+  const today = dayjs().startOf("day");
+  const a = list.filter((q) => q.status === "APPROVED" && !dayjs(q.endDate).isBefore(today, "day")).sort((x, y) => +new Date(x.startDate) - +new Date(y.startDate))[0];
+  const [w, setW] = useState(0);
+  const on = a ? !dayjs(a.startDate).isAfter(today, "day") : false;
+  const tot = a ? nDays(a.startDate, a.endDate) : 0;
+  const n = a ? (on ? nDays(today, a.endDate) : dayjs(a.startDate).diff(today, "day")) : 0;
+  const pct = a ? (on ? (nDays(a.startDate, today) / tot) * 100 : Math.max(6, 100 - Math.min(100, (n / 30) * 100))) : 0;
+  useEffect(() => { const t = setTimeout(() => setW(pct), 80); return () => clearTimeout(t); }, [pct]);
+  if (!a) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-      {/* Qat'iy dark ranglar berildi, shunda tema o'zgarsa ham fon va yozuvlar o'zgarmaydi */}
-      <div className="w-full max-w-lg max-h-[85vh] flex flex-col rounded-[2rem] bg-[var(--bg-soft)] border border-[var(--brand-soft)] p-5 sm:p-6 relative overflow-y-auto">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--border)] flex-shrink-0">
-          <div>
-            <span className="text-[10px] font-bold text-[var(--brand-strong)] uppercase tracking-widest">
-              ARIZA TOPSHIRISH
-            </span>
-            <h2 className="text-lg font-semibold text-white tracking-tight">Yangi ta&apos;til so&apos;rovi</h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-[var(--text-muted)] hover:text-white hover:bg-[var(--bg-soft)] transition-all"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="space-y-3.5 py-4">
-          {/* Ta'til turi (Custom dropdown) */}
-          <div className="space-y-1.5 relative">
-            <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Ta&apos;til turi</label>
-            <button
-              type="button"
-              onClick={() => setIsOpenSelect(!isOpenSelect)}
-              className="w-full flex items-center justify-between bg-[var(--bg-soft)] border border-[var(--border)] hover:border-[var(--brand-soft)] rounded-2xl px-4 py-3 text-sm font-semibold text-white transition-all"
-            >
-              <span className="flex items-center gap-2.5">
-                <span className="text-base">{selectedType.emoji}</span>
-                <span>{selectedType.label}</span>
-              </span>
-              <ChevronDown className={cn("w-4 h-4 text-[var(--brand-strong)] transition-transform", isOpenSelect && "rotate-180")} />
-            </button>
-
-            {isOpenSelect && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 z-30 bg-[var(--bg-soft)] border border-[var(--border)] rounded-2xl p-1.5 space-y-1">
-                {LEAVE_TYPES.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    onClick={() => {
-                      setForm({ ...form, type: t.value });
-                      setIsOpenSelect(false);
-                    }}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left transition-all",
-                      form.type === t.value ? "bg-[var(--brand)] text-white" : "text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-white"
-                    )}
-                  >
-                    <span className="text-base">{t.emoji}</span>
-                    <span>{t.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Sanalar */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Boshlanish sanasi</label>
-              <input
-  type="date"
-  value={form.startDate}
-  min={dayjs().format("YYYY-MM-DD")}
-  onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-  style={{ colorScheme: 'dark' }}
-  className="w-full bg-[var(--bg-soft)] border border-[var(--border)] hover:border-[var(--brand-soft)] rounded-2xl px-4 py-3 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-[var(--brand)] block appearance-none min-h-[46px]"
-/>
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Tugash sanasi</label>
-              <input
-  type="date"
-  value={form.endDate}
-  min={form.startDate || dayjs().format("YYYY-MM-DD")}
-  onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-  style={{ colorScheme: 'dark' }}
-  className="w-full bg-[var(--bg-soft)] border border-[var(--border)] hover:border-[var(--brand-soft)] rounded-2xl px-4 py-3 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-[var(--brand)] block appearance-none min-h-[46px]"
-/>
-            </div>
-          </div>
-
-          {/* Kunlar soni badge */}
-          {daysCount > 0 && (
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[var(--brand-soft)] border border-[var(--brand-soft)] text-[var(--brand-strong)]">
-              <span className="text-xs font-bold">Tanlangan davomiyligi:</span>
-              <span className="text-xs font-semibold text-[var(--brand-strong)] bg-[var(--brand-soft)] px-2.5 py-1 rounded-xl">
-                {daysCount} kun
-              </span>
-            </div>
-          )}
-
-          {/* Sabab */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider flex justify-between">
-              <span>Izoh yoki sabab</span>
-              <span className="text-[10px] text-[var(--brand-strong)] font-normal">ixtiyoriy</span>
-            </label>
-            <textarea
-              value={form.reason}
-              onChange={(e) => setForm({ ...form, reason: e.target.value })}
-              rows={2}
-              placeholder="Qisqacha izoh kiriting..."
-              className="w-full resize-none bg-[var(--bg-soft)] border border-[var(--border)] hover:border-[var(--brand-soft)] rounded-2xl p-3.5 text-sm text-white placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
-            />
-          </div>
-
-          {/* Xato xabari */}
-          {error && (
-            <div className="rounded-2xl border border-[var(--danger-soft)] bg-[var(--danger-soft)] p-3 text-xs font-semibold text-[var(--danger-strong)]">
-              {error}
-            </div>
-          )}
-        </div>
-
-        {/* Tugmalar */}
-        <div className="flex items-center gap-2.5 pt-3 border-t border-[var(--border)] flex-shrink-0">
-          <button
-            onClick={onClose}
-            className="px-4 py-3 rounded-2xl text-xs font-bold bg-[var(--bg-soft)] hover:bg-[var(--bg-soft)] text-[var(--text-muted)] transition-all"
-          >
-            Bekor qilish
-          </button>
-          
-          <button
-            onClick={() => mutation.mutate()}
-            disabled={!canSubmit}
-            className={cn(
-              "flex-1 py-3 rounded-2xl text-xs font-semibold flex items-center justify-center gap-2 transition-all",
-              canSubmit
-                ? "bg-gradient-to-r from-[var(--brand)] to-[var(--brand)] hover:from-[var(--brand)] hover:to-[var(--brand)] text-white shadow-lg "
-                : "bg-[var(--bg-soft)] text-[var(--text-muted)] cursor-not-allowed border border-[var(--border)]"
-            )}
-          >
-            {mutation.isPending ? (
-              <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Yuborilmoqda...</>
-            ) : (
-              <><Sparkles className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> So&apos;rov yuborish</>
-            )}
-          </button>
-        </div>
+    <ECard delay={40} className="flex flex-col gap-3 border-0 bg-[linear-gradient(135deg,var(--brand),oklch(48%_.08_215))] text-white">
+      <div className="flex items-start justify-between gap-2.5">
+        <div><small className="text-xs opacity-80">{on ? "Hozir ta’tildasiz" : "Keyingi ta’til"}</small><b className="mt-0.5 block text-[20px] font-semibold tracking-[-.01em]">{LT[a.type]?.[0] ?? a.type}</b><small className="text-xs opacity-80">{dmy(a.startDate)} – {dmy(a.endDate)} · {tot} kun</small></div>
+        <div className="text-right"><b className="block text-[30px] font-semibold leading-none tabular-nums">{n}</b><small className="text-xs opacity-80">{on ? "kun qoldi" : "kundan keyin"}</small></div>
       </div>
-    </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/20"><i className="block h-full rounded-full bg-white transition-[width] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)]" style={{ width: `${w}%` }} /></div>
+      <div className="flex justify-between text-xs opacity-85"><span>{on ? "Boshlandi" : "Bugun"}</span><span>{on ? dmy(a.endDate) : dmy(a.startDate)}</span></div>
+    </ECard>
   );
 }
 
-// ─── So'rov kartochkasi ────────────────────────────────────────────────────────
-
-function LeaveCard({
-  leave,
-  onCancel,
-  highlighted,
-}: {
-  leave: any;
-  onCancel: (id: string) => void;
-  highlighted?: boolean;
-}) {
-  const st = STATUS_CONFIG[leave.status] ?? STATUS_CONFIG.PENDING;
-  const StIcon = st.icon;
-  const tp = leaveTypeConfig(leave.type);
-  const ref = useRef<HTMLDivElement>(null);
-  // Ring bir necha soniyadan keyin o'chib ketishi uchun — animate-pulse-once
-  // kabi maxsus Tailwind klassiga tayanmaymiz, chunki loyihada e'lon qilinmagan
-  const [showRing, setShowRing] = useState(!!highlighted);
-
-  useEffect(() => {
-    if (!highlighted || !ref.current) return;
-    ref.current.scrollIntoView({ behavior: "smooth", block: "center" });
-    setShowRing(true);
-    const t = setTimeout(() => setShowRing(false), 3000);
-    return () => clearTimeout(t);
-  }, [highlighted]);
-
+function NewLeave({ open, onClose, existing, onDone }: { open: boolean; onClose: () => void; existing: any[]; onDone: (id?: string) => void }) {
+  const today = dayjs().format("YYYY-MM-DD");
+  const [type, setType] = useState("VACATION");
+  const [sd, setSd] = useState(dayjs().add(7, "day").format("YYYY-MM-DD"));
+  const [ed, setEd] = useState(dayjs().add(13, "day").format("YYYY-MM-DD"));
+  const [reason, setReason] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { if (open) { setType("VACATION"); setSd(dayjs().add(7, "day").format("YYYY-MM-DD")); setEd(dayjs().add(13, "day").format("YYYY-MM-DD")); setReason(""); setErr(null); } }, [open]);
+  const n = sd && ed ? nDays(sd, ed) : 0;
+  const ov = existing.find((q) => ["PENDING", "APPROVED"].includes(q.status) && !dayjs(q.startDate).isAfter(ed, "day") && !dayjs(q.endDate).isBefore(sd, "day"));
+  const bad = !sd || !ed ? "" : n < 1 ? "Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas" : n > 365 ? "Ta’til 365 kundan oshmasligi kerak"
+    : ov ? `Bu muddat uchun allaqachon ${ov.status === "PENDING" ? "ko‘rib chiqilayotgan" : "tasdiqlangan"} so‘rov mavjud` : "";
+  const m = useMutation({
+    mutationFn: () => leaveApi.create({ type, startDate: sd, endDate: ed, reason: reason.trim() || undefined }),
+    onSuccess: (r: any) => { toast.success("So‘rov yuborildi — rahbaringiz ko‘rib chiqadi"); navigator.vibrate?.(12); onDone(r?.id); },
+    onError: (e: any) => setErr(e?.response?.data?.message ?? "Xatolik yuz berdi. Internetni tekshirib, qayta urinib ko‘ring."),
+  });
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-5 space-y-4 hover:border-[var(--brand-soft)] transition-all duration-500",
-        showRing && "ring-2 ring-[var(--brand)] border-[var(--brand-soft)]"
-      )}
-    >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border", tp.color)}>
-            {tp.emoji}
-          </div>
-          <div>
-            <h4 className="font-bold text-sm text-[var(--text-primary)]">{tp.label}</h4>
-            <p className="text-xs font-medium text-[var(--text-muted)] mt-0.5">
-              {formatDate(leave.startDate)} – {formatDate(leave.endDate)}
-              <span className="ml-2 font-mono font-bold text-[var(--brand-strong)]">({leave.daysCount} kun)</span>
-            </p>
+    <Sheet open={open} onClose={onClose} title="Yangi ta’til so‘rovi">
+      <form className="flex flex-col gap-3.5" noValidate onSubmit={(e) => { e.preventDefault(); if (n > 0 && !bad) { setErr(null); m.mutate(); } }}>
+        <div>
+          <span className="mb-1.5 block text-[12.5px] font-semibold">Ta’til turi</span>
+          <div role="radiogroup" aria-label="Ta’til turi" className="grid grid-cols-3 gap-1.5">
+            {Object.entries(LT).map(([k, [l, I]]) => (
+              <label key={k} className={cn("relative flex cursor-pointer flex-col items-center gap-[5px] rounded-[14px] border px-1.5 py-2.5 text-center text-xs font-semibold transition active:scale-[.96] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--brand)]",
+                type === k ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-strong)]" : "border-[var(--border)]")}>
+                <input type="radio" name="lt" value={k} checked={type === k} onChange={() => setType(k)} className="absolute opacity-0" /><I className="h-5 w-5" />{l}
+              </label>
+            ))}
           </div>
         </div>
-
-        <span className={cn("inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border", st.cls)}>
-          <StIcon className="w-3.5 h-3.5" />
-          {st.label}
-        </span>
-      </div>
-
-      {/* Sabab */}
-      {leave.reason && (
-        <div className="text-xs text-[var(--text-muted)] bg-[var(--bg-main)] rounded-2xl p-3 border border-[var(--border)]">
-          <span className="font-bold text-[var(--text-primary)]">Izoh:</span> {leave.reason}
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-[12.5px] font-semibold">Boshlanish sanasi<input type="date" min={today} value={sd} onChange={(e) => { setSd(e.target.value); if (ed < e.target.value) setEd(e.target.value); }} className="input-field mt-1.5 !h-[46px] text-sm font-normal" /></label>
+          <label className="text-[12.5px] font-semibold">Tugash sanasi<input type="date" min={sd || today} value={ed} onChange={(e) => setEd(e.target.value)} className="input-field mt-1.5 !h-[46px] text-sm font-normal" /></label>
         </div>
-      )}
-
-      {/* Rahbar izohi */}
-      {leave.reviewNote && (
-        <div className={cn(
-          "text-xs rounded-2xl p-3 border font-medium",
-          leave.status === "APPROVED"
-            ? "text-[var(--success-strong)] bg-[var(--success-soft)] border-[var(--success-soft)]"
-            : "text-[var(--danger-strong)] bg-[var(--danger-soft)] border-[var(--danger-soft)]",
-        )}>
-          <span className="font-bold">Rahbar izohi:</span> {leave.reviewNote}
+        <div className={cn("flex items-center gap-3 rounded-[14px] px-3.5 py-3 text-[13px] transition-colors", bad ? "bg-[var(--danger-soft)] text-[var(--danger-strong)]" : "bg-[var(--bg-soft)]")}>
+          {bad ? <><AlertCircle className="h-4 w-4 flex-none" /><span>{bad}</span></> : (
+            <><b className="min-w-7 text-[20px] font-semibold tabular-nums">{n || "—"}</b>
+              <div>Tanlangan davomiyligi<small className="block text-xs text-[var(--text-muted)]">{n ? `${dmy(sd)} – ${dmy(ed)}${n >= 7 ? ` · ${Math.floor(n / 7)} hafta${n % 7 ? ` ${n % 7} kun` : ""}` : ""}` : "Sanalarni tanlang"}</small></div></>
+          )}
         </div>
-      )}
-
-      {/* Pastki qism & Bekor qilish */}
-      <div className="flex items-center justify-between pt-2 border-t border-[var(--border)]">
-        <span className="text-[11px] font-medium text-[var(--text-muted)]">
-          Yuborildi: {dayjs(leave.createdAt).format("DD.MM.YYYY HH:mm")}
-        </span>
-
-        {leave.status === "PENDING" && (
-          <button
-            onClick={() => onCancel(leave.id)}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--danger-soft)] hover:bg-[var(--danger-soft)] text-[var(--danger-strong)] border border-[var(--danger-soft)] transition-all"
-          >
-            Bekor qilish
-          </button>
-        )}
-      </div>
-    </div>
+        <label className="text-[12.5px] font-semibold">Izoh yoki sabab <span className="font-medium text-[var(--text-muted)]">(ixtiyoriy)</span>
+          <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="Qisqacha izoh kiriting..." className="input-field mt-1.5 !h-[76px] resize-none py-2.5 text-sm font-normal" />
+        </label>
+        {err && <p role="alert" className="flex items-center gap-1.5 text-[12.5px] text-[var(--danger-strong)]"><AlertCircle className="h-[15px] w-[15px]" />{err}</p>}
+        <button type="submit" disabled={!n || !!bad || m.isPending} className="flex h-[52px] items-center justify-center gap-2 rounded-[16px] bg-[var(--brand)] text-[15px] font-semibold text-white disabled:opacity-60">
+          {m.isPending ? <span className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-white/35 border-t-white" /> : <Send className="h-[18px] w-[18px]" />}
+          {m.isPending ? "Yuborilmoqda..." : "So‘rov yuborish"}
+        </button>
+      </form>
+    </Sheet>
   );
 }
 
-// ─── ASOSIY SAHIFA ────────────────────────────────────────────────────────────
-
-export default function MyLeavesPage() {
-  const { user } = useAuthStore();
+function LeavesInner() {
   const qc = useQueryClient();
-  const [showForm, setShowForm] = useState(false);
-  const searchParams = useSearchParams();
-  const highlightId = searchParams.get("highlight");
-  // Default filter "ALL" bo'lgani uchun bildirishnomadan kelgan so'rov
-  // qaysi statusda bo'lishidan qat'i nazar ro'yxatda topiladi
-  const [filter, setFilter] = useState("ALL");
-
-  const empName = user?.employee?.fullName ?? user?.username ?? "Xodim";
-
-  const { data, isLoading } = useQuery({
-    queryKey: ["my-leaves", filter],
-    queryFn: () => leaveApi.my({ status: filter, limit: 50 }),
-  });
-
-  const cancelMutation = useMutation({
+  const { confirm } = useConfirmation();
+  const hl = useSearchParams().get("highlight");
+  const [f, setF] = useState("");
+  const [open, setOpen] = useState(false);
+  const [fresh, setFresh] = useState<string | null>(hl);
+  // Hammasi bitta so'rovda olinadi — tablar soni va "keyingi ta'til" shundan hisoblanadi
+  const { data, isLoading } = useQuery({ queryKey: ["my-leaves", "ALL"], queryFn: () => leaveApi.my({ status: "ALL", limit: 100 }) });
+  const all: any[] = useMemo(() => ((data as any)?.records ?? []), [data]);
+  const list = all.filter((q) => !f || q.status === f).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
+  const cancel = useMutation({
     mutationFn: (id: string) => leaveApi.cancel(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["my-leaves"] }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["my-leaves"] }); toast.success("So‘rov bekor qilindi"); },
+    onError: (e: any) => toast.error(e?.response?.data?.message ?? "Bekor qilib bo‘lmadi"),
   });
-
-  const records: any[] = data?.records ?? [];
-
-  const FILTERS = [
-    { value: "ALL", label: "Barchasi" },
-    { value: "PENDING", label: "Kutilmoqda" },
-    { value: "APPROVED", label: "Tasdiqlangan" },
-    { value: "REJECTED", label: "Rad etilgan" },
-    { value: "CANCELLED", label: "Bekor qilingan" },
-  ];
+  useEffect(() => { if (!fresh) return; const t = setTimeout(() => document.getElementById(`lv-${fresh}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300); return () => clearTimeout(t); }, [fresh, data]);
+  const addBtn = (
+    <button type="button" onClick={() => setOpen(true)} className="flex h-[42px] items-center gap-1.5 rounded-[14px] bg-[var(--text-primary)] px-3.5 text-[13.5px] font-semibold text-[var(--bg-card)]">
+      <Plus className="h-[17px] w-[17px]" />Yangi so‘rov
+    </button>
+  );
 
   return (
-    <EmployeeScreen
-      title="Ta'til so'rovlari"
-      subtitle={`${empName} · Ta'til va ruxsatnomalarni boshqarish`}
-      className="pb-16"
-    >
-
-      <div className="max-w-4xl mx-auto px-4 lg:px-6 pt-2 sm:pt-6 space-y-4 sm:space-y-6">
-        {/* Modal */}
-        {showForm && <NewLeaveForm onClose={() => setShowForm(false)} />}
-
-        {/* Header Panel */}
-        <div className="ci-banner relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[var(--brand-soft)] via-[var(--brand-soft)] to-[var(--bg-card)] border p-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
-            <div>
-              <div className="flex items-center gap-2 text-[var(--brand-strong)] text-xs font-bold uppercase tracking-wider mb-1">
-                <Sparkles className="w-3.5 h-3.5" /> Xodim imkoniyatlari
-              </div>
-              <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
-                Ta&apos;til so&apos;rovlari
-              </h1>
-              <p className="text-xs font-medium text-[var(--text-muted)] mt-0.5">
-                Yillik va boshqa turdagi ta&apos;tillar uchun so&apos;rovlar yuboring va ularning holatini kuzatib boring.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setShowForm(true)}
-              className="flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold bg-[var(--brand)] hover:bg-[var(--brand)] text-white transition-all shadow-lg flex-shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Yangi so&apos;rov</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Statistika Kartalari: Birinchisi uzun, pastdagilar mobil va desktopda yonma-yon (grid-cols-2) */}
-        <div className="space-y-4">
-          {/* Uzun karta: Jami so'rovlar */}
-          <div className="relative overflow-hidden rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-5 shadow-sm">
-            <div className="absolute inset-0 bg-gradient-to-b from-[var(--brand-soft)] to-[var(--brand-soft)] opacity-50 pointer-events-none" />
-            <div className="relative z-10 flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">Jami so&apos;rovlar</span>
-              <div className="p-2.5 rounded-2xl bg-[var(--bg-hover)] border border-[var(--border)] text-[var(--brand-strong)]">
-                <CalendarDays className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">{data?.total ?? 0}</p>
-          </div>
-
-          {/* Pastdagi ikkita karta mobil va desktopda yonma-yon */}
-          <div className="grid grid-cols-2 gap-4">
-            {[
-              { label: "Tasdiqlangan", value: records.filter(r => r.status === "APPROVED").length, icon: CheckCircle2, color: "text-[var(--success-strong)]", gradient: "from-[var(--success-soft)] to-[var(--success-soft)]" },
-              { label: "Kutilayotgan", value: records.filter(r => r.status === "PENDING").length, icon: Clock, color: "text-[var(--warning-strong)]", gradient: "from-[var(--warning-soft)] to-[var(--warning-soft)]" },
-            ].map((s) => (
-              <div key={s.label} className="relative overflow-hidden rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-5 shadow-sm">
-                <div className={cn("absolute inset-0 bg-gradient-to-b opacity-50 pointer-events-none", s.gradient)} />
-                <div className="relative z-10 flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold text-[var(--text-muted)] truncate">{s.label}</span>
-                  <div className={cn("p-2.5 rounded-2xl bg-[var(--bg-hover)] border border-[var(--border)] flex-shrink-0", s.color)}>
-                    <s.icon className="w-4 h-4" />
-                  </div>
-                </div>
-                <p className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">{s.value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
-          {FILTERS.map((f) => (
-            <button
-              key={f.value}
-              onClick={() => setFilter(f.value)}
-              className={cn(
-                "flex-shrink-0 px-4 py-2 rounded-2xl text-xs font-bold transition-all border",
-                filter === f.value
-                  ? "bg-[var(--brand)] text-white border-[var(--brand)] shadow-lg "
-                  : "bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border-[var(--border)]",
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Content List */}
-        {isLoading ? (
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="rounded-[22px] card p-5 h-32 animate-pulse bg-[var(--bg-hover)] border border-[var(--border)]" />
-            ))}
-          </div>
-        ) : records.length === 0 ? (
-          <div className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-12 text-center space-y-3">
-            <div className="w-16 h-16 rounded-[22px] bg-[var(--brand-soft)] text-[var(--brand-strong)] flex items-center justify-center mx-auto border border-[var(--brand-soft)]">
-              <Umbrella className="w-8 h-8" />
-            </div>
-            <h3 className="font-bold text-base text-[var(--text-primary)]">So&apos;rovlar topilmadi</h3>
-            <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
-              Sizda hali bu filtr bo&apos;yicha ta&apos;til so&apos;rovlari mavjud emas. Yangi ariza yuborish uchun tugmani bosing.
-            </p>
-            <button
-              onClick={() => setShowForm(true)}
-              className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-strong)] hover:bg-[var(--brand-soft)] border border-[var(--brand-soft)] transition-all"
-            >
-              <Plus className="w-4 h-4" /> Birinchi so&apos;rovni yaratish
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {records.map((leave) => (
-              <LeaveCard
-                key={leave.id}
-                leave={leave}
-                onCancel={(id) => cancelMutation.mutate(id)}
-                highlighted={leave.id === highlightId}
-              />
-            ))}
-          </div>
-        )}
+    <EmployeeScreen title="Ta’til so‘rovlari" action={addBtn}>
+      <NextLeave list={all} />
+      <div role="tablist" aria-label="Holat bo‘yicha" className="oc-row -mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" style={{ animationDelay: "80ms" }}>
+        {TABS.map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={f === k} onClick={() => setF(k)}
+            className={cn("flex h-9 flex-none items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors", f === k ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-card)]" : "border-[var(--border)] bg-[var(--bg-card)]")}>
+            {l}<em className={cn("grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] not-italic tabular-nums", f === k ? "bg-white/15" : "bg-[var(--bg-soft)]")}>{all.filter((q) => !k || q.status === k).length}</em>
+          </button>
+        ))}
       </div>
+      <div className="flex flex-col gap-2.5" aria-live="polite">
+        {isLoading ? [0, 1, 2].map((i) => <div key={i} className="h-[150px] animate-pulse rounded-[22px] bg-[var(--bg-soft)]" />)
+          : list.length ? list.map((q, i) => {
+            const t = LT[q.type] ?? [q.type, Palmtree, "bg-[var(--bg-soft)]"], s = ST[q.status] ?? [q.status, Hourglass, ""], n = nDays(q.startDate, q.endDate), TI = t[1], SI = s[1];
+            return (
+              <ECard key={q.id} id={`lv-${q.id}`} delay={i * 50} className={cn("flex flex-col gap-2.5", fresh === q.id && "emp-new")} onAnimationEnd={() => fresh === q.id && setFresh(null)}>
+                <div className="flex items-center gap-3">
+                  <span className={cn("grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px]", t[2])}><TI className="h-5 w-5" /></span>
+                  <div className="min-w-0 flex-1"><b className="block font-semibold">{t[0]}</b><small className="text-[12.5px] tabular-nums text-[var(--text-muted)]">{n === 1 ? dmy(q.startDate) : `${dmy(q.startDate)} – ${dmy(q.endDate)}`} · {n} kun</small></div>
+                  <span className={cn("inline-flex items-center gap-[5px] whitespace-nowrap rounded-full px-[9px] py-1 text-[11.5px] font-semibold", s[2])}><SI className="h-[13px] w-[13px]" />{s[0]}</span>
+                </div>
+                {q.status !== "CANCELLED" && (
+                  <div aria-label="So‘rov bosqichi" className="grid grid-cols-3 gap-1 text-[11px]">
+                    {[["Yuborildi", "ok"], ["Ko‘rib chiqilmoqda", q.status === "PENDING" ? "run" : "ok"], [q.status === "REJECTED" ? "Rad etildi" : "Qaror", q.status === "APPROVED" ? "ok" : q.status === "REJECTED" ? "bad" : ""]].map(([l, k]) => (
+                      <div key={l} className={cn("flex flex-col gap-[5px]", k ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
+                        <i className={cn("h-1 rounded-full", k === "ok" ? "bg-[var(--success)]" : k === "bad" ? "bg-[var(--danger)]" : k === "run" ? "emp-prun" : "bg-[var(--border)]")} />{l}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {q.reason && <p className="text-[13px] leading-normal"><span className="text-[var(--text-muted)]">Izoh:</span> {q.reason}</p>}
+                {q.reviewNote && (
+                  <div className="flex gap-2.5 rounded-[14px] bg-[var(--bg-soft)] px-3 py-2.5 text-[13px] leading-snug">
+                    <MessageSquareQuote className="mt-0.5 h-4 w-4 flex-none text-[var(--text-muted)]" /><div><b className="block text-[11.5px] font-semibold text-[var(--text-muted)]">Rahbar izohi</b>{q.reviewNote}</div>
+                  </div>
+                )}
+                <div className="flex items-center justify-between text-[11.5px] text-[var(--text-muted)]">
+                  <span>Yuborilgan: {dmy(q.createdAt)}</span>
+                  {q.status === "PENDING" && (
+                    <button type="button" disabled={cancel.isPending}
+                      onClick={() => void confirm({ title: "So‘rovni bekor qilasizmi?", description: `${t[0]} · ${dmy(q.startDate)}${n > 1 ? ` – ${dmy(q.endDate)}` : ""}. Keyin yangidan yuborishingiz mumkin.`, confirmLabel: "Bekor qilish", tone: "danger" }).then((ok) => ok && cancel.mutate(q.id))}
+                      className="flex items-center gap-[5px] rounded-[10px] px-2 py-1.5 text-[12.5px] font-semibold text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]"><X className="h-3.5 w-3.5" />Bekor qilish</button>
+                  )}
+                </div>
+              </ECard>
+            );
+          }) : (
+            <ECard className="flex flex-col items-center gap-2 px-4 py-[30px] text-center">
+              <span className="grid h-[42px] w-[42px] place-items-center rounded-[14px] bg-[var(--bg-soft)] text-[var(--text-muted)]"><Palmtree className="h-5 w-5" /></span>
+              <b className="font-semibold">So‘rovlar topilmadi</b>
+              <p className="text-[13px] text-[var(--text-muted)]">{f ? "Bu holatda so‘rov yo‘q." : "Dam olish kerakmi? Birinchi so‘rovingizni yuboring."}</p>
+              {!f && <div className="mt-1.5">{addBtn}</div>}
+            </ECard>
+          )}
+      </div>
+      <NewLeave open={open} onClose={() => setOpen(false)} existing={all} onDone={(id) => { setOpen(false); setF(""); if (id) setFresh(id); qc.invalidateQueries({ queryKey: ["my-leaves"] }); }} />
     </EmployeeScreen>
   );
+}
+
+export default function MyLeavesPage() {
+  return <Suspense fallback={null}><LeavesInner /></Suspense>;
 }

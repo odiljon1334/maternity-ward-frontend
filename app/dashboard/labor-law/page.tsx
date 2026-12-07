@@ -138,7 +138,7 @@ function EmployeeView() {
   const list = TOP.map((t, i) => [t, i] as const).filter(([t]) => match(t, qq, false));
   return (
     <EmployeeScreen title="Mehnat huquqi" subtitle="O‘zbekiston Mehnat kodeksi va ish haqi bo‘yicha qisqa yo‘riqnoma">
-      <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 pb-6 pt-2 sm:p-6">
+      <>
         <section className="oc-row relative flex flex-col gap-3 overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(135deg,var(--brand),oklch(46%_.08_218))] p-5 text-white">
           <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-1.5 text-[150px] font-bold leading-none opacity-[.08]">§</span>
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15"><BookOpen className="h-6 w-6" /></span>
@@ -166,7 +166,7 @@ function EmployeeView() {
           );
         }) : <div className="card p-6 text-center text-[13.5px] text-[var(--text-muted)]">“{q}” bo‘yicha mavzu topilmadi</div>}
         <p className="px-2.5 py-1 text-center text-xs leading-normal text-[var(--text-muted)]">Bu ma’lumot huquqiy maslahat emas. Savol bo‘lsa — kadrlar bo‘limi yoki yuristga murojaat qiling.</p>
-      </div>
+      </>
     </EmployeeScreen>
   );
 }

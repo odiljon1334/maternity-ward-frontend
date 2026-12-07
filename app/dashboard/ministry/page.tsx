@@ -1,687 +1,277 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ministryApi } from "@/lib/api";
-import { Topbar } from "@/components/layout/Topbar";
-import { formatMoney, cn } from "@/lib/utils";
-import { HospitalVideoModal } from "@/components/video/HospitalVideoModal";
-import {
-  Building2, Users, UserCheck, UserX,
-  DollarSign, ChevronRight,
-  Phone, BarChart3, Calendar, X, Video,
-} from "lucide-react";
 import dayjs from "dayjs";
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Legend,
-} from "recharts";
+import { Building2, ChevronLeft, ChevronRight, Clock3, Eye, Hourglass, LayoutGrid, UserCheck, UserX, Users, Wallet } from "lucide-react";
+import { ministryApi } from "@/lib/api";
+import { cn, groupThousands } from "@/lib/utils";
+import { Topbar } from "@/components/layout/Topbar";
+import { Ava, HospLogo, Modal } from "@/components/panel/ui";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+const OYN = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
+const fmtN = (v: number) => groupThousands(Math.round(v || 0));
+const mshort = (v: number) => (v >= 1e9 ? `${(v / 1e9).toFixed(2).replace(".", ",")} mlrd` : v >= 1e6 ? `${(v / 1e6).toFixed(1).replace(".", ",")} mln` : fmtN(v));
+const rc = (r: number) => (r < 85 ? "text-[var(--danger-strong)]" : r < 93 ? "text-[var(--warning-strong)]" : "text-[var(--success-strong)]");
+const hm = (d?: string | null) => (d ? dayjs(d).format("HH:mm") : "—");
 
-type Tab = "overview" | "absent" | "payroll";
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function AttendanceBadge({ rate }: { rate: number }) {
-  const color =
-    rate >= 90 ? "text-[var(--success-strong)] bg-[var(--success-soft)]" :
-    rate >= 70 ? "text-[var(--warning-strong)] bg-[var(--warning-soft)]" :
-                 "text-[var(--danger-strong)] bg-[var(--danger-soft)]";
-  return (
-    <span className={cn("text-xs font-semibold px-2 py-0.5 rounded-full", color)}>
-      {rate}%
-    </span>
-  );
+function Bars({ parts, h = 12 }: { parts: [number, string][]; h?: number }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => { const t = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(t); }, []);
+  const tot = parts.reduce((a, [v]) => a + v, 0) || 1;
+  return <div className="flex gap-0.5 overflow-hidden rounded-full bg-[var(--bg-soft)]" style={{ height: h }}>{parts.map(([v, c], i) => <i key={i} className="block h-full transition-[width] duration-[900ms] ease-[cubic-bezier(.2,.8,.2,1)]" style={{ width: on ? `${(v / tot) * 100}%` : 0, background: c }} />)}</div>;
 }
 
-function ProgressBar({ value, color = "bg-[var(--brand)]" }: { value: number; color?: string }) {
+function Detail({ id, date, onClose }: { id: string; date: string; onClose: () => void }) {
+  const { data, isLoading } = useQuery({ queryKey: ["ministry-detail", id, date], queryFn: () => ministryApi.hospitalDetail(id, { date }) });
+  const d = data as any, s = d?.summary ?? {};
+  const [w, setW] = useState(false);
+  useEffect(() => { if (d) { const t = setTimeout(() => setW(true), 60); return () => clearTimeout(t); } }, [d]);
+  const h4 = "mb-2 text-xs font-semibold uppercase tracking-[.06em] text-[var(--text-muted)]";
   return (
-    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-      <div
-        className={cn("h-full rounded-full transition-all", color)}
-        style={{ width: `${Math.min(100, value)}%` }}
-      />
-    </div>
-  );
-}
-
-function StatCard({
-  label, value, sub, icon: Icon, iconBg,
-}: {
-  label: string; value: string | number; sub?: string;
-  icon: any; iconBg: string;
-}) {
-  return (
-    <div className="card p-5 flex flex-col gap-3">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-[var(--text-muted)] mb-1">{label}</p>
-          <p className="text-2xl font-bold text-[var(--text-primary)]">{value}</p>
-          {sub && <p className="text-xs text-[var(--text-muted)] mt-1">{sub}</p>}
-        </div>
-        <div className={cn("p-3 rounded-xl", iconBg)}>
-          <Icon className="w-5 h-5 text-white" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CustomTooltip({ active, payload, label }: any) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-[10px] shadow-dialog px-3 py-2 text-xs">
-      <p className="text-[var(--text-muted)] mb-1">{label}</p>
-      {payload.map((p: any) => (
-        <p key={p.name} style={{ color: p.color }} className="font-medium">
-          {p.name}: {p.value}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-// ─── Hospital Detail Modal ─────────────────────────────────────────────────────
-
-function HospitalDetailModal({
-  hospitalId,
-  hospitalName,
-  date,
-  onClose,
-}: {
-  hospitalId: string;
-  hospitalName: string;
-  date: string;
-  onClose: () => void;
-}) {
-  const { data, isLoading } = useQuery({
-    queryKey: ["ministry-hospital-detail", hospitalId, date],
-    queryFn: () => ministryApi.hospitalDetail(hospitalId, { date }),
-  });
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-[var(--bg-secondary)] border border-[var(--border)] rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[var(--brand-soft)]">
-              <Building2 className="w-5 h-5 text-[var(--brand-strong)]" />
-            </div>
-            <div>
-              <h2 className="font-semibold text-[var(--text-primary)]">{hospitalName}</h2>
-              <p className="text-xs text-[var(--text-muted)]">{date} — batafsil ko&apos;rinish</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {isLoading ? (
-          <div className="flex-1 flex items-center justify-center py-20">
-            <div className="w-7 h-7 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : (
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
-            {/* Summary cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                { label: "Jami xodim", value: data?.summary?.totalEmployees ?? 0, color: "text-[var(--brand-strong)]" },
-                { label: "Keldi", value: data?.summary?.todayPresent ?? 0, color: "text-[var(--success-strong)]" },
-                { label: "Kelmadi", value: data?.summary?.todayAbsent ?? 0, color: "text-[var(--danger-strong)]" },
-                { label: "Kechikdi", value: data?.summary?.todayLate ?? 0, color: "text-[var(--warning-strong)]" },
-              ].map((s) => (
-                <div key={s.label} className="card p-4 text-center">
-                  <p className={cn("text-2xl font-bold", s.color)}>{s.value}</p>
-                  <p className="text-xs text-[var(--text-muted)] mt-1">{s.label}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Department breakdown */}
-            {data?.departmentStats && data.departmentStats.length > 0 && (
-              <div className="card p-5">
-                <h3 className="font-semibold text-[var(--text-primary)] mb-4">Bo&apos;limlar bo&apos;yicha</h3>
-                <div className="space-y-3">
-                  {data.departmentStats.map((dept: any) => (
-                    <div key={dept.id} className="space-y-1">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-[var(--text-primary)] font-medium">{dept.name}</span>
-                        <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
-                          <span className="text-[var(--success-strong)]">{dept.present} keldi</span>
-                          <span className="text-[var(--danger-strong)]">{dept.absent} kelmadi</span>
-                          <AttendanceBadge rate={dept.attendanceRate} />
-                        </div>
-                      </div>
-                      <ProgressBar
-                        value={dept.attendanceRate}
-                        color={dept.attendanceRate >= 90 ? "bg-[var(--success)]" : dept.attendanceRate >= 70 ? "bg-[var(--warning)]" : "bg-[var(--danger)]"}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Top late employees */}
-            {data?.topLate && data.topLate.length > 0 && (
-              <div className="card p-5">
-                <h3 className="font-semibold text-[var(--text-primary)] mb-4">
-                  Bu oy ko&apos;p kechikkanlar (top {data.topLate.length})
-                </h3>
-                <div className="space-y-2">
-                  {data.topLate.map((emp: any, i: number) => (
-                    <div key={emp.employeeId} className="flex items-center gap-3 py-2 border-b border-[var(--border)] last:border-0">
-                      <span className="w-6 text-center text-xs text-[var(--text-muted)] font-mono">{i + 1}</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[var(--text-primary)] truncate">{emp.fullName}</p>
-                        <p className="text-xs text-[var(--text-muted)]">{emp.department}</p>
-                      </div>
-                      <span className="text-xs text-[var(--warning-strong)] font-semibold">{emp.lateCount} marta</span>
-                      <span className="text-xs text-[var(--text-muted)]">{emp.totalLateMin} min</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Absent today */}
-            {data?.absentList && data.absentList.length > 0 && (
-              <div className="card p-5">
-                <h3 className="font-semibold text-[var(--text-primary)] mb-4">
-                  Bugun kelmagan xodimlar ({data.absentList.length} kishi)
-                </h3>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-[var(--border)]">
-                        {["Xodim", "Bo'lim", "Lavozim", "Telefon", "Ish boshlanishi"].map((h) => (
-                          <th key={h} className="text-left pb-2 pr-4 text-xs text-[var(--text-muted)] font-medium uppercase tracking-wide">
-                            {h}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.absentList.map((emp: any) => (
-                        <tr key={emp.employeeId} className="border-b border-[var(--border)] last:border-0">
-                          <td className="py-2.5 pr-4 font-medium text-[var(--text-primary)]">{emp.fullName}</td>
-                          <td className="py-2.5 pr-4 text-[var(--text-muted)]">{emp.department}</td>
-                          <td className="py-2.5 pr-4 text-[var(--text-muted)]">{emp.position}</td>
-                          <td className="py-2.5 pr-4">
-                            {emp.phone
-                              ? <span className="flex items-center gap-1 text-[var(--text-muted)]"><Phone className="w-3 h-3" />{emp.phone}</span>
-                              : <span className="text-[var(--text-muted)] opacity-40">—</span>}
-                          </td>
-                          <td className="py-2.5 text-[var(--text-muted)]">
-                            {emp.expectedCheckIn ? dayjs(emp.expectedCheckIn).format("HH:mm") : "—"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
-export default function MinistryDashboardPage() {
-  const today = dayjs().format("YYYY-MM-DD");
-  const currentMonth = dayjs().month() + 1;
-  const currentYear = dayjs().year();
-
-  const [tab, setTab] = useState<Tab>("overview");
-  const [date, setDate] = useState(today);
-  const [payrollMonth, setPayrollMonth] = useState(currentMonth);
-  const [payrollYear, setPayrollYear] = useState(currentYear);
-  const [selectedHospital, setSelectedHospital] = useState<{ id: string; name: string } | null>(null);
-  const [videoHospital, setVideoHospital] = useState<{ id: string; name: string } | null>(null);
-
-  // ─── Queries ────────────────────────────────────
-  const { data: overview, isLoading: overviewLoading } = useQuery({
-    queryKey: ["ministry-overview", date],
-    queryFn: () => ministryApi.overview({ date }),
-  });
-
-  const { data: absentList, isLoading: absentLoading } = useQuery({
-    queryKey: ["ministry-absent", date],
-    queryFn: () => ministryApi.absentToday({ date }),
-    enabled: tab === "absent",
-  });
-
-  const { data: payroll, isLoading: payrollLoading } = useQuery({
-    queryKey: ["ministry-payroll", payrollMonth, payrollYear],
-    queryFn: () => ministryApi.payrollSummary({ month: payrollMonth, year: payrollYear }),
-    enabled: tab === "payroll",
-  });
-
-  // ─── Loading skeleton ────────────────────────────
-  if (overviewLoading) {
-    return (
-      <div>
-        <Topbar title="Vazirlik Paneli" subtitle="Barcha kasalxonalar monitoring" />
-        <div className="p-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="card p-5 h-28 animate-pulse bg-[var(--bg-hover)]" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // ─── Prepare bar chart data ──────────────────────
-  const chartData = (overview?.hospitals ?? []).map((h: any) => ({
-    name: h.name.length > 14 ? h.name.slice(0, 14) + "…" : h.name,
-    Keldi: h.todayPresent,
-    Kelmadi: h.todayAbsent,
-    Kechikdi: h.todayLate,
-  }));
-
-  return (
-    <div>
-      <Topbar
-        title="Vazirlik Paneli"
-        subtitle={`Barcha kasalxonalar — ${dayjs(date).format("DD MMMM YYYY")}`}
-      />
-
-      <div className="p-6 space-y-6">
-
-        {/* ── Top summary stats ── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            label="Jami kasalxonalar"
-            value={overview?.totalHospitals ?? 0}
-            sub={`${overview?.activeHospitals ?? 0} ta aktiv`}
-            icon={Building2}
-            iconBg="bg-[var(--brand)]"
-          />
-          <StatCard
-            label="Jami xodimlar"
-            value={(overview?.totalEmployees ?? 0).toLocaleString()}
-            sub="Barcha kasalxonalar"
-            icon={Users}
-            iconBg="bg-[var(--brand)]"
-          />
-          <StatCard
-            label="Bugun keldi / kelmadi"
-            value={`${overview?.todayPresent ?? 0} / ${overview?.todayAbsent ?? 0}`}
-            sub={`${overview?.attendanceRate ?? 0}% davomat`}
-            icon={UserCheck}
-            iconBg="bg-[var(--success)]"
-          />
-          <StatCard
-            label="Kutilgan oylik fond"
-            value={overview?.expectedMonthlySalary ? formatMoney(overview.expectedMonthlySalary) : "—"}
-            sub={dayjs().format("MMMM YYYY")}
-            icon={DollarSign}
-            iconBg="bg-[var(--warning)]"
-          />
-        </div>
-
-        {/* ── Date picker + Tab navigation ── */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex gap-1 bg-[var(--bg-secondary)] border border-[var(--border)] rounded-xl p-1">
-            {[
-              { key: "overview", label: "Ko'rinish",    icon: BarChart3 },
-              { key: "absent",   label: "Kelmagan",     icon: UserX },
-              { key: "payroll",  label: "Maosh xulosasi", icon: DollarSign },
-            ].map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                onClick={() => setTab(key as Tab)}
-                className={cn(
-                  "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                  tab === key
-                    ? "bg-[var(--brand)] text-white"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
-                )}
-              >
-                <Icon className="w-4 h-4" />
-                {label}
-              </button>
+    <Modal wide title={d?.hospital?.name ?? "Muassasa"} sub={d ? `${d.hospital.code} · ${s.totalEmployees ?? 0} xodim · ${dayjs(date).format("DD.MM.YYYY")}` : undefined} onClose={onClose}
+      footer={<button type="button" className="btn-secondary col-span-2 justify-center" onClick={onClose}>Yopish</button>}>
+      {isLoading || !d ? <div className="h-64 animate-pulse rounded-[14px] bg-[var(--bg-soft)]" /> : (
+        <>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {([["Davomat", `${s.attendanceRate ?? 0}%`], ["Keldi", s.todayPresent], ["Kelmadi", s.todayAbsent], ["Kechikdi", s.todayLate]] as const).map(([l, v]) => (
+              <div key={l} className="rounded-[14px] border border-[var(--border)] px-3 py-2.5"><small className="text-[11.5px] text-[var(--text-muted)]">{l}</small><b className="block text-base font-semibold tabular-nums">{v ?? 0}</b></div>
             ))}
           </div>
-
-          {(tab === "overview" || tab === "absent") && (
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[var(--text-muted)]" />
-              <input
-                type="date"
-                value={date}
-                max={today}
-                onChange={(e) => setDate(e.target.value)}
-                className="input-field text-sm py-1.5 px-3 w-auto"
-              />
-            </div>
-          )}
-
-          {tab === "payroll" && (
-            <div className="flex items-center gap-2">
-              <select
-                value={payrollMonth}
-                onChange={(e) => setPayrollMonth(Number(e.target.value))}
-                className="input-field text-sm py-1.5 px-3 w-auto"
-              >
-                {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                  <option key={m} value={m}>
-                    {dayjs().month(m - 1).format("MMMM")}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={payrollYear}
-                onChange={(e) => setPayrollYear(Number(e.target.value))}
-                className="input-field text-sm py-1.5 px-3 w-auto"
-              >
-                {[currentYear - 1, currentYear].map((y) => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-
-        {/* ══════════════════ OVERVIEW TAB ══════════════════ */}
-        {tab === "overview" && (
-          <div className="space-y-6">
-            {/* Bar chart */}
-            {chartData.length > 0 && (
-              <div className="card p-5">
-                <h3 className="font-semibold text-[var(--text-primary)] mb-1">Kasalxonalar bo&apos;yicha davomat</h3>
-                <p className="text-xs text-[var(--text-muted)] mb-4">{dayjs(date).format("DD MMMM YYYY")}</p>
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={chartData} barCategoryGap="30%">
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                      tickLine={false}
-                      axisLine={false}
-                      interval={0}
-                    />
-                    <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend wrapperStyle={{ fontSize: 12, color: "var(--text-muted)" }} />
-                    <Bar dataKey="Keldi"    fill="#208085" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="Kelmadi"  fill="#cd7670" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="Kechikdi" fill="#daa75d" radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-
-            {/* Hospital cards grid */}
-            <div>
-              <h3 className="font-semibold text-[var(--text-primary)] mb-3">
-                Kasalxonalar ro&apos;yxati
-                <span className="text-[var(--text-muted)] font-normal text-sm ml-2">
-                  (batafsil ko&apos;rish uchun bosing)
-                </span>
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                {(overview?.hospitals ?? []).map((h: any) => (
-                  <div
-                    key={h.id}
-                    className="card p-5 flex flex-col hover:border-[var(--brand-soft)] transition-all"
-                  >
-                    {/* Hospital name + status */}
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={cn(
-                            "w-2 h-2 rounded-full flex-shrink-0",
-                            h.isBlocked ? "bg-[var(--danger)]" : h.isActive ? "bg-[var(--success)]" : "bg-[var(--bg-soft)]"
-                          )} />
-                          <p className="font-semibold text-[var(--text-primary)] truncate">{h.name}</p>
-                        </div>
-                        <p className="text-xs text-[var(--text-muted)]">{h.code}</p>
-                        {h.address && (
-                          <p className="text-xs text-[var(--text-muted)] truncate mt-0.5">{h.address}</p>
-                        )}
-                      </div>
-                      <AttendanceBadge rate={h.attendanceRate} />
-                    </div>
-
-                    {/* Progress bar */}
-                    <ProgressBar
-                      value={h.attendanceRate}
-                      color={
-                        h.attendanceRate >= 90 ? "bg-[var(--success)]" :
-                        h.attendanceRate >= 70 ? "bg-[var(--warning)]" : "bg-[var(--danger)]"
-                      }
-                    />
-
-                    {/* Stats row */}
-                    <div className="grid grid-cols-3 gap-2 mt-3">
-                      <div className="text-center">
-                        <p className="text-lg font-bold text-[var(--success-strong)]">{h.todayPresent}</p>
-                        <p className="text-[10px] text-[var(--text-muted)]">Keldi</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-lg font-bold text-[var(--danger-strong)]">{h.todayAbsent}</p>
-                        <p className="text-[10px] text-[var(--text-muted)]">Kelmadi</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-lg font-bold text-[var(--warning-strong)]">{h.todayLate}</p>
-                        <p className="text-[10px] text-[var(--text-muted)]">Kechikdi</p>
-                      </div>
-                    </div>
-
-                    {/* Salary */}
-                    {h.expectedMonthlySalary > 0 && (
-                      <div className="mt-3 pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
-                        <span className="text-[var(--text-muted)]">Oylik fond</span>
-                        <span className="text-[var(--text-primary)] font-medium">
-                          {formatMoney(h.expectedMonthlySalary)}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Action buttons */}
-                    <div className="flex gap-2 mt-3 pt-3 border-t border-[var(--border)]">
-                      <button
-                        onClick={() => setSelectedHospital({ id: h.id, name: h.name })}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5" />
-                        Batafsil
-                      </button>
-                      <button
-                        onClick={() => setVideoHospital({ id: h.id, name: h.name })}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium text-[var(--danger-strong)] hover:text-[var(--danger-strong)] hover:bg-[var(--danger-soft)] transition-colors"
-                      >
-                        <Video className="w-3.5 h-3.5" />
-                        Video
-                      </button>
-                    </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div><h4 className={h4}>Bo‘limlar bo‘yicha</h4>
+              <div className="flex flex-col gap-[9px]">
+                {(d.departmentStats ?? []).map((x: any) => (
+                  <div key={x.id} className="grid grid-cols-[minmax(0,1fr)_110px_40px] items-center gap-2.5 text-[13px]">
+                    <span className="truncate">{x.name} <small className="text-[var(--text-muted)]">· {x.employeeCount}</small></span>
+                    <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-soft)]"><i className="block h-full rounded-full bg-[var(--brand)] transition-[width] duration-700" style={{ width: w ? `${x.attendanceRate}%` : 0 }} /></div>
+                    <b className="text-right tabular-nums">{x.attendanceRate}%</b>
                   </div>
                 ))}
               </div>
             </div>
-          </div>
-        )}
-
-        {/* ══════════════════ ABSENT TAB ══════════════════ */}
-        {tab === "absent" && (
-          <div className="card">
-            <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-[var(--text-primary)]">
-                  Bugun kelmagan xodimlar
-                </h3>
-                <p className="text-xs text-[var(--text-muted)]">{dayjs(date).format("DD MMMM YYYY")}</p>
+            <div><h4 className={h4}>Bugungi check-in’lar</h4>
+              <div className="flex max-h-[300px] flex-col gap-1 overflow-auto">
+                {(d.recentAttendance ?? []).length ? d.recentAttendance.map((r: any) => (
+                  <div key={r.id} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2.5 px-1 py-1.5 text-[12.5px]">
+                    <Ava name={r.fullName} size={30} />
+                    <div className="min-w-0"><b className="block truncate font-semibold">{r.fullName}</b><small className="text-[var(--text-muted)]">{r.lateMinutes ? `${r.lateMinutes} daq kechikdi` : "o‘z vaqtida"}</small></div>
+                    <span className="font-semibold tabular-nums">{hm(r.checkIn)}</span>
+                  </div>
+                )) : <p className="text-[13px] text-[var(--text-muted)]">Hali check-in yo‘q</p>}
               </div>
-              {!absentLoading && absentList && (
-                <span className="badge-red">{absentList.length} kishi</span>
-              )}
+            </div>
+          </div>
+          {(d.topLate ?? []).length > 0 && (
+            <div><h4 className={h4}>Bu oy eng ko‘p kechikkanlar</h4>
+              {d.topLate.slice(0, 5).map((x: any, k: number) => (
+                <div key={x.employeeId} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2.5 px-1 py-1.5 text-[12.5px]">
+                  <span className="text-center font-bold text-[var(--text-muted)]">{k + 1}</span>
+                  <div className="min-w-0"><b className="block truncate font-semibold">{x.fullName}</b><small className="text-[var(--text-muted)]">{x.lateCount} marta · {x.department}</small></div>
+                  <span className="font-semibold tabular-nums">{x.totalLateMin} daq</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </Modal>
+  );
+}
+
+export default function MinistryPage() {
+  const today = dayjs().format("YYYY-MM-DD");
+  const [tab, setTab] = useState<"ov" | "ab" | "pr">("ov");
+  const [date, setDate] = useState(today);
+  const [hf, setHf] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const [pm, setPm] = useState(dayjs().month() + 1);
+  const [py, setPy] = useState(dayjs().year());
+
+  const ovQ = useQuery({ queryKey: ["ministry-overview", date], queryFn: () => ministryApi.overview({ date }), refetchInterval: 120_000 });
+  const abQ = useQuery({ queryKey: ["ministry-absent", date], queryFn: () => ministryApi.absentToday({ date }) });
+  const prQ = useQuery({ queryKey: ["ministry-payroll", pm, py], queryFn: () => ministryApi.payrollSummary({ month: pm, year: py }), enabled: tab === "pr" });
+  const o = (ovQ.data ?? {}) as any;
+  const H: any[] = useMemo(() => [...(o.hospitals ?? [])].sort((a, b) => Number(!(a.todayPresent + a.todayAbsent + a.todayIncomplete)) - Number(!(b.todayPresent + b.todayAbsent + b.todayIncomplete)) || a.attendanceRate - b.attendanceRate), [o.hospitals]);
+  const abs: any[] = (abQ.data as any[]) ?? [];
+  const isToday = date === today, nowMs = Date.now();
+  const started = (a: any) => !isToday || !a.expectedCheckIn || +new Date(a.expectedCheckIn) <= nowMs;
+  const absL = abs.filter((a) => !hf || a.hospitalId === hf).sort((a, b) => +new Date(a.expectedCheckIn ?? 0) - +new Date(b.expectedCheckIn ?? 0));
+  const late = absL.filter(started), wait = absL.filter((a) => !started(a));
+  const rate = o.attendanceRate ?? 0, C = 2 * Math.PI * 52;
+  const [ring, setRing] = useState(0);
+  useEffect(() => { const t = setTimeout(() => setRing(rate), 60); return () => clearTimeout(t); }, [rate]);
+  const curIdx = dayjs().year() * 12 + dayjs().month() + 1;
+  const goPm = (d: number) => { let m = pm + d, y = py; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } if (y * 12 + m > curIdx) return; setPm(m); setPy(y); };
+  const ago = (a: any) => { if (!a.expectedCheckIn) return ""; const m = Math.max(0, Math.round((nowMs - +new Date(a.expectedCheckIn)) / 6e4)); return isToday ? ` · ${Math.floor(m / 60)} s ${m % 60} daq` : ""; };
+  const p = (prQ.data ?? {}) as any;
+
+  return (
+    <div className="min-h-screen">
+      <Topbar title="Vazirlik paneli" subtitle="Barcha muassasalar monitoringi — faqat ko‘rish" />
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 lg:p-6">
+        <section className="card oc-row flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3">
+          <div role="tablist" className="flex flex-wrap gap-1 rounded-[14px] bg-[var(--bg-soft)] p-1">
+            {([["ov", "Umumiy ko‘rinish", LayoutGrid], ["ab", "Kelmaganlar", UserX], ["pr", "Maosh xulosasi", Wallet]] as const).map(([k, l, I]) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+                className={cn("flex h-[34px] items-center gap-[7px] rounded-[10px] px-3.5 text-[13px] font-semibold", tab === k ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-card" : "text-[var(--text-muted)]")}>
+                <I className="h-4 w-4" />{l}
+                {k === "ab" && late.length > 0 && <em className="grid h-5 min-w-5 place-items-center rounded-full bg-[var(--danger)] px-1.5 text-[11px] not-italic text-white">{late.length}</em>}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2.5 text-[12.5px] text-[var(--text-muted)]">
+            {o.asOf && <span>Holat: {dayjs(o.asOf).format("HH:mm")}</span>}
+            <input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value || today)} aria-label="Sana" className="input-field !h-[38px] !w-auto" />
+          </div>
+        </section>
+
+        {tab === "ov" && (ovQ.isLoading ? <div className="h-96 animate-pulse rounded-[var(--radius-card)] bg-[var(--bg-soft)]" /> : (
+          <>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+              {([[Building2, "Muassasalar", o.activeHospitals, `jami ${o.totalHospitals ?? 0}, faol`], [Users, "Xodimlar", o.totalEmployees, "ishdagi xodimlar"], [UserCheck, "Keldi", o.todayPresent, "bugun"], [UserX, "Kelmadi", o.todayAbsent, "rejada bor edi"], [Clock3, "Kechikdi", o.todayLate, "bugun"], [Hourglass, "Yakunlanmagan", o.todayIncomplete, "check-out yo‘q"]] as const).map(([I, l, v, s], k) => (
+                <div key={l} className="card oc-row px-4 py-3.5" style={{ animationDelay: `${40 + k * 30}ms` }}>
+                  <small className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]"><I className="h-3.5 w-3.5" />{l}</small>
+                  <b className="mt-1 block text-[24px] font-bold tabular-nums">{fmtN(v ?? 0)}</b><p className="text-[11.5px] text-[var(--text-muted)]">{s}</p>
+                </div>
+              ))}
             </div>
 
-            {absentLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <div className="w-6 h-6 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
+            <section className="card oc-row grid items-center gap-[22px] px-[22px] py-5 md:grid-cols-[auto_minmax(0,1fr)]" style={{ animationDelay: "80ms" }}>
+              <div className="relative h-[118px] w-[118px]">
+                <svg width="118" height="118" className="-rotate-90"><circle cx="59" cy="59" r="52" fill="none" strokeWidth="11" className="stroke-[var(--bg-soft)]" />
+                  <circle cx="59" cy="59" r="52" fill="none" strokeWidth="11" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - ring / 100)} className="stroke-[var(--brand)] transition-[stroke-dashoffset] duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)]" /></svg>
+                <div className="absolute inset-0 grid place-items-center text-center"><span><b className="text-[26px] font-bold leading-none">{rate}%</b><small className="mt-[3px] block text-[11px] text-[var(--text-muted)]">davomat</small></span></div>
               </div>
-            ) : !absentList || absentList.length === 0 ? (
-              <div className="py-16 text-center">
-                <UserCheck className="w-12 h-12 text-[var(--success-strong)] mx-auto mb-3" />
-                <p className="text-[var(--text-muted)]">Barcha xodimlar kelgan!</p>
+              <div>
+                <h2 className="text-[15px] font-semibold">Bugungi holat · barcha muassasalar</h2>
+                <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">Kelganlar ÷ (kelgan + kelmagan + yakunlanmagan)</p>
+                <div className="mt-3"><Bars parts={[[o.todayPresent ?? 0, "var(--success)"], [o.todayIncomplete ?? 0, "var(--warning)"], [o.todayAbsent ?? 0, "var(--danger)"]]} /></div>
+                <div className="mt-2.5 flex flex-wrap gap-4 text-[12.5px]">
+                  {([["Keldi", o.todayPresent, "var(--success)"], ["Yakunlanmagan", o.todayIncomplete, "var(--warning)"], ["Kelmadi", o.todayAbsent, "var(--danger)"]] as const).map(([l, v, c]) => <span key={l} className="flex items-center gap-[7px]"><i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: c }} />{l} <b className="tabular-nums">{fmtN(v ?? 0)}</b></span>)}
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  {([["Kutilgan oylik fond", o.expectedMonthlySalary], ["Tasdiqlangan sof maosh", o.approvedMonthlySalary], ["Bu oy jarimalar", o.totalMonthlyFines]] as const).map(([l, v]) => (
+                    <div key={l} className="rounded-[14px] border border-[var(--border)] px-3 py-2.5"><small className="text-[11.5px] text-[var(--text-muted)]">{l}</small><b className="mt-0.5 block text-base font-semibold tabular-nums">{mshort(v ?? 0)} so‘m</b></div>
+                  ))}
+                </div>
               </div>
-            ) : (
+            </section>
+
+            <div className="mx-0.5 flex items-center justify-between"><h2 className="text-[15px] font-semibold">Muassasalar · davomat bo‘yicha (pastdan)</h2><span className="text-[13px] text-[var(--text-muted)]">{H.length} ta</span></div>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3">
+              {H.map((h, i) => {
+                const sch = h.todayPresent + h.todayAbsent + h.todayIncomplete, blk = h.isBlocked || !h.isActive;
+                return (
+                  <button key={h.id} type="button" onClick={() => setOpen(h.id)} style={{ animationDelay: `${100 + Math.min(i, 10) * 30}ms` }}
+                    className={cn("card oc-row flex flex-col gap-3 border border-[var(--border)] p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--brand)] hover:shadow-dialog", blk && "opacity-60")}>
+                    <div className="flex items-center gap-[11px]">
+                      <HospLogo code={h.code} />
+                      <div className="min-w-0 flex-1"><b className="line-clamp-2 text-[13.5px] font-semibold leading-tight">{h.name}</b><small className="text-[11.5px] text-[var(--text-muted)]">{h.code} · {h.totalEmployees} xodim</small></div>
+                      {blk ? <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--danger-strong)]">Bloklangan</span>
+                        : sch ? <span className={cn("text-[20px] font-bold tabular-nums", rc(h.attendanceRate))}>{h.attendanceRate}%</span> : <span className="text-[13px] text-[var(--text-muted)]">—</span>}
+                    </div>
+                    {sch ? (
+                      <>
+                        <Bars h={6} parts={[[h.todayPresent, "var(--success)"], [h.todayIncomplete, "var(--warning)"], [h.todayAbsent, "var(--danger)"]]} />
+                        <div className="grid grid-cols-4 gap-1.5 text-[11.5px] text-[var(--text-muted)]">
+                          {([[h.todayPresent, "keldi"], [h.todayAbsent, "kelmadi"], [h.todayLate, "kechikdi"], [h.todayOnBreak, "tanaffusda"]] as const).map(([v, l]) => <span key={l}><b className="block text-sm text-[var(--text-primary)] tabular-nums">{v}</b>{l}</span>)}
+                        </div>
+                      </>
+                    ) : <p className="text-[13px] text-[var(--text-muted)]">{blk ? "Muassasa bloklangan" : "Bugun rejada xodim yo‘q"}</p>}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ))}
+
+        {tab === "ab" && (
+          <section className="card oc-row overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] px-4 py-3.5">
+              <div><h2 className="text-[15px] font-semibold">Bugun rejada bor, lekin kelmaganlar</h2><p className="text-[13px] text-[var(--text-muted)]">{late.length} ta kelmagan{wait.length ? ` · ${wait.length} tasining smenasi hali boshlanmagan` : ""}</p></div>
+              <select value={hf} onChange={(e) => setHf(e.target.value)} aria-label="Muassasa" className="input-field !h-[38px] !w-auto"><option value="">Barcha muassasalar</option>{H.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
+            </div>
+            {abQ.isLoading ? <div className="m-4 h-48 animate-pulse rounded-[14px] bg-[var(--bg-soft)]" /> : absL.length ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-[var(--border)]">
-                      {["Kasalxona", "Xodim", "Bo'lim", "Lavozim", "Telefon", "Ish boshlanishi"].map((h) => (
-                        <th key={h} className="text-left px-5 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
+                <table className="w-full min-w-[640px] text-left text-sm">
+                  <thead><tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--text-muted)]">{["Xodim", "Muassasa · bo‘lim", "Telefon", "Smena boshi", "Holat"].map((t, i) => <th key={t} className={cn("whitespace-nowrap px-[18px] py-3", i === 2 && "hidden md:table-cell")}>{t}</th>)}</tr></thead>
                   <tbody>
-                    {absentList.map((emp: any) => (
-                      <tr key={emp.employeeId} className="border-b border-[var(--border)] table-row-hover">
-                        <td className="px-5 py-3 text-[var(--text-muted)] text-xs">{emp.hospitalName}</td>
-                        <td className="px-5 py-3 font-medium text-[var(--text-primary)]">{emp.fullName}</td>
-                        <td className="px-5 py-3 text-[var(--text-muted)]">{emp.department}</td>
-                        <td className="px-5 py-3 text-[var(--text-muted)]">{emp.position}</td>
-                        <td className="px-5 py-3 text-[var(--text-muted)]">
-                          {emp.phone
-                            ? <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{emp.phone}</span>
-                            : "—"}
-                        </td>
-                        <td className="px-5 py-3 text-[var(--text-muted)]">
-                          {emp.expectedCheckIn ? dayjs(emp.expectedCheckIn).format("HH:mm") : "—"}
-                        </td>
+                    {[...late, ...(wait.length && late.length ? [null] : []), ...wait].map((a, i) => a === null ? (
+                      <tr key="sep"><td colSpan={5} className="bg-[var(--bg-soft)] px-[18px] py-2 text-[11.5px] font-bold uppercase tracking-[.06em] text-[var(--text-muted)]">Keyinroq boshlanadigan smenalar</td></tr>
+                    ) : (
+                      <tr key={`${a.employeeId}-${i}`} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--bg-soft)]">
+                        <td className="px-[18px] py-2.5"><div className="flex items-center gap-2.5"><Ava name={a.fullName} size={32} /><div><b className="block whitespace-nowrap font-semibold">{a.fullName}</b><small className="whitespace-nowrap text-xs text-[var(--text-muted)]">{a.position}</small></div></div></td>
+                        <td className="px-[18px] py-2.5"><b className="block whitespace-nowrap font-medium">{a.hospitalName}</b><small className="text-xs text-[var(--text-muted)]">{a.department}</small></td>
+                        <td className="hidden whitespace-nowrap px-[18px] py-2.5 tabular-nums md:table-cell">{a.phone ?? "—"}</td>
+                        <td className="whitespace-nowrap px-[18px] py-2.5 tabular-nums">{hm(a.expectedCheckIn)}</td>
+                        <td className="px-[18px] py-2.5">{started(a) ? <span className="whitespace-nowrap rounded-full bg-[var(--danger-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold text-[var(--danger-strong)]">Kelmadi{ago(a)}</span>
+                          : <span className="whitespace-nowrap rounded-full bg-[var(--bg-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold text-[var(--text-muted)]">Smena hali boshlanmagan</span>}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            )}
-          </div>
+            ) : <div className="p-10 text-center text-[var(--text-muted)]">Barcha xodimlar kelgan!</div>}
+          </section>
         )}
 
-        {/* ══════════════════ PAYROLL TAB ══════════════════ */}
-        {tab === "payroll" && (
-          <div className="space-y-4">
-            {payrollLoading ? (
-              <div className="card flex items-center justify-center py-16">
-                <div className="w-6 h-6 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
+        {tab === "pr" && (
+          <section className="card oc-row overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] px-4 py-3.5">
+              <div><h2 className="text-[15px] font-semibold">Maosh xulosasi</h2><p className="text-[13px] text-[var(--text-muted)]">Muassasalar kesimida hisoblangan maosh</p></div>
+              <div className="flex items-center gap-1 rounded-[12px] bg-[var(--bg-soft)] p-1">
+                <button type="button" onClick={() => goPm(-1)} aria-label="Oldingi oy" className="grid h-8 w-8 place-items-center rounded-[10px] hover:bg-[var(--bg-card)]"><ChevronLeft className="h-4 w-4" /></button>
+                <b className="min-w-[120px] text-center text-[13.5px] font-semibold">{OYN[pm - 1]} {py}</b>
+                <button type="button" onClick={() => goPm(1)} disabled={py * 12 + pm >= curIdx} aria-label="Keyingi oy" className="grid h-8 w-8 place-items-center rounded-[10px] hover:bg-[var(--bg-card)] disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
               </div>
-            ) : (
+            </div>
+            {prQ.isLoading ? <div className="m-4 h-48 animate-pulse rounded-[14px] bg-[var(--bg-soft)]" /> : (
               <>
-                {/* Totals */}
-                {payroll?.totals && (
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    {[
-                      { label: "Umumiy base maosh", value: formatMoney(payroll.totals.totalBaseSalary), color: "text-[var(--brand-strong)]" },
-                      { label: "Umumiy net maosh", value: formatMoney(payroll.totals.totalNetSalary), color: "text-[var(--success-strong)]" },
-                      { label: "Umumiy jarimalar", value: formatMoney(payroll.totals.totalDeductions), color: "text-[var(--danger-strong)]" },
-                      { label: "Umumiy bonuslar", value: formatMoney(payroll.totals.totalBonuses), color: "text-[var(--warning-strong)]" },
-                    ].map((s) => (
-                      <div key={s.label} className="card p-4">
-                        <p className="text-xs text-[var(--text-muted)] mb-1">{s.label}</p>
-                        <p className={cn("text-lg font-bold", s.color)}>{s.value}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Per-hospital table */}
-                <div className="card">
-                  <div className="px-5 py-4 border-b border-[var(--border)]">
-                    <h3 className="font-semibold text-[var(--text-primary)]">
-                      Kasalxonalar bo&apos;yicha maosh xulosasi
-                    </h3>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      {dayjs().month(payrollMonth - 1).format("MMMM")} {payrollYear}
-                    </p>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-[var(--border)]">
-                          {["Kasalxona", "Xodimlar", "Base maosh", "Net maosh", "Jarimalar", "Bonuslar", "Holat"].map((h) => (
-                            <th key={h} className="text-left px-5 py-3 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide whitespace-nowrap">
-                              {h}
-                            </th>
-                          ))}
+                <div className="grid grid-cols-2 gap-3 px-4 pt-3.5 lg:grid-cols-4">
+                  {([["Umumiy base maosh", p.totals?.totalBaseSalary], ["Umumiy net maosh", p.totals?.totalNetSalary], ["Umumiy bonuslar", p.totals?.totalBonuses], ["Umumiy jarimalar va ushlanmalar", p.totals?.totalDeductions]] as const).map(([l, v]) => (
+                    <div key={l} className="rounded-[14px] border border-[var(--border)] px-4 py-3"><small className="text-xs text-[var(--text-muted)]">{l}</small><b className="mt-1 block text-[19px] font-bold tabular-nums">{mshort(v ?? 0)}</b><p className="text-[11.5px] text-[var(--text-muted)]">so‘m</p></div>
+                  ))}
+                </div>
+                <div className="mt-3.5 overflow-x-auto">
+                  <table className="w-full min-w-[720px] text-sm">
+                    <thead><tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--text-muted)]">
+                      {["Muassasa", "Xodim", "Base", "Net", "Bonus", "Ushlanma", "Holat"].map((t, i) => <th key={t} className={cn("whitespace-nowrap px-[18px] py-3", i === 0 || i === 6 ? "text-left" : "text-right", (i === 4 || i === 5) && "hidden md:table-cell")}>{t}</th>)}
+                    </tr></thead>
+                    <tbody>
+                      {(p.hospitals ?? []).map((x: any) => (
+                        <tr key={x.hospitalId} className="border-b border-[var(--border)] hover:bg-[var(--bg-soft)]">
+                          <td className="px-[18px] py-2.5 font-semibold">{x.hospitalName}</td>
+                          <td className="px-[18px] py-2.5 text-right tabular-nums">{x.employeeCount}</td>
+                          <td className="whitespace-nowrap px-[18px] py-2.5 text-right tabular-nums">{fmtN(x.totalBaseSalary)}</td>
+                          <td className="whitespace-nowrap px-[18px] py-2.5 text-right font-semibold tabular-nums">{fmtN(x.totalNetSalary)}</td>
+                          <td className="hidden whitespace-nowrap px-[18px] py-2.5 text-right tabular-nums md:table-cell">+{fmtN(x.totalBonuses)}</td>
+                          <td className="hidden whitespace-nowrap px-[18px] py-2.5 text-right tabular-nums md:table-cell">−{fmtN(x.totalDeductions)}</td>
+                          <td className="whitespace-nowrap px-[18px] py-2.5 text-xs"><span title="To‘langan">✓ {x.paidCount}</span> · <span className="text-[var(--brand-strong)]">{x.approvedCount} tasdiq</span> · <span className="text-[var(--text-muted)]">{x.draftCount} qoralama</span></td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {(payroll?.hospitals ?? []).map((h: any) => (
-                          <tr key={h.hospitalId} className="border-b border-[var(--border)] table-row-hover">
-                            <td className="px-5 py-3 font-medium text-[var(--text-primary)]">{h.hospitalName}</td>
-                            <td className="px-5 py-3 text-[var(--text-muted)] text-center">{h.employeeCount}</td>
-                            <td className="px-5 py-3 text-[var(--text-muted)]">{formatMoney(h.totalBaseSalary)}</td>
-                            <td className="px-5 py-3 text-[var(--success-strong)] font-medium">{formatMoney(h.totalNetSalary)}</td>
-                            <td className="px-5 py-3 text-[var(--danger-strong)]">{formatMoney(h.totalDeductions)}</td>
-                            <td className="px-5 py-3 text-[var(--warning-strong)]">{formatMoney(h.totalBonuses)}</td>
-                            <td className="px-5 py-3">
-                              <div className="flex gap-1.5 flex-wrap">
-                                {h.paidCount > 0 && (
-                                  <span className="badge-green text-[10px]">{h.paidCount} to&apos;landi</span>
-                                )}
-                                {h.approvedCount > 0 && (
-                                  <span className="badge-blue text-[10px]">{h.approvedCount} tasdiqlandi</span>
-                                )}
-                                {h.draftCount > 0 && (
-                                  <span className="badge-yellow text-[10px]">{h.draftCount} draft</span>
-                                )}
-                                {h.paidCount === 0 && h.approvedCount === 0 && h.draftCount === 0 && (
-                                  <span className="text-[var(--text-muted)] text-xs">—</span>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                        {(!payroll?.hospitals || payroll.hospitals.length === 0) && (
-                          <tr>
-                            <td colSpan={7} className="px-5 py-10 text-center text-[var(--text-muted)] text-sm">
-                              Ma&apos;lumot yo&apos;q
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
+                      ))}
+                      {p.totals && (
+                        <tr className="bg-[var(--bg-soft)] font-bold">
+                          <td className="px-[18px] py-2.5">Jami</td>
+                          <td className="px-[18px] py-2.5 text-right tabular-nums">{(p.hospitals ?? []).reduce((a: number, x: any) => a + x.employeeCount, 0)}</td>
+                          <td className="px-[18px] py-2.5 text-right tabular-nums">{fmtN(p.totals.totalBaseSalary)}</td>
+                          <td className="px-[18px] py-2.5 text-right tabular-nums">{fmtN(p.totals.totalNetSalary)}</td>
+                          <td className="hidden px-[18px] py-2.5 text-right tabular-nums md:table-cell">+{fmtN(p.totals.totalBonuses)}</td>
+                          <td className="hidden px-[18px] py-2.5 text-right tabular-nums md:table-cell">−{fmtN(p.totals.totalDeductions)}</td>
+                          <td />
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
               </>
             )}
-          </div>
+          </section>
         )}
+
+        <p className="flex items-center justify-center gap-1.5 pb-2 text-xs text-[var(--text-muted)]"><Eye className="h-[13px] w-[13px]" />Vazirlik roli faqat ko‘rish huquqiga ega — ma’lumotlarni o‘zgartirib bo‘lmaydi</p>
       </div>
-
-      {/* ── Hospital Detail Modal ── */}
-      {selectedHospital && (
-        <HospitalDetailModal
-          hospitalId={selectedHospital.id}
-          hospitalName={selectedHospital.name}
-          date={date}
-          onClose={() => setSelectedHospital(null)}
-        />
-      )}
-
-      {/* ── Hospital Video Modal ── */}
-      {videoHospital && (
-        <HospitalVideoModal
-          hospitalId={videoHospital.id}
-          hospitalName={videoHospital.name}
-          onClose={() => setVideoHospital(null)}
-        />
-      )}
+      {open && <Detail id={open} date={date} onClose={() => setOpen(null)} />}
     </div>
   );
 }

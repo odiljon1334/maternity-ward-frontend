@@ -1,444 +1,234 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { schedulePlanningApi, schedulesApi } from "@/lib/api";
-import { cn } from "@/lib/utils";
-import {
-  ChevronLeft, ChevronRight,
-  Sun, Moon, Star,
-  CalendarDays, Sparkles, Briefcase, Coffee,
-  ArrowLeftRight, CheckCircle2, Send, UserRoundCheck, X,
-} from "lucide-react";
 import dayjs from "dayjs";
-import { useAuthStore } from "@/stores/auth";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
-import { Field, Select, Textarea } from "@/components/ui/FormControls";
-import { Surface } from "@/components/ui/Surface";
-import { StatePanel } from "@/components/ui/StatePanel";
+import {
+  Activity, AlarmClock, ArrowLeftRight, Baby, Briefcase, CalendarDays, ChevronLeft, ChevronRight, CalendarX, CheckCircle2, CircleSlash, Coffee, GraduationCap, Moon, Palmtree,
+  Send, Sparkles, Sun, Thermometer, UserPlus, UserRoundCheck, X, type LucideIcon,
+} from "lucide-react";
+import { authApi, schedulePlanningApi, schedulesApi } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { EmployeeScreen } from "@/components/employee/EmployeeScreen";
+import { ECard, OYN } from "@/components/employee/ui";
 import { MyOpenShiftOffers } from "@/components/operational/MyOpenShiftOffers";
 import { TelegramLinkCard } from "@/components/employee/TelegramLinkCard";
 
-const WEEKDAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+const HFL = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+const DAY = "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]", NIGHT = "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]";
+const OFF: Record<string, [string, LucideIcon, string]> = {
+  DAY_OFF: ["Dam olish", Coffee, "var(--text-muted)"],
+  VACATION: ["Ta’til", Palmtree, "oklch(55% .08 195)"],
+  SICK: ["Kasallik", Thermometer, "oklch(58% .13 350)"],
+  HOLIDAY: ["Bayram", Sparkles, "oklch(56% .11 305)"],
+  MATERNITY_LEAVE: ["Tug‘ruq ta’tili", Baby, "oklch(55% .08 195)"],
+  TRAINING: ["Malaka oshirish", GraduationCap, "var(--text-muted)"],
+  OTHER_ABSENCE: ["Boshqa yo‘qlik", CircleSlash, "var(--text-muted)"],
+};
+const night = (s: any) => s?.shift?.type === "NIGHTTIME" || s?.shift?.isOvernight;
+const p2 = (n: number) => String(n).padStart(2, "0");
+const fmtD = (d: dayjs.Dayjs) => `${d.date()}-${OYN[d.month()].toLowerCase()}`;
+const span = (sh: any) => { const [a, b] = [sh.startTime, sh.endTime].map((t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; }); return (b - a + (b <= a ? 1440 : 0)) / 60; };
+const RT: Record<string, [string, LucideIcon, string]> = { SUBSTITUTION: ["O‘rnini bosish", UserPlus, DAY], SWAP: ["Smenani almashtirish", ArrowLeftRight, NIGHT], ABSENCE: ["Ishga chiqmaslik", CalendarX, "bg-[var(--danger-soft)] text-[var(--danger-strong)]"] };
+const RS: Record<string, [string, string]> = {
+  PENDING: ["Kutilmoqda", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"], REQUESTED: ["Kutilmoqda", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
+  ACCEPTED: ["Qabul qilindi", "bg-[var(--brand-soft)] text-[var(--brand-strong)]"], APPROVED: ["Tasdiqlandi", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
+  REJECTED: ["Rad etildi", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"], CANCELLED: ["Bekor qilindi", "bg-[var(--bg-soft)] text-[var(--text-muted)]"],
+};
 
-// ─── CALENDAR ─────────────────────────────────────────────────────────────────
-
-function CompactScheduleCalendar({
-  schedules,
-  year,
-  month,
-  isLoading,
-  onSelectSchedule,
-}: {
-  schedules: any[];
-  year:      number;
-  month:     number;
-  isLoading: boolean;
-  onSelectSchedule: (schedule: any) => void;
-}) {
-  const startOfMonth   = dayjs(`${year}-${String(month).padStart(2, "0")}-01`);
-  const daysInMonth    = startOfMonth.daysInMonth();
-  const startDayOfWeek = (startOfMonth.day() + 6) % 7; // Du=0 … Ya=6
-  const todayStr       = dayjs().format("YYYY-MM-DD");
-
-  const scheduleMap = new Map(
-    schedules.map(s => [dayjs(s.date).format("YYYY-MM-DD"), s])
-  );
-
+/** Keyingi (yoki joriy) smena va unga qolgan vaqt — har soniyada yangilanadi */
+function NextShift({ list }: { list: any[] }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const ups = useMemo(() => list.filter((s) => s.status === "WORKING" && s.shift).map((s) => {
+    const st = dayjs(`${dayjs(s.date).format("YYYY-MM-DD")}T${s.shift.startTime}`);
+    return { s, st: +st, en: +st.add(span(s.shift), "hour") };
+  }).sort((a, b) => a.st - b.st), [list]);
+  const cur = ups.find((o) => now >= o.st && now < o.en), o = cur ?? ups.find((x) => x.st > now);
+  if (!o) return <div className="rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] p-4 text-[13px] text-[var(--text-muted)]">Yaqin smenalar yo‘q</div>;
+  const ms = (cur ? o.en : o.st) - now, dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24, mi = Math.floor(ms / 6e4) % 60, ss = Math.floor(ms / 1e3) % 60;
+  const d = dayjs(o.st), tday = dayjs().startOf("day"), diff = d.startOf("day").diff(tday, "day");
+  const label = diff === 0 ? "Bugun" : diff === 1 ? "Ertaga" : `${HFL[d.day()]}, ${fmtD(d)}`, nt = night(o.s), I = nt ? Moon : Sun;
   return (
-    <div className="relative overflow-hidden rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-5 space-y-4">
-      {/* Bg glow */}
-      <div className="absolute -top-24 -right-24 w-48 h-48 bg-[var(--brand-soft)] rounded-full blur-3xl pointer-events-none" />
-
-      {/* Header */}
-      <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)] relative z-10">
-        <div className="p-2 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-soft)] text-[var(--brand-strong)] ">
-          <CalendarDays className="w-4 h-4" />
-        </div>
-        <h3 className="font-bold text-sm text-[var(--text-primary)] tracking-wide">
-          Oylik ish grafiki taqvimi
-        </h3>
-
-        {/* Legend */}
-        <div className="ml-auto flex items-center gap-3 text-[10px] text-[var(--text-muted)]">
-          <span className="flex items-center gap-1">
-            <Sun  className="w-3 h-3 text-[var(--warning-strong)]" /> Kunduzgi
-          </span>
-          <span className="flex items-center gap-1">
-            <Moon className="w-3 h-3 text-[var(--brand-strong)]" /> Kechki
-          </span>
-          <span className="flex items-center gap-1">
-            <Star className="w-3 h-3 text-[var(--text-muted)]" /> Dam olish
-          </span>
-        </div>
+    <div className="relative z-[1] flex flex-col gap-2.5 rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] px-[18px] py-4 shadow-card">
+      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--text-muted)]">{cur ? <Activity className="h-[15px] w-[15px]" /> : <AlarmClock className="h-[15px] w-[15px]" />}{cur ? "Hozir smenadasiz" : "Keyingi smena"}</div>
+      <div className="flex items-center gap-2.5">
+        <span className={cn("grid h-[38px] w-[38px] flex-none place-items-center rounded-[12px]", nt ? NIGHT : DAY)}><I className="h-[18px] w-[18px]" /></span>
+        <div><b className="block font-semibold">{label}, {o.s.shift.startTime}</b><span className="text-[12.5px] text-[var(--text-muted)]">{o.s.shift.name ?? (nt ? "Tungi" : "Kunduzgi")} · {o.s.shift.startTime}–{o.s.shift.endTime}{o.s.shift.isOvernight ? " (+1)" : ""}</span></div>
       </div>
-
-      {/* Weekday headers */}
-      <div className="grid grid-cols-7 gap-1 text-center relative z-10">
-        {WEEKDAYS.map((d, i) => (
-          <span
-            key={d}
-            className={cn(
-              "text-xs font-bold uppercase tracking-wider py-1",
-              i >= 5
-                ? "text-[var(--danger-strong)] "
-                : "text-[var(--text-muted)]"
-            )}
-          >
-            {d}
-          </span>
+      <div className="flex gap-1.5">
+        {([...(dd ? [[dd, "kun"]] : []), [p2(hh), "soat"], [p2(mi), "daqiqa"], [p2(ss), "soniya"]] as [any, string][]).map(([v, l]) => (
+          <span key={l} className="flex-1 rounded-[12px] bg-[var(--bg-soft)] px-1 py-2 text-center text-[10.5px] text-[var(--text-muted)]"><b className="block text-[22px] font-semibold tabular-nums tracking-[-.02em] text-[var(--text-primary)]">{v}</b>{l}</span>
         ))}
       </div>
+      {cur && <><div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-soft)]"><i className="block h-full rounded-full bg-[var(--success)] transition-[width] duration-1000" style={{ width: `${((now - o.st) / (o.en - o.st)) * 100}%` }} /></div><span className="text-[12.5px] text-[var(--text-muted)]">Smena tugashiga qoldi</span></>}
+    </div>
+  );
+}
 
-      {/* Days grid */}
-      <div className="grid grid-cols-7 gap-1.5 relative z-10">
-        {/* Empty cells */}
-        {[...Array(startDayOfWeek)].map((_, i) => (
-          <div key={`e-${i}`} className="aspect-square" />
-        ))}
-
-        {/* Day cells */}
-        {[...Array(daysInMonth)].map((_, i) => {
-          const dayNum  = i + 1;
-          const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
-          const schedule   = scheduleMap.get(dateStr);
-          const isToday    = dateStr === todayStr;
-          const hasData    = !!schedule;
-          const isWorkDay  = hasData && schedule.status === "WORKING";
-          const isDayOff   = hasData && schedule.status === "DAY_OFF";
-          const isNight    = isWorkDay && schedule?.shift?.type === "NIGHTTIME";
-
-          // Grafikdagi aniq kelish/ketish vaqtlari
-          const startTime = isWorkDay ? schedule?.shift?.startTime?.slice(0, 5) : undefined;
-          const endTime   = isWorkDay ? schedule?.shift?.endTime?.slice(0, 5)   : undefined;
-          // Tungi smen ertangi kunga o'tadimi
-          const overnight = isWorkDay && schedule?.shift?.isOvernight === true;
-          // Dam olishdan boshqa ishlamaydigan kunlar (ta'til, kasallik, bayram)
-          // Katak juda tor (~38px) — desktop jadvaldagi kabi qisqa belgilar
-          const offMark   = hasData && !isWorkDay && !isDayOff
-            ? ({ VACATION: "Ta", SICK: "Ka", HOLIDAY: "B", MATERNITY_LEAVE: "TT", TRAINING: "MO", OTHER_ABSENCE: "B" } as Record<string, string>)[schedule.status]
-            : undefined;
-          const offLabel  = hasData && !isWorkDay && !isDayOff
-            ? ({ VACATION: "Ta'til", SICK: "Kasallik", HOLIDAY: "Bayram", MATERNITY_LEAVE: "Tug‘ruq ta’tili", TRAINING: "Malaka oshirish", OTHER_ABSENCE: "Boshqa yo‘qlik" } as Record<string, string>)[schedule.status]
-            : undefined;
-
-          // Skeleton
-          if (isLoading) {
-            return (
-              <div
-                key={dateStr}
-                className="aspect-square rounded-2xl bg-[var(--bg-hover)] animate-pulse"
-              />
-            );
-          }
-
-          const canRequestChange = isWorkDay && Boolean(schedule?.sourceEntryId);
-
-          return (
-            <button
-              type="button"
-              key={dateStr}
-              disabled={!canRequestChange}
-              onClick={() => canRequestChange && onSelectSchedule(schedule)}
-              title={
-                !hasData    ? "Grafik belgilanmagan"
-                : isDayOff  ? "Dam olish kuni"
-                : offLabel  ? (schedule.note || offLabel)
-                : `${isNight ? "Kechki" : "Kunduzgi"} smena: ${startTime ?? "?"} dan ${endTime ?? "?"} gacha${overnight ? " (ertangi kun)" : ""}${canRequestChange ? " — almashish uchun bosing" : ""}`
-              }
-              className={cn(
-                "aspect-square rounded-2xl p-1 flex flex-col justify-between transition-all border overflow-hidden",
-                canRequestChange && "cursor-pointer hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--brand)]",
-                isToday
-                  ? "bg-[var(--brand-soft)] border-[var(--brand-soft)] ring-2 ring-[var(--brand)] shadow-lg "
-                  : isWorkDay && isNight
-                    ? "bg-[var(--brand-soft)] border-[var(--brand-soft)]"
-                    : isWorkDay
-                      ? "bg-[var(--warning-soft)] border-[var(--warning-soft)]"
-                      : isDayOff || offLabel
-                        ? "bg-[var(--bg-main)] border-[var(--border)] opacity-50"
-                        : "border-dashed border-[var(--border)] opacity-30",
-              )}
-            >
-              {/* Kun raqami + icon */}
-              <div className="flex items-center justify-between">
-                <span className={cn(
-                  "text-xs font-bold leading-none",
-                  isToday
-                    ? "text-[var(--brand-strong)] "
-                    : "text-[var(--text-primary)]"
-                )}>
-                  {dayNum}
-                </span>
-
-                {!hasData ? (
-                  <span className="text-[9px] text-[var(--text-muted)] opacity-50">—</span>
-                ) : isDayOff || offLabel ? (
-                  <Star className="w-3 h-3 text-[var(--text-muted)]" />
-                ) : isNight ? (
-                  <Moon className="w-3 h-3 text-[var(--brand-strong)] " />
-                ) : (
-                  <Sun className="w-3 h-3 text-[var(--warning-strong)] " />
-                )}
-              </div>
-
-              {/* Kelish va ketish vaqti — grafikdan */}
-              <div className={cn(
-                "text-center leading-none",
-                isToday ? "text-[var(--brand-strong)] " : "text-[var(--text-muted)]"
-              )}>
-                {isWorkDay && startTime ? (
-                  <>
-                    <div className="text-[8px] font-mono font-semibold tracking-tighter">{startTime}</div>
-                    {endTime && (
-                      // Mobil katak ~38px — "+1" belgisi vaqtni kesib qo'yadi.
-                      // Tungi smena oy ikonkasi va tooltip orqali bilinadi.
-                      <div className="text-[8px] font-mono opacity-70 tracking-tighter">
-                        {endTime}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <span className="text-[9px] font-mono font-medium">
-                    {isDayOff ? "🌴" : offMark ?? "—"}
-                  </span>
-                )}
-              </div>
-            </button>
-          );
-        })}
+function ChangeForm({ s, onClose }: { s: any; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [type, setType] = useState("SUBSTITUTION");
+  const [rep, setRep] = useState("");
+  const [cp, setCp] = useState("");
+  const [abs, setAbs] = useState("SICK");
+  const [reason, setReason] = useState("");
+  const opt = useQuery<any>({ queryKey: ["my-schedule-change-options", s.sourceEntryId], queryFn: () => schedulePlanningApi.myChangeOptions(s.sourceEntryId) });
+  const m = useMutation({
+    mutationFn: () => schedulePlanningApi.createChange({ type, primaryEntryId: s.sourceEntryId, ...(type === "SUBSTITUTION" && { replacementEmployeeId: rep }), ...(type === "SWAP" && { counterpartEntryId: cp }), ...(type !== "SWAP" && { absenceEntryType: abs }), reason: reason.trim() }),
+    onSuccess: () => { toast.success("Smena o‘zgarishi so‘rovi yuborildi"); onClose(); qc.invalidateQueries({ queryKey: ["my-schedule-change-requests"] }); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || "So‘rov yuborilmadi"),
+  });
+  const sel = "input-field font-normal";
+  const ok = reason.trim() && !(type === "SUBSTITUTION" && !rep) && !(type === "SWAP" && !cp);
+  return (
+    <div className="emp-ddin flex flex-col gap-3">
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">O‘zgarish turi
+        <select value={type} onChange={(e) => setType(e.target.value)} className={sel}><option value="SUBSTITUTION">O‘rnimga boshqa xodim ishlaydi</option><option value="SWAP">Smenani o‘zaro almashtirish</option><option value="ABSENCE">Ishga chiqa olmayman</option></select>
+      </label>
+      {type === "SUBSTITUTION" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">O‘rnini bosuvchi xodim
+        <select value={rep} onChange={(e) => setRep(e.target.value)} disabled={opt.isLoading} className={sel}><option value="">{opt.isLoading ? "Yuklanmoqda..." : "Xodimni tanlang"}</option>{(opt.data?.replacementEmployees ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.fullName}{x.position?.name ? ` — ${x.position.name}` : ""}</option>)}</select></label>}
+      {type === "SWAP" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Almashiladigan smena
+        <select value={cp} onChange={(e) => setCp(e.target.value)} disabled={opt.isLoading} className={sel}><option value="">{opt.isLoading ? "Yuklanmoqda..." : "Smenani tanlang"}</option>{(opt.data?.counterpartEntries ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.employee.fullName} — {dayjs(x.workDate).format("DD.MM")} · {x.shift?.startTime}–{x.shift?.endTime}</option>)}</select></label>}
+      {type !== "SWAP" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Sabab turi
+        <select value={abs} onChange={(e) => setAbs(e.target.value)} className={sel}><option value="SICK">Kasallik</option><option value="DAY_OFF">Uzrli kun</option><option value="VACATION">Mehnat ta’tili</option><option value="MATERNITY_LEAVE">Tug‘ruq ta’tili</option><option value="TRAINING">Malaka oshirish</option><option value="OTHER_ABSENCE">Boshqa sabab</option></select></label>}
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Izoh<textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Smena o‘zgarishi sababini yozing" className="input-field resize-none py-2.5 font-normal" /></label>
+      <div className="flex gap-2">
+        <button type="button" onClick={onClose} className="btn-secondary flex-1 justify-center"><X className="h-4 w-4" />Bekor</button>
+        <button type="button" disabled={!ok || m.isPending} onClick={() => m.mutate()} className="btn-primary flex-[2] justify-center"><Send className="h-4 w-4" />{m.isPending ? "Yuborilmoqda..." : "So‘rov yuborish"}</button>
       </div>
     </div>
   );
 }
 
-// ─── PAGE ─────────────────────────────────────────────────────────────────────
-
 export default function MySchedulePage() {
-  const { user } = useAuthStore();
   const qc = useQueryClient();
   const now = dayjs();
-
   const [month, setMonth] = useState(now.month() + 1);
-  const [year,  setYear]  = useState(now.year());
-  const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
-  const [changeType, setChangeType] = useState("SUBSTITUTION");
-  const [replacementEmployeeId, setReplacementEmployeeId] = useState("");
-  const [counterpartEntryId, setCounterpartEntryId] = useState("");
-  const [absenceEntryType, setAbsenceEntryType] = useState("SICK");
-  const [changeReason, setChangeReason] = useState("");
+  const [year, setYear] = useState(now.year());
+  const [sel, setSel] = useState<number | null>(null);
+  const [form, setForm] = useState(false);
+  const maxIdx = now.add(2, "month"), idx = dayjs(`${year}-${p2(month)}-01`);
+  const isCur = month === now.month() + 1 && year === now.year();
+  const go = (d: number) => { const n = idx.add(d, "month"); if (d > 0 && !n.isBefore(maxIdx.add(1, "month"), "month")) return; setMonth(n.month() + 1); setYear(n.year()); setSel(null); setForm(false); };
 
-  const monthLabel = dayjs(`${year}-${String(month).padStart(2, "0")}-01`).format("MMMM YYYY");
-  const empName    = user?.employee?.fullName ?? user?.username ?? "Xodim";
-
-  const maxDate = now.add(2, "month");
-
-  const goPrev = () => {
-    if (month === 1) { setMonth(12); setYear(y => y - 1); }
-    else setMonth(m => m - 1);
-  };
-
-  const goNext = () => {
-    const current = dayjs(`${year}-${String(month).padStart(2, "0")}-01`);
-    if (current.isBefore(maxDate, "month")) {
-      if (month === 12) { setMonth(1); setYear(y => y + 1); }
-      else setMonth(m => m + 1);
-    }
-  };
-
-  const { data: schedules = [], isLoading, isError, isFetching, refetch } = useQuery<any[]>({
-    queryKey: ["my-schedule", month, year],
-    queryFn:  () => schedulesApi.my({ month, year }),
-    staleTime: 5 * 60_000,
-  });
-
-  const { data: planningConfig } = useQuery({
-    queryKey: ["my-schedule-planning-config"],
-    queryFn: () => schedulePlanningApi.config(),
-  });
-  const { data: changeRequests = [] } = useQuery<any[]>({
-    queryKey: ["my-schedule-change-requests"],
-    queryFn: () => schedulePlanningApi.myChanges(),
-    enabled: planningConfig?.postCoverageEnabled === true,
-  });
-  const { data: changeOptions, isLoading: changeOptionsLoading } = useQuery<any>({
-    queryKey: ["my-schedule-change-options", selectedSchedule?.sourceEntryId],
-    queryFn: () => schedulePlanningApi.myChangeOptions(selectedSchedule.sourceEntryId),
-    enabled: Boolean(selectedSchedule?.sourceEntryId),
-  });
-
-  const closeChangeForm = () => {
-    setSelectedSchedule(null);
-    setReplacementEmployeeId("");
-    setCounterpartEntryId("");
-    setChangeReason("");
-  };
-
-  const createChangeRequest = useMutation({
-    mutationFn: () => schedulePlanningApi.createChange({
-      type: changeType,
-      primaryEntryId: selectedSchedule.sourceEntryId,
-      ...(changeType === "SUBSTITUTION" && { replacementEmployeeId }),
-      ...(changeType === "SWAP" && { counterpartEntryId }),
-      ...(changeType !== "SWAP" && { absenceEntryType }),
-      reason: changeReason.trim(),
-    }),
-    onSuccess: () => {
-      toast.success("Smena o‘zgarishi so‘rovi yuborildi");
-      closeChangeForm();
-      qc.invalidateQueries({ queryKey: ["my-schedule-change-requests"] });
-      qc.invalidateQueries({ queryKey: ["notifications"] });
-    },
-    onError: (error: any) => toast.error(error?.response?.data?.message || "So‘rov yuborilmadi"),
-  });
-
-  const acceptChangeRequest = useMutation({
+  const { data: list = [], isLoading } = useQuery<any[]>({ queryKey: ["my-schedule", month, year], queryFn: () => schedulesApi.my({ month, year }), staleTime: 300_000 });
+  // Keyingi smena sanog'i oy chegarasida ham ishlashi uchun joriy va keyingi oy
+  const nx = now.add(1, "month");
+  const { data: curList = [] } = useQuery<any[]>({ queryKey: ["my-schedule", now.month() + 1, now.year()], queryFn: () => schedulesApi.my({ month: now.month() + 1, year: now.year() }), staleTime: 300_000 });
+  const { data: nxList = [] } = useQuery<any[]>({ queryKey: ["my-schedule", nx.month() + 1, nx.year()], queryFn: () => schedulesApi.my({ month: nx.month() + 1, year: nx.year() }), staleTime: 300_000 });
+  const { data: cfg } = useQuery<any>({ queryKey: ["my-schedule-planning-config"], queryFn: () => schedulePlanningApi.config() });
+  const { data: reqs = [] } = useQuery<any[]>({ queryKey: ["my-schedule-change-requests"], queryFn: () => schedulePlanningApi.myChanges(), enabled: cfg?.postCoverageEnabled === true });
+  const { data: profile } = useQuery({ queryKey: ["auth-profile"], queryFn: () => authApi.profile() });
+  const emp = (profile as any)?.employee;
+  const accept = useMutation({
     mutationFn: (id: string) => schedulePlanningApi.acceptChange(id),
-    onSuccess: () => {
-      toast.success("Smena o‘zgarishi qabul qilindi va rahbar tasdig‘iga yuborildi");
-      qc.invalidateQueries({ queryKey: ["my-schedule-change-requests"] });
-    },
-    onError: (error: any) => toast.error(error?.response?.data?.message || "So‘rov qabul qilinmadi"),
+    onSuccess: () => { toast.success("Smena o‘zgarishi qabul qilindi va rahbar tasdig‘iga yuborildi"); qc.invalidateQueries({ queryKey: ["my-schedule-change-requests"] }); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || "So‘rov qabul qilinmadi"),
   });
 
-  // Stats — faqat real ma'lumotdan
-  const totalWorkDays = schedules.filter(s => s.status === "WORKING").length;
-  const totalDayOff   = schedules.filter(s => s.status === "DAY_OFF").length;
-  const totalNight    = schedules.filter(
-    s => s.status === "WORKING" && s.shift?.type === "NIGHTTIME"
-  ).length;
-  const totalDay      = totalWorkDays - totalNight;
+  const map = useMemo(() => new Map(list.map((s) => [dayjs(s.date).date(), s])), [list]);
+  const first = idx.startOf("month"), lead = (first.day() + 6) % 7, nDays = first.daysInMonth();
+  const pick = sel ?? (isCur ? now.date() : 1);
+  const work = list.filter((s) => s.status === "WORKING"), nt = work.filter(night).length;
+  const x = map.get(pick), d = first.date(pick), fut = !d.isBefore(now, "day");
+  const stats = [[Briefcase, "Ish kunlari", work.length, "bg-[var(--brand-soft)] text-[var(--brand-strong)]"], [Coffee, "Dam olish", list.filter((s) => s.status === "DAY_OFF").length, "bg-[var(--warning-soft)] text-[var(--warning-strong)]"], [Sun, "Kunduzgi", work.length - nt, DAY], [Moon, "Kechki smena", nt, NIGHT]] as const;
 
   return (
-    <EmployeeScreen
-      title="Mening grafigim"
-      subtitle={`${empName} · Ish jadvali va smenalar`}
-      className="pb-16"
-    >
-
-      <div className="max-w-4xl mx-auto px-4 lg:px-6 pt-2 sm:pt-6 space-y-4 sm:space-y-5">
-
-        <MyOpenShiftOffers />
-        <TelegramLinkCard compact />
-
-        {/* Banner */}
-        <div className="relative overflow-hidden rounded-[22px] bg-[var(--brand)] p-6 text-white">
-          <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
-            <Sparkles className="w-32 h-32" />
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10">
-            <div>
-              <div className="flex items-center gap-2 text-white/80 text-xs font-semibold uppercase tracking-wider mb-1">
-                <Sparkles className="w-3.5 h-3.5" /> Shaxsiy Ish Rejasi
-              </div>
-              <h2 className="text-2xl font-semibold text-white capitalize tracking-tight">
-                {monthLabel}
-              </h2>
+    <EmployeeScreen title="Mening grafigim">
+      <ECard delay={80} className="relative flex flex-col gap-4 overflow-hidden bg-[linear-gradient(120deg,var(--brand-soft),var(--bg-card)_65%)] p-5">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-strong)]"><CalendarDays className="h-3.5 w-3.5" />Mening grafigim</span>
+          <h2 className="mb-0.5 mt-2 text-[22px] font-semibold">{OYN[month - 1]} {year}</h2>
+          {emp && <p className="text-[13px] text-[var(--text-muted)]">{[emp.department?.name, emp.position?.name].filter(Boolean).join(" · ")}</p>}
+          <div className="mt-2.5 flex items-center gap-2">
+            <div className="flex overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--bg-card)]">
+              <button type="button" onClick={() => go(-1)} aria-label="Oldingi oy" className="grid h-9 w-9 place-items-center hover:bg-[var(--bg-soft)]"><ChevronLeft className="h-[18px] w-[18px]" /></button>
+              <button type="button" onClick={() => go(1)} aria-label="Keyingi oy" disabled={!idx.isBefore(maxIdx, "month")} className="grid h-9 w-9 place-items-center border-l border-[var(--border)] hover:bg-[var(--bg-soft)] disabled:opacity-30"><ChevronRight className="h-[18px] w-[18px]" /></button>
             </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => { setMonth(now.month() + 1); setYear(now.year()); }}
-                className="px-4 py-2 text-xs font-bold bg-white/20 hover:bg-white/30 text-white rounded-xl transition border border-white/20"
-              >
-                Joriy oy
-              </button>
-              <div className="flex items-center gap-1 bg-black/20 border border-white/20 p-1.5 rounded-2xl">
-                <button onClick={goPrev} className="p-2 rounded-xl hover:bg-white/20 transition">
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button onClick={goNext} className="p-2 rounded-xl hover:bg-white/20 transition">
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+            {!isCur && <button type="button" onClick={() => { setMonth(now.month() + 1); setYear(now.year()); setSel(null); }} className="btn-secondary !min-h-9 !px-3 text-[13px]">Joriy oy</button>}
           </div>
         </div>
+        <NextShift list={[...curList, ...nxList]} />
+      </ECard>
 
-        {/* Stats */}
-        {!isError && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            { label: "Ish kunlari",    value: totalWorkDays, icon: Briefcase, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)] border-[var(--brand-soft)]" },
-            { label: "Dam olish",      value: totalDayOff,   icon: Coffee,    color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)] border-[var(--warning-soft)]"   },
-            { label: "Kunduzgi",       value: totalDay,      icon: Sun,       color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
-            { label: "Kechki smena",   value: totalNight,    icon: Moon,      color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)] border-[var(--brand-soft)]" },
-          ].map(s => (
-            <Surface key={s.label} className="p-4">
-              <div className="flex items-center gap-3">
-                <div className={cn("p-2.5 rounded-2xl border", s.bg, s.color)}>
-                  <s.icon className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">{s.label}</p>
-                  {isLoading ? (
-                    <div className="h-6 w-8 bg-[var(--bg-hover)] rounded animate-pulse mt-0.5" />
-                  ) : (
-                    <p className="text-xl font-semibold text-[var(--text-primary)]">{s.value}</p>
-                  )}
-                </div>
-              </div>
-            </Surface>
-          ))}
-        </div>}
+      <MyOpenShiftOffers />
 
-        {/* Calendar */}
-        {isError ? (
-          <StatePanel
-            kind="error"
-            title="Shaxsiy grafikni yuklab bo‘lmadi"
-            description="Internet aloqasini tekshirib, qayta urinib ko‘ring."
-            actionLabel="Qayta urinish"
-            onAction={() => void refetch()}
-            actionLoading={isFetching}
-          />
-        ) : (
-          <CompactScheduleCalendar
-            schedules={schedules}
-            year={year}
-            month={month}
-            isLoading={isLoading}
-            onSelectSchedule={setSelectedSchedule}
-          />
-        )}
+      <ECard delay={120} className="p-3">
+        <div className="grid grid-cols-7 gap-1">
+          {["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map((w) => <div key={w} className="pb-1.5 pt-1 text-center text-xs font-semibold text-[var(--text-muted)]">{w}</div>)}
+          {Array.from({ length: lead }, (_, i) => <span key={`e${i}`} />)}
+          {Array.from({ length: nDays }, (_, i) => {
+            const dn = i + 1, s = map.get(dn), dt = first.date(dn), past = dt.isBefore(now, "day"), tod = dt.isSame(now, "day"), w = s?.status === "WORKING", n = w && night(s), off = s && !w ? OFF[s.status] : null, OI = off?.[1];
+            return (
+              <button key={dn} type="button" onClick={() => { setSel(dn); setForm(false); }} style={{ animationDelay: `${(i + lead) * 12}ms` }}
+                className={cn("emp-dy relative flex min-h-[62px] flex-col items-center justify-between overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--bg-card)] p-[5px] transition hover:-translate-y-0.5",
+                  past && "opacity-50", tod && "border-2 border-[var(--brand)]", pick === dn && "border-[var(--brand)] shadow-[0_0_0_4px_var(--brand-soft)]", n && "bg-[linear-gradient(180deg,var(--bg-card)_40%,var(--shift-night-soft))]")}>
+                <span className={cn("grid h-[22px] w-[22px] place-items-center rounded-lg text-[12.5px] font-semibold", tod && "bg-[var(--brand)] text-white")}>{dn}</span>
+                {isLoading ? <i className="h-5 w-full animate-pulse rounded-lg bg-[var(--bg-soft)]" />
+                  : w ? <span className={cn("grid w-full place-items-center rounded-[10px] px-1.5 py-1", n ? NIGHT : DAY)}>{n ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}</span>
+                  : OI ? <span className="grid place-items-center py-1" style={{ color: off![2] }}><OI className="h-3.5 w-3.5" /></span> : <span />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-3.5 flex flex-wrap gap-3 text-xs text-[var(--text-muted)]">
+          {([["Kunduzgi", "var(--shift-day)"], ["Tungi", "var(--shift-night)"], ["Dam olish", "var(--border)"], ["Ta’til", "oklch(55% .08 195)"], ["Bayram", "oklch(56% .11 305)"]] as const).map(([l, c]) => <span key={l} className="flex items-center gap-1.5"><i className="h-3 w-3 rounded" style={{ background: c }} />{l}</span>)}
+        </div>
+      </ECard>
 
-        {selectedSchedule && (
-          <Surface className="space-y-4 border-[var(--brand-soft)] p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="flex items-center gap-2 font-bold"><ArrowLeftRight className="h-4 w-4 text-[var(--brand-strong)]" />Smena o‘zgarishi so‘rovi</h3>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">{dayjs(selectedSchedule.date).format("DD.MM.YYYY")} · {selectedSchedule.shift?.startTime}–{selectedSchedule.shift?.endTime}</p>
-              </div>
-              <Button onClick={closeChangeForm} variant="ghost" size="icon" aria-label="So‘rov formasini yopish"><X className="h-4 w-4" /></Button>
+      <ECard delay={160} className="flex flex-col gap-3.5 p-[18px]">
+        <div><span className="text-[13px] text-[var(--text-muted)]">{HFL[d.day()]}{d.isSame(now, "day") ? " · Bugun" : ""}</span><h3 className="text-[22px] font-semibold">{fmtD(d)} {d.year()}</h3></div>
+        {x?.status === "WORKING" && x.shift ? (
+          <>
+            <div className={cn("flex items-center gap-3 rounded-[16px] p-3.5", night(x) ? NIGHT : DAY)}>
+              {night(x) ? <Moon className="h-[26px] w-[26px]" /> : <Sun className="h-[26px] w-[26px]" />}
+              <div><b className="block font-semibold">{x.shift.name ?? (night(x) ? "Tungi smena" : "Kunduzgi smena")}</b><span className="text-[13px] opacity-85">{x.shift.startTime} — {x.shift.endTime}{x.shift.isOvernight ? " (ertangi kun)" : ""}</span></div>
             </div>
+            <div>
+              {([["Davomiyligi", `${+span(x.shift).toFixed(1)} soat`], ["Kechikish ruxsati", x.shift.graceMinutes != null ? `${x.shift.graceMinutes} daqiqa` : "—"], ["Tushlik", x.shift.lunchStart ? `${x.shift.lunchStart}–${x.shift.lunchEnd}` : "—"]] as const).map(([l, v], i) => (
+                <div key={l} className={cn("flex justify-between py-[9px] text-[13px]", i > 0 && "border-t border-[var(--border)]")}><span className="text-[var(--text-muted)]">{l}</span><b className="font-semibold">{v}</b></div>
+              ))}
+            </div>
+            {fut && x.sourceEntryId && (form ? <ChangeForm key={x.sourceEntryId} s={x} onClose={() => setForm(false)} />
+              : <button type="button" onClick={() => setForm(true)} className="btn-secondary justify-center"><ArrowLeftRight className="h-4 w-4" />Smena o‘zgarishi so‘rovi</button>)}
+          </>
+        ) : x && OFF[x.status] ? (
+          <div className="flex items-center gap-3 rounded-[16px] bg-[var(--bg-soft)] p-3.5" style={{ color: OFF[x.status][2] }}>
+            {(() => { const I = OFF[x.status][1]; return <I className="h-[26px] w-[26px]" />; })()}
+            <div><b className="block font-semibold">{OFF[x.status][0]}</b><span className="text-[13px] text-[var(--text-muted)]">{x.note || "Bu kunda smena yo‘q"}</span></div>
+          </div>
+        ) : <span className="text-[13px] text-[var(--text-muted)]">Grafik belgilanmagan</span>}
+      </ECard>
 
-            {changeOptionsLoading ? <StatePanel kind="loading" title="Variantlar yuklanmoqda" className="min-h-32" /> : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="O‘zgarish turi"><Select value={changeType} onChange={(event) => setChangeType(event.target.value)}><option value="SUBSTITUTION">O‘rnimga boshqa xodim ishlaydi</option><option value="SWAP">Smenani o‘zaro almashtirish</option><option value="ABSENCE">Ishga chiqa olmayman</option></Select></Field>
-                {changeType === "SUBSTITUTION" && <Field label="O‘rnini bosuvchi xodim"><Select value={replacementEmployeeId} onChange={(event) => setReplacementEmployeeId(event.target.value)}><option value="">Xodimni tanlang</option>{(changeOptions?.replacementEmployees ?? []).map((employee: any) => <option key={employee.id} value={employee.id}>{employee.fullName}{employee.position?.name ? ` — ${employee.position.name}` : ""}</option>)}</Select></Field>}
-                {changeType === "SWAP" && <Field label="Almashiladigan smena"><Select value={counterpartEntryId} onChange={(event) => setCounterpartEntryId(event.target.value)}><option value="">Smenani tanlang</option>{(changeOptions?.counterpartEntries ?? []).map((entry: any) => <option key={entry.id} value={entry.id}>{entry.employee.fullName} — {dayjs(entry.workDate).format("DD.MM")} · {entry.shift?.startTime}–{entry.shift?.endTime}</option>)}</Select></Field>}
-                {changeType !== "SWAP" && <Field label="Sabab turi"><Select value={absenceEntryType} onChange={(event) => setAbsenceEntryType(event.target.value)}><option value="SICK">Kasallik</option><option value="DAY_OFF">Uzrli kun</option><option value="VACATION">Mehnat ta’tili</option><option value="MATERNITY_LEAVE">Tug‘ruq ta’tili</option><option value="TRAINING">Malaka oshirish</option><option value="OTHER_ABSENCE">Boshqa sabab</option></Select></Field>}
-                <Field label="Izoh" className="sm:col-span-2"><Textarea value={changeReason} onChange={(event) => setChangeReason(event.target.value)} rows={3} placeholder="Smena o‘zgarishi sababini yozing" /></Field>
+      <section className="grid grid-cols-2 gap-2.5">
+        {stats.map(([I, l, v, c], k) => (
+          <ECard key={l} delay={120 + k * 30} className="flex items-center gap-3 p-3.5">
+            <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-[12px]", c)}><I className="h-[18px] w-[18px]" /></span>
+            <div><span className="text-[12.5px] text-[var(--text-muted)]">{l}</span><b className="block text-[20px] font-semibold tabular-nums">{v}</b></div>
+          </ECard>
+        ))}
+      </section>
+
+      {reqs.length > 0 && (
+        <ECard delay={200} className="flex flex-col gap-2.5">
+          <div><h3 className="flex items-center gap-2 font-semibold"><UserRoundCheck className="h-[18px] w-[18px] text-[var(--brand-strong)]" />Smena o‘zgarishlari</h3><p className="text-[12.5px] text-[var(--text-muted)]">Yuborilgan va sizga kelgan so‘rovlar</p></div>
+          {reqs.map((r: any) => {
+            const t = RT[r.type] ?? RT.ABSENCE, TI = t[1], st = RS[r.status] ?? [r.status, "bg-[var(--bg-soft)]"];
+            return (
+              <div key={r.id} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 rounded-[16px] border border-[var(--border)] px-3.5 py-3">
+                <span className={cn("grid h-10 w-10 place-items-center rounded-[12px]", t[2])}><TI className="h-[18px] w-[18px]" /></span>
+                <div className="min-w-0"><b className="block text-[13.5px] font-semibold">{r.canAccept ? "Sizga kelgan so‘rov" : t[0]}</b><span className="text-[12.5px] text-[var(--text-muted)]">{r.primaryEntry?.employee?.fullName} · {dayjs(r.primaryEntry?.workDate).format("DD.MM.YYYY")}{r.reason ? ` · ${r.reason}` : ""}</span></div>
+                {r.canAccept ? <button type="button" disabled={accept.isPending} onClick={() => accept.mutate(r.id)} className="btn-primary !min-h-8 !px-2.5 text-[12.5px]"><CheckCircle2 className="h-4 w-4" />Qabul qilish</button>
+                  : <span className={cn("whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold", st[1])}>{st[0]}</span>}
               </div>
-            )}
-            <Button onClick={() => createChangeRequest.mutate()} loading={createChangeRequest.isPending} disabled={!changeReason.trim() || (changeType === "SUBSTITUTION" && !replacementEmployeeId) || (changeType === "SWAP" && !counterpartEntryId)} size="sm"><Send className="h-4 w-4" />So‘rov yuborish</Button>
-          </Surface>
-        )}
+            );
+          })}
+        </ECard>
+      )}
 
-        {changeRequests.length > 0 && (
-          <Surface className="space-y-3 p-5">
-            <h3 className="flex items-center gap-2 font-bold"><UserRoundCheck className="h-4 w-4 text-[var(--brand-strong)]" />Smena o‘zgarishlari</h3>
-            {changeRequests.map((request: any) => <div key={request.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-main)] p-3 text-xs">
-              <div><p className="font-bold">{request.type === "SWAP" ? "Smena almashish" : request.type === "SUBSTITUTION" ? "O‘rnini bosish" : "Ishga chiqmaslik"}</p><p className="text-[var(--text-muted)]">{request.primaryEntry.employee.fullName} · {dayjs(request.primaryEntry.workDate).format("DD.MM.YYYY")} · {request.reason}</p></div>
-              <span className="ml-auto rounded-full bg-[var(--brand-soft)] px-2.5 py-1 font-bold text-[var(--brand-strong)] ">{request.status}</span>
-              {request.canAccept && <Button onClick={() => acceptChangeRequest.mutate(request.id)} loading={acceptChangeRequest.isPending} variant="success" size="sm"><CheckCircle2 className="h-4 w-4" />Qabul qilish</Button>}
-            </div>)}
-          </Surface>
-        )}
-      </div>
+      <TelegramLinkCard compact />
     </EmployeeScreen>
   );
 }

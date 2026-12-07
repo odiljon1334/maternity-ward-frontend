@@ -1,116 +1,194 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { toast } from "sonner";
-import { HandCoins, MessageSquareText, Trophy } from "lucide-react";
-import { compensationApi } from "@/lib/api";
-import { formatMoney } from "@/lib/utils";
-import { Button, Field, Input, Select, StatePanel, Surface, useConfirmation } from "@/components/ui";
+import {
+  AlertCircle, Award, BadgeCheck, Banknote, BellRing, Check, ChevronDown, FileCheck, FileSignature, FileText, Gavel, HandCoins, Hourglass,
+  Info, MessageSquareText, Scale, Send, Target, Trophy, X, type LucideIcon,
+} from "lucide-react";
+import { authApi, compensationApi } from "@/lib/api";
+import { cn, groupThousands } from "@/lib/utils";
+import { useConfirmation } from "@/components/ui";
 import { EmployeeScreen } from "@/components/employee/EmployeeScreen";
+import { ECard, MonthNav, Sheet } from "@/components/employee/ui";
 
-const labels: Record<string, string> = {
-  CONTRACTUAL_KPI_BONUS: "KPI bonusi",
-  ONE_TIME_AWARD: "Bir martalik mukofot",
-  DISCIPLINARY_FINE: "Intizomiy jarima ishi",
-  OTHER_LAWFUL_DEDUCTION: "Qonuniy ushlanma",
-  PENDING_EXPLANATION: "Tushuntirish kutilmoqda",
-  PENDING_APPROVAL: "Rahbar qarori kutilmoqda",
-  PENDING_ACKNOWLEDGEMENT: "Buyruq bilan tanishish kutilmoqda",
-  APPROVED: "Tasdiqlangan",
-  REJECTED: "Rad etilgan",
-  REQUESTED: "So‘rov yuborilgan",
-  PAID: "To‘langan",
+const LB: Record<string, [string, LucideIcon, string, 1 | -1]> = {
+  CONTRACTUAL_KPI_BONUS: ["KPI bonusi", Target, "bg-[var(--success-soft)] text-[var(--success-strong)]", 1],
+  ONE_TIME_AWARD: ["Bir martalik mukofot", Award, "bg-[var(--warning-soft)] text-[var(--warning-strong)]", 1],
+  DISCIPLINARY_FINE: ["Intizomiy jarima ishi", Gavel, "bg-[var(--danger-soft)] text-[var(--danger-strong)]", -1],
+  OTHER_LAWFUL_DEDUCTION: ["Qonuniy ushlanma", Scale, "bg-[var(--bg-soft)] text-[var(--text-primary)]", -1],
 };
+const SL: Record<string, [string, string, LucideIcon]> = {
+  PENDING_EXPLANATION: ["Tushuntirish kutilmoqda", "w", MessageSquareText],
+  PENDING_APPROVAL: ["Rahbar qarori kutilmoqda", "w", Hourglass],
+  PENDING_ACKNOWLEDGEMENT: ["Buyruq bilan tanishish kutilmoqda", "w", FileSignature],
+  APPROVED: ["Tasdiqlangan", "g", Check],
+  REJECTED: ["Rad etilgan", "r", X],
+  REQUESTED: ["So‘rov yuborilgan", "w", Send],
+  PAID: ["To‘langan", "b", BadgeCheck],
+};
+const CS: Record<string, string> = {
+  w: "bg-[var(--warning-soft)] text-[var(--warning-strong)]", g: "bg-[var(--success-soft)] text-[var(--success-strong)]", r: "bg-[var(--danger-soft)] text-[var(--danger-strong)]",
+  n: "bg-[var(--bg-soft)] text-[var(--text-muted)]", b: "bg-[oklch(94%_.03_250)] text-[oklch(46%_.11_255)] dark:bg-[oklch(32%_.05_255)] dark:text-[oklch(86%_.06_255)]",
+};
+const sum = (v: number) => groupThousands(Math.round(v));
+const num = (s: string) => Number(String(s).replace(/\D/g, "")) || 0;
+const Pill = ({ k }: { k: string }) => { const s = SL[k] ?? [k, "n", Info], I = s[2]; return <span className={cn("inline-flex w-fit items-center gap-[5px] rounded-full px-[9px] py-1 text-[11.5px] font-semibold", CS[s[1]])}><I className="h-[13px] w-[13px]" />{s[0]}</span>; };
+const Sec = ({ icon: I, color, title, count }: { icon: LucideIcon; color: string; title: string; count: number }) => (
+  <h2 className="oc-row mt-1 flex items-center gap-2 text-[15px] font-semibold"><I className="h-[18px] w-[18px]" style={{ color }} />{title}{count > 0 && <em className="ml-auto text-[12.5px] font-medium not-italic text-[var(--text-muted)]">{count} ta</em>}</h2>
+);
+
+function Advance({ month, year, base, used, onDone }: { month: number; year: number; base: number; used: number; onDone: () => void }) {
+  const [am, setAm] = useState("");
+  const [note, setNote] = useState("");
+  const [w, setW] = useState(false);
+  useEffect(() => { setW(false); const t = setTimeout(() => setW(true), 60); return () => clearTimeout(t); }, [month, year]);
+  const now = dayjs(), idx = year * 12 + month, ci = now.year() * 12 + now.month() + 1;
+  const allowed = idx === ci || idx === ci + 1;
+  const left = Math.max(0, base - used), v = num(am);
+  const msg = v > base ? "Avans bazaviy oylikdan yuqori bo‘lishi mumkin emas" : v > left ? "Oy davomidagi avanslar jami bazaviy oylikdan oshmasligi kerak" : "";
+  const m = useMutation({
+    mutationFn: () => compensationApi.requestMyAdvance({ month, year, amount: v, note: note.trim() }),
+    onSuccess: () => { setAm(""); setNote(""); toast.success("Avans so‘rovi yuborildi"); onDone(); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || "So‘rov yuborilmadi"),
+  });
+  return (
+    <ECard delay={60} className="flex flex-col gap-3.5">
+      <div className="flex items-center gap-2 text-[15px] font-semibold"><HandCoins className="h-[18px] w-[18px]" />Avans so‘rash</div>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between"><small className="text-[12.5px] text-[var(--text-muted)]">Bu oy olishingiz mumkin</small><b className="text-[20px] font-semibold tabular-nums">{sum(left)} so‘m</b></div>
+        <div className="flex h-2 overflow-hidden rounded-full bg-[var(--bg-soft)]">
+          <i className="block h-full bg-[var(--warning)] transition-[width] duration-[900ms]" style={{ width: w && base ? `${(used / base) * 100}%` : 0 }} />
+          <i className="block h-full bg-[repeating-linear-gradient(-45deg,var(--brand)_0_4px,oklch(70%_.07_200)_4px_8px)] transition-[width] duration-300" style={{ width: base ? `${(Math.min(v, left) / base) * 100}%` : 0 }} />
+        </div>
+        <div className="flex gap-3 whitespace-nowrap text-[11.5px] text-[var(--text-muted)]"><span><i className="mr-1 inline-block h-2 w-2 rounded-[2px] bg-[var(--warning)]" />Olingan: {sum(used)}</span><span className="ml-auto">Limit: {sum(base)}</span></div>
+      </div>
+      {allowed ? (
+        <>
+          <div className="relative">
+            <input value={am} onChange={(e) => { const x = num(e.target.value); setAm(x ? sum(x) : ""); }} inputMode="numeric" placeholder="0" aria-label="Avans summasi"
+              className="input-field !h-[54px] !pr-14 !text-[22px] font-semibold tabular-nums" />
+            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 font-semibold text-[var(--text-muted)]">so‘m</span>
+          </div>
+          <div className="flex gap-1.5">
+            {([["25%", 0.25], ["50%", 0.5], ["Maksimal", 1]] as const).map(([l, k]) => (
+              <button key={l} type="button" onClick={() => setAm(sum(Math.floor((left * k) / 10000) * 10000))} className="h-[34px] flex-1 rounded-[11px] border border-[var(--border)] bg-[var(--bg-card)] text-[12.5px] font-semibold active:scale-[.96]">{l}</button>
+            ))}
+          </div>
+          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="Sabab yoki izoh" aria-label="Avans sababi" className="input-field" />
+          <p aria-live="polite" className={cn("flex min-h-[18px] items-center gap-1.5 text-[12.5px]", msg ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>
+            {msg ? <><AlertCircle className="h-[15px] w-[15px]" />{msg}</> : v ? `Qoladi: ${sum(left - v)} so‘m` : ""}
+          </p>
+          <button type="button" disabled={!v || !!msg || m.isPending} onClick={() => m.mutate()} className="flex h-[50px] w-full items-center justify-center gap-2 rounded-[15px] bg-[var(--brand)] text-[15px] font-semibold text-white disabled:opacity-50">
+            {m.isPending ? <span className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-white/35 border-t-white" /> : <Send className="h-[18px] w-[18px]" />}{m.isPending ? "Yuborilmoqda..." : "So‘rov yuborish"}
+          </button>
+        </>
+      ) : <p className="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]"><Info className="h-[15px] w-[15px]" />Avans faqat joriy yoki keyingi oy uchun so‘raladi</p>}
+    </ECard>
+  );
+}
 
 export default function MyCompensationPage() {
   const qc = useQueryClient();
-  const { confirm, prompt } = useConfirmation();
+  const { confirm } = useConfirmation();
   const now = dayjs();
   const [month, setMonth] = useState(now.month() + 1);
   const [year, setYear] = useState(now.year());
-  const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
+  const [ex, setEx] = useState<any>(null);
+  const [exText, setExText] = useState("");
   const params = { month, year };
-  const adjustmentsQuery = useQuery({ queryKey: ["my-adjustments", params], queryFn: () => compensationApi.myAdjustments(params) });
-  const advancesQuery = useQuery({ queryKey: ["my-advances", params], queryFn: () => compensationApi.myAdvances(params) });
-  const adjustments = adjustmentsQuery.data ?? [];
-  const advances = advancesQuery.data ?? [];
-  const request = useMutation({
-    mutationFn: () => compensationApi.requestMyAdvance({ month, year, amount: Number(amount), note }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["my-advances"] }); setAmount(""); setNote(""); toast.success("Avans so‘rovi yuborildi"); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "So‘rov yuborilmadi"),
+  const adjQ = useQuery({ queryKey: ["my-adjustments", params], queryFn: () => compensationApi.myAdjustments(params) });
+  const advQ = useQuery({ queryKey: ["my-advances", params], queryFn: () => compensationApi.myAdvances(params) });
+  const { data: profile } = useQuery({ queryKey: ["auth-profile"], queryFn: () => authApi.profile() });
+  const adj = (adjQ.data ?? []) as any[], adv = (advQ.data ?? []) as any[];
+  const base = Number((profile as any)?.employee?.baseSalary ?? 0);
+  const used = adv.filter((a) => a.status !== "REJECTED").reduce((s, a) => s + Number(a.paidAmount ?? a.approvedAmount ?? a.requestedAmount ?? 0), 0);
+  const waiting = adj.filter((a) => a.status === "PENDING_EXPLANATION" || a.status === "PENDING_ACKNOWLEDGEMENT").length;
+  const inv = () => { qc.invalidateQueries({ queryKey: ["my-adjustments"] }); qc.invalidateQueries({ queryKey: ["my-advances"] }); };
+  const exM = useMutation({
+    mutationFn: () => compensationApi.submitExplanation(ex.id, exText.trim()),
+    onSuccess: () => { setEx(null); inv(); toast.success("Tushuntirish yuborildi"); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || "Yuborilmadi"),
   });
-
-  const explain = async (item: any) => {
-    const explanation = await prompt({
-      title: "Tushuntirish yuborish",
-      description: "Tushuntirishingiz qaror auditi bilan saqlanadi.",
-      label: "Tushuntirish",
-      placeholder: "Holat bo‘yicha to‘liq tushuntirish yozing",
-      confirmLabel: "Yuborish",
-    });
-    if (!explanation) return;
-    try {
-      await compensationApi.submitExplanation(item.id, explanation);
-      qc.invalidateQueries({ queryKey: ["my-adjustments"] });
-      toast.success("Tushuntirish yuborildi");
-    } catch (e: any) { toast.error(e?.response?.data?.message || "Yuborilmadi"); }
+  const ack = async (a: any) => {
+    const ok = await confirm({ title: "Buyruq bilan tanishdingizmi?", description: `Buyruq ${a.orderNumber || "raqamsiz"} bilan tanishganingiz audit tarixida qayd etiladi.`, confirmLabel: "Tanishdim" });
+    if (!ok) return;
+    try { await compensationApi.acknowledgeAdjustment(a.id); inv(); toast.success("Tanishganingiz qayd etildi"); } catch (e: any) { toast.error(e?.response?.data?.message || "Tasdiqlanmadi"); }
   };
-
-  const acknowledge = async (item: any) => {
-    const approved = await confirm({
-      title: "Buyruq bilan tanishdingizmi?",
-      description: `Buyruq ${item.orderNumber || "raqamsiz"} bilan tanishganingiz audit tarixida qayd etiladi.`,
-      confirmLabel: "Tanishdim",
-    });
-    if (!approved) return;
-    try {
-      await compensationApi.acknowledgeAdjustment(item.id);
-      qc.invalidateQueries({ queryKey: ["my-adjustments"] });
-      toast.success("Tanishganingiz qayd etildi");
-    } catch (e: any) { toast.error(e?.response?.data?.message || "Tasdiqlanmadi"); }
-  };
+  const step = (on: boolean, run: boolean) => (run ? "text-[var(--text-primary)] [&>i]:bg-[var(--warning)]" : on ? "text-[var(--text-primary)] [&>i]:bg-[var(--success)]" : "text-[var(--text-muted)] [&>i]:bg-[var(--border)]");
+  const act = "flex h-11 items-center justify-center gap-[7px] rounded-[13px] bg-[var(--text-primary)] text-[13.5px] font-semibold text-[var(--bg-card)]";
 
   return (
-    <EmployeeScreen title="Bonus va avans" subtitle="KPI, mukofot, tushuntirish va avanslarim">
-      <main className="px-4 pt-2 sm:p-6 space-y-4 sm:space-y-5 max-w-5xl mx-auto">
-        <Surface className="grid gap-3 p-4 sm:grid-cols-2">
-          <Field label="Oy">
-            <Select value={month} onChange={(e) => setMonth(+e.target.value)}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}-oy</option>)}</Select>
-          </Field>
-          <Field label="Yil">
-            <Input type="number" value={year} onChange={(e) => setYear(+e.target.value)} />
-          </Field>
-        </Surface>
+    <EmployeeScreen title="Bonus va avans" subtitle="KPI, mukofot, tushuntirish va avanslarim"
+      action={<MonthNav month={month} year={year} max={{ month: now.month() === 11 ? 1 : now.month() + 2, year: now.month() === 11 ? now.year() + 1 : now.year() }} onChange={(m, y) => { setMonth(m); setYear(y); }} />}>
+      {waiting > 0 && (
+        <button type="button" onClick={() => document.getElementById("comp-adj")?.scrollIntoView({ behavior: "smooth" })}
+          className="emp-attn oc-row flex w-full items-center gap-3 rounded-[18px] bg-[var(--warning-soft)] px-3.5 py-3 text-left text-[var(--warning-strong)]">
+          <BellRing className="h-5 w-5 flex-none" /><div className="flex-1"><b className="block text-sm font-semibold">{waiting} ta yozuv sizdan javob kutmoqda</b><span className="text-[12.5px]">Tushuntirish yoki buyruq bilan tanishish</span></div><ChevronDown className="h-5 w-5" />
+        </button>
+      )}
 
-        <Surface as="section" className="p-5">
-          <div className="flex items-center gap-2 mb-4"><HandCoins className="w-5 h-5 text-[var(--success-strong)]" /><h2 className="font-bold">Avans so‘rash</h2></div>
-          <div className="grid sm:grid-cols-3 gap-3">
-            <Input aria-label="Avans summasi" type="number" min="1" placeholder="Summa" value={amount} onChange={(e) => setAmount(e.target.value)} />
-            <Input aria-label="Avans sababi" placeholder="Sabab yoki izoh" value={note} onChange={(e) => setNote(e.target.value)} />
-            <Button disabled={!amount} loading={request.isPending} loadingLabel="Yuborilmoqda..." onClick={() => request.mutate()}>So‘rov yuborish</Button>
-          </div>
-        </Surface>
+      <Advance month={month} year={year} base={base} used={used} onDone={inv} />
 
-        <section className="space-y-3">
-          <h2 className="font-bold flex items-center gap-2"><Trophy className="w-5 h-5 text-[var(--warning-strong)]" /> KPI, mukofot va ushlanmalar</h2>
-          {adjustmentsQuery.isLoading && <StatePanel kind="loading" title="Yozuvlar yuklanmoqda" />}
-          {adjustmentsQuery.isError && <StatePanel kind="error" title="Yozuvlarni yuklab bo‘lmadi" actionLabel="Qayta urinish" onAction={() => void adjustmentsQuery.refetch()} />}
-          {!adjustmentsQuery.isLoading && !adjustmentsQuery.isError && (adjustments as any[]).length === 0 && <StatePanel title="Bu davr uchun yozuv yo‘q" />}
-          {(adjustments as any[]).map((item) => <Surface key={item.id} className="p-4 flex flex-col sm:flex-row sm:items-center gap-3"><div className="flex-1"><b>{labels[item.type] || item.type}</b><p className="text-sm text-[var(--text-muted)] mt-1">{item.reason} · {labels[item.status] || item.status}</p></div><b>{formatMoney(item.approvedAmount ?? item.proposedAmount)}</b>{item.status === "PENDING_EXPLANATION" && <Button onClick={() => void explain(item)}><MessageSquareText className="w-4 h-4" /> Tushuntirish berish</Button>}{item.status === "PENDING_ACKNOWLEDGEMENT" && <Button onClick={() => void acknowledge(item)}>Buyruq bilan tanishdim</Button>}</Surface>)}
-        </section>
+      <div id="comp-adj"><Sec icon={Trophy} color="var(--warning)" title="KPI, mukofot va ushlanmalar" count={adj.length} /></div>
+      <div className="flex flex-col gap-2.5">
+        {adjQ.isLoading ? [0, 1].map((i) => <div key={i} className="h-[120px] animate-pulse rounded-[22px] bg-[var(--bg-soft)]" />)
+          : adjQ.isError ? <ECard className="flex flex-col items-center gap-1.5 py-5 text-center text-[13px] text-[var(--danger-strong)]">Yozuvlarni yuklab bo‘lmadi<button type="button" onClick={() => void adjQ.refetch()} className="font-semibold underline">Qayta urinish</button></ECard>
+          : adj.length ? adj.map((a, i) => {
+            const t = LB[a.type] ?? [a.type, Scale, "bg-[var(--bg-soft)]", 1], TI = t[1], v = Number(a.approvedAmount ?? a.proposedAmount ?? 0), fine = a.type === "DISCIPLINARY_FINE";
+            return (
+              <ECard key={a.id} delay={i * 50} className="flex flex-col gap-2.5">
+                <div className="flex items-center gap-3">
+                  <span className={cn("grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px]", t[2])}><TI className="h-5 w-5" /></span>
+                  <div className="min-w-0 flex-1"><b className="block font-semibold">{t[0]}</b><small className="text-[12.5px] text-[var(--text-muted)]">{["PENDING_EXPLANATION", "PENDING_APPROVAL"].includes(a.status) ? "Taklif qilingan" : "Summa"}</small></div>
+                  <span className={cn("whitespace-nowrap font-semibold tabular-nums", t[3] > 0 ? "text-[var(--success-strong)]" : "text-[var(--danger-strong)]")}>{t[3] > 0 ? "+" : "−"}{sum(v)}</span>
+                </div>
+                {a.reason && <p className="text-[13px] leading-snug">{a.reason}</p>}
+                {fine && (
+                  <div className="grid grid-cols-3 gap-1 text-[10.5px] leading-tight">
+                    <div className={cn("flex flex-col gap-[5px] [&>i]:h-1 [&>i]:rounded-full", step(true, a.status === "PENDING_EXPLANATION"))}><i />Tushuntirish</div>
+                    <div className={cn("flex flex-col gap-[5px] [&>i]:h-1 [&>i]:rounded-full", step(["APPROVED", "REJECTED", "PENDING_ACKNOWLEDGEMENT"].includes(a.status), a.status === "PENDING_APPROVAL"))}><i />Rahbar qarori</div>
+                    <div className={cn("flex flex-col gap-[5px] [&>i]:h-1 [&>i]:rounded-full", step(a.status === "APPROVED", a.status === "PENDING_ACKNOWLEDGEMENT"))}><i />Buyruq bilan tanishish</div>
+                  </div>
+                )}
+                <Pill k={a.status} />
+                {a.orderNumber && <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]"><FileText className="h-3.5 w-3.5" />Buyruq {a.orderNumber}</div>}
+                {a.status === "PENDING_EXPLANATION" && <button type="button" className={act} onClick={() => { setEx(a); setExText(""); }}><MessageSquareText className="h-4 w-4" />Tushuntirish berish</button>}
+                {a.status === "PENDING_ACKNOWLEDGEMENT" && <button type="button" className={act} onClick={() => void ack(a)}><FileCheck className="h-4 w-4" />Buyruq bilan tanishdim</button>}
+              </ECard>
+            );
+          }) : <ECard className="flex flex-col items-center gap-1.5 px-3.5 py-5 text-center text-[13px] text-[var(--text-muted)]"><Trophy className="h-[26px] w-[26px] text-[var(--border)]" />Bu davr uchun yozuv yo‘q</ECard>}
+      </div>
 
-        <section className="space-y-3">
-          <h2 className="font-bold flex items-center gap-2"><HandCoins className="w-5 h-5 text-[var(--success-strong)]" /> Avanslarim</h2>
-          {advancesQuery.isLoading && <StatePanel kind="loading" title="Avanslar yuklanmoqda" />}
-          {advancesQuery.isError && <StatePanel kind="error" title="Avanslarni yuklab bo‘lmadi" actionLabel="Qayta urinish" onAction={() => void advancesQuery.refetch()} />}
-          {!advancesQuery.isLoading && !advancesQuery.isError && (advances as any[]).length === 0 && <StatePanel title="Bu davr uchun avans yo‘q" />}
-          {(advances as any[]).map((item) => <Surface key={item.id} className="p-4 flex items-center gap-3"><div className="flex-1"><b>{item.note || "Avans"}</b><p className="text-sm text-[var(--text-muted)] mt-1">{labels[item.status] || item.status}</p></div><b>{formatMoney(item.paidAmount ?? item.approvedAmount ?? item.requestedAmount)}</b></Surface>)}
-        </section>
-      </main>
+      <Sec icon={HandCoins} color="var(--success)" title="Avanslarim" count={adv.length} />
+      <div className="flex flex-col gap-2.5">
+        {advQ.isLoading ? <div className="h-[70px] animate-pulse rounded-[22px] bg-[var(--bg-soft)]" />
+          : adv.length ? adv.map((a, i) => (
+            <ECard key={a.id} delay={i * 50} className="flex items-center gap-3">
+              <span className="grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] bg-[var(--success-soft)] text-[var(--success-strong)]"><Banknote className="h-5 w-5" /></span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1"><b className="truncate font-semibold">{a.note || "Avans"}</b><Pill k={a.status} /></div>
+              <span className="whitespace-nowrap font-semibold tabular-nums">{sum(Number(a.paidAmount ?? a.approvedAmount ?? a.requestedAmount ?? 0))}</span>
+            </ECard>
+          )) : <ECard className="flex flex-col items-center gap-1.5 px-3.5 py-5 text-center text-[13px] text-[var(--text-muted)]"><HandCoins className="h-[26px] w-[26px] text-[var(--border)]" />Bu davr uchun avans yo‘q</ECard>}
+      </div>
+
+      <Sheet open={!!ex} onClose={() => setEx(null)} title="Tushuntirish yuborish">
+        {ex && (
+          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (exText.trim()) exM.mutate(); }}>
+            <p className="text-[13px] text-[var(--text-muted)]">Tushuntirishingiz qaror auditi bilan saqlanadi. Rahbar uni o‘qib, keyin qaror qiladi.</p>
+            <div className="flex gap-2.5 rounded-[14px] bg-[var(--bg-soft)] px-3 py-2.5 text-[13px]"><Gavel className="mt-0.5 h-4 w-4 flex-none" /><span><b className="block">{LB[ex.type]?.[0] ?? ex.type} · −{sum(Number(ex.proposedAmount ?? 0))}</b>{ex.reason}</span></div>
+            <label className="text-[12.5px] font-semibold">Tushuntirish
+              <textarea autoFocus value={exText} onChange={(e) => setExText(e.target.value)} maxLength={2000} placeholder="Holat bo‘yicha to‘liq tushuntirish yozing" className="input-field mt-1.5 !h-[110px] resize-none py-2.5 text-sm font-normal" />
+            </label>
+            <p className="text-[12.5px] text-[var(--text-muted)]">{exText.length} / 2000</p>
+            <button type="submit" disabled={!exText.trim() || exM.isPending} className="flex h-[50px] items-center justify-center gap-2 rounded-[15px] bg-[var(--brand)] text-[15px] font-semibold text-white disabled:opacity-50">
+              {exM.isPending ? <span className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-white/35 border-t-white" /> : <Send className="h-[18px] w-[18px]" />}{exM.isPending ? "Yuborilmoqda..." : "Yuborish"}
+            </button>
+          </form>
+        )}
+      </Sheet>
     </EmployeeScreen>
   );
 }
