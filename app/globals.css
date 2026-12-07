@@ -675,3 +675,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 @media (prefers-reduced-motion: reduce) {
   .oc-row, .oc-crit, .oc-detail, .oc-scan i, .oc-radar::before, .oc-radar::after { animation: none; }
 }
+
+/* ── Xodim profili: yillik kalendar ranglari (ikkala rejimda o'rta ton) ── */
+:root { --cal-vacation: #7fb8bc; --cal-sick: #d39ab6; --cal-holiday: #9e98d8; }
+.dark { --cal-vacation: #5f9fa4; --cal-sick: #b97f9b; --cal-holiday: #8580c4; }

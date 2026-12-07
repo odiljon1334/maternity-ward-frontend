@@ -2,17 +2,20 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { employeesApi, attendanceApi, payrollApi, photoUrl as buildPhotoUrl } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth";
 import { EmployeeTerminalBadge } from "@/components/employees/EmployeeTerminalBadge";
 import { EmployeeWorkSitesPanel, WorkSiteChips } from "@/components/employees/EmployeeWorkSites";
 import { Topbar } from "@/components/layout/Topbar";
+import { downloadYearCsv, monthQuery, yearMonths } from "@/components/employees/profile/year-attendance";
+import { LeavesSection, TerminalPhotosSection, YearCalendar } from "@/components/employees/profile/ProfileSections";
 import { getInitials, getAvatarColor, formatMoney, formatMinutes, cn } from "@/lib/utils";
 import {
   ArrowLeft, Phone, Hash, Briefcase, Building2, Calendar,
-  Clock, TrendingUp, DollarSign, AlertTriangle, XCircle, Coffee, 
-  ChevronLeft, ChevronRight, UserCheck, Zap, MapPin
+  TrendingUp, DollarSign, AlertTriangle, XCircle, Coffee, 
+  ChevronLeft, ChevronRight, MapPin, Download, CalendarRange, Palmtree, ScanFace
 } from "lucide-react";
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
@@ -91,81 +94,73 @@ const UZ_MONTHS = ["", "Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul
 const MONTH_LABELS_SHORT = ["", "Yan", "Fev", "Mar", "Apr", "May", "Iyun", "Iyul", "Avg", "Sen", "Okt", "Noy", "Dek"];
 
 const STATUS_LABELS: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  PRESENT:     { label: "Keldi",      color: "text-emerald-700 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-500/10", border: "border-emerald-200 dark:border-emerald-500/20" },
-  LATE:        { label: "Kech keldi", color: "text-amber-700 dark:text-amber-400",   bg: "bg-amber-50 dark:bg-amber-500/10",   border: "border-amber-200 dark:border-amber-500/20" },
-  LATE_EARLY:  { label: "Kech+Erta",  color: "text-orange-700 dark:text-orange-400", bg: "bg-orange-50 dark:bg-orange-500/10", border: "border-orange-200 dark:border-orange-500/20" },
-  INCOMPLETE: { label: "Kirish qaydi yo‘q", color: "text-amber-700 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-500/10", border: "border-amber-200 dark:border-amber-500/20" },
-  ABSENT:      { label: "Kelmadi",    color: "text-rose-700 dark:text-rose-400",     bg: "bg-rose-50 dark:bg-rose-500/10",    border: "border-rose-200 dark:border-rose-500/20" },
-  EARLY_LEAVE: { label: "Erta ketdi", color: "text-sky-700 dark:text-sky-400",      bg: "bg-sky-50 dark:bg-sky-500/10",     border: "border-sky-200 dark:border-sky-500/20" },
+  PRESENT:     { label: "Keldi",      color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]", border: "border-[var(--success)]" },
+  LATE:        { label: "Kech keldi", color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]",   border: "border-[var(--warning)]" },
+  LATE_EARLY:  { label: "Kech+Erta",  color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
+  INCOMPLETE: { label: "Kirish qaydi yo‘q", color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
+  ABSENT:      { label: "Kelmadi",    color: "text-[var(--danger-strong)]",     bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
+  EARLY_LEAVE: { label: "Erta ketdi", color: "text-[var(--brand-strong)]",      bg: "bg-[var(--brand-soft)]",     border: "border-[var(--brand)]" },
   // ─── Davomat yozuvi yo'q, faqat grafik bor bo'lgan kunlar ──────────────────
-  PLANNED:     { label: "Rejada",     color: "text-indigo-700 dark:text-indigo-400", bg: "bg-indigo-50 dark:bg-indigo-500/10", border: "border-indigo-200 dark:border-indigo-500/20" },
-  DAY_OFF:     { label: "Dam olish",  color: "text-slate-600 dark:text-slate-400",   bg: "bg-slate-100 dark:bg-slate-500/10", border: "border-slate-200 dark:border-slate-500/20" },
-  VACATION:    { label: "Ta'til",     color: "text-teal-700 dark:text-teal-400",     bg: "bg-teal-50 dark:bg-teal-500/10",    border: "border-teal-200 dark:border-teal-500/20" },
-  SICK:        { label: "Kasallik",   color: "text-pink-700 dark:text-pink-400",     bg: "bg-pink-50 dark:bg-pink-500/10",    border: "border-pink-200 dark:border-pink-500/20" },
-  HOLIDAY:     { label: "Bayram",     color: "text-violet-700 dark:text-violet-400", bg: "bg-violet-50 dark:bg-violet-500/10", border: "border-violet-200 dark:border-violet-500/20" },
-  MATERNITY_LEAVE: { label: "Tug‘ruq ta’tili", color: "text-fuchsia-700 dark:text-fuchsia-400", bg: "bg-fuchsia-50 dark:bg-fuchsia-500/10", border: "border-fuchsia-200 dark:border-fuchsia-500/20" },
-  TRAINING: { label: "Malaka oshirish", color: "text-cyan-700 dark:text-cyan-400", bg: "bg-cyan-50 dark:bg-cyan-500/10", border: "border-cyan-200 dark:border-cyan-500/20" },
-  OTHER_ABSENCE: { label: "Boshqa yo‘qlik", color: "text-orange-700 dark:text-orange-400", bg: "bg-orange-50 dark:bg-orange-500/10", border: "border-orange-200 dark:border-orange-500/20" },
+  PLANNED:     { label: "Rejada",     color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
+  DAY_OFF:     { label: "Dam olish",  color: "text-[var(--text-muted)]",   bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]" },
+  VACATION:    { label: "Ta'til",     color: "text-[var(--success-strong)]",     bg: "bg-[var(--success-soft)]",    border: "border-[var(--success)]" },
+  SICK:        { label: "Kasallik",   color: "text-[var(--danger-strong)]",     bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
+  HOLIDAY:     { label: "Bayram",     color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
+  MATERNITY_LEAVE: { label: "Tug‘ruq ta’tili", color: "text-[var(--accent-strong)]", bg: "bg-[var(--accent-soft)]", border: "border-[var(--accent-soft)]" },
+  TRAINING: { label: "Malaka oshirish", color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
+  OTHER_ABSENCE: { label: "Boshqa yo‘qlik", color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
 };
 
 /** Ishlamaydigan kunlar — jadvalda xiraroq ko'rsatiladi */
 const NON_WORK_STATUSES = new Set(["DAY_OFF", "VACATION", "SICK", "HOLIDAY", "MATERNITY_LEAVE", "TRAINING", "OTHER_ABSENCE"]);
 
-// ─── Stat Card ───────────────────────────────────────────────────────────────
-function StatCard({ label, value, sub, icon, iconBg, progressColor, percent = 100 }: {
-  label: string; 
-  value: string | number; 
-  sub?: string; 
-  icon: React.ReactNode; 
-  iconBg: string;
-  progressColor: string;
-  percent?: number;
-}) {
-  const safePercent = Math.min(Math.max(percent, 0), 100);
-
-  return (
-    <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700/80 p-4 rounded-xl transition-all shadow-sm dark:shadow-md backdrop-blur-md flex flex-col justify-between">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{label}</span>
-        <div className={cn("p-2 rounded-xl border flex items-center justify-center shadow-inner", iconBg)}>
-          {icon}
-        </div>
-      </div>
-      
-      <div className="mt-3">
-        <p className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{value}</p>
-        {sub ? (
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">{sub}</p>
-        ) : (
-          <div className="w-full bg-slate-100 dark:bg-slate-800/80 h-1.5 rounded-full mt-3 overflow-hidden">
-            <div 
-              className={cn("h-full rounded-full transition-all duration-500", progressColor)} 
-              style={{ width: `${safePercent}%` }}
-            />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ─── Attendance Tab ───────────────────────────────────────────────────────────
-function AttendanceTab({ employeeId }: { employeeId: string }) {
+function AttendanceTab({ employeeId, employeeName }: { employeeId: string; employeeName: string }) {
   const now = new Date();
+  const [view, setView] = useState<"w" | "m">("m");
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [dlYear, setDlYear] = useState(now.getFullYear());
+  const [downloading, setDownloading] = useState(false);
+  const qc = useQueryClient();
 
-  const { data: rawData, isLoading } = useQuery<AttendanceResponse | AttendanceRecord[]>({
-    queryKey: ["attendance-employee", employeeId, month, year],
-    queryFn: () => attendanceApi.employee(employeeId, { month, year }),
-  });
+  // Haftalik: dushanbadan yakshanbagacha; hafta ikki oyga tushsa, ikkala oy olinadi
+  const week = useMemo(() => {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7) + weekOffset * 7);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+    const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return { start, end, from: key(start), to: key(end) };
+  }, [weekOffset]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const months = useMemo(() => {
+    if (view === "m") return [{ month, year }];
+    const list = [{ month: week.start.getMonth() + 1, year: week.start.getFullYear() }];
+    if (week.end.getMonth() !== week.start.getMonth()) list.push({ month: week.end.getMonth() + 1, year: week.end.getFullYear() });
+    return list;
+  }, [view, month, year, week]);
+
+  const results = useQueries({ queries: months.map((m) => monthQuery(employeeId, m.month, m.year)) });
+  const isLoading = results.some((r) => r.isLoading);
+  const rawData = view === "m" ? (results[0]?.data as AttendanceResponse | AttendanceRecord[] | undefined) : undefined;
 
   const arr: AttendanceRecord[] = useMemo(() => {
-    if (Array.isArray(rawData)) return rawData;
-    return rawData?.records ?? [];
-  }, [rawData]);
+    const all = results.flatMap((r) => {
+      const d = r.data as AttendanceResponse | AttendanceRecord[] | undefined;
+      return Array.isArray(d) ? d : d?.records ?? [];
+    });
+    if (view === "m") return all;
+    return all
+      .filter((r) => {
+        const k = (r.workDate ?? r.date ?? "").slice(0, 10);
+        return k >= week.from && k <= week.to;
+      })
+      .sort((x, y) => (x.workDate ?? x.date ?? "").localeCompare(y.workDate ?? y.date ?? ""));
+  }, [results, view, week]);
 
-  const serverStats = Array.isArray(rawData) ? null : rawData?.stats;
+  const serverStats = view === "m" && !Array.isArray(rawData) ? rawData?.stats : undefined;
 
   // ── Cheksiz scroll ──────────────────────────────────────────────────────────
   // Butun oy bitta so'rovda keladi, lekin 30+ qator sahifani cho'zib yuborardi.
@@ -177,11 +172,11 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
   const mobileSentinelRef = useRef<HTMLDivElement | null>(null);      // kartochkalar ostida (mobil)
   const scrollBoxRef = useRef<HTMLDivElement | null>(null);
 
-  // Oy almashganda boshidan boshlanadi
+  // Davr almashganda boshidan boshlanadi
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
     scrollBoxRef.current?.scrollTo({ top: 0 });
-  }, [month, year, employeeId]);
+  }, [month, year, weekOffset, view, employeeId]);
 
   const visibleRows = useMemo(() => arr.slice(0, visibleCount), [arr, visibleCount]);
   const hasMore = visibleCount < arr.length;
@@ -209,110 +204,113 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
     return () => io.disconnect();
   }, [hasMore, arr.length, visibleCount]);
 
-  const total          = serverStats?.totalDays   ?? arr.length;
-  const present        = serverStats?.present     ?? arr.filter((r) => r.status === "PRESENT").length;
+  const present        = serverStats?.present     ?? arr.filter((r) => ["PRESENT", "EARLY_LEAVE"].includes(r.status)).length;
   const late           = serverStats?.late        ?? arr.filter((r) => ["LATE", "LATE_EARLY"].includes(r.status)).length;
   const absent         = serverStats?.absent      ?? arr.filter((r) => r.status === "ABSENT").length;
   const totalLateMin   = serverStats?.totalLateMin ?? arr.reduce((s, r) => s + (r.lateMinutes ?? 0), 0);
   const totalLunchLate = arr.reduce((s, r) => s + (r.lunchLateMin ?? 0), 0);
   const totalNetWorkMin = arr.reduce((s, r) => s + (r.netWorkMin ?? 0), 0);
 
-  const monthName = `${UZ_MONTHS[month]} ${year}`;
-  const prevMonth = () => { if (month === 1) { setMonth(12); setYear(y => y - 1); } else setMonth(m => m - 1); };
-  const nextMonth = () => { if (month === 12) { setMonth(1); setYear(y => y + 1); } else setMonth(m => m + 1); };
+  const periodName = view === "m"
+    ? `${UZ_MONTHS[month]} ${year}`
+    : `${week.start.getDate()}-${UZ_MONTHS[week.start.getMonth() + 1].toLowerCase()} — ${week.end.getDate()}-${UZ_MONTHS[week.end.getMonth() + 1].toLowerCase()} ${week.end.getFullYear()}`;
+  const atLatest = view === "m" ? year === now.getFullYear() && month === now.getMonth() + 1 : weekOffset >= 0;
+  const prev = () => {
+    if (view === "w") return setWeekOffset((w) => w - 1);
+    if (month === 1) { setMonth(12); setYear(y => y - 1); } else setMonth(m => m - 1);
+  };
+  const next = () => {
+    if (atLatest) return;
+    if (view === "w") return setWeekOffset((w) => w + 1);
+    if (month === 12) { setMonth(1); setYear(y => y + 1); } else setMonth(m => m + 1);
+  };
+
+  const downloadYear = async () => {
+    setDownloading(true);
+    try {
+      const raws = await Promise.all(yearMonths(dlYear).map((m) => qc.fetchQuery(monthQuery(employeeId, m.month, m.year))));
+      const recs = (raws as (AttendanceResponse | AttendanceRecord[])[]).flatMap((d) => (Array.isArray(d) ? d : d?.records ?? []));
+      downloadYearCsv(employeeName, dlYear, recs, (st) => STATUS_LABELS[st]?.label ?? st);
+    } catch {
+      toast.error("Yillik davomatni yuklab bo'lmadi");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const chip = "rounded-full bg-[var(--bg-soft)] px-3 py-1.5 text-[12.5px] text-[var(--text-muted)]";
+  const iconBtn = "grid h-9 w-9 place-items-center rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-soft)] disabled:opacity-40";
 
   return (
-    <div className="space-y-5">
-      {/* Control Bar */}
-      <div className="flex items-center justify-between bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-xl p-2.5 px-4 backdrop-blur-md shadow-sm">
-        <div className="flex items-center gap-2">
-          <button onClick={prevMonth} className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 capitalize min-w-[120px] text-center tracking-wide">
-            {monthName}
-          </span>
-          <button onClick={nextMonth} className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <ChevronRight className="w-4 h-4" />
+    <div className="card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-[22px] py-[18px]">
+        <div>
+          <h3 className="text-base font-semibold">Davomat Tarixi</h3>
+          <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{periodName}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label="Ko'rinish">
+            {([["w", "Haftalik"], ["m", "Oylik"]] as const).map(([v, l]) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={view === v}
+                onClick={() => { setView(v); setWeekOffset(0); setMonth(now.getMonth() + 1); setYear(now.getFullYear()); }}
+                className={cn("rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors", view === v ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={prev} className={iconBtn} aria-label="Oldingi davr"><ChevronLeft className="h-4 w-4" /></button>
+          <button type="button" onClick={next} disabled={atLatest} className={iconBtn} aria-label="Keyingi davr"><ChevronRight className="h-4 w-4" /></button>
+          <span className="mx-1 hidden h-7 w-px bg-[var(--border)] sm:block" aria-hidden />
+          <select value={dlYear} onChange={(e) => setDlYear(Number(e.target.value))} aria-label="Yil" className="input-field !min-h-9 w-[92px] !py-1">
+            {[0, 1, 2].map((i) => <option key={i} value={now.getFullYear() - i}>{now.getFullYear() - i}</option>)}
+          </select>
+          <button type="button" onClick={downloadYear} disabled={downloading} className="btn-primary !min-h-9 !px-3 text-[13px]">
+            <Download className="h-4 w-4" aria-hidden /> {downloading ? "Tayyorlanmoqda..." : "Yillik davomatni yuklab olish"}
           </button>
         </div>
+      </div>
 
+      <div className="flex flex-wrap gap-2 px-[22px] pb-4">
+        <span className={chip}>Keldi: <b className="font-semibold text-[var(--text-primary)]">{present + late} kun</b></span>
+        <span className={chip}>Ish vaqti: <b className="font-semibold text-[var(--text-primary)]">{Math.floor(totalNetWorkMin / 60)} soat</b></span>
+        <span className={chip}>Kechikish: <b className="font-semibold text-[var(--text-primary)]">{late} marta · {totalLateMin} daq</b></span>
+        <span className={chip}>Kelmadi: <b className="font-semibold text-[var(--text-primary)]">{absent} kun</b></span>
         {totalLunchLate > 0 && (
-          <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-xs text-amber-700 dark:text-amber-400">
-            <Coffee className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>Tushlik kechikishi: <strong className="text-amber-800 dark:text-amber-300">{totalLunchLate} daqiqa</strong></span>
-          </div>
+          <span className={cn(chip, "flex items-center gap-1.5 bg-[var(--warning-soft)] text-[var(--warning-strong)]")}>
+            <Coffee className="h-3.5 w-3.5" aria-hidden /> Tushlik kechikishi: <b className="font-semibold">{totalLunchLate} daq</b>
+          </span>
         )}
       </div>
 
-      {/* KPI Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <StatCard 
-          label="Jami kun" 
-          value={total} 
-          percent={100}
-          icon={<Calendar className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />} 
-          iconBg="bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/20" 
-          progressColor="bg-indigo-600 dark:bg-indigo-500"
-        />
-        <StatCard 
-          label="O'z vaqtida" 
-          value={present} 
-          percent={total > 0 ? (present / total) * 100 : 0}
-          icon={<UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />} 
-          iconBg="bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20" 
-          progressColor="bg-emerald-600 dark:bg-emerald-500"
-        />
-        <StatCard 
-          label="Kechikish" 
-          value={late} 
-          sub={totalLateMin > 0 ? `${totalLateMin} daqiqa` : undefined}
-          icon={<Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />} 
-          iconBg="bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/20" 
-          progressColor="bg-amber-600 dark:bg-amber-500"
-        />
-        <StatCard 
-          label="Kelmadi" 
-          value={absent} 
-          percent={total > 0 ? (absent / total) * 100 : 0}
-          icon={<XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />} 
-          iconBg="bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20" 
-          progressColor="bg-rose-600 dark:bg-rose-500"
-        />
-        <StatCard 
-          label="Sof ish vaqti" 
-          value={totalNetWorkMin > 0 ? formatMinutes(totalNetWorkMin) : "—"} 
-          sub={totalNetWorkMin > 0 ? `${(totalNetWorkMin / 60).toFixed(1)} soat` : undefined}
-          icon={<Zap className="w-4 h-4 text-purple-600 dark:text-purple-400" />} 
-          iconBg="bg-purple-50 dark:bg-purple-500/10 border-purple-200 dark:border-purple-500/20" 
-          progressColor="bg-purple-600 dark:bg-purple-500"
-        />
-      </div>
-
       {/* Data Grid Table */}
-      <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden backdrop-blur-md shadow-sm dark:shadow-xl">
+      <div className="border-t border-[var(--border)]">
         {/* Jadval — faqat sm: dan yuqorida (balandligi cheklangan).
             Mobilda kartochkalar: ichki vertikal scroll o'rniga sahifa scrolli */}
         <div ref={scrollBoxRef} className="hidden sm:block overflow-x-auto overflow-y-auto max-h-[62vh]">
-          <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300 min-w-[700px]">
+          <table className="w-full text-left text-xs text-[var(--text-primary)] min-w-[700px]">
             <thead>
-              <tr className="sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold bg-slate-50 dark:bg-slate-950 uppercase tracking-wider text-[11px]">
+              <tr className="sticky top-0 z-10 border-b border-[var(--border)] text-[var(--text-muted)] font-semibold bg-[var(--bg-soft)] uppercase tracking-wider text-[11px]">
                 {["Sana", "Kelishi kerak", "Ketishi kerak", "Keldi", "Ketdi", "Tushlik", "Ish vaqti", "Kechikish", "Holat"].map((h, idx) => (
                   <th key={h} className={cn("px-4 py-3.5", idx === 8 && "text-right")}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
+            <tbody className="divide-y divide-[var(--border)]">
               {isLoading && [...Array(6)].map((_, i) => (
                 <tr key={i}>
                   {[...Array(9)].map((_, j) => (
-                    <td key={j} className="px-4 py-3.5"><div className="h-4 rounded bg-slate-200 dark:bg-slate-800/60 animate-pulse" /></td>
+                    <td key={j} className="px-4 py-3.5"><div className="h-4 rounded bg-[var(--bg-soft)] animate-pulse" /></td>
                   ))}
                 </tr>
               ))}
 
               {!isLoading && visibleRows.map((r) => {
-                const s = STATUS_LABELS[r.status] ?? { label: r.status, color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-100 dark:bg-slate-800", border: "border-slate-200 dark:border-slate-700" };
+                const s = STATUS_LABELS[r.status] ?? { label: r.status, color: "text-[var(--text-muted)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]" };
                 const shiftStartApi = fmtTimeVal(r.schedule?.shift?.startTime ?? r.shift?.startTime);
                 const shiftStartComputed = (r.checkIn && (r.lateMinutes ?? 0) > 0)
                   ? fmt(new Date(new Date(r.checkIn).getTime() - (r.lateMinutes! * 60 * 1000)))
@@ -326,49 +324,49 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
 
                 return (
                   <tr key={r.id} className={cn(
-                    "hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors",
+                    "hover:bg-[var(--bg-soft)] transition-colors",
                     isNonWork && "opacity-60"
                   )}>
-                    <td className="px-4 py-3.5 font-medium text-slate-900 dark:text-slate-200 font-mono text-xs whitespace-nowrap">
+                    <td className="px-4 py-3.5 font-medium text-[var(--text-primary)] font-mono text-xs whitespace-nowrap">
                       {fmtDate(r.workDate ?? r.date)}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">{shiftStart ?? "—"}</td>
-                    <td className="px-4 py-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">{shiftEnd ?? "—"}</td>
+                    <td className="px-4 py-3.5 text-[var(--text-muted)] whitespace-nowrap">{shiftStart ?? "—"}</td>
+                    <td className="px-4 py-3.5 text-[var(--text-muted)] whitespace-nowrap">{shiftEnd ?? "—"}</td>
                     <td className="px-4 py-3.5 whitespace-nowrap font-mono font-medium">
                       {r.checkIn ? (
-                        <span className={isLate ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}>{fmt(r.checkIn)}</span>
-                      ) : <span className="text-slate-400 dark:text-slate-600">—</span>}
+                        <span className={isLate ? "text-[var(--warning-strong)]" : "text-[var(--success-strong)]"}>{fmt(r.checkIn)}</span>
+                      ) : <span className="text-[var(--text-muted)]">—</span>}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-700 dark:text-slate-300 font-mono whitespace-nowrap">
-                      {r.checkOut ? fmt(r.checkOut) : <span className="text-slate-400 dark:text-slate-600">—</span>}
+                    <td className="px-4 py-3.5 text-[var(--text-primary)] font-mono whitespace-nowrap">
+                      {r.checkOut ? fmt(r.checkOut) : <span className="text-[var(--text-muted)]">—</span>}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-xs">
                       {r.lunchOut ? (
-                        <span className="text-amber-600 dark:text-amber-400/90 font-mono">
+                        <span className="text-[var(--warning-strong)] font-mono">
                           {fmt(r.lunchOut)}–{fmt(r.lunchIn)}
-                          {(r.lunchLateMin ?? 0) > 0 && <span className="ml-1 text-rose-600 dark:text-rose-400">+{r.lunchLateMin}m</span>}
+                          {(r.lunchLateMin ?? 0) > 0 && <span className="ml-1 text-[var(--danger-strong)]">+{r.lunchLateMin}m</span>}
                         </span>
                       ) : r.checkIn && (r.schedule?.shift?.lunchStart ?? r.shift?.lunchStart) ? (
-                        <span className="text-slate-400 dark:text-slate-500 font-mono">
+                        <span className="text-[var(--text-muted)] font-mono">
                           {r.schedule?.shift?.lunchStart ?? r.shift?.lunchStart}–{r.schedule?.shift?.lunchEnd ?? r.shift?.lunchEnd}
                         </span>
-                      ) : <span className="text-slate-400 dark:text-slate-600">—</span>}
+                      ) : <span className="text-[var(--text-muted)]">—</span>}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap font-medium">
                       {(r.netWorkMin ?? 0) > 0 ? (
-                        <span className="text-purple-600 dark:text-purple-300">{formatMinutes(r.netWorkMin!)}</span>
-                      ) : <span className="text-slate-400 dark:text-slate-600">—</span>}
+                        <span className="text-[var(--brand-strong)]">{formatMinutes(r.netWorkMin!)}</span>
+                      ) : <span className="text-[var(--text-muted)]">—</span>}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       {isLate ? (
                         <div>
-                          <p className="text-amber-600 dark:text-amber-400 font-mono text-xs font-semibold">{shiftStart} → {fmt(r.checkIn)}</p>
-                          <p className="text-amber-600/80 dark:text-amber-500/70 text-[10px]">{r.lateMinutes} daqiqa kech</p>
+                          <p className="text-[var(--warning-strong)] font-mono text-xs font-semibold">{shiftStart} → {fmt(r.checkIn)}</p>
+                          <p className="text-[var(--warning-strong)] text-[10px]">{r.lateMinutes} daqiqa kech</p>
                         </div>
-                      ) : <span className="text-slate-400 dark:text-slate-600">—</span>}
+                      ) : <span className="text-[var(--text-muted)]">—</span>}
                     </td>
                     <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                      <span className={cn("px-2.5 py-1 rounded-md border text-[11px] font-semibold inline-block", s.color, s.bg, s.border)}>
+                      <span className={cn("px-[9px] py-[3px] rounded-full text-[11.5px] font-semibold inline-block", s.color, s.bg)}>
                         {s.label}
                       </span>
                     </td>
@@ -379,9 +377,9 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
               {/* Scroll sentinel — ko'ringanda keyingi porsiya yuklanadi */}
               {!isLoading && hasMore && (
                 <tr ref={sentinelRef}>
-                  <td colSpan={9} className="px-4 py-4 text-center text-[11px] text-slate-400 dark:text-slate-500">
+                  <td colSpan={9} className="px-4 py-4 text-center text-[11px] text-[var(--text-muted)]">
                     <span className="inline-flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
+                      <span className="w-3 h-3 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />
                       Yana {arr.length - visibleCount} kun yuklanmoqda...
                     </span>
                   </td>
@@ -390,8 +388,8 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
 
               {!isLoading && arr.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-slate-400 dark:text-slate-500">
-                    Bu oy uchun davomat ma'lumoti topilmadi
+                  <td colSpan={9} className="px-4 py-12 text-center text-[var(--text-muted)]">
+                    Bu davr uchun davomat ma&apos;lumoti topilmadi
                   </td>
                 </tr>
               )}
@@ -400,16 +398,16 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
         </div>
 
         {/* ── Mobil ko'rinish: kartochkalar (ichki scroll yo'q) ── */}
-        <div className="sm:hidden divide-y divide-slate-200 dark:divide-slate-800">
+        <div className="sm:hidden divide-y divide-[var(--border)]">
           {isLoading && [...Array(4)].map((_, i) => (
             <div key={i} className="p-4 space-y-2">
-              <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
-              <div className="h-3 w-40 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
+              <div className="h-4 w-28 rounded bg-[var(--bg-soft)] animate-pulse" />
+              <div className="h-3 w-40 rounded bg-[var(--bg-soft)] animate-pulse" />
             </div>
           ))}
 
           {!isLoading && visibleRows.map((r) => {
-            const s = STATUS_LABELS[r.status] ?? { label: r.status, color: "text-slate-600 dark:text-slate-400", bg: "bg-slate-100 dark:bg-slate-800", border: "border-slate-200 dark:border-slate-700" };
+            const s = STATUS_LABELS[r.status] ?? { label: r.status, color: "text-[var(--text-muted)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]" };
             const isNonWork = NON_WORK_STATUSES.has(r.status);
             const shiftStart = fmtTimeVal(r.schedule?.shift?.startTime ?? r.shift?.startTime);
             const shiftEnd   = fmtTimeVal(r.schedule?.shift?.endTime ?? r.shift?.endTime);
@@ -419,7 +417,7 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
               <div key={r.id} className={cn("p-4", isNonWork && "opacity-60")}>
                 {/* Sana + holat */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-semibold text-sm text-slate-900 dark:text-slate-200">
+                  <span className="font-mono font-semibold text-sm text-[var(--text-primary)]">
                     {fmtDate(r.workDate ?? r.date)}
                   </span>
                   <span className={cn("px-2 py-0.5 rounded-md border text-[10px] font-semibold", s.color, s.bg, s.border)}>
@@ -429,19 +427,19 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
 
                 {/* Reja va haqiqat */}
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 p-2">
-                    <p className="text-[9px] uppercase tracking-wide text-slate-400 mb-0.5">Kelishi kerak</p>
-                    <p className="text-xs font-mono text-slate-700 dark:text-slate-300">{shiftStart ?? "—"}</p>
-                    <p className="text-[9px] uppercase tracking-wide text-slate-400 mt-1.5 mb-0.5">Keldi</p>
-                    <p className={cn("text-xs font-mono font-semibold", isLate ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400")}>
+                  <div className="rounded-lg bg-[var(--bg-soft)] p-2">
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mb-0.5">Kelishi kerak</p>
+                    <p className="text-xs font-mono text-[var(--text-primary)]">{shiftStart ?? "—"}</p>
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mt-1.5 mb-0.5">Keldi</p>
+                    <p className={cn("text-xs font-mono font-semibold", isLate ? "text-[var(--warning-strong)]" : "text-[var(--success-strong)]")}>
                       {r.checkIn ? fmt(r.checkIn) : "—"}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 p-2">
-                    <p className="text-[9px] uppercase tracking-wide text-slate-400 mb-0.5">Ketishi kerak</p>
-                    <p className="text-xs font-mono text-slate-700 dark:text-slate-300">{shiftEnd ?? "—"}</p>
-                    <p className="text-[9px] uppercase tracking-wide text-slate-400 mt-1.5 mb-0.5">Ketdi</p>
-                    <p className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                  <div className="rounded-lg bg-[var(--bg-soft)] p-2">
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mb-0.5">Ketishi kerak</p>
+                    <p className="text-xs font-mono text-[var(--text-primary)]">{shiftEnd ?? "—"}</p>
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mt-1.5 mb-0.5">Ketdi</p>
+                    <p className="text-xs font-mono text-[var(--text-muted)]">
                       {r.checkOut ? fmt(r.checkOut) : "—"}
                     </p>
                   </div>
@@ -451,12 +449,12 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
                 {(isLate || (r.netWorkMin ?? 0) > 0) && (
                   <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
                     {isLate && (
-                      <span className="text-amber-600 dark:text-amber-400 font-medium">
+                      <span className="text-[var(--warning-strong)] font-medium">
                         ⏱ {r.lateMinutes} daqiqa kech
                       </span>
                     )}
                     {(r.netWorkMin ?? 0) > 0 && (
-                      <span className="text-purple-600 dark:text-purple-400 font-medium">
+                      <span className="text-[var(--brand-strong)] font-medium">
                         ⚡ {formatMinutes(r.netWorkMin!)} sof ish
                       </span>
                     )}
@@ -467,16 +465,16 @@ function AttendanceTab({ employeeId }: { employeeId: string }) {
           })}
 
           {!isLoading && arr.length === 0 && (
-            <div className="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
+            <div className="py-12 text-center text-xs text-[var(--text-muted)]">
               Bu oy uchun davomat ma&apos;lumoti topilmadi
             </div>
           )}
 
           {/* Mobil sentinel — kartochkalar ostida */}
           {!isLoading && hasMore && (
-            <div ref={mobileSentinelRef} className="py-3 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            <div ref={mobileSentinelRef} className="py-3 text-center text-[11px] text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
+                <span className="w-3 h-3 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />
                 Yana {arr.length - visibleCount} kun yuklanmoqda...
               </span>
             </div>
@@ -538,88 +536,88 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
   return (
     <div className="space-y-5">
       {/* Month Navigator */}
-      <div className="flex items-center gap-2 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-xl p-2.5 px-4 backdrop-blur-md shadow-sm w-fit">
-        <button onClick={prevMonth} className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+      <div className="flex items-center gap-2 card p-2.5 px-4 shadow-sm w-fit">
+        <button onClick={prevMonth} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors">
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 capitalize min-w-[120px] text-center tracking-wide">
+        <span className="text-xs font-semibold text-[var(--text-primary)] capitalize min-w-[120px] text-center tracking-wide">
           {monthName}
         </span>
-        <button onClick={nextMonth} className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <button onClick={nextMonth} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors">
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
 
       {loading && (
-        <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 space-y-3">
-          {[...Array(5)].map((_, i) => <div key={i} className="h-6 rounded-lg bg-slate-200 dark:bg-slate-800/60 animate-pulse" />)}
+        <div className="card p-6 space-y-3">
+          {[...Array(5)].map((_, i) => <div key={i} className="h-6 rounded-lg bg-[var(--bg-soft)] animate-pulse" />)}
         </div>
       )}
 
       {!loading && data && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Payroll Breakdown Card */}
-          <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden backdrop-blur-md shadow-sm dark:shadow-xl flex flex-col justify-between">
-            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/40">
-              <h3 className="font-semibold text-slate-800 dark:text-slate-200 text-sm capitalize">{monthName} Hisob-kitobi</h3>
+          <div className="card overflow-hidden shadow-sm flex flex-col justify-between">
+            <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--bg-soft)]">
+              <h3 className="font-semibold text-[var(--text-primary)] text-sm capitalize">{monthName} Hisob-kitobi</h3>
               {isSaved ? (
                 <span className={cn(
                   "text-xs font-semibold px-3 py-1 rounded-full border",
-                  data.status === "APPROVED" ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20" : "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20"
+                  data.status === "APPROVED" ? "bg-[var(--success-soft)] text-[var(--success-strong)] border-[var(--success)]" : "bg-[var(--warning-soft)] text-[var(--warning-strong)] border-[var(--warning)]"
                 )}>
                   {data.status === "APPROVED" ? "✓ Tasdiqlangan" : "⏳ Kutilmoqda"}
                 </span>
               ) : (
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20">
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand)]">
                   ⚡ Oldindan hisob
                 </span>
               )}
             </div>
 
             <div className="p-5 space-y-3 text-xs">
-              <div className="flex justify-between py-1.5 text-slate-700 dark:text-slate-300">
-                <span className="text-slate-500 dark:text-slate-400">Asosiy maosh</span>
+              <div className="flex justify-between py-1.5 text-[var(--text-primary)]">
+                <span className="text-[var(--text-muted)]">Asosiy maosh</span>
                 <span className="font-semibold">{formatMoney(data.baseSalary ?? baseSalary)}</span>
               </div>
 
               {Number(data.lateDeduction ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Kechikish kesimi
+                  <span className="text-[var(--text-muted)] flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[var(--warning-strong)]" /> Kechikish kesimi
                   </span>
-                  <span className="text-rose-600 dark:text-rose-400 font-medium">−{formatMoney(data.lateDeduction)}</span>
+                  <span className="text-[var(--danger-strong)] font-medium">−{formatMoney(data.lateDeduction)}</span>
                 </div>
               )}
               {Number(data.absenceDeduction ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <XCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" /> Yo'qlik kesimi
+                  <span className="text-[var(--text-muted)] flex items-center gap-1.5">
+                    <XCircle className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> Yo'qlik kesimi
                   </span>
-                  <span className="text-rose-600 dark:text-rose-400 font-medium">−{formatMoney(data.absenceDeduction)}</span>
+                  <span className="text-[var(--danger-strong)] font-medium">−{formatMoney(data.absenceDeduction)}</span>
                 </div>
               )}
               {Number(data.earlyLeaveDeduction ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-slate-500 dark:text-slate-400">Erta ketish kesimi</span>
-                  <span className="text-rose-600 dark:text-rose-400 font-medium">−{formatMoney(data.earlyLeaveDeduction)}</span>
+                  <span className="text-[var(--text-muted)]">Erta ketish kesimi</span>
+                  <span className="text-[var(--danger-strong)] font-medium">−{formatMoney(data.earlyLeaveDeduction)}</span>
                 </div>
               )}
               {Number(data.overtimeBonus ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-slate-500 dark:text-slate-400">Ortiqcha vaqt bonusi</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">+{formatMoney(data.overtimeBonus)}</span>
+                  <span className="text-[var(--text-muted)]">Ortiqcha vaqt bonusi</span>
+                  <span className="text-[var(--success-strong)] font-medium">+{formatMoney(data.overtimeBonus)}</span>
                 </div>
               )}
               {Number(data.manualBonus ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-slate-500 dark:text-slate-400">Qo'shimcha bonus</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">+{formatMoney(data.manualBonus)}</span>
+                  <span className="text-[var(--text-muted)]">Qo'shimcha bonus</span>
+                  <span className="text-[var(--success-strong)] font-medium">+{formatMoney(data.manualBonus)}</span>
                 </div>
               )}
 
-              <div className="border-t border-slate-200 dark:border-slate-800 pt-4 mt-2 flex justify-between items-baseline">
-                <span className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Net Maosh (Qo'lga)</span>
-                <span className="font-extrabold text-emerald-600 dark:text-emerald-400 text-2xl tracking-tight">
+              <div className="border-t border-[var(--border)] pt-4 mt-2 flex justify-between items-baseline">
+                <span className="font-semibold text-[var(--text-primary)] text-sm">Net Maosh (Qo'lga)</span>
+                <span className="font-semibold text-[var(--success-strong)] text-2xl tracking-tight">
                   {formatMoney(data.netSalary)}
                 </span>
               </div>
@@ -628,25 +626,25 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
 
           {/* Quick Metrics Grid */}
           <div className="grid grid-cols-2 gap-3.5">
-            <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-4 rounded-xl text-center backdrop-blur-md flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Ish kunlari</p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{data.totalWorkDays ?? data.workDays ?? "—"}</p>
-              <p className="text-[10px] text-slate-400 dark:text-slate-500">kun</p>
+            <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
+              <p className="text-xs text-[var(--text-muted)] mb-1">Ish kunlari</p>
+              <p className="text-2xl font-bold text-[var(--text-primary)]">{data.totalWorkDays ?? data.workDays ?? "—"}</p>
+              <p className="text-[10px] text-[var(--text-muted)]">kun</p>
             </div>
-            <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-4 rounded-xl text-center backdrop-blur-md flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Yo'qliklar</p>
-              <p className="text-2xl font-bold text-rose-600 dark:text-rose-400">{data.totalAbsences ?? 0}</p>
-              <p className="text-[10px] text-slate-400 dark:text-slate-500">kun</p>
+            <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
+              <p className="text-xs text-[var(--text-muted)] mb-1">Yo'qliklar</p>
+              <p className="text-2xl font-bold text-[var(--danger-strong)]">{data.totalAbsences ?? 0}</p>
+              <p className="text-[10px] text-[var(--text-muted)]">kun</p>
             </div>
-            <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-4 rounded-xl text-center backdrop-blur-md flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Jami kechikish</p>
-              <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{data.totalLateMinutes ?? data.totalLateMin ?? 0}</p>
-              <p className="text-[10px] text-slate-400 dark:text-slate-500">daqiqa</p>
+            <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
+              <p className="text-xs text-[var(--text-muted)] mb-1">Jami kechikish</p>
+              <p className="text-2xl font-bold text-[var(--warning-strong)]">{data.totalLateMinutes ?? data.totalLateMin ?? 0}</p>
+              <p className="text-[10px] text-[var(--text-muted)]">daqiqa</p>
             </div>
-            <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-4 rounded-xl text-center backdrop-blur-md flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Overtime</p>
-              <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{data.totalOvertimeMinutes ?? data.totalOvertimeMin ?? 0}</p>
-              <p className="text-[10px] text-slate-400 dark:text-slate-500">daqiqa</p>
+            <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
+              <p className="text-xs text-[var(--text-muted)] mb-1">Overtime</p>
+              <p className="text-2xl font-bold text-[var(--brand-strong)]">{data.totalOvertimeMinutes ?? data.totalOvertimeMin ?? 0}</p>
+              <p className="text-[10px] text-[var(--text-muted)]">daqiqa</p>
             </div>
           </div>
         </div>
@@ -654,22 +652,22 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
 
       {/* History Section */}
       {history.length > 0 && (
-        <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl overflow-hidden backdrop-blur-md shadow-sm dark:shadow-xl">
-          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40">
-            <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">6 oylik maosh tarixi</h3>
+        <div className="card overflow-hidden shadow-sm">
+          <div className="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--bg-soft)]">
+            <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">6 oylik maosh tarixi</h3>
           </div>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+          <div className="divide-y divide-[var(--border)] text-xs">
             {history.map((h: any) => {
               const totalDed = Number(h.lateDeduction ?? 0) + Number(h.absenceDeduction ?? 0) + Number(h.earlyLeaveDeduction ?? 0);
               return (
-                <div key={`${h.year}-${h.month}`} className="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <div key={`${h.year}-${h.month}`} className="flex items-center justify-between px-5 py-3.5 hover:bg-[var(--bg-soft)] transition-colors">
                   <div>
-                    <p className="text-slate-800 dark:text-slate-200 font-semibold">{UZ_MONTHS[h.month]} {h.year}</p>
-                    {totalDed > 0 && <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-0.5">−{formatMoney(totalDed)} kesim</p>}
+                    <p className="text-[var(--text-primary)] font-semibold">{UZ_MONTHS[h.month]} {h.year}</p>
+                    {totalDed > 0 && <p className="text-[11px] text-[var(--danger-strong)] mt-0.5">−{formatMoney(totalDed)} kesim</p>}
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">{formatMoney(h.netSalary)}</p>
-                    {h.status === "APPROVED" && <p className="text-[10px] text-emerald-600/80 dark:text-emerald-500/80">Tasdiqlangan</p>}
+                    <p className="font-bold text-[var(--success-strong)] text-sm">{formatMoney(h.netSalary)}</p>
+                    {h.status === "APPROVED" && <p className="text-[10px] text-[var(--success-strong)]">Tasdiqlangan</p>}
                   </div>
                 </div>
               );
@@ -682,18 +680,20 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
 }
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
+const SECTION_KEYS = ["year", "attendance", "salary", "leaves", "photos", "gps"] as const;
+type SectionKey = (typeof SECTION_KEYS)[number];
+
 export default function EmployeeProfilePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const [tab, setTab] = useState<"attendance" | "salary" | "gps">("attendance");
+  // Bo'limlar bitta sahifada ketma-ket; yuqoridagi navigatsiya kerakli joyga scroll qiladi (dizayn)
+  const [active, setActive] = useState<SectionKey>("year");
+  const [navTop, setNavTop] = useState(64);
   const { user } = useAuthStore();
   const canManageGps = ["DIRECTOR", "ADMIN", "SUPER_ADMIN", "ASSISTANT_ADMIN"].includes(String(user?.role));
+  // Backend TERMINAL_ROLES bilan bir xil
+  const canSeeTerminals = canManageGps;
 
-  // Ro'yxatdagi ish joyi belgisidan kelinsa (?tab=gps) — darhol GPS bo'limi
-  useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "gps" || t === "salary") setTab(t);
-  }, []);
 
   const { data: employee, isLoading: empLoading } = useQuery({
     queryKey: ["employee", id],
@@ -733,13 +733,39 @@ export default function EmployeeProfilePage() {
 
   const maxLate = useMemo(() => Math.max(...trendData.map(d => d.lateMin), 1), [trendData]);
 
+  const loaded = !!employee;
+  useEffect(() => {
+    if (!loaded) return;
+    // Navigatsiya Topbar ostida yopishib turadi
+    const header = document.querySelector("main header") as HTMLElement | null;
+    if (header) setNavTop(header.offsetHeight);
+    // Scroll qilinganda joriy bo'limni belgilash
+    const els = SECTION_KEYS.map((k) => document.getElementById(`sec-${k}`)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id.slice(4) as SectionKey); }),
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    // Ro'yxatdagi ish joyi belgisidan kelinsa (?tab=gps) — o'sha bo'limga
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t && (SECTION_KEYS as readonly string[]).includes(t)) {
+      setTimeout(() => document.getElementById(`sec-${t}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    }
+    return () => io.disconnect();
+  }, [loaded]);
+
+  const goTo = (key: SectionKey) => {
+    setActive(key);
+    document.getElementById(`sec-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   if (empLoading) {
     return (
-      <div className="p-6 space-y-4">
+      <div className="min-h-screen">
         <Topbar title="Xodim profili" />
-        <div className="space-y-4">
-          <div className="h-32 rounded-2xl bg-slate-200 dark:bg-slate-900/60 animate-pulse border border-slate-300 dark:border-slate-800" />
-          <div className="h-20 rounded-2xl bg-slate-200 dark:bg-slate-900/60 animate-pulse border border-slate-300 dark:border-slate-800" />
+        <div className="space-y-4 p-4 lg:p-6">
+          <div className="card h-40 animate-pulse bg-[var(--bg-soft)]" />
+          <div className="card h-20 animate-pulse bg-[var(--bg-soft)]" />
         </div>
       </div>
     );
@@ -747,61 +773,63 @@ export default function EmployeeProfilePage() {
 
   if (!employee) {
     return (
-      <div className="p-6">
+      <div className="min-h-screen">
         <Topbar title="Xodim topilmadi" />
-        <div className="p-6 text-center text-slate-500 py-20">Xodim topilmadi</div>
+        <div className="py-20 text-center text-[var(--text-muted)]">Xodim topilmadi</div>
       </div>
     );
   }
 
   const avatarColor = getAvatarColor(employee.fullName);
   const initials = getInitials(employee.fullName);
+  const tabs = [
+    { key: "year" as const, label: "Yillik davomat", short: "Yillik", icon: CalendarRange },
+    { key: "attendance" as const, label: "Davomat Tarixi", short: "Davomat", icon: Calendar },
+    { key: "salary" as const, label: "Maosh", short: "Maosh", icon: DollarSign },
+    { key: "leaves" as const, label: "Ta'tillar", short: "Ta'til", icon: Palmtree },
+    ...(canSeeTerminals ? [{ key: "photos" as const, label: "Terminal rasmlari", short: "Rasmlar", icon: ScanFace }] : []),
+    ...(canManageGps ? [{ key: "gps" as const, label: "GPS / Ish joylari", short: "GPS", icon: MapPin }] : []),
+  ];
+  const tag = "flex items-center gap-1.5 rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]";
 
   return (
-    <div className="p-6 space-y-6 font-sans">
+    <div className="min-h-screen">
       <Topbar
         title={employee.fullName}
         subtitle={`${employee.department?.name ?? ""}${employee.position?.name ? " · " + employee.position.name : ""}`}
       />
 
-      {/* Navigation */}
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-4">
-        <button
-          onClick={() => router.back()}
-          className="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Orqaga qaytish
-        </button>
-
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-[18px] p-4 lg:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="flex items-center gap-1.5 text-[13px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden /> Orqaga qaytish
+          </button>
           <span className={cn(
-            "text-xs font-semibold px-3 py-1 rounded-full border flex items-center gap-1.5",
-            employee.firedAt ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/20" : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20"
+            "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+            employee.firedAt ? "bg-[var(--danger-soft)] text-[var(--danger-strong)]" : "bg-[var(--success-soft)] text-[var(--success-strong)]",
           )}>
-            <span className={cn("w-2 h-2 rounded-full animate-pulse", employee.firedAt ? "bg-rose-500" : "bg-emerald-500")} />
+            <span className={cn("h-2 w-2 rounded-full", employee.firedAt ? "bg-[var(--danger)]" : "bg-[var(--success)] motion-safe:animate-pulse")} />
             {employee.firedAt ? "Ishdan ketgan" : "Aktiv xodim"}
           </span>
         </div>
-      </div>
 
-      {/* Hero Header & Trend Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5">
-
-        {/* Hero Glass Card */}
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-gradient-to-r dark:from-slate-900/90 dark:via-indigo-950/40 dark:to-slate-900/90 border border-slate-200 dark:border-indigo-500/15 p-6 backdrop-blur-xl shadow-sm dark:shadow-2xl flex flex-col justify-between">
-          <div className="absolute top-0 right-1/4 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex items-center gap-5">
-              {/* Photo / Avatar */}
+        {/* Bosh karta va 3 oylik kechikish trendi */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <section className="card relative flex flex-col justify-between gap-5 overflow-hidden p-6 md:flex-row md:items-center">
+            <span aria-hidden className="pointer-events-none absolute -right-[60px] -top-[90px] h-[300px] w-[300px] rounded-full bg-[radial-gradient(circle,var(--brand-soft),transparent_70%)]" />
+            <div className="relative flex min-w-0 items-center gap-[18px]">
               <div className="relative flex-shrink-0">
                 {employee.photoUrl ? (
-                  <img 
-                    src={buildPhotoUrl(employee.photoUrl)} 
+                  <img
+                    src={buildPhotoUrl(employee.photoUrl)}
                     alt={employee.fullName}
-                    className="w-20 h-20 rounded-2xl object-cover ring-2 ring-indigo-500/30 shadow-xl" loading="lazy" decoding="async" />
+                    className="h-20 w-20 rounded-[22px] object-cover" loading="lazy" decoding="async" />
                 ) : (
-                  <div className={cn("w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-xl ring-2 ring-indigo-500/30", avatarColor)}>
+                  <div className={cn("flex h-20 w-20 items-center justify-center rounded-[22px] text-2xl font-semibold text-white", avatarColor)}>
                     {initials}
                   </div>
                 )}
@@ -809,30 +837,20 @@ export default function EmployeeProfilePage() {
                   <EmployeeTerminalBadge hospitalId={employee.hospitalId} employeeId={id} photoUrl={employee.photoUrl} />
                 </span>}
               </div>
-
-              {/* Information */}
-              <div className="space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{employee.fullName}</h1>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <div className="min-w-0">
+                <h2 className="text-[22px] font-semibold tracking-tight sm:text-[26px]">{employee.fullName}</h2>
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                   {employee.position?.name && (
-                    <span className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/60 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700/50">
-                      <Briefcase className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> {employee.position.name}
-                    </span>
+                    <span className={tag}><Briefcase className="h-3.5 w-3.5 text-[var(--brand-strong)]" aria-hidden /> {employee.position.name}</span>
                   )}
                   {employee.department?.name && (
-                    <span className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/60 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700/50">
-                      <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> {employee.department.name}
-                    </span>
+                    <span className={tag}><Building2 className="h-3.5 w-3.5 text-[var(--brand-strong)]" aria-hidden /> {employee.department.name}</span>
                   )}
                   {employee.phone && (
-                    <span className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/60 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700/50">
-                      <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> {employee.phone}
-                    </span>
+                    <span className={tag}><Phone className="h-3.5 w-3.5 text-[var(--brand-strong)]" aria-hidden /> {employee.phone}</span>
                   )}
                   {employee.employeeNo && (
-                    <span className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/60 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700/50 font-mono">
-                      <Hash className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> Terminal ID: {employee.employeeNo}
-                    </span>
+                    <span className={cn(tag, "font-mono")}><Hash className="h-3.5 w-3.5 text-[var(--brand-strong)]" aria-hidden /> Terminal ID: {employee.employeeNo}</span>
                   )}
                   <WorkSiteChips
                     sites={employee.workSites}
@@ -844,92 +862,70 @@ export default function EmployeeProfilePage() {
               </div>
             </div>
 
-            {/* Base Salary Box */}
-            <div className="bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 w-full md:w-auto min-w-[220px] flex justify-between items-center shadow-inner">
-              <div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Asosiy maosh</p>
-                <p className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-wide mt-0.5">
-                  {employee.baseSalary == null ? "—" : formatMoney(employee.baseSalary)}
-                </p>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                <TrendingUp className="w-5 h-5" />
-              </div>
+            <div className="relative flex min-w-[200px] flex-col gap-0.5 rounded-[16px] bg-[var(--bg-soft)] px-4 py-3">
+              <span className="text-[12.5px] text-[var(--text-muted)]">Asosiy maosh</span>
+              <b className="text-xl font-semibold tabular-nums tracking-tight">
+                {employee.baseSalary == null ? "—" : formatMoney(employee.baseSalary)}
+              </b>
             </div>
-          </div>
-        </div>
+          </section>
 
-        {/* 3-Month Late Trend Chart */}
-        <div className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between backdrop-blur-md shadow-sm">
-          <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1.5 mb-3">
-            <TrendingUp className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> 3 oylik kechikish trendi
-          </p>
-          <div className="flex items-end justify-around flex-1 gap-3">
-            {trendData.map((d, i) => (
-              <div key={i} className="flex flex-col items-center gap-2 flex-1">
-                <span className={cn("text-[11px] font-bold font-mono", d.lateMin > 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-400 dark:text-slate-600")}>
-                  {d.lateMin > 0 ? `${d.lateMin}m` : "—"}
-                </span>
-                <div className="w-full bg-slate-100 dark:bg-slate-800/80 rounded-lg h-[64px] flex items-end p-0.5">
-                  <div
-                    className={cn("w-full rounded-md transition-all duration-300", d.lateMin > 0 ? "bg-amber-500/80 shadow-md shadow-amber-500/20" : "bg-transparent")}
-                    style={{ height: `${d.lateMin > 0 ? Math.max((d.lateMin / maxLate) * 100, 12) : 0}%` }}
-                  />
+          <section className="card flex flex-col gap-3 px-[22px] py-5">
+            <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--text-muted)]">
+              <TrendingUp className="h-3.5 w-3.5 text-[var(--warning-strong)]" aria-hidden /> 3 oylik kechikish trendi
+            </h3>
+            <div className="flex flex-1 items-end justify-around gap-3">
+              {trendData.map((d, i) => (
+                <div key={i} className="flex flex-1 flex-col items-center gap-2">
+                  <span className={cn("text-[11.5px] font-semibold tabular-nums", d.lateMin > 0 ? "text-[var(--warning-strong)]" : "text-[var(--text-muted)]")}>
+                    {d.lateMin > 0 ? `${d.lateMin} daq` : "—"}
+                  </span>
+                  <div className="flex h-16 w-full items-end overflow-hidden rounded-[10px] bg-[var(--bg-soft)]">
+                    <div
+                      className={cn("w-full rounded-[8px] transition-[height] duration-700", d.lateMin > 0 ? "bg-[var(--warning)]" : "bg-transparent")}
+                      style={{ height: `${d.lateMin > 0 ? Math.max((d.lateMin / maxLate) * 100, 12) : 0}%` }}
+                    />
+                  </div>
+                  <span className="text-xs text-[var(--text-muted)]">{MONTH_LABELS_SHORT[d.month]}</span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{MONTH_LABELS_SHORT[d.month]}</span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </section>
         </div>
 
-      </div>
-
-      {/* Tab Controls */}
-      <div className="space-y-5">
-        <div className={cn("grid sm:flex items-center gap-1 sm:gap-2 bg-slate-100 dark:bg-slate-950/60 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800/80 w-full sm:w-fit [&>button]:justify-center [&>button]:whitespace-nowrap [&>button]:px-2 sm:[&>button]:px-5", canManageGps ? "grid-cols-3" : "grid-cols-2")}>
-          <button 
-            onClick={() => setTab("attendance")}
-            className={cn(
-              "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold transition-all",
-              tab === "attendance" 
-                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" 
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            )}
-          >
-            <Calendar className="w-4 h-4" /> Davomat Tarixi
-          </button>
-          <button 
-            onClick={() => setTab("salary")}
-            className={cn(
-              "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold transition-all",
-              tab === "salary" 
-                ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30" 
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            )}
-          >
-            <DollarSign className="w-4 h-4" /> Maosh Hisobi
-          </button>
-          {canManageGps && (
+        {/* Bo'limlar navigatsiyasi — yopishqoq, bosilganda bo'limga scroll */}
+        <nav
+          aria-label="Profil bo'limlari"
+          style={{ top: navTop + 8 }}
+          className="sticky z-20 -mx-1 flex gap-1 overflow-x-auto rounded-[16px] bg-[color-mix(in_srgb,var(--bg-primary)_85%,transparent)] p-1.5 backdrop-blur-[10px]"
+        >
+          {tabs.map((t) => (
             <button
-              onClick={() => setTab("gps")}
+              key={t.key}
+              type="button"
+              onClick={() => goTo(t.key)}
+              aria-current={active === t.key ? "true" : undefined}
               className={cn(
-                "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold transition-all",
-                tab === "gps"
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                "flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-[11px] px-3.5 py-2 text-[13px] font-semibold transition-colors",
+                active === t.key ? "bg-[var(--bg-card)] text-[var(--brand-strong)] shadow-card" : "text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]",
               )}
             >
-              <MapPin className="w-4 h-4" /> <span className="sm:hidden">GPS</span><span className="hidden sm:inline">GPS / Ish joylari</span>
+              <t.icon className="h-4 w-4" aria-hidden />
+              {t.label}
             </button>
-          )}
-        </div>
+          ))}
+        </nav>
 
-        {/* Tab Views */}
-        {tab === "attendance" && <AttendanceTab employeeId={id} />}
-        {tab === "salary"     && <SalaryTab employeeId={id} baseSalary={Number(employee.baseSalary) || 0} />}
-        {tab === "gps"        && (
-          <EmployeeWorkSitesPanel employeeId={id} hospitalId={employee.hospitalId} canManage={canManageGps} />
-        )}
+        {tabs.map((t) => (
+          <div key={t.key} id={`sec-${t.key}`} style={{ scrollMarginTop: navTop + 70 }}>
+            {t.key === "year"       && <YearCalendar employeeId={id} year={now.getFullYear()} />}
+            {t.key === "attendance" && <AttendanceTab employeeId={id} employeeName={employee.fullName} />}
+            {t.key === "salary"     && <SalaryTab employeeId={id} baseSalary={Number(employee.baseSalary) || 0} />}
+            {t.key === "leaves"     && <LeavesSection employeeId={id} year={now.getFullYear()} />}
+            {t.key === "photos"     && <TerminalPhotosSection employeeId={id} hospitalId={employee.hospitalId} fullName={employee.fullName} />}
+            {t.key === "gps"        && <EmployeeWorkSitesPanel employeeId={id} hospitalId={employee.hospitalId} canManage={canManageGps} />}
+          </div>
+        ))}
       </div>
     </div>
   );
