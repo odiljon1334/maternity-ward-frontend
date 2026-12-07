@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  AlertCircle, Bell, BellOff, BellRing, Briefcase, Building, CircleDot, Cpu, ImageUp, Info, Lock, MapPin,
-  Network, Pencil, Plus, ScanFace, Send, Trash2, Upload,
+  AlertCircle, Bell, BellOff, BellRing, Briefcase, Building, CircleDot, Cpu, ImageUp, Info, MapPin,
+  Network, Pencil, Plus, ScanFace, Send, Trash2, Upload, UserRound,
 } from "lucide-react";
 import { authApi, departmentsApi, hikvisionApi, hospitalsApi, photoUrl, positionsApi } from "@/lib/api";
 import { Topbar } from "@/components/layout/Topbar";
@@ -14,6 +14,7 @@ import { useAuthStore } from "@/stores/auth";
 import { usePushNotification } from "@/hooks/usePushNotification";
 import { cn, formatTerminalConnectivity, getInitials, isSuperLike } from "@/lib/utils";
 import { useConfirmation } from "@/components/ui";
+import { AccountPanel } from "@/components/account/AccountPanel";
 import { TelegramBotAccessPanel } from "@/components/settings/TelegramBotAccessPanel";
 import { GeofencePanel } from "@/components/settings/GeofencePanel";
 import { WorkSitesPanel } from "@/components/settings/WorkSitesPanel";
@@ -332,7 +333,7 @@ function PushPanel() {
 
 // ─── SAHIFA ────────────────────────────────────────────────────────────────────
 
-type TabKey = "general" | "structure" | "location" | "terminals" | "telegram" | "notifications";
+type TabKey = "account" | "general" | "structure" | "location" | "terminals" | "telegram" | "notifications";
 
 export default function SettingsPage() {
   const { user, selectedHospital } = useAuthStore();
@@ -346,6 +347,7 @@ export default function SettingsPage() {
   const offTerms = (terms as any[]).filter((t) => termState(t) === "off").length;
 
   const tabs: { key: TabKey; label: string; icon: React.ElementType; badge?: number }[] = [
+    { key: "account", label: "Mening hisobim", icon: UserRound },
     ...(own || (superLike && targetHospitalId) ? [{ key: "general" as const, label: "Muassasa", icon: ImageUp }] : []),
     { key: "structure", label: "Bo‘limlar va lavozimlar", icon: Network },
     ...(canLocation ? [{ key: "location" as const, label: "Joylashuv (GPS)", icon: MapPin }] : []),
@@ -367,22 +369,19 @@ export default function SettingsPage() {
     window.history.replaceState(null, "", url.toString());
   };
 
+  // Vazirlik muassasa sozlamalarini ko'rmaydi — faqat o'z hisobi
   if (user?.role === "MINISTRY") {
     return (
       <div className="min-h-screen">
-        <Topbar title="Sozlamalar" />
-        <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center">
-          <span className="mb-4 grid h-14 w-14 place-items-center rounded-[18px] bg-[var(--bg-soft)] text-[var(--text-muted)]"><Lock className="h-6 w-6" /></span>
-          <p className="mb-1 text-lg font-semibold">Kirish taqiqlangan</p>
-          <p className="text-sm text-[var(--text-muted)]">Sozlamalar sahifasi faqat muassasa administratorlari uchun.</p>
-        </div>
+        <Topbar title="Mening hisobim" subtitle="Shaxsiy ma’lumotlar, email va parol" />
+        <div className="mx-auto max-w-[1600px] p-4 lg:p-6"><AccountPanel /></div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen">
-      <Topbar title="Sozlamalar" subtitle="Muassasa, tuzilma, joylashuv, terminallar va bildirishnomalar" />
+      <Topbar title="Sozlamalar" subtitle="Hisobingiz, muassasa, tuzilma, joylashuv, terminallar va bildirishnomalar" />
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-start gap-4 p-4 lg:p-6 min-[1100px]:grid-cols-[230px_minmax(0,1fr)]">
         <nav role="tablist" aria-label="Sozlamalar bo‘limlari"
           className="card oc-row flex gap-0.5 overflow-x-auto p-2 [scrollbar-width:none] min-[1100px]:sticky min-[1100px]:top-4 min-[1100px]:flex-col">
@@ -396,6 +395,7 @@ export default function SettingsPage() {
           ))}
         </nav>
         <section key={current} role="tabpanel" className="oc-row flex min-w-0 flex-col gap-4">
+          {current === "account" && <AccountPanel />}
           {current === "general" && <GeneralPanel hospitalId={superLike ? targetHospitalId : undefined} />}
           {current === "structure" && (
             <div className="grid grid-cols-1 gap-4 min-[1100px]:grid-cols-2">

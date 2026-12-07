@@ -58,14 +58,16 @@ async function load(lat: number, lon: number, city: string): Promise<Wx> {
   };
 }
 
-export function WeatherCard() {
+export type WxChip = { temp: number; city: string; icon: React.ElementType };
+
+export function WeatherCard({ onData }: { onData?: (d: WxChip) => void } = {}) {
   const [wx, setWx] = useState<Wx | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
     let pos = FALLBACK;
-    const run = () => load(pos.lat, pos.lon, pos.city).then((d) => { if (alive) { setWx(d); setFailed(false); } }).catch(() => alive && setFailed(true));
+    const run = () => load(pos.lat, pos.lon, pos.city).then((d) => { if (alive) { setWx(d); setFailed(false); onData?.({ temp: d.temp, city: d.city, icon: iconFor(d.code, d.isDay) }); } }).catch(() => alive && setFailed(true));
     const start = () => { run(); };
     if (typeof navigator !== "undefined" && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -76,7 +78,7 @@ export function WeatherCard() {
     } else start();
     const t = setInterval(run, REFRESH_MS);
     return () => { alive = false; clearInterval(t); };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const MainIcon = wx ? iconFor(wx.code, wx.isDay) : CloudSun;
   const glow = !wx ? "var(--warning-soft)" : wx.code >= 51 ? "var(--brand-soft)" : wx.code >= 3 ? "var(--bg-soft)" : "var(--warning-soft)";

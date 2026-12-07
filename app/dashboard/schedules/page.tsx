@@ -950,7 +950,7 @@ export default function SchedulesPage() {
 
   return (
     <div className="min-h-screen pb-12">
-      <Topbar title="Ish Grafigi" subtitle="Xodimlarning oylik smena jadvallarini boshqarish" />
+      <Topbar title="Ish Grafigi" subtitle="Xodimlarning oylik smena jadvallarini boshqarish" clock />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-5 max-w-[1700px] mx-auto">
         

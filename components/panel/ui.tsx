@@ -1,5 +1,6 @@
 "use client";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn, getAvatarColor, getInitials } from "@/lib/utils";
 
 // Superadmin panelining umumiy kichik bo'laklari (dizayn: spp-panel.css)
@@ -51,3 +52,30 @@ export const relTime = (v?: string | null) => {
   return m < 60 ? `${Math.max(1, Math.round(m))} daqiqa oldin` : m < 1440 ? `${Math.round(m / 60)} soat oldin` : m < 2880 ? "kecha" : m < 43200 ? `${Math.round(m / 1440)} kun oldin` : new Date(v).toLocaleDateString("ru-RU");
 };
 export const fmtDT = (v?: string | null) => (v ? new Date(v).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+
+/** Radix asosidagi dizayn modali: sarlavha, skroll qilinadigan tana, 2 ustunli footer */
+export function Modal({ title, sub, onClose, children, footer, wide }: { title: string; sub?: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode; wide?: boolean }) {
+  return (
+    <DialogPrimitive.Root open onOpenChange={(o) => !o && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="ui-dialog-backdrop" />
+        <DialogPrimitive.Content className={cn("ui-dialog-panel !flex !max-h-[92vh] !flex-col !p-0", wide ? "!max-w-[600px]" : "!max-w-[440px]")}>
+          <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
+            <div><DialogPrimitive.Title className="text-[17px] font-semibold">{title}</DialogPrimitive.Title>{sub && <DialogPrimitive.Description className="text-[12.5px] text-[var(--text-muted)]">{sub}</DialogPrimitive.Description>}</div>
+            <DialogPrimitive.Close aria-label="Yopish" className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]"><X className="h-4 w-4" /></DialogPrimitive.Close>
+          </div>
+          <div className="flex flex-col gap-3.5 overflow-y-auto px-5 py-4">{children}</div>
+          <div className="grid grid-cols-2 gap-2.5 border-t border-[var(--border)] px-5 py-3.5">{footer}</div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+}
+
+const LOGO_BG = ["oklch(52% .08 200)", "oklch(55% .08 165)", "oklch(60% .1 70)", "oklch(50% .07 250)", "oklch(56% .1 25)", "oklch(45% .04 245)"];
+/** Muassasa kodi asosidagi rangli logotip (kodning birinchi bo'lagi) */
+export const HospLogo = ({ code, size = 38 }: { code: string; size?: number }) => (
+  <span className="grid flex-shrink-0 place-items-center rounded-[12px] font-bold text-white" style={{ width: size, height: size, fontSize: size * 0.32, background: LOGO_BG[Array.from(code || "?").reduce((a, c) => a + c.charCodeAt(0), 0) % LOGO_BG.length] }}>
+    {(code || "?").split("-")[0].slice(0, 3)}
+  </span>
+);

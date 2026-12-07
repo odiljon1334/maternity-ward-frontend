@@ -18,6 +18,7 @@ import { useMobileMenu } from "@/contexts/mobile-menu";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { authApi, photoUrl } from "@/lib/api";
+import { meView } from "@/lib/me";
 
 type NavItem = {
   href:   string;
@@ -131,19 +132,11 @@ export function Sidebar() {
     enabled: mounted && !!user,
   });
 
-  const emp = (profile as any)?.employee;
   const hospital = (profile as any)?.hospital;
   const hospitalLogoUrl = hospital?.logoUrl ? photoUrl(hospital.logoUrl) : undefined;
   const hospitalName = hospital?.name as string | undefined;
 
-  const fullName = emp?.fullName
-    ? emp.fullName
-    : emp && (emp.firstName || emp.lastName)
-    ? `${emp.lastName || ""} ${emp.firstName || ""}`.trim()
-    : (user?.username || "Foydalanuvchi");
-
-  const roleName = emp?.position?.name || user?.role || "";
-  const userPhoto = emp?.photoUrl ? photoUrl(emp.photoUrl) : null;
+  const { name: fullName, photo: userPhoto, roleLabel: roleName } = meView(profile, user?.username, user?.role);
 
   const allowed = (item: NavItem) => mounted && !!user?.role && item.roles.includes(user.role);
   const groups = NAV_GROUPS

@@ -2,181 +2,113 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import { useTheme } from "next-themes";
-import { Sun, Moon, Bell, Building2, X, CheckCheck, Menu, CreditCard, Megaphone, AlertTriangle } from "lucide-react";
+import { Sun, Moon, Bell, BellOff, Building2, X, Menu, ArrowRight, ChevronDown, LogOut, Settings, UserCircle } from "lucide-react";
 import { useAuthStore } from "@/stores/auth";
 import { getAvatarColor, getInitials, isSuperLike, cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { telegramApi, notificationsApi, authApi, photoUrl } from "@/lib/api";
+import { telegramApi, notificationsApi, authApi } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useMobileMenu } from "@/contexts/mobile-menu";
+import { notifKind, notifTime, TONE_CLS } from "@/lib/notification-kinds";
+import { Clock } from "@/components/layout/Clock";
+import { meView } from "@/lib/me";
 
 interface TopbarProps {
   title: string;
   subtitle?: string;
-}
-
-// Dizayn qoidasi: emoji o'rniga bir xil uslubdagi ikonlar
-const TYPE_ICONS: Record<string, React.ElementType> = {
-  PAYMENT: CreditCard,
-  SYSTEM: Megaphone,
-  ALERT: AlertTriangle,
-};
-
-/** Notification metadata.kind asosida qaysi sahifaga o'tish kerakligini aniqlaydi */
-function resolveNotificationUrl(n: any): string | null {
-  const kind = n?.metadata?.kind;
-  const leaveId = n?.metadata?.leaveId;
-  switch (kind) {
-    case "leave-new":
-      return leaveId ? `/dashboard/leaves?highlight=${leaveId}` : "/dashboard/leaves";
-    case "leave-reviewed":
-      return leaveId ? `/dashboard/my-leaves?highlight=${leaveId}` : "/dashboard/my-leaves";
-    case "payroll":
-      return "/dashboard/my-payroll";
-    case "checkin-reminder":
-    case "checkout-reminder":
-      return "/dashboard/my-checkin";
-    default:
-      return null;
-  }
+  /** Soat (dizayn: Dashboard, Xodimlar, Grafik, Xodim profili) */
+  clock?: boolean;
+  /** Mavzu tugmasidan oldingi qo'shimcha chip (masalan ob-havo) */
+  chip?: React.ReactNode;
 }
 
 function NotificationDropdown({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const router = useRouter();
-  const ref = useRef<HTMLDivElement>(null);
 
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [], isLoading } = useQuery({
     queryKey: ["notifications", "dropdown"],
     queryFn: () => notificationsApi.list({ limit: 8 }),
     refetchInterval: 30_000,
   });
-
-  const markReadMut = useMutation({
-    mutationFn: (id: string) => notificationsApi.markRead(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["notifications"] });
-      qc.invalidateQueries({ queryKey: ["notif-count"] });
-    },
-  });
-
-  const markAllMut = useMutation({
-    mutationFn: () => notificationsApi.markAllRead(),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["notifications"] });
-      qc.invalidateQueries({ queryKey: ["notif-count"] });
-    },
-  });
-
-  const handleItemClick = (n: any) => {
-    if (!n.isRead) markReadMut.mutate(n.id);
-    const url = resolveNotificationUrl(n);
-    if (url) {
-      onClose();
-      router.push(url);
-    }
-  };
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [onClose]);
+  const inv = () => { qc.invalidateQueries({ queryKey: ["notifications"] }); qc.invalidateQueries({ queryKey: ["notif-count"] }); };
+  const markReadMut = useMutation({ mutationFn: (id: string) => notificationsApi.markRead(id), onSuccess: inv });
+  const markAllMut = useMutation({ mutationFn: () => notificationsApi.markAllRead(), onSuccess: inv });
 
   const list = notifications as any[];
   const unread = list.filter((n) => !n.isRead).length;
+  const go = (n: any) => {
+    if (!n.isRead) markReadMut.mutate(n.id);
+    onClose();
+    router.push(notifKind(n).url ?? "/dashboard/notifications");
+  };
 
   return (
-    <div
-      ref={ref}
-      className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[4.5rem] sm:top-full sm:mt-2 w-auto sm:w-96 rounded-[var(--radius-card)] bg-[var(--bg-card)] border border-[var(--border)] z-50 shadow-dialog overflow-hidden"
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border)]">
-        <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4 text-[var(--brand-strong)]" />
-          <span className="text-sm font-semibold text-[var(--text-primary)]">Bildirishnomalar</span>
-          {unread > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--danger)] text-white tabular-nums">
-              {unread}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-3">
-          {unread > 0 && (
-            <button
-              onClick={() => markAllMut.mutate()}
-              className="text-xs font-semibold text-[var(--brand-strong)] hover:underline flex items-center gap-1"
-            >
-              <CheckCheck className="w-3.5 h-3.5" /> Hammasini o&apos;qish
-            </button>
-          )}
-          <Link
-            href="/dashboard/notifications"
-            onClick={onClose}
-            className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-          >
-            Barchasi →
-          </Link>
-        </div>
-      </div>
-
-      {/* List */}
-      <div className="max-h-80 overflow-y-auto divide-y divide-[var(--border)]">
-        {list.length === 0 ? (
-          <p className="px-4 py-12 text-center text-xs font-medium text-[var(--text-muted)]">
-            Bildirishnomalar yo&apos;q
-          </p>
-        ) : (
-          list.map((n) => (
-            <div
-              key={n.id}
-              onClick={() => handleItemClick(n)}
-              className={cn(
-                "p-4 cursor-pointer hover:bg-[var(--bg-soft)] transition-colors relative",
-                !n.isRead && "bg-[var(--brand-soft)]/50 border-l-[3px] border-l-[var(--brand)]"
-              )}
-            >
-              <div className="flex items-start gap-3">
-                {(() => {
-                  const TypeIcon = TYPE_ICONS[n.type] || Bell;
-                  return (
-                    <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-[10px] bg-[var(--bg-soft)] text-[var(--text-muted)]">
-                      <TypeIcon className="h-4 w-4" aria-hidden />
-                    </span>
-                  );
-                })()}
-                <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">{n.title}</p>
-                  <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{n.message}</p>
-                  <p className="text-[10px] font-semibold text-[var(--text-muted)]/60 mt-1.5">
-                    {new Date(n.createdAt).toLocaleString("uz-UZ", {
-                      day: "2-digit", month: "2-digit",
-                      hour: "2-digit", minute: "2-digit",
-                    })}
-                  </p>
-                </div>
-                {!n.isRead && (
-                  <span className="w-2 h-2 rounded-full bg-[var(--brand)] flex-shrink-0 mt-1" />
-                )}
-              </div>
-            </div>
-          ))
+    <div role="menu" className="tb-pop fixed left-3 right-3 top-[4.25rem] z-50 overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] shadow-dialog sm:absolute sm:left-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[380px]">
+      <header className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
+        <b className="text-sm font-semibold">Bildirishnomalar</b>
+        {unread > 0 && (
+          <button type="button" onClick={() => markAllMut.mutate()} disabled={markAllMut.isPending} className="text-xs font-semibold text-[var(--brand-strong)] hover:underline">
+            Barchasini o&apos;qildi
+          </button>
         )}
+      </header>
+      <div className="max-h-[min(420px,60vh)] overflow-y-auto">
+        {isLoading ? (
+          <div className="flex flex-col gap-2 p-3">{[0, 1, 2].map((i) => <div key={i} className="h-11 animate-pulse rounded-xl bg-[var(--bg-soft)]" />)}</div>
+        ) : list.length === 0 ? (
+          <div className="px-4 py-10 text-center text-[13px] text-[var(--text-muted)]"><BellOff className="mx-auto mb-2 h-6 w-6 opacity-60" />Bildirishnomalar yo&apos;q</div>
+        ) : list.map((n) => {
+          const k = notifKind(n), I = k.icon;
+          return (
+            <button key={n.id} type="button" role="menuitem" onClick={() => go(n)}
+              className="grid w-full grid-cols-[34px_minmax(0,1fr)_auto] items-start gap-2.5 px-4 py-[11px] text-left hover:bg-[var(--bg-soft)]">
+              <span className={cn("grid h-[34px] w-[34px] place-items-center rounded-[11px]", TONE_CLS[k.tone])}><I className="h-[17px] w-[17px]" /></span>
+              <span className="min-w-0">
+                <b className="block truncate text-[13px] font-semibold">{n.title}{!n.isRead && <i className="ml-1.5 inline-block h-[7px] w-[7px] rounded-full bg-[var(--brand)] align-[1px]" />}</b>
+                <small className="block truncate text-xs text-[var(--text-muted)]">{n.message}</small>
+              </span>
+              <time className="whitespace-nowrap text-[11px] tabular-nums text-[var(--text-muted)]">{notifTime(n.createdAt)}</time>
+            </button>
+          );
+        })}
       </div>
+      <footer className="border-t border-[var(--border)]">
+        <Link href="/dashboard/notifications" onClick={onClose} className="flex items-center justify-center gap-1.5 p-3 text-[13px] font-semibold text-[var(--brand-strong)] hover:bg-[var(--bg-soft)]">
+          Barchasi<ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </footer>
     </div>
   );
 }
 
-export function Topbar({ title, subtitle }: TopbarProps) {
+// Tashqariga bosilganda yoki Esc bosilganda yopish
+function useDismiss(open: boolean, ref: React.RefObject<HTMLElement>, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) close(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+  }, [open, ref, close]);
+}
+
+export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
   const { theme, setTheme } = useTheme();
-  const { user, selectedHospital, setSelectedHospital } = useAuthStore();
+  const { user, selectedHospital, setSelectedHospital, logout } = useAuthStore();
   const { toggle: toggleMenu } = useMobileMenu();
+  const router = useRouter();
   const [notifOpen, setNotifOpen] = useState(false);
+  const [userOpen, setUserOpen] = useState(false);
+  const bellRef = useRef<HTMLDivElement>(null);
+  const userRef = useRef<HTMLDivElement>(null);
+  const closeBell = useCallback(() => setNotifOpen(false), []);
+  const closeUser = useCallback(() => setUserOpen(false), []);
+  useDismiss(notifOpen, bellRef, closeBell);
+  useDismiss(userOpen, userRef, closeUser);
   const qc = useQueryClient();
 
   const isSuperAdmin = isSuperLike(user?.role);
@@ -202,12 +134,7 @@ export function Topbar({ title, subtitle }: TopbarProps) {
     queryFn: () => authApi.profile(),
   });
 
-  const emp = (profile as any)?.employee;
-  const fullName = emp
-    ? `${emp.lastName || ""} ${emp.firstName || ""}`.trim() || user?.username
-    : user?.username;
-  const roleName = emp?.position?.name || user?.role || "EMPLOYEE";
-  const userPhoto = emp?.photoUrl ? photoUrl(emp.photoUrl) : null;
+  const { name: fullName, photo: userPhoto, roleLabel: roleName } = meView(profile, user?.username, user?.role);
 
   const { data: tgStatus } = useQuery({
     queryKey: ["telegram-status"],
@@ -284,6 +211,9 @@ export function Topbar({ title, subtitle }: TopbarProps) {
             </div>
           )}
 
+          {chip}
+          {clock && <Clock />}
+
           {/* Theme toggle */}
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -296,13 +226,14 @@ export function Topbar({ title, subtitle }: TopbarProps) {
 
           {/* Notification Bell — barcha rollar uchun */}
           {user && (
-            <div className="relative">
+            <div className="relative" ref={bellRef}>
               <button
-                onClick={() => setNotifOpen((v) => !v)}
+                onClick={() => { setNotifOpen((v) => !v); setUserOpen(false); }}
                 className="relative grid h-10 w-10 place-items-center rounded-[var(--radius-control)] bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors cursor-pointer"
                 title="Bildirishnomalar"
                 aria-label="Bildirishnomalar"
                 aria-expanded={notifOpen}
+                aria-haspopup="menu"
               >
                 <Bell className="w-4 h-4" />
                 {(unreadCount as number) > 0 && (
@@ -311,27 +242,52 @@ export function Topbar({ title, subtitle }: TopbarProps) {
                   </span>
                 )}
               </button>
-              {notifOpen && <NotificationDropdown onClose={() => setNotifOpen(false)} />}
+              {notifOpen && <NotificationDropdown onClose={closeBell} />}
             </div>
           )}
 
-          {/* Avatar & User Info */}
+          {/* Foydalanuvchi menyusi: profil, sozlamalar, chiqish */}
           {user && (
-            <div className="flex items-center gap-3 pl-3 border-l border-[var(--border)]">
-              <div className="text-right hidden sm:block">
-                <p className="text-[13px] font-semibold text-[var(--text-primary)] leading-none">{fullName}</p>
-                <p className="text-[11.5px] text-[var(--text-muted)] mt-1">{roleName}</p>
-              </div>
-
-              <div className="relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0">
-                {userPhoto ? (
-                  <img src={userPhoto} alt={fullName} className="w-full h-full object-cover" />
-                ) : (
-                  <div className={cn("w-full h-full flex items-center justify-center text-xs font-bold text-white", getAvatarColor(user.username))}>
-                    {getInitials(fullName || user.username)}
+            <div className="relative pl-3 border-l border-[var(--border)]" ref={userRef}>
+              <button type="button" onClick={() => { setUserOpen((v) => !v); setNotifOpen(false); }} aria-haspopup="menu" aria-expanded={userOpen}
+                className="flex items-center gap-2.5 rounded-[12px] p-1 pr-1.5 hover:bg-[var(--bg-soft)] transition-colors cursor-pointer">
+                <span className="text-right hidden sm:block">
+                  <span className="block text-[13px] font-semibold text-[var(--text-primary)] leading-none">{fullName}</span>
+                  <span className="block text-[11.5px] text-[var(--text-muted)] mt-1">{roleName}</span>
+                </span>
+                <span className="relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0">
+                  {userPhoto ? (
+                    <img src={userPhoto} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className={cn("w-full h-full flex items-center justify-center text-xs font-bold text-white", getAvatarColor(user.username))}>
+                      {getInitials(fullName || user.username)}
+                    </span>
+                  )}
+                </span>
+                <ChevronDown className={cn("hidden sm:block h-4 w-4 text-[var(--text-muted)] transition-transform duration-200", userOpen && "rotate-180")} />
+              </button>
+              {userOpen && (
+                <div role="menu" className="tb-pop absolute right-0 top-[calc(100%+10px)] z-50 w-[240px] overflow-hidden rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] p-1.5 shadow-dialog">
+                  <div className="border-b border-[var(--border)] px-2.5 pb-2.5 pt-1.5">
+                    <b className="block truncate text-[13.5px] font-semibold">{fullName}</b>
+                    <span className="block truncate text-xs text-[var(--text-muted)]">@{user.username} · {roleName}</span>
                   </div>
-                )}
-              </div>
+                  <div className="py-1">
+                    <Link href={user.role === "EMPLOYEE" ? "/dashboard/profile" : "/dashboard/settings?tab=account"} role="menuitem" onClick={closeUser} className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium hover:bg-[var(--bg-soft)]">
+                      <UserCircle className="h-4 w-4 text-[var(--text-muted)]" />Mening hisobim
+                    </Link>
+                    {user.role !== "EMPLOYEE" && (
+                      <Link href="/dashboard/settings" role="menuitem" onClick={closeUser} className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium hover:bg-[var(--bg-soft)]">
+                        <Settings className="h-4 w-4 text-[var(--text-muted)]" />Sozlamalar
+                      </Link>
+                    )}
+                  </div>
+                  <button type="button" role="menuitem" onClick={() => { closeUser(); logout(); router.push("/login"); }}
+                    className="flex h-9 w-full items-center gap-2.5 rounded-[10px] border-t border-[var(--border)] px-2.5 text-[13px] font-semibold text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]">
+                    <LogOut className="h-4 w-4" />Chiqish
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -10,17 +10,7 @@ import { useAuthStore } from "@/stores/auth";
 import { paymentsApi, trialLeadsApi } from "@/lib/api";
 import { cn, getInitials } from "@/lib/utils";
 import { EmailVerificationReminder } from "@/components/dashboard/EmailVerificationReminder";
-
-function Clock() {
-  const [t, setT] = useState("");
-  useEffect(() => {
-    const tick = () => setT(new Date().toTimeString().slice(0, 8));
-    tick();
-    const i = setInterval(tick, 1000);
-    return () => clearInterval(i);
-  }, []);
-  return <span className="hidden rounded-[12px] bg-[var(--bg-soft)] px-3 py-[9px] text-[13px] font-semibold tabular-nums text-[var(--text-muted)] md:inline">{t}</span>;
-}
+import { Clock } from "@/components/layout/Clock";
 
 // Platforma paneli: qorong'i sidebar platforma darajasini tashkilot panelidan ajratadi (dizayn .pnl)
 export function PanelShell({ children }: { children: React.ReactNode }) {

@@ -3,7 +3,7 @@
 import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Archive, Check, Clock, Download, FileSpreadsheet, Pencil, Plus, RotateCcw, Save, Search, Send, Trash2, X } from "lucide-react";
+import { Archive, Check, Clock, Download, FileSpreadsheet, Info, Pencil, Plus, RotateCcw, Save, Search, Send, Trash2, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   downloadBlob,
@@ -50,6 +50,15 @@ const STATUS_OPTIONS = [
   { value: "STATUS:TRAINING", label: "MO — Malaka oshirish" },
   { value: "STATUS:OTHER_ABSENCE", label: "B — Boshqa" },
 ];
+
+// Reja holati: nom va rang (dizayn .pill)
+const PLAN_STATUS: Record<string, [string, string]> = {
+  DRAFT: ["Qoralama", "bg-[var(--bg-soft)] text-[var(--text-muted)]"],
+  SUBMITTED: ["Tasdiqlashda", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
+  APPROVED: ["Tasdiqlangan", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
+  REJECTED: ["Rad etilgan", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"],
+};
+const planStatus = (st: string) => PLAN_STATUS[st] ?? [st, "bg-[var(--bg-soft)] text-[var(--text-muted)]"];
 
 const PLAN_APPROVER_ROLES = ["SUPER_ADMIN", "DIRECTOR"];
 const PLAN_EDITOR_ROLES = ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"];
@@ -710,34 +719,38 @@ export function PostSchedulePlanner({
   return (
     <div className="space-y-4">
       <Surface className="p-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-2.5">
           <Field label="Bo‘lim" className="min-w-52 flex-1 sm:flex-none">
-            <Select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className="h-10 min-w-52 text-xs">
+            <Select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className="min-w-52">
               {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
             </Select>
           </Field>
           <Field label="Post" className="min-w-52 flex-1 sm:flex-none">
-            <Select value={postId} onChange={(event) => setPostId(event.target.value)} className="h-10 min-w-52 text-xs">
+            <Select value={postId} onChange={(event) => setPostId(event.target.value)} className="min-w-52">
               <option value="">Postni tanlang</option>
               {posts.map((post: any) => <option key={post.id} value={post.id}>{post.name} — {coverageModeLabel(post)}{post.isActive ? "" : " — arxiv"}</option>)}
             </Select>
           </Field>
-          {canWrite && <Button onClick={openCreatePost} variant="secondary" size="sm" className="mt-5"><Plus className="h-3.5 w-3.5" />Yangi post</Button>}
-          {selectedPost && canWrite && <Button onClick={openEditPost} variant="secondary" size="sm" className="mt-5"><Pencil className="h-3.5 w-3.5" />Postni sozlash</Button>}
-          {canWrite && <Button onClick={() => setShiftFormOpen((value) => !value)} variant="secondary" size="sm" className="mt-5"><Clock className="h-3.5 w-3.5" />Yangi smena</Button>}
-          {canCreatePlan && <Button onClick={() => createPlan.mutate()} loading={createPlan.isPending} size="sm" className="mt-5">{plans.length ? "Yangi versiya" : "Oylik reja yaratish"}</Button>}
-          {!!plans.length && <Select aria-label="Grafik versiyasi" value={planId} onChange={(event) => setPlanId(event.target.value)} className="mt-5 h-9 w-auto min-w-32 text-xs">
-            {plans.map((plan: any) => <option key={plan.id} value={plan.id}>v{plan.version} — {plan.status}</option>)}
-          </Select>}
-          {selectedPost && canWrite && (selectedPost.isActive ? (
-            <Button onClick={() => setPostConfirmation("archive")} variant="warning" size="sm" className="mt-5"><Archive className="h-3.5 w-3.5" />Arxivlash</Button>
-          ) : (
-            <Button onClick={() => postStatus.mutate({ id: selectedPost.id, isActive: true })} loading={postStatus.isPending} variant="success" size="sm" className="mt-5"><RotateCcw className="h-3.5 w-3.5" />Faollashtirish</Button>
-          ))}
-          {selectedPost && canWrite && <Button onClick={() => setPostConfirmation("delete")} variant="danger" size="sm" className="mt-5"><Trash2 className="h-3.5 w-3.5" />O‘chirish</Button>}
-          <Button onClick={() => setShowArchivedPosts((value) => !value)} variant="ghost" size="sm" className="mt-5">
-            {showArchivedPosts ? "Arxivni yashirish" : "Arxivlanganlar"}
-          </Button>
+          {!!plans.length && (
+            <Field label="Versiya" className="min-w-40">
+              <Select aria-label="Grafik versiyasi" value={planId} onChange={(event) => setPlanId(event.target.value)}>
+                {plans.map((plan: any) => <option key={plan.id} value={plan.id}>v{plan.version} — {planStatus(plan.status)[0]}</option>)}
+              </Select>
+            </Field>
+          )}
+          {canCreatePlan && <Button onClick={() => createPlan.mutate()} loading={createPlan.isPending}><Plus className="h-4 w-4" />{plans.length ? "Yangi versiya" : "Oylik reja yaratish"}</Button>}
+          <div className="ml-auto flex flex-wrap items-center gap-1">
+            {canWrite && <Button onClick={openCreatePost} variant="ghost" size="sm"><Plus className="h-3.5 w-3.5" />Yangi post</Button>}
+            {selectedPost && canWrite && <Button onClick={openEditPost} variant="ghost" size="sm"><Pencil className="h-3.5 w-3.5" />Postni sozlash</Button>}
+            {canWrite && <Button onClick={() => setShiftFormOpen((value) => !value)} variant="ghost" size="sm"><Clock className="h-3.5 w-3.5" />Yangi smena</Button>}
+            <Button onClick={() => setShowArchivedPosts((value) => !value)} variant="ghost" size="sm"><Archive className="h-3.5 w-3.5" />{showArchivedPosts ? "Arxivni yashirish" : "Arxivlanganlar"}</Button>
+            {selectedPost && canWrite && (selectedPost.isActive ? (
+              <Button onClick={() => setPostConfirmation("archive")} variant="ghost" size="icon" aria-label="Postni arxivlash" title="Postni arxivlash"><Archive className="h-4 w-4 text-[var(--warning-strong)]" /></Button>
+            ) : (
+              <Button onClick={() => postStatus.mutate({ id: selectedPost.id, isActive: true })} loading={postStatus.isPending} variant="success" size="sm"><RotateCcw className="h-3.5 w-3.5" />Faollashtirish</Button>
+            ))}
+            {selectedPost && canWrite && <Button onClick={() => setPostConfirmation("delete")} variant="ghost" size="icon" aria-label="Postni o‘chirish" title="Postni o‘chirish"><Trash2 className="h-4 w-4 text-[var(--danger-strong)]" /></Button>}
+          </div>
         </div>
 
         {postFormOpen && <div className="ui-surface-muted mt-3 space-y-3 p-3">
@@ -776,7 +789,7 @@ export function PostSchedulePlanner({
       {detail && <>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {[
-            ["Holat", detail.status],
+            ["Holat", <span key="st" className={cn("inline-flex rounded-full px-[9px] py-[3px] text-[12px] font-semibold", planStatus(detail.status)[1])}>{planStatus(detail.status)[0]}</span>],
             [
               `Post normasi · ${coverageModeLabel(detail)}`,
               norm.postSlots > 1
@@ -791,20 +804,22 @@ export function PostSchedulePlanner({
               ? ["Qolgan", displayedRemainingMinutes ? `${formatMinutes(displayedRemainingMinutes)} (${norm.postSlots}-postgacha)` : "Yo‘q — postlar to‘liq"]
               : ["Qolgan", "Talab qilinmaydi — faqat postdan tashqari xodimlar"],
             ["Postdan tashqari", `${formatMinutes(liveCoverage.outsidePlannedMinutes)} · ${outsideEmployeeCount} xodim`],
-          ].map(([label, value]) => <Surface key={label} className="p-4"><p className="text-[11px] font-medium text-[var(--text-muted)]">{label}</p><p className="mt-1 font-bold text-[var(--text-primary)]">{value}</p></Surface>)}
+          ].map(([label, value], k) => <Surface key={String(label)} className="oc-row flex flex-col gap-2 px-4 py-3.5" style={{ animationDelay: `${k * 40}ms` }}><p className="text-[12.5px] font-medium text-[var(--text-muted)]">{label}</p><div className="text-[15px] font-semibold leading-snug tabular-nums text-[var(--text-primary)]">{value}</div></Surface>)}
         </div>
 
         {postCoverageRequired && norm.fullPostCount > 0 && norm.remainderMinutes > 0 && (
-          <div role="status" className="rounded-xl border border-[var(--warning-soft)] bg-[var(--warning-soft)] px-4 py-3 text-xs text-[var(--warning-strong)]">
-            <span className="font-bold">{norm.fullPostCount} ta post to‘liq ({formatMinutes(norm.fullPostCount * postNormMinutes)}), {formatMinutes(norm.remainderMinutes)} ortib qoldi.</span>{" "}
-            Oxirgi postni {formatMinutes(postNormMinutes)}ga to‘ldiring (yana {formatMinutes(norm.missingMinutes)}) yoki ortiqcha xodimni «Postdan tashqari» deb belgilang. Dastur hech kimni o‘zi postdan tashqari qilmaydi.
+          <div role="status" className="flex gap-2.5 rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--warning-strong)]">
+            <TriangleAlert className="mt-0.5 h-4 w-4 flex-none" /><span><span className="font-semibold">{norm.fullPostCount} ta post to‘liq ({formatMinutes(norm.fullPostCount * postNormMinutes)}), {formatMinutes(norm.remainderMinutes)} ortib qoldi.</span>{" "}
+            Oxirgi postni {formatMinutes(postNormMinutes)}ga to‘ldiring (yana {formatMinutes(norm.missingMinutes)}) yoki ortiqcha xodimni «Postdan tashqari» deb belgilang. Dastur hech kimni o‘zi postdan tashqari qilmaydi.</span>
           </div>
         )}
 
-        <div className="rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-4 py-3 text-xs text-[var(--brand-strong)]">Postdan tashqari xodim uchun alohida post ochish shart emas: shu jadvalda xodim nomi ostidan «Postdan tashqari»ni tanlang va saqlang. U pastdagi alohida bo‘limda, Excelda ham alohida ko‘rinadi va post normasiga (720/744 soat) qo‘shilmaydi.</div>
-
-        <div className="rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--brand-strong)]">
-          <span className="font-bold">Amal tartibi:</span> {workflowMessage}
+        <div className="flex gap-2.5 rounded-[14px] bg-[var(--brand-soft)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--brand-strong)]">
+          <Info className="mt-0.5 h-4 w-4 flex-none" />
+          <div className="flex flex-col gap-1">
+            <p><span className="font-semibold">Amal tartibi:</span> {workflowMessage}</p>
+            <p className="opacity-90">Postdan tashqari xodim uchun alohida post ochish shart emas: jadvalda xodim nomi ostidan «Postdan tashqari»ni tanlang va saqlang. U alohida bo‘limda, Excelda ham alohida ko‘rinadi va post normasiga (720/744 soat) qo‘shilmaydi.</p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -816,7 +831,7 @@ export function PostSchedulePlanner({
           <Button onClick={downloadExcel} variant="secondary" size="sm"><Download className="h-4 w-4" />Excel</Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-3">
+        <Surface className="flex flex-wrap items-center gap-3 px-3.5 py-3">
           <div className="relative min-w-64 flex-1 sm:max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <Input
@@ -827,26 +842,21 @@ export function PostSchedulePlanner({
               aria-label="Post rejasidagi xodimlarni qidirish"
             />
           </div>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {([
               ["ALL", "Barchasi"],
               ["PLANNED", "Grafik bor"],
               ["UNPLANNED", "Grafiksiz"],
               ["OUTSIDE", "Postdan tashqari"],
             ] as const).map(([value, label]) => (
-              <Button
-                key={value}
-                type="button"
-                size="sm"
-                variant={employeeView === value ? "primary" : "secondary"}
-                onClick={() => setEmployeeView(value)}
-              >
+              <button key={value} type="button" aria-pressed={employeeView === value} onClick={() => setEmployeeView(value)}
+                className={cn("h-[30px] rounded-full border px-[11px] text-xs font-semibold", employeeView === value ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-card)]" : "border-[var(--border)] bg-[var(--bg-card)] hover:bg-[var(--bg-soft)]")}>
                 {label}
-              </Button>
+              </button>
             ))}
           </div>
-          <span className="text-xs text-[var(--text-muted)]">{visibleEmployees.length}/{employees.length} xodim</span>
-        </div>
+          <span className="ml-auto text-[13px] text-[var(--text-muted)]"><b className="tabular-nums text-[var(--text-primary)]">{visibleEmployees.length}</b>/{employees.length} xodim</span>
+        </Surface>
 
         <TableShell>
             <table className="border-collapse text-[11px] min-w-max">
@@ -916,7 +926,7 @@ export function PostSchedulePlanner({
 
       {postsLoading && <StatePanel kind="loading" title="Postlar yuklanmoqda" description="Bo‘limning navbatchilik postlari olinmoqda." />}
       {!postsLoading && departmentId && !posts.length && <StatePanel title="Bu bo‘limda hali post yaratilmagan" description="Avval navbatchilik posti yarating, keyin shu post uchun oylik reja tuzing." icon={FileSpreadsheet} actionLabel={canWrite ? "Birinchi postni yaratish" : undefined} onAction={canWrite ? () => setPostFormOpen(true) : undefined} />}
-      {selectedPost && !selectedPost.isActive && <div className="rounded-2xl border border-[var(--warning-soft)] bg-[var(--warning-soft)] p-4 text-sm text-[var(--warning-strong)]">Bu post arxivlangan. Eski grafiklar ko‘rish uchun saqlanadi, yangi oylik reja yaratish uchun postni qayta faollashtiring.</div>}
+      {selectedPost && !selectedPost.isActive && <div className="flex gap-2.5 rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[13px] text-[var(--warning-strong)]"><Archive className="mt-0.5 h-4 w-4 flex-none" />Bu post arxivlangan. Eski grafiklar ko‘rish uchun saqlanadi, yangi oylik reja yaratish uchun postni qayta faollashtiring.</div>}
       {detailLoading && planId && <StatePanel kind="loading" title="Post grafigi yuklanmoqda" />}
       {!detailLoading && postId && !plans.length && <StatePanel title="Oylik grafik hali yaratilmagan" description={`Bu post uchun ${month}/${year} grafigi mavjud emas.`} />}
 

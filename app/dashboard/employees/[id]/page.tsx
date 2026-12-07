@@ -797,6 +797,7 @@ export default function EmployeeProfilePage() {
       <Topbar
         title={employee.fullName}
         subtitle={`${employee.department?.name ?? ""}${employee.position?.name ? " · " + employee.position.name : ""}`}
+        clock
       />
 
       <div className="mx-auto flex max-w-[1500px] flex-col gap-[18px] p-4 lg:p-6">

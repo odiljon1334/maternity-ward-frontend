@@ -91,6 +91,17 @@ export const authApi = {
       headers: { Authorization: `Bearer ${token}` },
     }).then((r) => r.data.data),
   profile: () => api.get("/auth/profile").then((r) => r.data.data),
+  // O'z hisobini tahrirlash (2026-12-08). Navbar rasmi (avatarUrl) — xodimning
+  // turniket/yuz tanish rasmi (employee.photoUrl) dan alohida; u o'zgarmaydi.
+  // Backend: feat/account-profile (PUT /auth/profile, POST|DELETE /auth/avatar); 404 bo'lsa UI "serverda yoqilmagan" deydi.
+  updateProfile: (data: { fullName?: string; phone?: string }) =>
+    api.put("/auth/profile", data).then((r) => r.data.data),
+  uploadAvatar: (file: File) => {
+    const form = new FormData();
+    form.append("avatar", file);
+    return api.post("/auth/avatar", form, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data.data);
+  },
+  removeAvatar: () => api.delete("/auth/avatar").then((r) => r.data.data),
   register: (data: {
     username: string;
     password: string;

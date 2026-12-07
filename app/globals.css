@@ -653,3 +653,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .agent-md th, .agent-md td { padding: 6px 10px; border-top: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; }
 @keyframes bell-ring { 20% { transform: rotate(15deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 @keyframes slide-in-left { from { transform: translateX(-100%); } }
+/* Topbar popoverlari (qo'ng'iroqcha, foydalanuvchi menyusi) */
+.tb-pop { transform-origin: top right; animation: tb-pop .18s cubic-bezier(.2,.8,.2,1); }
+@keyframes tb-pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .tb-pop { animation: none; } }

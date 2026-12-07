@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ import { useAuthStore } from "@/stores/auth";
 import TopLateCard from "@/components/dashboard/TopLateCard";
 import { AttendanceDots } from "@/components/dashboard/AttendanceDots";
 import { Sparkline } from "@/components/dashboard/Sparkline";
-import { WeatherCard } from "@/components/dashboard/WeatherCard";
+import { WeatherCard, type WxChip } from "@/components/dashboard/WeatherCard";
 
 const OY = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
 
@@ -49,13 +49,13 @@ const TONE = {
 } as const;
 
 function StatCard({
-  label, icon: Icon, tone, children, footer, spark,
+  label, icon: Icon, tone, children, footer, spark, delay = 0,
 }: {
   label: string; icon: React.ElementType; tone: "brand" | "warning" | "success" | "danger";
-  children: React.ReactNode; footer?: React.ReactNode; spark?: React.ReactNode;
+  children: React.ReactNode; footer?: React.ReactNode; spark?: React.ReactNode; delay?: number;
 }) {
   return (
-    <article className="card flex min-w-0 flex-col gap-2.5 px-5 py-[18px] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-dialog motion-reduce:hover:translate-y-0">
+    <article style={{ animationDelay: `${delay}ms` }} className="card oc-row flex min-w-0 flex-col gap-2.5 px-5 py-[18px] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-dialog motion-reduce:hover:translate-y-0">
       <div className="flex items-center justify-between text-[13px] font-medium text-[var(--text-muted)]">
         {label}
         <span className={cn("grid h-9 w-9 place-items-center rounded-[11px]", TONE[tone])}>
@@ -90,6 +90,7 @@ export default function DashboardPage() {
   const now = dayjs();
   const { user, selectedHospital } = useAuthStore();
   const router = useRouter();
+  const [wx, setWx] = useState<WxChip | null>(null);
   const targetHospitalId = isSuperLike(user?.role) ? (selectedHospital?.id || undefined) : undefined;
 
   useEffect(() => {
@@ -161,11 +162,17 @@ export default function DashboardPage() {
       <Topbar
         title="Boshqaruv Paneli"
         subtitle={`${now.date()} ${OY[now.month()]} ${now.year()}${dataUpdatedAt ? ` · yangilandi: ${dayjs(dataUpdatedAt).format("HH:mm:ss")}` : ""}`}
+        clock
+        chip={wx && (
+          <span className="hidden items-center gap-2 rounded-[12px] bg-[var(--bg-soft)] px-3 py-2 text-[13px] font-semibold md:flex">
+            <wx.icon className="h-4 w-4" aria-hidden /><b className="tabular-nums">{wx.temp}°</b><span className="font-medium text-[var(--text-muted)]">{wx.city}</span>
+          </span>
+        )}
       />
 
       <div className="mx-auto flex max-w-[1600px] flex-col gap-[18px] p-4 sm:p-6 lg:px-8 lg:pb-10">
         {/* ── 1. Hero ── */}
-        <section className="card relative grid grid-cols-1 items-center gap-5 overflow-hidden px-5 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+        <section className="card oc-row relative grid grid-cols-1 items-center gap-5 overflow-hidden px-5 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
           <span aria-hidden className="pointer-events-none absolute -right-[60px] -top-[90px] h-[300px] w-[300px] rounded-full bg-[radial-gradient(circle,var(--brand-soft),transparent_70%)]" />
           <div className="relative min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-strong)]">
@@ -189,7 +196,7 @@ export default function DashboardPage() {
 
         {/* ── 2. KPI kartalar ── */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Bugungi Davomat" icon={Users} tone="brand" spark={<Sparkline values={series("present")} color="var(--brand)" />}>
+          <StatCard delay={60} label="Bugungi Davomat" icon={Users} tone="brand" spark={<Sparkline values={series("present")} color="var(--brand)" />}>
             <Big value={present} unit={`/ ${scheduled} rejada`} />
             <div className="flex items-center gap-2.5">
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-soft)]">
@@ -199,7 +206,7 @@ export default function DashboardPage() {
             </div>
           </StatCard>
 
-          <StatCard
+          <StatCard delay={120}
             label="Kechikkanlar (Bugun)" icon={Clock} tone="warning"
             footer={<Foot text={overview?.todayLunchLate ? `${overview.todayLunchLate} kishi tushlikdan kech` : "Intizom nazoratda"} href="/dashboard/attendance" link="Ko'rish" />}
             spark={<Sparkline values={series("late")} color="var(--warning)" />}
@@ -207,7 +214,7 @@ export default function DashboardPage() {
             <Big value={late} unit="nafar" />
           </StatCard>
 
-          <StatCard
+          <StatCard delay={180}
             label={`${OY[now.month()]} Oylik Fondi`} icon={DollarSign} tone="success"
             footer={payroll > 0
               ? <Foot text="Sof hisoblangan" href="/dashboard/payroll" link="Vedomost" />
@@ -216,7 +223,7 @@ export default function DashboardPage() {
             <Big value={payroll > 0 ? groupThousands(payroll) : "—"} unit={payroll > 0 ? "so'm" : undefined} />
           </StatCard>
 
-          <StatCard
+          <StatCard delay={240}
             label="Kelmaganlar" icon={CheckCircle2} tone="danger"
             footer={<Foot text={upcoming > 0 ? `smenasi boshlangan · ${upcoming} nafar hali rejada` : "smenasi boshlanganlar"} href="/dashboard/attendance" link="Ro'yxat" />}
             spark={<Sparkline values={series("absent")} color="var(--danger)" />}
@@ -226,7 +233,7 @@ export default function DashboardPage() {
         </section>
 
         {/* ── 3. AI ── */}
-        <section className="card flex flex-wrap items-center justify-between gap-4 px-[22px] py-[18px]">
+        <section className="card oc-row flex flex-wrap items-center justify-between gap-4 px-[22px] py-[18px]" style={{ animationDelay: "300ms" }}>
           <div className="flex min-w-0 items-center gap-3.5">
             <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[13px] bg-[var(--brand-soft)] text-[var(--brand-strong)]">
               <Sparkles className="h-[18px] w-[18px]" aria-hidden />
@@ -244,7 +251,7 @@ export default function DashboardPage() {
         </section>
 
         {/* ── 4. Ob-havo ── */}
-        <WeatherCard />
+        <WeatherCard onData={setWx} />
 
         {/* ── 5. Trend + real-time ── */}
         <DashboardCharts trend={trendRows} initialEvents={overview?.todayAttendances} hospitalId={targetHospitalId} />

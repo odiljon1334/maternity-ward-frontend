@@ -2,10 +2,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { authApi, employeesApi, photoUrl } from "@/lib/api";
+import { authApi, photoUrl } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth";
 import { useTheme } from "next-themes";
 import {
@@ -19,6 +20,9 @@ import { TelegramLinkCard } from "@/components/employee/TelegramLinkCard";
 
 export default function ProfilePage() {
   const { user } = useAuthStore();
+  const router = useRouter();
+  // Rahbar rollari o'z hisobini Sozlamalar → "Mening hisobim"da boshqaradi; bu mobil sahifa xodimlar uchun
+  useEffect(() => { if (user && user.role !== "EMPLOYEE") router.replace("/dashboard/settings?tab=account"); }, [user, router]);
   const { theme, setTheme } = useTheme();
 
   // Password fields
@@ -48,9 +52,10 @@ export default function ProfilePage() {
 
   // ── Photo upload ──────────────────────────────────────────
   const photoMut = useMutation({
-    mutationFn: (file: File) => employeesApi.uploadPhoto(emp?.id, file),
+    // Profil rasmi — turniket (yuz tanish) rasmi emas, u o'zgarmaydi
+    mutationFn: (file: File) => authApi.uploadAvatar(file),
     onSuccess: () => { toast.success("Rasm yangilandi"); refetch(); },
-    onError:   () => toast.error("Rasmni yuklashda xatolik"),
+    onError:   (e: any) => toast.error(e?.response?.status === 404 ? "Bu amal serverda hali yoqilmagan" : "Rasmni yuklashda xatolik"),
   });
 
   // ── Password change ───────────────────────────────────────
@@ -118,9 +123,9 @@ export default function ProfilePage() {
           </div>
 
           <div className="relative inline-block mx-auto mb-4">
-            {emp?.photoUrl ? (
+            {(profile as any)?.avatarUrl || emp?.photoUrl ? (
               <img
-                src={photoUrl(emp.photoUrl)}
+                src={photoUrl((profile as any)?.avatarUrl || emp.photoUrl)}
                 alt={fullName}
                 className="w-24 h-24 rounded-3xl object-cover border-2 border-indigo-500/40 shadow-xl shadow-indigo-500/20"
               />
@@ -136,7 +141,7 @@ export default function ProfilePage() {
             )}
 
             {/* Photo update button */}
-            {emp && (
+            {(
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={photoMut.isPending}

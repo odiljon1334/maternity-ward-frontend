@@ -1273,7 +1273,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
   return (
     <div className="min-h-screen">
-      <Topbar title="Xodimlar" subtitle={`Jami ${total} nafar xodim`} />
+      <Topbar title="Xodimlar" subtitle={`Jami ${total} nafar xodim`} clock />
 
       <input ref={csvInputRef}         type="file" accept=".csv"    className="hidden" onChange={handleCsvChange} />
       <input ref={photoInputRef}       type="file" accept="image/*"                    className="hidden" onChange={handlePhotoChange} />

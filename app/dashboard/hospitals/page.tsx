@@ -1,677 +1,313 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { useState, useEffect, useTransition, useMemo, useCallback } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { hospitalsApi, employeesApi, paymentsApi, downloadBlob, hikvisionApi } from "@/lib/api";
-import { Topbar } from "@/components/layout/Topbar";
-import { useAuthStore } from "@/stores/auth";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import {
-  Building2, Plus, Edit2, X, MapPin, Phone,
-  UserPlus, Trash2, Archive, Send, ShieldOff, ShieldCheck,
-  Cpu, Wifi, WifiOff,
+  Archive, Ban, Building2, CircleCheck, CreditCard, Eye, MapPin, Pencil, Phone, Plus, Search,
+  Send, Settings2, ShieldCheck, ShieldOff, Trash2, TriangleAlert, Unlink, UserPlus,
 } from "lucide-react";
+import { downloadBlob, employeesApi, hikvisionApi, hospitalsApi, paymentsApi } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth";
 import { useConfirmation } from "@/components/ui";
+import { DashboardFrame } from "@/components/panel/views/DashboardFrame";
+import { Ava, HospLogo, Modal, Pill } from "@/components/panel/ui";
 import { TerminalModal } from "@/components/hospitals/TerminalModal";
 
-// ── Hospital Form Modal ─────────────────────────
+const err = (e: any) => toast.error(e?.response?.data?.message || "Xatolik");
+const Field = ({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) => (
+  <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">
+    {label}
+    {children}
+    {error ? <span className="text-xs font-normal text-[var(--danger-strong)]">{error}</span> : hint && <span className="text-xs font-normal text-[var(--text-muted)]">{hint}</span>}
+  </label>
+);
+
+// ── Muassasa qo'shish / tahrirlash ─────────────
 type HospForm = { name: string; code: string; address?: string; phone?: string };
-
-function HospitalModal({ open, onClose, hospital }: {
-  open: boolean; onClose: () => void; hospital?: any;
-}) {
+function HospitalModal({ hospital, onClose }: { hospital: any | null; onClose: () => void }) {
   const qc = useQueryClient();
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<HospForm>();
-
-  useEffect(() => {
-    if (hospital) {
-      reset({ name: hospital.name, code: hospital.code, address: hospital.address || "", phone: hospital.phone || "" });
-    } else {
-      reset({ name: "", code: "", address: "", phone: "" });
-    }
-  }, [hospital, open]);
-
-  const mutation = useMutation({
-    mutationFn: (data: HospForm) =>
-      hospital ? hospitalsApi.update(hospital.id, data) : hospitalsApi.create(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["hospitals"] });
-      toast.success(hospital ? "Yangilandi" : "Muassasa qo'shildi");
-      onClose();
-    },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+  const { register, handleSubmit, formState: { errors } } = useForm<HospForm>({
+    defaultValues: { name: hospital?.name ?? "", code: hospital?.code ?? "", address: hospital?.address ?? "", phone: hospital?.phone ?? "" },
   });
-
-  if (!open) return null;
+  const m = useMutation({
+    mutationFn: (d: HospForm) => (hospital ? hospitalsApi.update(hospital.id, d) : hospitalsApi.create(d)),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["hospitals"] }); toast.success(hospital ? "Yangilandi" : "Muassasa qo‘shildi"); onClose(); },
+    onError: err,
+  });
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center sheet-safe justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative card w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--bg-card)] z-10">
-          <h2 className="font-semibold text-[var(--text-primary)]">
-            {hospital ? "Muassasani tahrirlash" : "Yangi muassasa"}
-          </h2>
-          <button onClick={onClose} className="btn-ghost p-1.5"><X className="w-4 h-4" /></button>
-        </div>
-        <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="p-6 space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Nomi *</label>
-            <input {...register("name", { required: "Nom kiritish shart" })} className="input-field" placeholder="1-son Tug'ruq xona" />
-            {errors.name && <p className="text-xs text-red-400 mt-1">{errors.name.message}</p>}
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Kod *</label>
-            <input {...register("code", { required: "Kod kiritish shart" })} className="input-field font-mono" placeholder="TUG-04" disabled={!!hospital} />
-            {errors.code && <p className="text-xs text-red-400 mt-1">{errors.code.message}</p>}
-            {hospital && <p className="text-xs text-[var(--text-muted)] mt-1">Kod o&apos;zgartirib bo&apos;lmaydi</p>}
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Manzil</label>
-            <input {...register("address")} className="input-field" placeholder="Toshkent sh., Chilonzor tumani" />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Telefon</label>
-            <input {...register("phone")} className="input-field" placeholder="+998711234567" />
-          </div>
-          <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="btn-secondary flex-1">Bekor qilish</button>
-            <button type="submit" disabled={mutation.isPending} className="btn-primary flex-1">
-              {mutation.isPending ? "Saqlanmoqda..." : (hospital ? "Yangilash" : "Qo'shish")}
-            </button>
-          </div>
+    <Modal title={hospital ? "Muassasani tahrirlash" : "Yangi muassasa"} sub={hospital ? `${hospital.name} · ${hospital.code}` : "Mijoz muassasasini tizimga qo‘shish"} onClose={onClose}
+      footer={<><button type="button" className="btn-secondary" onClick={onClose}>Bekor qilish</button><button type="submit" form="hosp-f" className="btn-primary" disabled={m.isPending}>{m.isPending ? "Saqlanmoqda..." : hospital ? "Saqlash" : "Qo‘shish"}</button></>}>
+      <form id="hosp-f" onSubmit={handleSubmit((d) => m.mutate(d))} className="flex flex-col gap-3.5">
+        <Field label="Nomi *" error={errors.name?.message}><input {...register("name", { required: "Nom kiritish shart" })} className={cn("input-field font-normal", errors.name && "!border-[var(--danger)]")} placeholder="1-son Tug‘ruq majmuasi" /></Field>
+        <Field label="Kod *" error={errors.code?.message} hint={hospital ? "Kod o‘zgartirib bo‘lmaydi" : undefined}><input {...register("code", { required: "Kod kiritish shart" })} disabled={!!hospital} className={cn("input-field font-mono font-normal", errors.code && "!border-[var(--danger)]")} placeholder="TUG-04" /></Field>
+        <Field label="Manzil"><input {...register("address")} className="input-field font-normal" placeholder="Andijon sh., Bobur shoh ko‘chasi" /></Field>
+        <Field label="Telefon"><input {...register("phone")} inputMode="tel" className="input-field font-normal" placeholder="+998711234567" /></Field>
+      </form>
+    </Modal>
+  );
+}
+
+// ── Direktor yaratish / tahrirlash / almashtirish ─
+type DirCreate = { username: string; password: string; fullName: string; phone?: string };
+type DirEdit = { fullName: string; phone?: string; password?: string };
+function DirectorModal({ hospital, onClose }: { hospital: any; onClose: () => void }) {
+  const qc = useQueryClient();
+  const dir = hospital.directorId ? { name: hospital.directorName, username: hospital.directorUsername, phone: hospital.directorPhone } : null;
+  const [replace, setReplace] = useState(false);
+  const create = !dir || replace;
+  const cf = useForm<DirCreate>({ defaultValues: { username: "", password: "", fullName: "", phone: "" } });
+  const ef = useForm<DirEdit>({ defaultValues: { fullName: dir?.name ?? "", phone: dir?.phone ?? "", password: "" } });
+  const done = (msg: string) => { qc.invalidateQueries({ queryKey: ["hospitals"] }); toast.success(msg); onClose(); };
+  const cm = useMutation({ mutationFn: (d: DirCreate) => hospitalsApi.createDirector(hospital.id, d), onSuccess: () => done(replace ? "Direktor almashtirildi" : "Direktor yaratildi"), onError: err });
+  const em = useMutation({
+    mutationFn: (d: DirEdit) => hospitalsApi.updateDirector(hospital.id, { fullName: d.fullName, phone: d.phone || undefined, ...(d.password ? { password: d.password } : {}) }),
+    onSuccess: () => done("Direktor yangilandi"), onError: err,
+  });
+  const pending = cm.isPending || em.isPending;
+  const ce = cf.formState.errors, ee = ef.formState.errors;
+  return (
+    <Modal title={replace ? "Direktorni almashtirish" : dir ? "Direktorni tahrirlash" : "Direktor yaratish"} sub={hospital.name} onClose={onClose}
+      footer={<><button type="button" className="btn-secondary" onClick={replace ? () => setReplace(false) : onClose}>{replace ? "Orqaga" : "Bekor qilish"}</button>
+        <button type="submit" form="dir-f" className="btn-primary" disabled={pending}>{pending ? "Saqlanmoqda..." : replace ? "Almashtirish" : dir ? "Saqlash" : "Yaratish"}</button></>}>
+      {create ? (
+        <form id="dir-f" key="c" onSubmit={cf.handleSubmit((d) => cm.mutate(d))} className="flex flex-col gap-3.5">
+          {replace && dir && (
+            <div className="flex gap-2.5 rounded-[12px] bg-[var(--warning-soft)] px-3 py-2.5 text-[12.5px] text-[var(--warning-strong)]">
+              <TriangleAlert className="mt-px h-4 w-4 flex-none" /><span><b>{dir.name}</b> ({dir.username}) — roli <b>EMPLOYEE</b> ga o‘zgartiriladi.</span>
+            </div>
+          )}
+          <Field label="F.I.O *" error={ce.fullName?.message}><input {...cf.register("fullName", { required: "Ism shart" })} className="input-field font-normal" placeholder="Aziz Karimov" /></Field>
+          <Field label="Login *" error={ce.username?.message}><input {...cf.register("username", { required: "Login shart", minLength: { value: 4, message: "Kamida 4 belgi" } })} autoComplete="off" className="input-field font-mono font-normal" placeholder="director4" /></Field>
+          <Field label="Parol *" error={ce.password?.message}><input {...cf.register("password", { required: "Parol shart", minLength: { value: 6, message: "Kamida 6 belgi" } })} type="password" autoComplete="new-password" className="input-field font-normal" placeholder="••••••••" /></Field>
+          <Field label="Telefon"><input {...cf.register("phone")} inputMode="tel" className="input-field font-normal" placeholder="+998901234567" /></Field>
         </form>
-      </div>
-    </div>
+      ) : (
+        <form id="dir-f" key="e" onSubmit={ef.handleSubmit((d) => em.mutate(d))} className="flex flex-col gap-3.5">
+          <div className="flex items-center gap-3 rounded-[12px] bg-[var(--bg-soft)] px-3 py-2.5">
+            <Ava name={dir!.name || "?"} size={34} />
+            <div className="min-w-0 flex-1"><b className="block truncate text-[13.5px] font-semibold">{dir!.name}</b><span className="font-mono text-xs text-[var(--text-muted)]">@{dir!.username} · login o‘zgarmaydi</span></div>
+            <button type="button" onClick={() => setReplace(true)} className="h-8 rounded-[10px] px-2.5 text-[12.5px] font-semibold text-[var(--warning-strong)] hover:bg-[var(--warning-soft)]">Almashtirish</button>
+          </div>
+          <Field label="F.I.O *" error={ee.fullName?.message}><input {...ef.register("fullName", { required: "Ism shart" })} className="input-field font-normal" /></Field>
+          <Field label="Telefon"><input {...ef.register("phone")} inputMode="tel" className="input-field font-normal" placeholder="+998901234567" /></Field>
+          <Field label="Yangi parol" error={ee.password?.message} hint="Bo‘sh qoldirilsa o‘zgarmaydi"><input {...ef.register("password", { minLength: { value: 6, message: "Kamida 6 belgi" } })} type="password" autoComplete="new-password" className="input-field font-normal" placeholder="••••••••" /></Field>
+        </form>
+      )}
+    </Modal>
   );
 }
 
-// ── Director Form Modal ─────────────────────────
-type DirCreateForm = { username: string; password: string; fullName: string; phone?: string };
-type DirEditForm = { fullName: string; phone?: string; password?: string };
+type St = "" | "on" | "blk" | "debt";
+const PAY: Record<string, [string, string]> = {
+  PAID: ["To‘langan", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
+  PENDING: ["Kutilmoqda", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
+  OVERDUE: ["Qarzdor", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"],
+};
 
-function DirectorModal({ open, onClose, hospitalId, hospitalName, director }: {
-  open: boolean; onClose: () => void; hospitalId: string; hospitalName: string;
-  director?: { id: string; username: string; name: string; phone?: string } | null;
-}) {
-  const qc = useQueryClient();
-  const hasDirector = !!director;
-  const [replaceMode, setReplaceMode] = useState(false);
-  const showCreateForm = !hasDirector || replaceMode;
-  const createForm = useForm<DirCreateForm>();
-  const editForm = useForm<DirEditForm>();
-
-  useEffect(() => {
-    if (open) {
-      setReplaceMode(false);
-      if (hasDirector && director) {
-        editForm.reset({ fullName: director.name, phone: director.phone || "", password: "" });
-      } else {
-        createForm.reset({ username: "", password: "", fullName: "", phone: "" });
-      }
-    }
-  }, [open, hasDirector]);
-
-  useEffect(() => {
-    if (replaceMode) {
-      createForm.reset({ username: "", password: "", fullName: "", phone: "" });
-    }
-  }, [replaceMode]);
-
-  const createMut = useMutation({
-    mutationFn: (data: DirCreateForm) => hospitalsApi.createDirector(hospitalId, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["hospitals"] });
-      toast.success(replaceMode ? "Direktor almashtirildi." : "Direktor yaratildi");
-      onClose();
-    },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
-  });
-
-  const editMut = useMutation({
-    mutationFn: (data: DirEditForm) => {
-      const payload: any = { fullName: data.fullName, phone: data.phone || undefined };
-      if (data.password) payload.password = data.password;
-      return hospitalsApi.updateDirector(hospitalId, payload);
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["hospitals"] });
-      toast.success("Direktor yangilandi");
-      onClose();
-    },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
-  });
-
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center sheet-safe justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative card w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--bg-card)] z-10">
-          <div>
-            <h2 className="font-semibold text-[var(--text-primary)]">
-              {replaceMode ? "Direktor almashtirish" : hasDirector ? "Direktori tahrirlash" : "Direktor yaratish"}
-            </h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">{hospitalName}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {hasDirector && !replaceMode && (
-              <button type="button" onClick={() => setReplaceMode(true)}
-                className="text-xs px-2.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 transition-colors">
-                Almashtirish
-              </button>
-            )}
-            {replaceMode && (
-              <button type="button" onClick={() => setReplaceMode(false)}
-                className="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--bg-hover)] text-[var(--text-muted)] border border-[var(--border)] hover:bg-[var(--bg-card)] transition-colors">
-                Orqaga
-              </button>
-            )}
-            <button onClick={onClose} className="btn-ghost p-1.5"><X className="w-4 h-4" /></button>
-          </div>
-        </div>
-
-        {showCreateForm && (
-          <form onSubmit={createForm.handleSubmit((d) => createMut.mutate(d))} className="p-6 space-y-4">
-            {replaceMode && director && (
-              <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
-                <span className="mt-0.5">⚠️</span>
-                <span><b>{director.name}</b> ({director.username}) — roli <b>EMPLOYEE</b> ga o&apos;zgartiriladi.</span>
-              </div>
-            )}
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">F.I.O *</label>
-              <input {...createForm.register("fullName", { required: "Ism shart" })} className="input-field" placeholder="Aziz Karimov" />
-              {createForm.formState.errors.fullName && <p className="text-xs text-red-400 mt-1">{createForm.formState.errors.fullName.message}</p>}
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Login *</label>
-              <input {...createForm.register("username", { required: "Login shart", minLength: { value: 4, message: "Kamida 4 belgi" } })} className="input-field" placeholder="director4" />
-              {createForm.formState.errors.username && <p className="text-xs text-red-400 mt-1">{createForm.formState.errors.username.message}</p>}
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Parol *</label>
-              <input {...createForm.register("password", { required: "Parol shart", minLength: { value: 6, message: "Kamida 6 belgi" } })} type="password" className="input-field" placeholder="••••••••" />
-              {createForm.formState.errors.password && <p className="text-xs text-red-400 mt-1">{createForm.formState.errors.password.message}</p>}
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Telefon</label>
-              <input {...createForm.register("phone")} className="input-field" placeholder="+998901234567" />
-            </div>
-            <div className="flex gap-3 pt-2">
-              <button type="button" onClick={onClose} className="btn-secondary flex-1">Bekor qilish</button>
-              <button type="submit" disabled={createMut.isPending} className="btn-primary flex-1">
-                {createMut.isPending ? (replaceMode ? "Almashtirilmoqda..." : "Yaratilmoqda...") : (replaceMode ? "Almashtirish" : "Yaratish")}
-              </button>
-            </div>
-          </form>
-        )}
-
-        {!showCreateForm && (
-          <form onSubmit={editForm.handleSubmit((d) => editMut.mutate(d))} className="p-6 space-y-4">
-            {director?.username && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--bg-hover)] text-xs text-[var(--text-muted)]">
-                Login: <span className="font-mono font-medium text-[var(--text-primary)]">{director.username}</span>
-                <span className="ml-1 opacity-60">(o&apos;zgartirib bo&apos;lmaydi)</span>
-              </div>
-            )}
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">F.I.O *</label>
-              <input {...editForm.register("fullName", { required: "Ism shart" })} className="input-field" />
-              {editForm.formState.errors.fullName && <p className="text-xs text-red-400 mt-1">{editForm.formState.errors.fullName.message}</p>}
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Telefon</label>
-              <input {...editForm.register("phone")} className="input-field" placeholder="+998901234567" />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">
-                Yangi parol <span className="font-normal opacity-60">(bo&apos;sh qoldirsa o&apos;zgarmaydi)</span>
-              </label>
-              <input {...editForm.register("password", { minLength: { value: 6, message: "Kamida 6 belgi" } })} type="password" className="input-field" placeholder="••••••••" />
-              {editForm.formState.errors.password && <p className="text-xs text-red-400 mt-1">{editForm.formState.errors.password.message}</p>}
-            </div>
-            <div className="flex gap-3 pt-2">
-              <button type="button" onClick={onClose} className="btn-secondary flex-1">Bekor qilish</button>
-              <button type="submit" disabled={editMut.isPending} className="btn-primary flex-1">
-                {editMut.isPending ? "Saqlanmoqda..." : "Saqlash"}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ── Main Page ──────────────────────────────────
 export default function HospitalsPage() {
   const qc = useQueryClient();
   const router = useRouter();
   const { confirm } = useConfirmation();
   const { user, setSelectedHospital } = useAuthStore();
-  const [, startTransition] = useTransition();
-  const isSuperAdmin = user?.role === "SUPER_ADMIN";
+  const sa = user?.role === "SUPER_ADMIN";
+  const [q, setQ] = useState("");
+  const [st, setSt] = useState<St>("");
+  const [form, setForm] = useState<{ h: any | null } | null>(null);
+  const [dirFor, setDirFor] = useState<any>(null);
+  const [termFor, setTermFor] = useState<any>(null);
+  const [dl, setDl] = useState<string | null>(null);
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editHosp, setEditHosp] = useState<any>(null);
-  const [dirModal, setDirModal] = useState<{ open: boolean; hospital: any; director?: any }>({ open: false, hospital: null });
-  const [terminalModal, setTerminalModal] = useState<{ open: boolean; hospital: any }>({ open: false, hospital: null });
-  const [downloading, setDownloading] = useState<string | null>(null);
-
-  const { data: hospitals = [], isLoading } = useQuery({
-    queryKey: ["hospitals"],
-    queryFn: hospitalsApi.list,
-    staleTime: 60_000,
-  });
-
-  const { data: paymentOverview = [] } = useQuery({
-    queryKey: ["payments-overview"],
-    queryFn: () => paymentsApi.overview(),
-    staleTime: 60_000,
-    enabled: isSuperAdmin,
-  });
-
-  const { data: allTerminals = [] } = useQuery({
+  const { data: hospitals = [], isLoading } = useQuery({ queryKey: ["hospitals"], queryFn: hospitalsApi.list, staleTime: 60_000 });
+  const { data: pays = [] } = useQuery({ queryKey: ["payments-overview"], queryFn: () => paymentsApi.overview(), staleTime: 60_000, enabled: sa });
+  const { data: terms = [] } = useQuery({
     queryKey: ["all-terminals"],
-    queryFn: async () => {
-      const res = await hikvisionApi.getTerminals("all");
-      const data = res.data;
-      if (Array.isArray(data)) return data;
-      if (Array.isArray(data?.data)) return data.data;
-      return [];
-    },
-    staleTime: 60_000,          // ← 30s dan 60s ga
-    refetchInterval: 60_000,    // ← 30s dan 60s ga — asosiy tuzatish
-    refetchIntervalInBackground: false, // ← tab background da refetch yo'q
-    enabled: isSuperAdmin,
+    queryFn: async () => { const d = (await hikvisionApi.getTerminals("all")).data; return Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : []; },
+    staleTime: 60_000, refetchInterval: 60_000, enabled: sa,
   });
+  const termMap = useMemo(() => {
+    const m = new Map<string, { all: number; on: number }>();
+    (terms as any[]).forEach((t) => { const x = m.get(t.hospitalId) ?? { all: 0, on: 0 }; x.all++; if (t.onlineStatus === "online") x.on++; m.set(t.hospitalId, x); });
+    return m;
+  }, [terms]);
+  const payMap = useMemo(() => new Map((pays as any[]).map((p) => [p.hospitalId, p.status as string])), [pays]);
 
-  // useMemo — har render da qayta hisoblashdan saqlanadi
-  const terminalStatusMap = useMemo(() =>
-    (allTerminals as any[]).reduce((acc: any, t: any) => {
-      if (!acc[t.hospitalId]) acc[t.hospitalId] = { total: 0, online: 0 };
-      acc[t.hospitalId].total++;
-      if (t.onlineStatus === 'online') acc[t.hospitalId].online++;
-      return acc;
-    }, {}),
-  [allTerminals]);
+  const H = hospitals as any[];
+  const stOf = (h: any): St => (h.isBlocked ? "blk" : payMap.get(h.id) === "OVERDUE" ? "debt" : "on");
+  const cnt = (s: St) => H.filter((h) => !s || stOf(h) === s).length;
+  const list = H.filter((h) => (!st || stOf(h) === st) && (!q || `${h.name} ${h.code} ${h.directorName ?? ""}`.toLowerCase().includes(q.toLowerCase())));
 
-  const paymentStatusMap = useMemo(() =>
-    (paymentOverview as any[]).reduce((acc: any, p: any) => {
-      acc[p.hospitalId] = p.status;
-      return acc;
-    }, {}),
-  [paymentOverview]);
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => hospitalsApi.delete(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["hospitals"] });
-      toast.success("Muassasa o'chirildi");
-    },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "O'chirishda xatolik"),
+  const inv = () => qc.invalidateQueries({ queryKey: ["hospitals"] });
+  const del = useMutation({ mutationFn: (id: string) => hospitalsApi.delete(id), onSuccess: () => { inv(); toast.success("Muassasa o‘chirildi"); }, onError: err });
+  const blk = useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) => (on ? hospitalsApi.block(id) : hospitalsApi.unblock(id)),
+    onSuccess: (_r, v) => { inv(); toast.success(v.on ? "Muassasa bloklandi" : "Blok olib tashlandi"); }, onError: err,
   });
-
-  const blockMutation = useMutation({
-    mutationFn: ({ id, block }: { id: string; block: boolean }) =>
-      block ? hospitalsApi.block(id) : hospitalsApi.unblock(id),
-    onSuccess: (_, { block }) => {
-      qc.invalidateQueries({ queryKey: ["hospitals"] });
-      toast.success(block ? "Muassasa bloklandi" : "Blok olib tashlandi");
-    },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
-  });
-
-  const planningModeMutation = useMutation({
-    mutationFn: ({ id, mode }: { id: string; mode: "STANDARD" | "POST_COVERAGE" }) =>
-      hospitalsApi.setSchedulePlanningMode(id, mode),
-    onSuccess: (_, { mode }) => {
-      qc.invalidateQueries({ queryKey: ["hospitals"] });
-      toast.success(
-        mode === "POST_COVERAGE"
-          ? "Post bo‘yicha oylik grafik yoqildi"
-          : "Oddiy grafik rejimi tiklandi",
-      );
-    },
+  const mode = useMutation({
+    mutationFn: ({ id, m }: { id: string; m: "STANDARD" | "POST_COVERAGE" }) => hospitalsApi.setSchedulePlanningMode(id, m),
+    onSuccess: (_r, v) => { inv(); toast.success(v.m === "POST_COVERAGE" ? "Post bo‘yicha oylik grafik yoqildi" : "Oddiy grafik rejimi tiklandi"); },
     onError: (e: any) => toast.error(e?.response?.data?.message || "Grafik rejimini o‘zgartirib bo‘lmadi"),
   });
 
-  // useCallback — har render da yangi funksiya yaratishdan saqlanadi
-  // "Ko'rish": muassasani tanlab, uning Dashboard sahifasiga o'tadi.
-  const handleSelectHospital = useCallback((h: any) => {
-    setSelectedHospital(h);
-    toast.success(`${h.name} tanlandi`);
-    startTransition(() => {
-      router.push("/dashboard");
+  // "Ko'rish": muassasani tanlab, tashkilot ko'rinishidagi Dashboard'ga o'tish
+  const view = (h: any) => { setSelectedHospital(h); toast.success(`${h.name} tanlandi`); router.push("/dashboard"); };
+  const askBlock = async (h: any) => {
+    const on = !h.isBlocked;
+    const ok = await confirm(on
+      ? { title: "Muassasa bloklansinmi?", description: `“${h.name}” muassasasining barcha foydalanuvchilari — direktor, adminlar, bo‘lim boshliqlari va xodimlar — tizimdan darhol chiqariladi va login-parol bilan kira olmaydi. Telegram xabarlari yuborilmaydi. Terminal orqali davomat yozilishda davom etadi.`, confirmLabel: "Bloklash", tone: "danger" }
+      : { title: "Blok ochilsinmi?", description: `“${h.name}” foydalanuvchilari yana tizimga kira oladi va Telegram xabarlari qayta yuboriladi.`, confirmLabel: "Blokni ochish" });
+    if (ok) blk.mutate({ id: h.id, on });
+  };
+  const askMode = async (h: any, m: "STANDARD" | "POST_COVERAGE") => {
+    if ((h.schedulePlanningMode || "STANDARD") === m) return;
+    const ok = await confirm({
+      title: m === "POST_COVERAGE" ? "24/7 post grafigi yoqilsinmi?" : "Oddiy grafik rejimiga qaytilsinmi?",
+      description: m === "POST_COVERAGE"
+        ? `“${h.name}” uchun post bo‘yicha oylik rejalashtirish ochiladi. Bu rejim tug‘ruqxona va uzluksiz postlar uchun mo‘ljallangan.`
+        : `“${h.name}” uchun oddiy grafik rejimi tiklanadi. Mavjud post rejalari o‘chmaydi, faqat post moduli yashiriladi.`,
+      confirmLabel: "Rejimni o‘zgartirish", tone: "warning",
     });
-  }, [router, setSelectedHospital, startTransition]);
+    if (ok) mode.mutate({ id: h.id, m });
+  };
+  const askTg = async (h: any) => {
+    const ok = await confirm({ title: "Telegram obunalari uzilsinmi?", description: `“${h.name}” muassasasiga tegishli Telegram obunalari bekor qilinadi. Foydalanuvchilar qayta ulanishi kerak bo‘ladi.`, confirmLabel: "Obunalarni uzish", tone: "danger" });
+    if (!ok) return;
+    try { const r = await hospitalsApi.resetTelegramSubs(h.id); toast.success(r?.message || "Telegram obunalar o‘chirildi"); inv(); qc.invalidateQueries({ queryKey: ["telegram-subscriptions"] }); } catch (e) { err(e); }
+  };
+  const askDel = async (h: any) => {
+    const ok = await confirm({ title: "Muassasa butunlay o‘chirilsinmi?", description: `“${h.name}” bilan birga uning barcha xodimlari, grafiklari va maosh ma’lumotlari o‘chadi. Bu amalni ortga qaytarib bo‘lmaydi.`, confirmLabel: "Butunlay o‘chirish", tone: "danger" });
+    if (ok) del.mutate(h.id);
+  };
+  const enroll = async (h: any) => {
+    setDl(h.id);
+    try { const r = await employeesApi.exportEnrollPic({ targetHospitalId: h.id }); downloadBlob(r.data, `enroll_pic_${h.code}_${new Date().toISOString().slice(0, 10)}.zip`); toast.success("Enroll rasmlar yuklab olindi"); }
+    catch { toast.error("Yuklab olishda xatolik"); } finally { setDl(null); }
+  };
 
-  // Blok qat'iy: muassasaning barcha foydalanuvchilari (direktor va adminlar
-  // ham) darhol tizimdan chiqariladi, Telegram jim turadi. Terminal davomati
-  // esa yozilaveradi — shuning uchun admin oqibatini oldindan ko'rishi kerak.
-  const handleToggleBlock = useCallback(async (h: any) => {
-    const block = !h.isBlocked;
-    const approved = await confirm(block
-      ? {
-          title: "Muassasa bloklansinmi?",
-          description: `“${h.name}” muassasasining barcha foydalanuvchilari — direktor, adminlar, bo‘lim boshliqlari va xodimlar — tizimdan darhol chiqariladi va login-parol bilan kira olmaydi. Telegram xabarlari yuborilmaydi. Terminal orqali davomat yozilishda davom etadi.`,
-          confirmLabel: "Bloklash",
-          tone: "danger",
-        }
-      : {
-          title: "Blok ochilsinmi?",
-          description: `“${h.name}” foydalanuvchilari yana tizimga kira oladi va Telegram xabarlari qayta yuboriladi.`,
-          confirmLabel: "Blokni ochish",
-        });
-    if (!approved) return;
-    blockMutation.mutate({ id: h.id, block });
-  }, [blockMutation, confirm]);
-
-  const handleResetTelegram = useCallback(async (h: any) => {
-    const approved = await confirm({
-      title: "Telegram obunalari uzilsinmi?",
-      description: `“${h.name}” muassasasiga tegishli Telegram obunalari bekor qilinadi. Foydalanuvchilar qayta ulanishi kerak bo‘ladi.`,
-      confirmLabel: "Obunalarni uzish",
-      tone: "danger",
-    });
-    if (!approved) return;
-    try {
-      const res = await hospitalsApi.resetTelegramSubs(h.id);
-      toast.success(res?.message || "Telegram obunalar o'chirildi");
-      qc.invalidateQueries({ queryKey: ["hospitals"] });
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message || "Xatolik");
-    }
-  }, [confirm, qc]);
-
-  const handleEnrollPic = useCallback(async (h: any) => {
-    setDownloading(h.id);
-    try {
-      const res = await employeesApi.exportEnrollPic({ targetHospitalId: h.id });
-      downloadBlob(res.data, `enroll_pic_${h.code}_${new Date().toISOString().slice(0, 10)}.zip`);
-      toast.success("Enroll rasmlar yuklab olindi");
-    } catch {
-      toast.error("Yuklab olishda xatolik");
-    } finally {
-      setDownloading(null);
-    }
-  }, []);
-
-  const handleDelete = useCallback(async (h: any) => {
-    const approved = await confirm({
-      title: "Muassasa butunlay o‘chirilsinmi?",
-      description: `“${h.name}” bilan birga uning barcha xodimlari, grafiklari va maosh ma’lumotlari o‘chadi. Bu amalni ortga qaytarib bo‘lmaydi.`,
-      confirmLabel: "Butunlay o‘chirish",
-      tone: "danger",
-    });
-    if (!approved) return;
-    deleteMutation.mutate(h.id);
-  }, [confirm, deleteMutation]);
-
+  const ib = "grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] disabled:opacity-50";
   return (
-    <div>
-      <Topbar title="Muassasalar" subtitle="Barcha mijoz muassasalarini boshqarish" />
+    <DashboardFrame title="Muassasalar" subtitle="Barcha mijoz muassasalarini boshqarish">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {([["", "Jami", Building2], ["on", "Faol", CircleCheck], ["blk", "Bloklangan", Ban], ["debt", "Qarzdor", CreditCard]] as const).map(([k, l, I], j) => (
+          <button key={k} type="button" aria-pressed={st === k} onClick={() => setSt(k)} style={{ animationDelay: `${j * 40}ms` }}
+            className={cn("card oc-row flex flex-col gap-2 px-4 py-3.5 text-left transition-shadow", st === k && "ring-2 ring-[var(--brand)]")}>
+            <span className="flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">{l}<I className="h-4 w-4" /></span>
+            <b className="text-[26px] font-semibold leading-none tracking-[-.02em] tabular-nums">{isLoading ? "—" : cnt(k)}</b>
+          </button>
+        ))}
+      </section>
 
-      <div className="p-4 lg:p-6 space-y-4 lg:space-y-5">
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-[var(--text-muted)]">
-            Jami <span className="font-semibold text-[var(--text-primary)]">{(hospitals as any[]).length}</span> ta muassasa
-          </p>
-          {isSuperAdmin && (
-            <button onClick={() => { setEditHosp(null); setModalOpen(true); }} className="btn-primary">
-              <Plus className="w-4 h-4" /> Yangi muassasa
-            </button>
-          )}
+      <section className="card oc-row flex flex-wrap items-center gap-2.5 px-3.5 py-3" style={{ animationDelay: "80ms" }}>
+        <div className="relative min-w-[220px] max-w-[420px] flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nomi, kodi yoki direktor..." aria-label="Qidirish" className="input-field !pl-10" />
         </div>
+        <span className="text-[13px] text-[var(--text-muted)]"><b className="text-[var(--text-primary)] tabular-nums">{list.length}</b> ta muassasa</span>
+        {sa && <button type="button" onClick={() => setForm({ h: null })} className="btn-primary ml-auto"><Plus className="h-4 w-4" />Yangi muassasa</button>}
+      </section>
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="card p-5 h-56 animate-pulse bg-[var(--bg-hover)]" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {(hospitals as any[]).map((h) => {
-              const payStatus = paymentStatusMap[h.id];
-              const isOverdue = payStatus === 'OVERDUE';
-              const isBlocked = h.isBlocked || isOverdue;
-              const termStatus = terminalStatusMap[h.id];
-
-              return (
-                <div key={h.id} className={`card p-5 flex flex-col gap-3 ${isBlocked ? 'border border-red-500/40' : ''}`}>
-
-                  {isBlocked && (
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-medium">
-                      <span>🔴</span>
-                      <span>{h.isBlocked && !isOverdue ? "Admin tomonidan bloklangan — kirish va Telegram yopiq, davomat yozilmoqda" : "To'lov kechikkan — tizim bloklangan"}</span>
-                    </div>
-                  )}
-
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2.5 rounded-xl flex-shrink-0 ${isBlocked ? 'bg-red-600' : 'bg-indigo-600'}`}>
-                        <Building2 className="w-5 h-5 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-[var(--text-primary)] text-sm leading-tight">{h.name}</h3>
-                        <span className="text-xs font-mono text-indigo-400">{h.code}</span>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                      {h.isActive ? <span className="badge-green">Aktiv</span> : <span className="badge-gray">Nofaol</span>}
-                      {payStatus === 'PAID' && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">💳 To&apos;langan</span>
-                      )}
-                      {payStatus === 'PENDING' && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30">⏳ Kutilmoqda</span>
-                      )}
-                      {payStatus === 'OVERDUE' && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-red-500/15 text-red-400 border border-red-500/30">🔴 Qarzdor</span>
-                      )}
-                      {h.telegramLinked ? (
-                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${isOverdue ? 'bg-red-500/10 text-red-400/50 border border-red-500/20 line-through' : 'bg-sky-500/15 text-sky-400 border border-sky-500/30'}`}>
-                          <Send className="w-2.5 h-2.5" /> TG Aktiv
-                        </span>
-                      ) : (
-                        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium border ${h.directorHasPhone ? 'bg-amber-500/10 text-amber-400 border-amber-500/30' : 'bg-[var(--bg-hover)] text-[var(--text-muted)] border-[var(--border)]'}`}>
-                          <Send className="w-2.5 h-2.5" />
-                          {h.directorHasPhone ? 'TG ulanmagan' : "Tel yo'q"}
-                        </span>
-                      )}
-                    </div>
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="card h-[300px] animate-pulse" />)}</div>
+      ) : list.length ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          {list.map((h, k) => {
+            const s = stOf(h), pay = payMap.get(h.id), t = termMap.get(h.id), pm = h.schedulePlanningMode || "STANDARD";
+            return (
+              <article key={h.id} className={cn("card oc-row flex flex-col gap-3.5 p-[18px]", s === "blk" && "ring-1 ring-[var(--danger)]/40")} style={{ animationDelay: `${Math.min(k, 9) * 35}ms` }}>
+                <div className="flex items-start gap-3">
+                  <HospLogo code={h.code} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <b className="block truncate text-[15px] font-semibold leading-tight">{h.name}</b>
+                    <span className="font-mono text-xs text-[var(--text-muted)]">{h.code}</span>
                   </div>
+                  <Pill className={s === "blk" ? "bg-[var(--danger-soft)] text-[var(--danger-strong)]" : h.isActive ? "bg-[var(--success-soft)] text-[var(--success-strong)]" : "bg-[var(--bg-soft)] text-[var(--text-muted)]"}>
+                    {s === "blk" ? "Bloklangan" : h.isActive ? "Faol" : "Nofaol"}
+                  </Pill>
+                </div>
 
-                  {h._count && (
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { label: "Xodim", val: h._count.employees },
-                        { label: "Bo'lim", val: h._count.departments },
-                        { label: "Foydalanuvchi", val: h._count.users },
-                      ].map(({ label, val }) => (
-                        <div key={label} className="bg-[var(--bg-hover)] rounded-lg p-2 text-center">
-                          <p className="text-sm font-bold text-[var(--text-primary)]">{val}</p>
-                          <p className="text-xs text-[var(--text-muted)]">{label}</p>
-                        </div>
+                {(s === "blk" || s === "debt") && (
+                  <div className="flex gap-2 rounded-[12px] bg-[var(--danger-soft)] px-3 py-2 text-[12px] leading-snug text-[var(--danger-strong)]">
+                    <TriangleAlert className="mt-px h-3.5 w-3.5 flex-none" />
+                    {s === "blk" ? "Admin tomonidan bloklangan — kirish va Telegram yopiq, terminal davomati yozilmoqda" : "To‘lov kechikkan — muddatni tekshiring"}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-1.5">
+                  {pay && PAY[pay] && <Pill className={PAY[pay][1]}><CreditCard className="mr-1 h-3 w-3" />{PAY[pay][0]}</Pill>}
+                  <Pill className={h.telegramLinked ? "bg-[oklch(93%_.04_235)] text-[oklch(45%_.1_235)] dark:bg-[oklch(30%_.05_235)] dark:text-[oklch(84%_.07_235)]" : h.directorHasPhone ? "bg-[var(--warning-soft)] text-[var(--warning-strong)]" : "bg-[var(--bg-soft)] text-[var(--text-muted)]"}>
+                    <Send className="mr-1 h-3 w-3" />{h.telegramLinked ? "Telegram ulangan" : h.directorHasPhone ? "Telegram ulanmagan" : "Direktor telefoni yo‘q"}
+                  </Pill>
+                </div>
+
+                {h._count && (
+                  <div className="grid grid-cols-3 gap-2">
+                    {([["Xodim", h._count.employees], ["Bo‘lim", h._count.departments], ["Foydalanuvchi", h._count.users]] as const).map(([l, v]) => (
+                      <div key={l} className="rounded-[12px] bg-[var(--bg-soft)] px-2 py-2 text-center">
+                        <b className="block text-[17px] font-semibold tabular-nums">{v ?? 0}</b>
+                        <span className="text-[11.5px] text-[var(--text-muted)]">{l}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-1.5 text-[12.5px]">
+                  {h.directorName ? (
+                    <div className="flex items-center gap-2"><Ava name={h.directorName} size={26} /><span className="min-w-0 flex-1 truncate font-semibold">{h.directorName}</span>{h.directorPhone && <span className="tabular-nums text-[var(--text-muted)]">{h.directorPhone}</span>}</div>
+                  ) : <div className="flex items-center gap-2 font-semibold text-[var(--warning-strong)]"><TriangleAlert className="h-3.5 w-3.5" />Direktor biriktirilmagan</div>}
+                  {h.address && <div className="flex items-center gap-2 text-[var(--text-muted)]"><MapPin className="h-3.5 w-3.5 flex-none" /><span className="truncate">{h.address}</span></div>}
+                  {h.phone && <div className="flex items-center gap-2 text-[var(--text-muted)]"><Phone className="h-3.5 w-3.5 flex-none" /><span className="tabular-nums">{h.phone}</span></div>}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={() => setTermFor(h)} aria-label="Terminallarni boshqarish"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 text-xs font-semibold hover:bg-[var(--bg-soft)]">
+                    <i className={cn("h-2 w-2 rounded-full", !t?.all ? "bg-[var(--border-strong)]" : t.on < t.all ? "bg-[var(--danger)]" : "bg-[var(--success)]")} />
+                    {t?.all ? `${t.on}/${t.all} terminal onlayn` : "Terminal ulanmagan"}<Settings2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                  </button>
+                  {sa && (
+                    <div role="radiogroup" aria-label="Grafik rejimi" className="ml-auto flex gap-1 rounded-[10px] bg-[var(--bg-soft)] p-[3px]">
+                      {([["STANDARD", "Oddiy grafik"], ["POST_COVERAGE", "24/7 post"]] as const).map(([v, l]) => (
+                        <button key={v} type="button" role="radio" aria-checked={pm === v} disabled={mode.isPending} onClick={() => askMode(h, v)}
+                          className={cn("h-7 rounded-[8px] px-2.5 text-[11.5px] font-semibold", pm === v ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-card" : "text-[var(--text-muted)]")}>{l}</button>
                       ))}
                     </div>
                   )}
-
-                  <div className="space-y-1">
-                    {h.directorName ? (
-                      <div className="flex items-center gap-2 text-xs">
-                        <span className="text-[var(--text-muted)] flex-shrink-0">👤</span>
-                        <span className="text-[var(--text-primary)] font-medium truncate">{h.directorName}</span>
-                        {h.directorPhone && <span className="text-[var(--text-muted)] ml-auto flex-shrink-0">{h.directorPhone}</span>}
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2 text-xs text-amber-400/70">
-                        <span>⚠️</span><span>Direktor biriktirilmagan</span>
-                      </div>
-                    )}
-                    {h.address && (
-                      <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                        <MapPin className="w-3 h-3 flex-shrink-0" /><span className="truncate">{h.address}</span>
-                      </div>
-                    )}
-                    {h.phone && (
-                      <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                        <Phone className="w-3 h-3 flex-shrink-0" /><span>{h.phone}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {termStatus && (
-                    <div className="flex items-center gap-2">
-                      <div className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium border ${termStatus.online > 0 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
-                        {termStatus.online > 0 ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
-                        <span>{termStatus.online}/{termStatus.total} terminal</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {isSuperAdmin && (
-                    <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-hover)] p-2.5">
-                      <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
-                        Grafik rejimi
-                      </label>
-                      <select
-                        className="input-field h-9 py-1.5 text-xs"
-                        value={h.schedulePlanningMode || "STANDARD"}
-                        disabled={planningModeMutation.isPending}
-                        onChange={async (event) => {
-                          const mode = event.target.value as "STANDARD" | "POST_COVERAGE";
-                          const approved = await confirm({
-                            title: mode === "POST_COVERAGE"
-                              ? "24/7 post grafigi yoqilsinmi?"
-                              : "Oddiy grafik rejimiga qaytilsinmi?",
-                            description: mode === "POST_COVERAGE"
-                              ? `“${h.name}” uchun post bo‘yicha oylik rejalashtirish ochiladi. Bu rejim tug‘ruqxona va uzluksiz postlar uchun mo‘ljallangan.`
-                              : `“${h.name}” uchun oddiy grafik rejimi tiklanadi. Mavjud post rejalari o‘chmaydi, faqat post moduli yashiriladi.`,
-                            confirmLabel: "Rejimni o‘zgartirish",
-                            tone: "warning",
-                          });
-                          if (!approved) return;
-                          planningModeMutation.mutate({ id: h.id, mode });
-                        }}
-                      >
-                        <option value="STANDARD">Oddiy grafik</option>
-                        <option value="POST_COVERAGE">24/7 post grafigi</option>
-                      </select>
-                    </div>
-                  )}
-
-                  {/* Actions row 1 */}
-                  <div className="flex gap-2 pt-1 border-t border-[var(--border)]">
-                    <button
-                      onClick={() => handleSelectHospital(h)}
-                      className="btn-primary text-xs flex-1 justify-center gap-1.5"
-                    >
-                      Ko&apos;rish
-                    </button>
-                    <button onClick={() => { setEditHosp(h); setModalOpen(true); }} className="btn-ghost text-xs px-3 justify-center">
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    {isSuperAdmin && (
-                      <button
-                        onClick={() => setDirModal({
-                          open: true, hospital: h,
-                          director: h.directorId
-                            ? { id: h.directorId, username: h.directorUsername, name: h.directorName, phone: h.directorPhone }
-                            : undefined,
-                        })}
-                        className="btn-ghost text-xs px-3 justify-center"
-                        title={h.directorId ? "Direktori tahrirlash" : "Direktor yaratish"}
-                      >
-                        {h.directorId ? <Edit2 className="w-3.5 h-3.5 text-indigo-400" /> : <UserPlus className="w-3.5 h-3.5" />}
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Actions row 2 */}
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleEnrollPic(h)}
-                      disabled={downloading === h.id}
-                      className="btn-secondary text-xs flex-1 justify-center gap-1.5"
-                      title="Hikvision uchun rasmlarni zip yuklab olish"
-                    >
-                      <Archive className="w-3.5 h-3.5" />
-                      {downloading === h.id ? "Yuklanmoqda..." : "Enroll Pic"}
-                    </button>
-                    <button
-                      onClick={() => setTerminalModal({ open: true, hospital: h })}
-                      className="btn-ghost text-xs px-3 justify-center text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
-                      title="Terminallarni boshqarish"
-                    >
-                      <Cpu className="w-3.5 h-3.5" />
-                    </button>
-                    {isSuperAdmin && (
-                      <>
-                        <button
-                          onClick={() => handleToggleBlock(h)}
-                          disabled={blockMutation.isPending}
-                          className={`btn-ghost text-xs px-3 justify-center ${h.isBlocked ? "text-emerald-400 hover:bg-emerald-500/10" : "text-amber-400 hover:bg-amber-500/10"}`}
-                          title={h.isBlocked ? "Blokni ochish" : "Muassasani bloklash"}
-                        >
-                          {h.isBlocked ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldOff className="w-3.5 h-3.5" />}
-                        </button>
-                        <button
-                          onClick={() => handleResetTelegram(h)}
-                          className="btn-ghost text-xs px-3 text-sky-400 hover:bg-sky-500/10 justify-center"
-                          title="Telegram obunani reset qilish"
-                        >
-                          <span className="text-base leading-none">✈️</span>
-                        </button>
-                        <button
-                          onClick={() => void handleDelete(h)}
-                          disabled={deleteMutation.isPending}
-                          className="btn-ghost text-xs px-3 text-red-400 hover:bg-red-500/10 justify-center"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </>
-                    )}
-                  </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
 
-        {!isLoading && (hospitals as any[]).length === 0 && (
-          <div className="card p-12 text-center">
-            <Building2 className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-3 opacity-50" />
-            <p className="text-sm text-[var(--text-muted)]">Hali muassasa qo&apos;shilmagan</p>
-            {isSuperAdmin && (
-              <button onClick={() => { setEditHosp(null); setModalOpen(true); }} className="btn-primary mt-4 mx-auto">
-                <Plus className="w-4 h-4" /> Birinchi muassasani qo&apos;shing
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+                <div className="mt-auto flex items-center gap-1 border-t border-[var(--border)] pt-3">
+                  <button type="button" onClick={() => view(h)} className="btn-primary !min-h-9 flex-1"><Eye className="h-4 w-4" />Ko‘rish</button>
+                  <button type="button" onClick={() => setForm({ h })} className={ib} title="Tahrirlash" aria-label="Tahrirlash"><Pencil className="h-4 w-4" /></button>
+                  {sa && <button type="button" onClick={() => setDirFor(h)} className={ib} title={h.directorId ? "Direktorni tahrirlash" : "Direktor yaratish"} aria-label={h.directorId ? "Direktorni tahrirlash" : "Direktor yaratish"}><UserPlus className="h-4 w-4" /></button>}
+                  <button type="button" onClick={() => enroll(h)} disabled={dl === h.id} className={ib} title="Enroll rasmlar (Hikvision zip)" aria-label="Enroll rasmlarni yuklab olish">
+                    {dl === h.id ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--brand)]" /> : <Archive className="h-4 w-4" />}
+                  </button>
+                  {sa && (
+                    <>
+                      <button type="button" onClick={() => askTg(h)} className={ib} title="Telegram obunalarini uzish" aria-label="Telegram obunalarini uzish"><Unlink className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => askBlock(h)} disabled={blk.isPending} className={cn(ib, h.isBlocked ? "hover:!text-[var(--success-strong)]" : "hover:!bg-[var(--warning-soft)] hover:!text-[var(--warning-strong)]")}
+                        title={h.isBlocked ? "Blokni ochish" : "Bloklash"} aria-label={h.isBlocked ? "Blokni ochish" : "Bloklash"}>{h.isBlocked ? <ShieldCheck className="h-4 w-4" /> : <ShieldOff className="h-4 w-4" />}</button>
+                      <button type="button" onClick={() => askDel(h)} disabled={del.isPending} className={cn(ib, "hover:!bg-[var(--danger-soft)] hover:!text-[var(--danger-strong)]")} title="O‘chirish" aria-label="O‘chirish"><Trash2 className="h-4 w-4" /></button>
+                    </>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <section className="card px-5 py-12 text-center">
+          <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-[18px] bg-[var(--bg-soft)] text-[var(--text-muted)]"><Building2 className="h-6 w-6" /></span>
+          <b className="block text-[15px]">{H.length ? "Hech qanday muassasa topilmadi" : "Hali muassasa qo‘shilmagan"}</b>
+          {sa && !H.length && <button type="button" onClick={() => setForm({ h: null })} className="btn-primary mx-auto mt-4"><Plus className="h-4 w-4" />Birinchi muassasani qo‘shing</button>}
+        </section>
+      )}
 
-      <HospitalModal
-        open={modalOpen}
-        onClose={() => { setModalOpen(false); setEditHosp(null); }}
-        hospital={editHosp}
-      />
-      <DirectorModal
-        open={dirModal.open}
-        onClose={() => setDirModal({ open: false, hospital: null })}
-        hospitalId={dirModal.hospital?.id || ""}
-        hospitalName={dirModal.hospital?.name || ""}
-        director={dirModal.director}
-      />
-      <TerminalModal
-        open={terminalModal.open}
-        onClose={() => setTerminalModal({ open: false, hospital: null })}
-        hospital={terminalModal.hospital}
-      />
-    </div>
+      {form && <HospitalModal hospital={form.h} onClose={() => setForm(null)} />}
+      {dirFor && <DirectorModal hospital={dirFor} onClose={() => setDirFor(null)} />}
+      <TerminalModal open={!!termFor} hospital={termFor} onClose={() => { setTermFor(null); qc.invalidateQueries({ queryKey: ["all-terminals"] }); }} />
+    </DashboardFrame>
   );
 }

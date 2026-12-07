@@ -2,13 +2,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { toast } from "sonner";
-import { AlertTriangle, CalendarCheck, Check, CircleCheck, Hourglass, Pencil, Plus, Search, Target, X } from "lucide-react";
+import { AlertTriangle, CalendarCheck, Check, CircleCheck, Hourglass, Pencil, Plus, Search, Target } from "lucide-react";
 import { paymentsApi } from "@/lib/api";
 import { getStaffPricing } from "@/lib/pricing";
 import { cn, groupThousands } from "@/lib/utils";
-import { Pill, fmtDT } from "@/components/panel/ui";
+import { Modal, Pill, fmtDT } from "@/components/panel/ui";
 
 const OY = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
 const n = (v: any) => Number(v || 0);
@@ -39,24 +38,6 @@ const planOf = (emp: number) => { const p = getStaffPricing(emp); return { plan:
 const Bar = ({ pct, warn }: { pct: number; warn?: boolean }) => (
   <div className="h-[5px] overflow-hidden rounded-full bg-[var(--bg-soft)]"><i className={cn("lv-grow block h-full rounded-full", warn ? "bg-[var(--warning)]" : "bg-[var(--success)]")} style={{ width: `${Math.min(100, pct)}%` }} /></div>
 );
-
-function Modal({ title, sub, onClose, children, footer, wide }: { title: string; sub?: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode; wide?: boolean }) {
-  return (
-    <DialogPrimitive.Root open onOpenChange={(o) => !o && onClose()}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="ui-dialog-backdrop" />
-        <DialogPrimitive.Content className={cn("ui-dialog-panel !flex !max-h-[92vh] !flex-col !p-0", wide ? "!max-w-[600px]" : "!max-w-[440px]")}>
-          <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
-            <div><DialogPrimitive.Title className="text-[17px] font-semibold">{title}</DialogPrimitive.Title>{sub && <DialogPrimitive.Description className="text-[12.5px] text-[var(--text-muted)]">{sub}</DialogPrimitive.Description>}</div>
-            <DialogPrimitive.Close aria-label="Yopish" className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]"><X className="h-4 w-4" /></DialogPrimitive.Close>
-          </div>
-          <div className="flex flex-col gap-3.5 overflow-y-auto px-5 py-4">{children}</div>
-          <div className="grid grid-cols-2 gap-2.5 border-t border-[var(--border)] px-5 py-3.5">{footer}</div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
-  );
-}
 
 function AddPayment({ items, debtors, pre, onClose }: { items: any[]; debtors: Map<string, any>; pre: { hid?: string; period?: string }; onClose: () => void }) {
   const qc = useQueryClient();
