@@ -1,14 +1,14 @@
 "use client";
 import AgentChat from "@/components/agent/AgentChat";
-import { Sidebar } from "@/components/layout/Sidebar";
+import { Topbar } from "@/components/layout/Topbar";
 
 export default function AgentPage() {
   return (
-    <div className="flex h-screen bg-[var(--bg)]">
-      <Sidebar />
-      <main className="flex-1 min-w-0 overflow-hidden">
+    <div className="min-h-screen">
+      <Topbar title="AI Agent" subtitle="Davomat, maosh va grafik bo‘yicha savollaringizga javob beradi" />
+      <div className="mx-auto max-w-[1000px] p-4 lg:p-6">
         <AgentChat />
-      </main>
+      </div>
     </div>
   );
 }

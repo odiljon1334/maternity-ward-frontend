@@ -1,76 +1,47 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { useState, useRef } from "react";
-import { Mic, MicOff, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Mic } from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface Props {
   onTranscript: (text: string) => void;
   disabled?: boolean;
 }
 
+// Brauzerning SpeechRecognition API'si (uz-UZ); qo'llamaydigan brauzerda tugma ko'rinmaydi
 export default function VoiceInput({ onTranscript, disabled }: Props) {
-  const [recording, setRecording] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const mediaRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
+  const [supported, setSupported] = useState(false);
+  const [on, setOn] = useState(false);
+  const rec = useRef<any>(null);
 
-  const start = async () => {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const recorder = new MediaRecorder(stream);
-    chunksRef.current = [];
-    recorder.ondataavailable = (e) => chunksRef.current.push(e.data);
-    recorder.onstop = async () => {
-      setLoading(true);
-      const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-      // Web Speech API fallback (browser native)
-      stream.getTracks().forEach((t) => t.stop());
-      setLoading(false);
-    };
-    recorder.start();
-    mediaRef.current = recorder;
-    setRecording(true);
+  useEffect(() => {
+    setSupported(!!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition));
+    return () => rec.current?.stop();
+  }, []);
 
-    // Browser native speech recognition
+  if (!supported) return null;
+
+  const toggle = () => {
+    if (rec.current) { rec.current.stop(); return; }
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (SR) {
-      const recognition = new SR();
-      recognition.lang = "uz-UZ";
-      recognition.interimResults = false;
-      recognition.onresult = (e: any) => {
-        const text = e.results[0][0].transcript;
-        onTranscript(text);
-      };
-      recognition.start();
-      (window as any).__sr = recognition;
-    }
-  };
-
-  const stop = () => {
-    mediaRef.current?.stop();
-    (window as any).__sr?.stop();
-    setRecording(false);
+    const r = new SR();
+    r.lang = "uz-UZ";
+    r.interimResults = false;
+    r.onresult = (e: any) => onTranscript(e.results[0][0].transcript);
+    r.onerror = () => toast.error("Ovozni tanib bo‘lmadi");
+    r.onend = () => { rec.current = null; setOn(false); };
+    rec.current = r;
+    setOn(true);
+    r.start();
   };
 
   return (
-    <button
-      type="button"
-      onClick={recording ? stop : start}
-      disabled={disabled || loading}
-      className={`
-        flex items-center justify-center w-10 h-10 rounded-xl transition-all duration-200
-        ${recording
-          ? "bg-rose-500/20 border border-rose-500/50 text-rose-400 animate-pulse"
-          : "bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:border-white/20"
-        }
-        disabled:opacity-40 disabled:cursor-not-allowed
-      `}
-    >
-      {loading ? (
-        <Loader2 size={16} className="animate-spin" />
-      ) : recording ? (
-        <MicOff size={16} />
-      ) : (
-        <Mic size={16} />
-      )}
+    <button type="button" onClick={toggle} disabled={disabled} aria-label="Ovozli kiritish" title="Ovozli kiritish (o‘zbekcha)" aria-pressed={on}
+      className={cn("grid h-[38px] w-[38px] flex-shrink-0 place-items-center rounded-[12px] transition-colors disabled:opacity-40",
+        on ? "animate-pulse bg-[var(--danger-soft)] text-[var(--danger-strong)]" : "text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]")}>
+      <Mic className="h-[18px] w-[18px]" />
     </button>
   );
 }
