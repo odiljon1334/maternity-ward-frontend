@@ -686,3 +686,8 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 :root { --shift-day: #64a8d8; --shift-day-soft: #e5f1fb; --shift-day-strong: #2c6189;
         --shift-night: #6a5fb3; --shift-night-soft: #efedfb; --shift-night-strong: #4a4192; }
 .dark { --shift-day-soft: oklch(31% .05 235); --shift-day-strong: oklch(84% .07 235); --shift-night-soft: oklch(31% .06 285); --shift-night-strong: oklch(84% .07 285); }
+
+/* ── Ta'til kalendari: chiziqlar chapdan o'sib chiqadi (dizayn) ── */
+.lv-grow { transform-origin: left; animation: lv-grow .6s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes lv-grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .lv-grow { animation: none; } }
