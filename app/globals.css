@@ -658,3 +658,20 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 @media (prefers-reduced-motion: reduce) {
   .spark-line, .spark-area, .spark-dot { animation: none; stroke-dashoffset: 0; opacity: 1; }
 }
+
+/* ── Operativ markaz (dizayn v3) ── */
+.oc-row { animation: oc-row-in .4s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes oc-row-in { from { opacity: 0; transform: translateY(6px); } }
+.oc-crit { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 50%, transparent); animation: oc-crit 1.8s infinite; }
+@keyframes oc-crit { 70% { box-shadow: 0 0 0 8px transparent; } }
+.oc-detail { animation: oc-detail-in .3s cubic-bezier(.2,.8,.2,1); }
+@keyframes oc-detail-in { from { opacity: 0; transform: translateY(6px); } }
+.oc-scan { position: relative; height: 3px; overflow: hidden; border-radius: 999px; background: var(--bg-soft); }
+.oc-scan i { position: absolute; inset-block: 0; width: 30%; background: linear-gradient(90deg, transparent, var(--brand), transparent); animation: oc-scan 1.2s ease-in-out infinite; }
+@keyframes oc-scan { from { left: -30%; } to { left: 100%; } }
+.oc-radar::before, .oc-radar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--success); opacity: 0; animation: oc-ring 2.6s ease-out infinite; }
+.oc-radar::after { animation-delay: 1.3s; }
+@keyframes oc-ring { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .oc-row, .oc-crit, .oc-detail, .oc-scan i, .oc-radar::before, .oc-radar::after { animation: none; }
+}

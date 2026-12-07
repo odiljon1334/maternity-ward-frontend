@@ -7,26 +7,27 @@ import {
   AlertTriangle,
   ArrowRight,
   BadgeCheck,
-  CalendarCheck2,
+  CalendarDays,
   CalendarRange,
-  ChevronRight,
-  Clock3,
   Hospital,
-  Loader2,
+  Info,
   LockKeyhole,
   MapPin,
   Megaphone,
   Navigation,
+  Radar,
   RefreshCw,
   ShieldCheck,
+  ShieldOff,
+  ShieldPlus,
   Siren,
-  UserRoundCheck,
+  UsersRound,
 } from "lucide-react";
 import { Topbar } from "@/components/layout/Topbar";
 import { StatePanel } from "@/components/ui";
 import { operationalCenterApi } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth";
-import { cn, isSuperLike } from "@/lib/utils";
+import { cn, getAvatarColor, getInitials, isSuperLike } from "@/lib/utils";
 import { OpenShiftBoard, OpenShiftDialog, type OpenShiftPrefill } from "@/components/operational/OpenShiftExchange";
 
 type ModeKey = "STANDARD" | "POST_COVERAGE" | "FLEXIBLE";
@@ -74,18 +75,18 @@ type Overview = {
   modes: Record<ModeKey, ModeData>;
 };
 
-const MODE_META: Record<ModeKey, { label: string; short: string; description: string; icon: typeof CalendarCheck2 }> = {
+const MODE_META: Record<ModeKey, { label: string; short: string; description: string; icon: typeof CalendarDays }> = {
   STANDARD: {
-    label: "Oddiy grafik",
+    label: "Grafik",
     short: "Grafik",
     description: "Grafik, davomat va smena almashish asosida",
-    icon: CalendarCheck2,
+    icon: CalendarDays,
   },
   POST_COVERAGE: {
     label: "24/7 postlar",
     short: "24/7",
     description: "Faqat post rejimi yoqilgan muassasalar uchun",
-    icon: Hospital,
+    icon: ShieldPlus,
   },
   FLEXIBLE: {
     label: "Flexible / GPS",
@@ -95,88 +96,165 @@ const MODE_META: Record<ModeKey, { label: string; short: string; description: st
   },
 };
 
-const LEVEL_META: Record<RiskLevel, { label: string; icon: typeof Siren; badge: string; line: string }> = {
+const LEVEL_META: Record<RiskLevel, { label: string; group: string; icon: typeof Siren; pill: string; dot: string }> = {
   CRITICAL: {
-    label: "Kritik",
+    label: "Kritik xavf",
+    group: "Kritik — hozir harakat",
     icon: Siren,
-    badge: "border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-300",
-    line: "bg-rose-500",
+    pill: "bg-[var(--danger-soft)] text-[var(--danger-strong)]",
+    dot: "oc-crit bg-[var(--danger)]",
   },
   WARNING: {
-    label: "Diqqat",
+    label: "Diqqat talab",
+    group: "Diqqat — tekshirish",
     icon: AlertTriangle,
-    badge: "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    line: "bg-amber-500",
+    pill: "bg-[var(--warning-soft)] text-[var(--warning-strong)]",
+    dot: "bg-[var(--warning)]",
   },
   SAFE: {
     label: "Xavfsiz",
+    group: "Xavfsiz",
     icon: BadgeCheck,
-    badge: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    line: "bg-emerald-500",
+    pill: "bg-[var(--success-soft)] text-[var(--success-strong)]",
+    dot: "bg-[var(--success)]",
   },
 };
 
+const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+
 function formatDateRange(start: string, end: string) {
-  const format = (value: string) =>
-    new Intl.DateTimeFormat("uz-UZ", { day: "numeric", month: "short" }).format(new Date(`${value}T00:00:00`));
+  const format = (value: string) => {
+    const d = new Date(`${value}T00:00:00`);
+    return `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}`;
+  };
   return `${format(start)} – ${format(end)}`;
 }
+
+const hhmm = (iso?: string | null) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+/** "hozir" / "12 soniya oldin" / "3 daqiqa oldin" — har soniyada yangilanadi */
+function useAgo(ts: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const s = Math.max(0, Math.round((now - ts) / 1000));
+  return s < 5 ? "hozir" : s < 60 ? `${s} soniya oldin` : `${Math.round(s / 60)} daqiqa oldin`;
+}
+
+const METRIC_TONE = {
+  danger: "bg-[var(--danger-soft)] text-[var(--danger-strong)]",
+  warning: "bg-[var(--warning-soft)] text-[var(--warning-strong)]",
+  success: "bg-[var(--success-soft)] text-[var(--success-strong)]",
+  brand: "bg-[var(--brand-soft)] text-[var(--brand-strong)]",
+} as const;
 
 function MetricCard({
   label,
   value,
   icon: Icon,
   tone,
+  alert,
 }: {
   label: string;
   value: number;
   icon: typeof Siren;
-  tone: "rose" | "amber" | "emerald" | "indigo";
+  tone: keyof typeof METRIC_TONE;
+  alert?: boolean;
 }) {
-  const tones = {
-    rose: "bg-rose-500/10 text-rose-600 dark:text-rose-300",
-    amber: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    emerald: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    indigo: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-300",
-  };
   return (
-    <article className="ui-surface flex min-w-0 items-center gap-3 p-4 shadow-sm">
-      <span className={cn("grid h-11 w-11 flex-shrink-0 place-items-center rounded-2xl", tones[tone])}>
-        <Icon className="h-5 w-5" />
+    <article className="card flex min-w-0 items-center gap-3 px-4 py-3.5">
+      <span className={cn("grid h-10 w-10 flex-shrink-0 place-items-center rounded-[13px]", METRIC_TONE[tone])}>
+        <Icon className="h-[19px] w-[19px]" aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="truncate text-[11px] font-semibold text-[var(--text-muted)]">{label}</p>
-        <p className="mt-0.5 text-2xl font-black tracking-tight text-[var(--text-primary)]">{value}</p>
+        <span className="block truncate text-[12.5px] text-[var(--text-muted)]">{label}</span>
+        <b className={cn("block text-2xl font-semibold leading-tight tracking-tight tabular-nums", alert && value > 0 && "text-[var(--danger-strong)]")}>
+          {value}
+        </b>
       </div>
     </article>
   );
 }
 
-function RiskRow({ item, active, onClick }: { item: RiskItem; active: boolean; onClick: () => void }) {
-  const meta = LEVEL_META[item.level];
+function ModeCard({
+  modeKey,
+  data,
+  active,
+  onClick,
+}: {
+  modeKey: ModeKey;
+  data?: ModeData;
+  active: boolean;
+  onClick: () => void;
+}) {
+  const meta = MODE_META[modeKey];
   const Icon = meta.icon;
+  const enabled = data?.enabled !== false;
+  const m = data?.metrics;
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={cn(
+        "flex min-w-0 flex-col gap-2 rounded-[18px] border bg-[var(--bg-card)] px-4 py-3.5 text-left transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-px",
+        active ? "border-[var(--brand)] shadow-[0_0_0_3px_var(--brand-soft)]" : "border-[var(--border)]",
+      )}
+    >
+      <span className="flex items-center gap-2.5">
+        <span className={cn("grid h-[34px] w-[34px] flex-shrink-0 place-items-center rounded-[11px]", active ? "bg-[var(--brand)] text-white" : "bg-[var(--bg-soft)]")}>
+          <Icon className="h-[18px] w-[18px]" aria-hidden />
+        </span>
+        <b className="truncate text-[14.5px] font-semibold">
+          <span className="hidden sm:inline">{meta.label}</span>
+          <span className="sm:hidden">{meta.short}</span>
+        </b>
+      </span>
+      <small className="hidden text-xs leading-snug text-[var(--text-muted)] sm:block">{meta.description}</small>
+      <span className="flex flex-wrap gap-1.5 text-[11.5px] font-bold tabular-nums">
+        {!enabled ? (
+          <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[var(--text-muted)]">Yoqilmagan</span>
+        ) : (
+          <>
+            {m?.critical ? <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[var(--danger-strong)]">{m.critical} kritik</span> : null}
+            {m?.warning ? <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-[var(--warning-strong)]">{m.warning} diqqat</span> : null}
+            {!m?.critical && !m?.warning ? <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[var(--success-strong)]">Xavfsiz</span> : null}
+          </>
+        )}
+      </span>
+    </button>
+  );
+}
+
+function RiskRow({ item, active, onClick, index }: { item: RiskItem; active: boolean; onClick: () => void; index: number }) {
+  const meta = LEVEL_META[item.level];
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-current={active ? "true" : undefined}
+      style={{ animationDelay: `${index * 35}ms` }}
       className={cn(
-        "group grid w-full grid-cols-[5px_minmax(0,.8fr)_minmax(0,1.35fr)_auto_20px] items-center gap-3 border-b border-[var(--border)] px-4 py-4 text-left last:border-b-0 hover:bg-[var(--bg-hover)]",
-        active && "bg-indigo-500/[0.06] shadow-[inset_3px_0_0_#6366f1]",
+        "oc-row grid w-full grid-cols-[10px_minmax(0,1fr)_auto] items-start gap-3 rounded-[14px] px-2.5 py-[11px] text-left transition-colors",
+        active ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--bg-soft)]",
       )}
     >
-      <span className={cn("h-10 w-1 rounded-full", meta.line)} />
+      <span className={cn("mt-[5px] h-2.5 w-2.5 rounded-full", meta.dot)} aria-hidden />
       <span className="min-w-0">
-        <span className="block truncate text-sm font-bold text-[var(--text-primary)]">{item.unitName}</span>
-        <span className="mt-0.5 block truncate text-[11px] text-[var(--text-muted)]">{item.departmentName || "—"}</span>
+        <b className="block text-[13.5px] font-semibold leading-snug">{item.title}</b>
+        <small className="block truncate text-xs text-[var(--text-muted)]">
+          {item.unitName}
+          {item.departmentName && item.departmentName !== item.unitName ? ` · ${item.departmentName}` : ""}
+        </small>
       </span>
-      <span className="min-w-0">
-        <span className="block text-xs font-semibold leading-5 text-[var(--text-primary)]">{item.title}</span>
-        <span className="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)]">{item.description}</span>
-      </span>
-      <span className={cn("hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold sm:inline-flex", meta.badge)}>
-        <Icon className="h-3 w-3" /> {meta.label}
-      </span>
-      <ChevronRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" />
+      <time className="whitespace-nowrap text-xs tabular-nums text-[var(--text-muted)]">{hhmm(item.startsAt)}</time>
     </button>
   );
 }
@@ -184,72 +262,94 @@ function RiskRow({ item, active, onClick }: { item: RiskItem; active: boolean; o
 function DetailPanel({ item, mode, onOpenShift }: { item: RiskItem; mode: ModeKey; onOpenShift?: (prefill: OpenShiftPrefill) => void }) {
   const meta = LEVEL_META[item.level];
   const Icon = meta.icon;
+  const canOpenShift = !!(item.openShift && onOpenShift);
   return (
-    <aside className="ui-surface overflow-hidden shadow-sm">
-      <div className="bg-gradient-to-br from-[#27215f] via-[#4338a8] to-indigo-600 px-5 py-5 text-white">
-        <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-indigo-200">
-          <Icon className="h-4 w-4" /> Xavf tafsiloti
+    // key: tanlov o'zgarganda kirish animatsiyasi qayta o'ynaydi
+    <aside key={item.id} className="oc-detail card flex flex-col gap-4 p-5 xl:sticky xl:top-20" aria-live="polite">
+      <span className={cn("inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-[5px] text-xs font-bold", meta.pill)}>
+        <Icon className="h-3.5 w-3.5" aria-hidden /> {meta.label}
+      </span>
+      <div>
+        <h2 className="text-[19px] font-semibold leading-snug tracking-tight">{item.title}</h2>
+        <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]">
+          <MapPin className="h-3.5 w-3.5" aria-hidden />
+          {item.unitName}
+          {item.startsAt ? ` · ${hhmm(item.startsAt)}` : ""}
         </p>
-        <h2 className="mt-2 text-lg font-black leading-snug tracking-tight">{item.title}</h2>
-        <p className="mt-2 text-xs leading-relaxed text-indigo-100">{item.description}</p>
       </div>
-      <div className="p-4">
-        <div className="grid grid-cols-2 gap-2">
+      <p className="text-sm leading-relaxed text-[var(--text-muted)]">{item.description}</p>
+
+      {item.evidence.length ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2">
           {item.evidence.map((fact) => (
-            <div key={`${fact.label}-${fact.value}`} className="rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-3 last:col-span-2">
-              <span className="block text-[10px] font-semibold text-[var(--text-muted)]">{fact.label}</span>
-              <strong className="mt-1 block text-xs text-[var(--text-primary)]">{fact.value}</strong>
+            <div key={`${fact.label}-${fact.value}`} className="rounded-[14px] bg-[var(--bg-soft)] px-3 py-2.5">
+              <small className="block text-[11.5px] text-[var(--text-muted)]">{fact.label}</small>
+              <b className="text-sm font-semibold">{fact.value}</b>
             </div>
           ))}
         </div>
+      ) : null}
 
-        {item.candidates?.length ? (
-          <div className="mt-5">
-            <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[.12em] text-[var(--text-muted)]">Ehtimoliy o‘rnini bosuvchilar</p>
-            <div className="space-y-2">
-              {item.candidates.map((candidate) => (
-                <div key={candidate.employeeId} className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-3">
-                  <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-cyan-500/10 text-xs font-black text-cyan-700 dark:text-cyan-300">
-                    {candidate.fullName.split(" ").map((part) => part[0]).slice(0, 2).join("")}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <strong className="block truncate text-xs text-[var(--text-primary)]">{candidate.fullName}</strong>
-                    <span className="mt-0.5 block text-[10px] leading-relaxed text-[var(--text-muted)]">{candidate.reason}</span>
-                  </span>
-                  <span className="rounded-full bg-emerald-500/10 px-2 py-1 text-[9px] font-extrabold text-emerald-700 dark:text-emerald-300">Mos</span>
-                </div>
-              ))}
+      {item.candidates?.length ? (
+        <div className="flex flex-col gap-1.5">
+          <h4 className="flex items-center gap-2 text-[13px] font-bold">
+            <UsersRound className="h-4 w-4 text-[var(--brand-strong)]" aria-hidden /> Ehtimoliy o‘rnini bosuvchilar
+          </h4>
+          {item.candidates.map((candidate) => (
+            <div key={candidate.employeeId} className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[14px] border border-[var(--border)] p-2.5">
+              <span className={cn("grid h-[34px] w-[34px] place-items-center rounded-full text-xs font-semibold text-white", getAvatarColor(candidate.fullName))}>
+                {getInitials(candidate.fullName)}
+              </span>
+              <span className="min-w-0">
+                <b className="block truncate text-[13.5px] font-semibold">
+                  {candidate.fullName}
+                  {candidate.positionName ? ` · ${candidate.positionName}` : ""}
+                </b>
+                <small className="block text-xs leading-snug text-[var(--text-muted)]">{candidate.reason}</small>
+              </span>
+              <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--success-strong)]">Mos</span>
             </div>
-          </div>
-        ) : null}
-
-        <div className="mt-4 flex gap-2 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] p-3 text-[10px] leading-relaxed text-[var(--text-muted)]">
-          <LockKeyhole className="h-4 w-4 flex-shrink-0 text-indigo-500" />
-          <span>
-            Kadr inspektori (ADMIN) qoralamani tayyorlab, tasdiqlashga yuboradi.
-            Rahbar (DIRECTOR) shu Post reja sahifasida yuborilgan rejani tasdiqlaydi yoki rad etadi.
-            Tasdiqqacha amaldagi grafik va davomat o‘zgarmaydi.
-          </span>
+          ))}
         </div>
+      ) : null}
 
-        {item.openShift && onOpenShift ? (
-          <button type="button" onClick={() => onOpenShift(item.openShift!)} className="btn-primary mt-4 min-h-11 w-full text-xs">
-            <Megaphone className="h-4 w-4" /> Birjaga chiqarish
+      <div className="flex gap-2 rounded-[14px] bg-[var(--bg-soft)] p-3 text-xs leading-relaxed text-[var(--text-muted)]">
+        <LockKeyhole className="h-4 w-4 flex-shrink-0 text-[var(--brand-strong)]" aria-hidden />
+        <span>
+          Kadr inspektori (ADMIN) qoralamani tayyorlab, tasdiqlashga yuboradi.
+          Rahbar (DIRECTOR) shu Post reja sahifasida yuborilgan rejani tasdiqlaydi yoki rad etadi.
+          Tasdiqqacha amaldagi grafik va davomat o‘zgarmaydi.
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-4">
+        <Link href={item.action.href} className="btn-primary">
+          <ArrowRight className="h-4 w-4" aria-hidden /> {item.action.label}
+        </Link>
+        {canOpenShift ? (
+          <button type="button" onClick={() => onOpenShift!(item.openShift!)} className="btn-secondary">
+            <Megaphone className="h-4 w-4" aria-hidden /> Bo‘sh smena birjasiga chiqarish
           </button>
         ) : null}
-
-        <div className="mt-2">
-          <Link href={item.action.href} className={cn(item.openShift && onOpenShift ? "btn-secondary" : "btn-primary", "min-h-11 w-full text-xs")}>
-            {item.action.label} <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        {mode === "FLEXIBLE" ? (
-          <p className="mt-3 text-[10px] leading-relaxed text-[var(--text-muted)]">
-            GPS signalining uzilishi xodim ish joyidan ketganini o‘zi tasdiqlamaydi.
-          </p>
-        ) : null}
       </div>
+      {mode === "FLEXIBLE" ? (
+        <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+          GPS signalining uzilishi xodim ish joyidan ketganini o‘zi tasdiqlamaydi.
+        </p>
+      ) : null}
     </aside>
+  );
+}
+
+function EmptyState({ icon: Icon, title, description, radar }: { icon: typeof Siren; title?: string; description: string; radar?: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-2.5 px-5 py-12 text-center text-[var(--text-muted)]">
+      <span className={cn("relative grid place-items-center rounded-full", radar ? "oc-radar h-[76px] w-[76px] bg-[var(--success-soft)] text-[var(--success-strong)]" : "h-12 w-12 bg-[var(--bg-soft)]")}>
+        <Icon className={radar ? "h-8 w-8" : "h-5 w-5"} aria-hidden />
+      </span>
+      {title ? <b className="text-base font-semibold text-[var(--text-primary)]">{title}</b> : null}
+      <span className="max-w-sm text-[13px]">{description}</span>
+    </div>
   );
 }
 
@@ -289,10 +389,17 @@ export default function OperationalCenterPage() {
     setOpenShiftDialog(true);
   };
 
+  const ago = useAgo(query.dataUpdatedAt || Date.now());
+  const items = modeData?.items ?? [];
+  const groups = (["CRITICAL", "WARNING", "SAFE"] as RiskLevel[])
+    .map((level) => ({ level, list: items.filter((i) => i.level === level) }))
+    .filter((g) => g.list.length > 0);
+  let rowIndex = 0;
+
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)]">
+    <div className="min-h-screen">
       <Topbar title="Operativ markaz" subtitle="Xavflarni oldindan aniqlang va ish uzluksizligini boshqaring" />
-      <div className="mx-auto max-w-[1500px] space-y-4 p-4 lg:p-6">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-4 p-4 lg:p-6">
         {needsHospitalSelection ? (
           <StatePanel
             title="Muassasani tanlang"
@@ -312,109 +419,86 @@ export default function OperationalCenterPage() {
           />
         ) : (
           <>
-            <section className="ui-surface flex flex-col gap-3 p-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-              <div className="grid grid-cols-3 gap-1 rounded-xl bg-[var(--bg-secondary)] p-1">
-                {(Object.keys(MODE_META) as ModeKey[]).map((key) => {
-                  const entry = MODE_META[key];
-                  const Icon = entry.icon;
-                  const enabled = query.data?.modes[key].enabled !== false;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setMode(key)}
-                      className={cn(
-                        "flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 text-xs font-bold transition",
-                        mode === key ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20" : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)]",
-                        !enabled && "opacity-60",
-                      )}
-                    >
-                      <Icon className="h-4 w-4" />
-                      <span className="hidden sm:inline">{entry.label}</span>
-                      <span className="sm:hidden">{entry.short}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="flex items-center justify-between gap-3 lg:justify-end">
-                <span className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">
-                  <CalendarRange className="h-4 w-4 text-indigo-500" /> {formatDateRange(query.data.range.start, query.data.range.end)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => query.refetch()}
-                  disabled={query.isFetching}
-                  className="btn-secondary min-h-9 px-3"
-                  title="Yangilash"
-                >
-                  {query.isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                </button>
-              </div>
+            {/* Holat qatori: jonli tekshiruv, sana oralig'i, yangilash */}
+            <section className="card flex flex-wrap items-center gap-x-3.5 gap-y-2 px-[18px] py-3.5">
+              <span className="flex items-center gap-2 text-[12.5px] text-[var(--text-muted)]">
+                <i className="h-2 w-2 rounded-full bg-[var(--success)] motion-safe:animate-pulse" aria-hidden />
+                Har daqiqada qayta tekshiriladi · oxirgi: <b className="font-semibold tabular-nums text-[var(--text-primary)]">{ago}</b>
+              </span>
+              <span className="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]">
+                <CalendarRange className="h-[15px] w-[15px]" aria-hidden />
+                {formatDateRange(query.data.range.start, query.data.range.end)}
+              </span>
+              <span className="flex-1" />
+              <button
+                type="button"
+                onClick={() => query.refetch()}
+                disabled={query.isFetching}
+                className="btn-secondary min-h-9 rounded-[10px] px-3 text-[13px]"
+              >
+                <RefreshCw className={cn("h-4 w-4", query.isFetching && "animate-spin")} aria-hidden />
+                Yangilash
+              </button>
+            </section>
+            {query.isFetching ? <div className="oc-scan" aria-hidden><i /></div> : null}
+
+            {/* Rejimlar */}
+            <section className="grid grid-cols-3 gap-2.5" role="tablist" aria-label="Rejimlar">
+              {(Object.keys(MODE_META) as ModeKey[]).map((key) => (
+                <ModeCard key={key} modeKey={key} data={query.data?.modes[key]} active={mode === key} onClick={() => setMode(key)} />
+              ))}
             </section>
 
-            <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <MetricCard label="Kritik xavf" value={modeData?.metrics.critical ?? 0} icon={Siren} tone="rose" />
-              <MetricCard label="Diqqat talab" value={modeData?.metrics.warning ?? 0} icon={AlertTriangle} tone="amber" />
-              <MetricCard label="Xavfsiz" value={modeData?.metrics.safe ?? 0} icon={BadgeCheck} tone="emerald" />
-              <MetricCard label="Nazoratda" value={modeData?.metrics.monitored ?? 0} icon={UserRoundCheck} tone="indigo" />
+            <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+              <MetricCard label="Kritik" value={modeData?.metrics.critical ?? 0} icon={Siren} tone="danger" alert />
+              <MetricCard label="Diqqat" value={modeData?.metrics.warning ?? 0} icon={AlertTriangle} tone="warning" />
+              <MetricCard label="Xavfsiz" value={modeData?.metrics.safe ?? 0} icon={ShieldCheck} tone="success" />
+              <MetricCard label="Nazoratda" value={modeData?.metrics.monitored ?? 0} icon={Radar} tone="brand" />
             </section>
 
             {!modeData?.enabled ? (
-              <StatePanel
-                title="24/7 post rejimi yoqilmagan"
-                description={modeData?.disabledReason || "Bu muassasa oddiy grafikdan foydalanadi. Qolgan Operativ markaz rejimlari ishlashda davom etadi."}
-                icon={Hospital}
-              />
+              <section className="grid items-start gap-4 xl:grid-cols-[minmax(320px,.9fr)_minmax(0,1.3fr)]">
+                <div className="card">
+                  <EmptyState
+                    icon={ShieldOff}
+                    title="24/7 post rejimi yoqilmagan"
+                    description={modeData?.disabledReason || "Bu muassasa oddiy grafikdan foydalanadi. Qolgan Operativ markaz rejimlari ishlashda davom etadi."}
+                  />
+                </div>
+                <div className="card">
+                  <EmptyState icon={Info} description="Ko‘rib chiqish uchun boshqa rejimni tanlang." />
+                </div>
+              </section>
+            ) : !items.length ? (
+              <div className="card">
+                <EmptyState radar icon={ShieldCheck} title="Hozircha faol xavf aniqlanmadi" description="Operativ markaz ma’lumotlarni har daqiqada qayta tekshiradi." />
+              </div>
             ) : (
-              <section className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,.65fr)]">
-                <article className="ui-surface overflow-hidden shadow-sm">
-                  <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
-                    <div>
-                      <h2 className="flex items-center gap-2 text-base font-black text-[var(--text-primary)]">
-                        <ShieldCheck className="h-5 w-5 text-indigo-500" /> {MODE_META[mode].label}
-                      </h2>
-                      <p className="mt-1 text-xs text-[var(--text-muted)]">{MODE_META[mode].description}</p>
-                    </div>
-                    <span className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] font-bold text-[var(--text-muted)]">Muhimligi bo‘yicha</span>
-                  </div>
-                  {modeData.items.length ? (
-                    <div>
-                      {modeData.items.map((item) => (
-                        <RiskRow key={item.id} item={item} active={selected?.id === item.id} onClick={() => setSelectedId(item.id)} />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="p-5">
-                      <StatePanel
-                        title="Hozircha faol xavf aniqlanmadi"
-                        description="Operativ markaz ma’lumotlarni har daqiqada qayta tekshiradi."
-                        icon={BadgeCheck}
-                        className="border-emerald-500/25 bg-emerald-500/[0.04]"
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--border)] px-5 py-3 text-[10px] text-[var(--text-muted)]">
-                    <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-rose-500" /> Kritik — hozir harakat</span>
-                    <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-amber-500" /> Diqqat — tekshirish</span>
-                    <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-500" /> Xavfsiz</span>
-                  </div>
+              <section className="grid items-start gap-4 xl:grid-cols-[minmax(320px,.9fr)_minmax(0,1.3fr)]">
+                <article className="card flex max-h-[640px] flex-col gap-0.5 overflow-auto p-2" aria-label="Xavflar ro'yxati">
+                  {groups.map(({ level, list }) => {
+                    const GIcon = LEVEL_META[level].icon;
+                    return (
+                      <div key={level} className="flex flex-col gap-0.5">
+                        <div className="flex items-center gap-2 px-2.5 pb-1.5 pt-3 text-[11.5px] font-bold uppercase tracking-[.04em] text-[var(--text-muted)]">
+                          <GIcon className="h-3.5 w-3.5" aria-hidden />
+                          {LEVEL_META[level].group} · {list.length}
+                        </div>
+                        {list.map((item) => (
+                          <RiskRow key={item.id} index={rowIndex++} item={item} active={selected?.id === item.id} onClick={() => setSelectedId(item.id)} />
+                        ))}
+                      </div>
+                    );
+                  })}
                 </article>
 
                 {selected ? (
                   <DetailPanel item={selected} mode={mode} onOpenShift={canUseOpenShifts ? startOpenShift : undefined} />
-                ) : (
-                  <div className="ui-surface p-5 shadow-sm">
-                    <StatePanel title="Xavf tafsiloti" description="Ko‘rib chiqish uchun chap tomondagi holatlardan birini tanlang." icon={MapPin} />
-                  </div>
-                )}
+                ) : null}
               </section>
             )}
 
             {canUseOpenShifts && <OpenShiftBoard params={hospitalParams} onCreate={() => startOpenShift(null)} />}
-
-            <p className="flex items-center gap-2 px-1 text-[10px] text-[var(--text-muted)]">
-              <Clock3 className="h-3.5 w-3.5" /> Oxirgi tahlil: {new Date(query.data.generatedAt).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })}
-            </p>
           </>
         )}
       </div>

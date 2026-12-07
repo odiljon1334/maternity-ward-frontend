@@ -47,9 +47,9 @@ function errorMessage(error: unknown, fallback: string) {
 }
 
 const STATUS_META: Record<OpenShiftRow["status"], { label: string; className: string }> = {
-  OPEN: { label: "Kutilmoqda", className: "bg-sky-500/10 text-sky-700 dark:text-sky-300" },
-  CLAIMED: { label: "Tasdiq kutmoqda", className: "bg-amber-500/10 text-amber-700 dark:text-amber-300" },
-  FILLED: { label: "To‘ldirildi", className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
+  OPEN: { label: "Kutilmoqda", className: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+  CLAIMED: { label: "Tasdiq kutmoqda", className: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+  FILLED: { label: "To‘ldirildi", className: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
   CANCELLED: { label: "Bekor qilingan", className: "bg-slate-500/10 text-slate-500" },
 };
 
@@ -222,7 +222,7 @@ export function OpenShiftDialog({
         ) : preview.isLoading ? (
           <p className="p-4 text-center text-xs text-[var(--text-muted)]">Xodimlar tekshirilmoqda…</p>
         ) : preview.isError ? (
-          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">{errorMessage(preview.error, "Xodimlarni tekshirib bo‘lmadi")}</p>
+          <p className="rounded-xl bg-[var(--danger-soft)] p-3 text-xs text-[var(--danger-strong)]">{errorMessage(preview.error, "Xodimlarni tekshirib bo‘lmadi")}</p>
         ) : (
           <div>
             <p className="mb-1 text-xs font-bold text-[var(--text-primary)]">Taklif kimga yuboriladi — belgilanganlarga</p>
@@ -249,13 +249,13 @@ export function OpenShiftDialog({
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold text-[var(--text-primary)]">
                       {candidate.fullName}
-                      {candidate.positionMatch && <span className="ml-2 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:text-emerald-300">Lavozimi mos</span>}
+                      {candidate.positionMatch && <span className="ml-2 rounded-full bg-[var(--success-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--success-strong)]">Lavozimi mos</span>}
                     </span>
                     <span className="block text-[10px] text-[var(--text-muted)]">
                       {candidate.positionName || "—"}{candidate.telegramLinked ? "" : " · Telegram ulanmagan"}
                     </span>
-                    {candidate.blockers.map((text) => <span key={text} className="mt-0.5 flex items-center gap-1 text-[10px] text-rose-600 dark:text-rose-300"><Ban className="h-3 w-3" />{text}</span>)}
-                    {candidate.warnings.map((text) => <span key={text} className="mt-0.5 flex items-center gap-1 text-[10px] text-amber-700 dark:text-amber-300"><AlertTriangle className="h-3 w-3" />{text}</span>)}
+                    {candidate.blockers.map((text) => <span key={text} className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--danger-strong)]"><Ban className="h-3 w-3" />{text}</span>)}
+                    {candidate.warnings.map((text) => <span key={text} className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--warning-strong)]"><AlertTriangle className="h-3 w-3" />{text}</span>)}
                   </span>
                 </label>
               ))}
@@ -311,7 +311,7 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
         <div>
           <h2 className="flex items-center gap-2 text-base font-black text-[var(--text-primary)]">
-            <Megaphone className="h-5 w-5 text-indigo-500" /> Bo‘sh smena birjasi
+            <Megaphone className="h-5 w-5 text-[var(--brand-strong)]" /> Bo‘sh smena birjasi
           </h2>
           <p className="mt-1 text-xs text-[var(--text-muted)]">Bo‘sh qolgan smenani xodimlarga taklif qiling — birinchi rozi bo‘lgan oladi, siz tasdiqlaysiz.</p>
         </div>
@@ -340,7 +340,7 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
                     {row.offers.length} xodimga taklif ({notified} tasi Telegramda){declined ? ` · ${declined} rad etdi` : ""}
                   </p>
                   {row.claimedBy && (
-                    <p className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                    <p className="mt-1 text-xs font-semibold text-[var(--warning-strong)]">
                       {row.claimedBy.fullName} {row.status === "FILLED" ? "ishlaydi" : "oldi"}{row.claimedAt ? ` · ${dayjs(row.claimedAt).format("HH:mm")}` : ""}
                     </p>
                   )}
