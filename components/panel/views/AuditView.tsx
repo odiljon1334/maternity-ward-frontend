@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { toast } from "sonner";
@@ -8,11 +8,12 @@ import {
   Calculator, Check, CheckCheck, Database, Download, Eraser, FileText, FileUp, History, Image, KeyRound, LogIn, LogOut, Pencil, Plus, RefreshCw, Search,
   ShieldAlert, Trash2, UserPlus, UserX, X,
 } from "lucide-react";
-import { auditLogsApi, hospitalsApi, usersApi } from "@/lib/api";
+import { auditLogsApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Ava, Pager, Pill, ROLE } from "@/components/panel/ui";
 
-type Rec = { id: string; userId?: string | null; hospitalId?: string | null; action: string; entity: string; entityId?: string | null; details?: Record<string, unknown> | null; ip?: string | null; createdAt: string };
+type Rec = { id: string; userId?: string | null; hospitalId?: string | null; action: string; entity: string; entityId?: string | null; details?: Record<string, unknown> | null; ip?: string | null; createdAt: string;
+  user?: { id: string; username: string; role: string; fullName?: string | null } | null; hospital?: { id: string; name: string; code: string } | null };
 const AL: Record<string, [string, React.ElementType, "" | "ok" | "bad" | "chg"]> = {
   LOGIN: ["Kirish", LogIn, ""], LOGIN_FAILED: ["Kirish xatosi", ShieldAlert, "bad"], LOGOUT: ["Chiqish", LogOut, ""], REGISTER: ["Ro‘yxatdan o‘tkazish", UserPlus, "ok"],
   CREATE: ["Yaratish", Plus, "ok"], UPDATE: ["Tahrirlash", Pencil, "chg"], UPDATE_PHOTO: ["Rasmni yangilash", Image, "chg"], DELETE: ["O‘chirish", Trash2, "bad"],
@@ -46,10 +47,6 @@ export function AuditView() {
     placeholderData: (p) => p,
   });
   // Audit yozuvida faqat ID'lar bor — ism/rol va muassasa kodi ro'yxatlardan ulanadi
-  const usersQ = useQuery({ queryKey: ["audit-users"], queryFn: () => usersApi.list({ limit: 500 }), staleTime: 300_000 });
-  const hospQ = useQuery({ queryKey: ["hospitals"], queryFn: () => hospitalsApi.list(), staleTime: 300_000 });
-  const uById = useMemo(() => new Map((((usersQ.data as any)?.data ?? []) as any[]).map((u) => [u.id, u])), [usersQ.data]);
-  const hById = useMemo(() => new Map(((hospQ.data as any[]) ?? []).map((h) => [h.id, h])), [hospQ.data]);
   const R: Rec[] = (data as any)?.records ?? [];
   const total = Number((data as any)?.total ?? 0), pages = Number((data as any)?.pages ?? 1);
   const danger = R.filter((r) => DANGER.includes(r.action)).length;
@@ -102,8 +99,8 @@ export function AuditView() {
               {isLoading ? [0, 1, 2, 3, 4].map((i) => <tr key={i}><td colSpan={6} className="px-[18px] py-2"><div className="h-10 animate-pulse rounded-[10px] bg-[var(--bg-soft)]" /></td></tr>)
                 : isError ? <tr><td colSpan={6} className="px-5 py-12 text-center text-[13px] text-[var(--danger-strong)]">Audit yozuvlarini yuklab bo‘lmadi. <button type="button" className="font-semibold underline" onClick={() => void refetch()}>Qayta urinish</button></td></tr>
                 : R.length ? R.map((r, i) => {
-                  const A = AL[r.action] ?? [r.action, History, ""], AIcon = A[1], u = r.userId ? uById.get(r.userId) : null, h = r.hospitalId ? hById.get(r.hospitalId) : null;
-                  const name = u?.employee?.fullName || u?.username || (r.details?.username as string) || (r.userId ? `${r.userId.slice(0, 8)}…` : "Tizim");
+                  const A = AL[r.action] ?? [r.action, History, ""], AIcon = A[1], u = r.user, h = r.hospital; // backend nomlar bilan qaytaradi
+                  const name = u?.fullName || u?.username || (r.details?.username as string) || (r.userId ? `${r.userId.slice(0, 8)}…` : "Tizim");
                   const isOpen = open === r.id, det = r.details && Object.keys(r.details).length > 0;
                   return (
                     <Fragment key={r.id}>

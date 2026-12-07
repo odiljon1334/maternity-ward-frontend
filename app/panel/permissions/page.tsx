@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { KeyRound, LayoutGrid, Search, ShieldCheck, SlidersHorizontal, Users } from "lucide-react";
 import { usersApi } from "@/lib/api";
 import { UserPermissionsModal, PERMISSION_GROUPS } from "@/components/panel/UserPermissionsModal";
 import { Ava, Pager, Pill, ROLE } from "@/components/panel/ui";
 
-type U = { id: string; username: string; role: string; status: string; hospital?: { name: string } | null; employee?: { fullName: string } | null };
+type U = { id: string; username: string; role: string; status: string; hospital?: { name: string } | null; employee?: { fullName: string } | null; effectivePermissionCount?: number | null };
 const MANAGED = ["ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD", "EMPLOYEE"];
 const ALL = PERMISSION_GROUPS.flatMap((g) => g.items).length;
 const LIMIT = 12;
@@ -30,7 +30,6 @@ export default function PanelPermissionsPage() {
   });
   const users = ((data?.data ?? []) as U[]).filter((u) => MANAGED.includes(u.role));
   const meta = data?.meta ?? { total: 0, page: 1, totalPages: 1 };
-  const counts = useQueries({ queries: users.map((u) => ({ queryKey: ["perm-count", u.id], queryFn: () => usersApi.getPermissions(u.id), staleTime: 60_000 })) });
 
   return (
     <>
@@ -63,7 +62,7 @@ export default function PanelPermissionsPage() {
               {isLoading ? [0, 1, 2, 3].map((i) => <tr key={i}><td colSpan={6} className="px-[18px] py-2"><div className="h-10 animate-pulse rounded-[10px] bg-[var(--bg-soft)]" /></td></tr>)
                 : isError ? <tr><td colSpan={6} className="px-5 py-12 text-center text-[13px] text-[var(--danger-strong)]">Yuklab bo‘lmadi. <button type="button" className="font-semibold underline" onClick={() => void refetch()}>Qayta urinish</button></td></tr>
                 : users.length ? users.map((u, i) => {
-                  const name = u.employee?.fullName || u.username, eff = (counts[i]?.data as { effective?: string[] } | undefined)?.effective?.length;
+                  const name = u.employee?.fullName || u.username, eff = u.effectivePermissionCount ?? undefined;
                   return (
                     <tr key={u.id} className="oc-row border-b border-[var(--border)] last:border-0 hover:bg-[var(--bg-soft)]" style={{ animationDelay: `${i * 22}ms` }}>
                       <td className="px-[18px] py-3"><div className="flex items-center gap-2.5"><Ava name={name} size={32} /><div className="min-w-0"><b className="block font-semibold">{name}</b><span className="font-mono text-xs text-[var(--text-muted)]">@{u.username}</span></div></div></td>

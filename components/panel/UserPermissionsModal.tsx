@@ -66,7 +66,7 @@ export function UserPermissionsModal({
     onSuccess: (result) => {
       qc.setQueryData(["user-permissions", userId], result);
       qc.invalidateQueries({ queryKey: ["panel-users"] });
-      qc.invalidateQueries({ queryKey: ["perm-count"] });
+      qc.invalidateQueries({ queryKey: ["permissions-users"] });
       toast.success("Ruxsat yangilandi");
     },
     onError: (e: unknown) => {

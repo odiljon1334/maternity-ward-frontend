@@ -68,7 +68,7 @@ export function TelegramView() {
   });
   const send = useMutation({
     mutationFn: () => notificationsApi.sendTelegram({ hospitalIds: tgt === "all" ? "all" : Array.from(sel), message: msg.trim() }),
-    onSuccess: (r: any) => { setRes({ sent: Number(r?.sentCount ?? 0), total: targets.chats }); toast.success("Xabar yuborildi"); setMsg(""); },
+    onSuccess: (r: any) => { setRes({ sent: Number(r?.sentCount ?? 0), total: Number(r?.total ?? targets.chats) }); toast.success("Xabar yuborildi"); setMsg(""); },
     onError: (e: any) => toast.error(e?.response?.data?.message || "Yuborib bo‘lmadi"),
   });
   const submit = () => {
