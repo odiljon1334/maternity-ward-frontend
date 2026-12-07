@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Send, Search, UserPlus, X, AlertTriangle, Link2, Link2Off } from "lucide-react";
+import { ChevronRight, Search, Send, UserMinus } from "lucide-react";
+import { cn, getAvatarColor, getInitials } from "@/lib/utils";
 import { employeesApi, telegramApi } from "@/lib/api";
 import { useConfirmation } from "@/components/ui";
 
@@ -90,189 +91,106 @@ export function TelegramBotAccessPanel({
   const grantedIds = new Set(granted.map((g) => g.employeeId));
   const legacyChats = data?.legacyChats ?? [];
 
+  const ava = (n: string) => (
+    <span className={cn("grid h-[34px] w-[34px] flex-shrink-0 place-items-center rounded-full text-[11px] font-semibold text-white", getAvatarColor(n))}>{getInitials(n)}</span>
+  );
+
   return (
-    <div className="card overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
-        <div className="flex items-center gap-2">
-          <Send className="w-4 h-4 text-sky-400" />
-          <h3 className="font-semibold text-[var(--text-primary)]">Telegram bot ruxsati</h3>
-          <span className={full ? "badge-yellow" : "badge-gray"}>
-            {activeCount}/{limit}
+    <div className="card flex flex-col gap-4 p-5">
+      <div>
+        <h2 className="text-lg font-semibold tracking-[-.01em]">Telegram bot ruxsati</h2>
+        <p className="mt-[3px] text-[13px] text-[var(--text-muted)]">Ruxsat berilgan rahbarlar botda davomat xabarlari va hisobotlarini oladi. Telegram akkauntidagi raqam xodim kartasidagi raqam bilan bir xil bo‘lishi kerak.</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        {["/start", "Tizimga ulanish", "📱 Raqamni ulashish"].map((x, i) => (
+          <span key={x} className="flex items-center gap-2">
+            {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />}
+            <span className="rounded-[10px] bg-[var(--bg-soft)] px-2.5 py-1.5 font-semibold">{x}</span>
           </span>
+        ))}
+      </div>
+      <div className="flex items-center gap-2.5 text-[12.5px] text-[var(--text-muted)]">
+        <span className="tabular-nums">{activeCount} / {limit} o‘rin band</span>
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--bg-soft)]">
+          <i className={cn("block h-full rounded-full transition-[width] duration-500", full ? "bg-[var(--warning)]" : "bg-[var(--brand)]")} style={{ width: `${Math.min(100, (activeCount / limit) * 100)}%` }} />
         </div>
       </div>
 
-      <div className="p-4 space-y-4">
-        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-          Davomat xabarlari va hisobotlarini oladigan rahbarlar (direktor, o&apos;rinbosar, kadrlar
-          boshlig&apos;i). Ular botda <b>/start → Tizimga ulanish → 📱 Raqamni ulashish</b> ni
-          bosadi. Telegram akkauntidagi raqam xodim kartasidagi raqam bilan bir xil bo&apos;lishi
-          kerak.
-        </p>
-
-        {isLoading ? (
-          <div className="space-y-2">
-            {[1, 2].map((i) => (
-              <div key={i} className="h-14 rounded-xl bg-[var(--bg-hover)] animate-pulse" />
-            ))}
-          </div>
-        ) : granted.length === 0 ? (
-          <div className="text-center py-5 text-sm text-[var(--text-muted)]">
-            Hali hech kimga ruxsat berilmagan
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {granted.map((g) => {
-              const linked = g.linkedChats.length > 0;
-              return (
-                <div
-                  key={g.employeeId}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--bg-hover)] border border-[var(--border)]"
-                >
-                  <div className={`p-1.5 rounded-lg ${linked ? "bg-emerald-500/15" : "bg-[var(--bg-card)]"}`}>
-                    {linked ? (
-                      <Link2 className="w-4 h-4 text-emerald-400" />
-                    ) : (
-                      <Link2Off className="w-4 h-4 text-[var(--text-muted)]" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[var(--text-primary)] truncate">
-                      {g.fullName}
-                      {g.position && (
-                        <span className="text-[var(--text-muted)] font-normal"> · {g.position}</span>
-                      )}
-                    </p>
-                    <p className="text-xs text-[var(--text-muted)] truncate">
-                      {g.phone || "Telefon kiritilmagan"}
-                      {" · "}
-                      {linked
-                        ? `Ulangan${g.linkedChats[0].username ? ` (@${g.linkedChats[0].username})` : ""}`
-                        : "Hali ulanmagan"}
-                    </p>
-                    {(!g.hasValidPhone || g.isFired) && (
-                      <p className="text-[11px] mt-0.5 text-amber-400 flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" />
-                        {g.isFired
-                          ? "Ishdan bo'shagan"
-                          : "Raqam noto'g'ri — xodim kartasida to'g'rilang"}
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    onClick={() =>
-                      void confirm({
-                        title: "Ruxsat olib tashlansinmi?",
-                        description: `${g.fullName} botdan uziladi va qayta ulana olmaydi.`,
-                        confirmLabel: "Olib tashlash",
-                        tone: "danger",
-                      }).then(
-                        (ok) => ok && setMut.mutate({ employeeId: g.employeeId, enabled: false }),
-                      )
-                    }
-                    disabled={setMut.isPending}
-                    className="btn-ghost p-1.5 text-red-400 hover:bg-red-500/10"
-                    title="Ruxsatni olib tashlash"
-                    aria-label={`${g.fullName} ruxsatini olib tashlash`}
-                  >
-                    <X className="w-4 h-4" />
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} disabled={full} autoComplete="off" className="input-field !pl-10"
+          placeholder={full ? `Limit to‘lgan (${limit} kishi)` : "Xodim ismi yoki telefoni bo‘yicha qidiring"} aria-label="Xodim qidirish" />
+        {term.length >= 2 && !full && (
+          <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 max-h-[260px] overflow-auto rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] p-1.5 shadow-lg">
+            {searching && found.length === 0 ? <p className="p-2 text-[13px] text-[var(--text-muted)]">Qidirilmoqda...</p>
+              : found.length === 0 ? <p className="p-2 text-[13px] text-[var(--text-muted)]">Xodim topilmadi</p>
+              : found.map((e) => {
+                const already = grantedIds.has(e.id);
+                const noPhone = (e.phone ?? "").replace(/\D/g, "").length < 9;
+                return (
+                  <button key={e.id} type="button" disabled={already || noPhone || setMut.isPending} onClick={() => setMut.mutate({ employeeId: e.id, enabled: true })}
+                    title={noPhone ? "Avval xodim kartasida telefon raqamini kiriting" : undefined}
+                    className="grid w-full grid-cols-[34px_1fr_auto] items-center gap-2.5 rounded-[10px] p-2 text-left hover:bg-[var(--bg-soft)] disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent">
+                    {ava(e.fullName)}
+                    <span className="min-w-0"><span className="block truncate text-sm">{e.fullName}</span><small className="block truncate text-xs text-[var(--text-muted)]">{e.position?.name ?? "—"} · {e.phone || "telefon kiritilmagan"}</small></span>
+                    <small className="text-xs font-semibold text-[var(--text-muted)]">{already ? "Qo‘shilgan" : noPhone ? "Telefon yo‘q" : "Qo‘shish"}</small>
                   </button>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
         )}
+      </div>
 
-        <div className="space-y-2 pt-3 border-t border-[var(--border)]">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              disabled={full}
-              className="input-field text-sm pl-9"
-              placeholder={full ? `Limit to'lgan (${limit} kishi)` : "Xodim ismi yoki telefoni bo'yicha qidiring"}
-            />
-          </div>
-          {term.length >= 2 && !full && (
-            <div className="space-y-1">
-              {searching && found.length === 0 ? (
-                <p className="text-xs text-[var(--text-muted)] px-1">Qidirilmoqda...</p>
-              ) : found.length === 0 ? (
-                <p className="text-xs text-[var(--text-muted)] px-1">Xodim topilmadi</p>
-              ) : (
-                found.map((e) => {
-                  const already = grantedIds.has(e.id);
-                  const noPhone = (e.phone ?? "").replace(/\D/g, "").length < 9;
-                  return (
-                    <div
-                      key={e.id}
-                      className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[var(--bg-hover)]"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm text-[var(--text-primary)] truncate">{e.fullName}</p>
-                        <p className="text-xs text-[var(--text-muted)] truncate">
-                          {e.position?.name ?? "—"} · {e.phone || "telefon yo'q"}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => setMut.mutate({ employeeId: e.id, enabled: true })}
-                        disabled={already || noPhone || setMut.isPending}
-                        className="btn-primary py-1 px-2.5 text-xs gap-1"
-                        title={noPhone ? "Avval xodim kartasida telefon raqamini kiriting" : undefined}
-                      >
-                        <UserPlus className="w-3.5 h-3.5" />
-                        {already ? "Qo'shilgan" : "Qo'shish"}
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          )}
-        </div>
-
-        {legacyChats.length > 0 && (
-          <div className="space-y-2 pt-3 border-t border-[var(--border)]">
-            <p className="text-xs font-semibold text-[var(--text-primary)]">
-              Eski usulda ulangan chatlar ({legacyChats.length})
-            </p>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Bular raqam tasdiqlanmasdan ulangan, kimga tegishli ekani noma&apos;lum. Tanimagan
-              chatni uzing.
-            </p>
-            {legacyChats.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg bg-[var(--bg-hover)] border border-[var(--border)]"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-[var(--text-primary)] truncate">
-                    {c.username ? `@${c.username}` : "Nomsiz chat"}
-                  </p>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {new Date(c.createdAt).toLocaleDateString("uz-UZ")} dan beri
-                  </p>
+      {isLoading ? (
+        [1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-[12px] bg-[var(--bg-soft)]" />)
+      ) : granted.length === 0 ? (
+        <div className="flex flex-col items-center px-5 py-10 text-center text-[13px] text-[var(--text-muted)]"><Send className="mb-2 h-8 w-8 opacity-60" />Hali hech kimga ruxsat berilmagan</div>
+      ) : (
+        <div className="flex flex-col">
+          {granted.map((g) => {
+            const linked = g.linkedChats.length > 0;
+            const pill = g.isFired ? ["Ishdan bo‘shagan", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"]
+              : !g.hasValidPhone ? ["Raqam noto‘g‘ri", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]
+              : linked ? [`Ulangan${g.linkedChats[0].username ? ` · @${g.linkedChats[0].username}` : ""}`, "bg-[var(--success-soft)] text-[var(--success-strong)]"]
+              : ["Hali ulanmagan", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"];
+            return (
+              <div key={g.employeeId} className="grid grid-cols-[34px_minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-[var(--border)] px-1 py-2.5 first:border-t-0">
+                {ava(g.fullName)}
+                <div className="min-w-0">
+                  <b className="block truncate text-[13.5px] font-semibold">{g.fullName}{g.position && <span className="font-normal text-[var(--text-muted)]"> · {g.position}</span>}</b>
+                  <small className="block truncate text-xs text-[var(--text-muted)]">{g.hasValidPhone ? g.phone : "Xodim kartasida telefon raqamini to‘g‘rilang"}</small>
                 </div>
-                <button
-                  onClick={() =>
-                    void confirm({
-                      title: "Chat uzilsinmi?",
-                      description: "Bu chat davomat xabarlarini olishni to'xtatadi.",
-                      confirmLabel: "Uzish",
-                      tone: "danger",
-                    }).then((ok) => ok && revokeMut.mutate(c.id))
-                  }
-                  disabled={revokeMut.isPending}
-                  className="btn-secondary py-1 px-2.5 text-xs"
-                >
-                  Uzish
+                <span className={cn("max-w-[180px] truncate whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold", pill[1])}>{pill[0]}</span>
+                <button type="button" disabled={setMut.isPending} title="Ruxsatni olib tashlash" aria-label={`${g.fullName} ruxsatini olib tashlash`}
+                  className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]"
+                  onClick={() => void confirm({ title: "Ruxsat olib tashlansinmi?", description: `${g.fullName} botdan uziladi va qayta ulana olmaydi.`, confirmLabel: "Olib tashlash", tone: "danger" })
+                    .then((ok) => ok && setMut.mutate({ employeeId: g.employeeId, enabled: false }))}>
+                  <UserMinus className="h-4 w-4" />
                 </button>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+            );
+          })}
+        </div>
+      )}
+
+      {legacyChats.length > 0 && (
+        <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-4">
+          <p className="text-[13px] font-semibold">Eski usulda ulangan chatlar ({legacyChats.length})</p>
+          <p className="text-xs text-[var(--text-muted)]">Bular raqam tasdiqlanmasdan ulangan, kimga tegishli ekani noma’lum. Tanimagan chatni uzing.</p>
+          {legacyChats.map((c) => (
+            <div key={c.id} className="flex items-center gap-3 rounded-[14px] border border-[var(--border)] px-3 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{c.username ? `@${c.username}` : "Nomsiz chat"}</p>
+                <p className="text-xs text-[var(--text-muted)]">{new Date(c.createdAt).toLocaleDateString("uz-UZ")} dan beri</p>
+              </div>
+              <button type="button" disabled={revokeMut.isPending} className="btn-secondary !min-h-8 !px-2.5 !text-xs"
+                onClick={() => void confirm({ title: "Chat uzilsinmi?", description: "Bu chat davomat xabarlarini olishni to‘xtatadi.", confirmLabel: "Uzish", tone: "danger" }).then((ok) => ok && revokeMut.mutate(c.id))}>
+                Uzish
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -135,7 +135,7 @@ export function LocationPicker({
             : "Xaritada nuqtani bosing"}
           {value?.accuracy !== undefined && (
             <span
-              className={accuracyTooLow ? "text-rose-400" : "text-emerald-400"}
+              className={accuracyTooLow ? "text-[var(--danger-strong)]" : "text-[var(--success-strong)]"}
             >
               {" "}
               · aniqlik ±{Math.round(value.accuracy)}m
@@ -159,7 +159,7 @@ export function LocationPicker({
         )}
       </div>
       {accuracyTooLow && (
-        <p className="text-xs text-rose-400">
+        <p className="text-xs text-[var(--danger-strong)]">
           Aniqlik yetarli emas (±{MAX_PICK_ACCURACY_M}m dan yaxshi bo&apos;lishi
           kerak). Deraza yoniga chiqib kuting yoki nuqtani xaritadan tanlang.
         </p>
@@ -359,9 +359,9 @@ function PlaceSearchBox({
                 className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition hover:bg-[var(--bg-hover)] disabled:cursor-wait disabled:opacity-60"
               >
                 {resolving === i ? (
-                  <Loader2 className="mt-0.5 h-4 w-4 flex-shrink-0 animate-spin text-emerald-500" />
+                  <Loader2 className="mt-0.5 h-4 w-4 flex-shrink-0 animate-spin text-[var(--success-strong)]" />
                 ) : (
-                  <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
+                  <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--success-strong)]" />
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-[var(--text-primary)]">
@@ -393,7 +393,7 @@ function PlaceSearchBox({
         )}
       </div>
       {error && (
-        <p className="mt-1 text-xs text-rose-400" role="alert">
+        <p className="mt-1 text-xs text-[var(--danger-strong)]" role="alert">
           {error}
         </p>
       )}

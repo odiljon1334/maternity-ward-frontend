@@ -636,6 +636,15 @@ export const hospitalsApi = {
       timeout: 60_000,
     }).then((r) => r.data.data);
   },
+  // shortcut: backendda hali yo'q (DIZAYN-REJA 4-bosqich) — DELETE /hospitals/me/logo qo'shilguncha 404 qaytaradi
+  removeOwnLogo: () => api.delete(`/hospitals/me/logo`).then((r) => r.data.data),
+  // shortcut: SUPER/ASSISTANT admin uchun tanlangan muassasa logotipi — backendda hali yo'q (DIZAYN-REJA 4-bosqich), 404 qaytaradi
+  updateLogo: (id: string, file: File) => {
+    const form = new FormData();
+    form.append("logo", file);
+    return api.post(`/hospitals/${id}/logo`, form, { headers: { "Content-Type": "multipart/form-data" }, timeout: 60_000 }).then((r) => r.data.data);
+  },
+  removeLogo: (id: string) => api.delete(`/hospitals/${id}/logo`).then((r) => r.data.data),
 };
 
 // ─── Users (Super Admin panel — /panel/users) ────

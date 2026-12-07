@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  Building, Plus, Pencil, Trash2, Users, Search, Check, X, Loader2, MapPinned, ExternalLink,
+  Baby, Building2, Check, ExternalLink, Loader2, Map as MapIcon, MapPinned, PauseCircle, Pencil, PlayCircle, Plus, School, Search, Trash2, Users, X,
 } from "lucide-react";
 import { employeesApi, workSitesApi, type WorkSite, type LegacyCenter } from "@/lib/api";
 import { Dialog, useConfirmation } from "@/components/ui";
@@ -94,242 +94,105 @@ export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string
   });
 
   return (
-    <div className="card overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
-        <div className="flex items-center gap-2">
-          <Building className="w-4 h-4 text-indigo-400" />
-          <h3 className="font-semibold text-[var(--text-primary)]">Ish joylari</h3>
-          <span className="badge-gray">{sites.length}</span>
+    <div className="card flex flex-col gap-4 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold tracking-[-.01em]">Ish joylari</h2>
+          <p className="mt-[3px] text-[13px] text-[var(--text-muted)]">Maktab, bog‘cha va boshqa joylarga biriktirilgan xodimlar u yerda ham check-in qiladi; davomatda qaysi joyda kelgani saqlanadi</p>
         </div>
-        <button onClick={() => setEditing("new")} className="btn-primary py-1.5 px-3 text-xs">
-          <Plus className="w-3.5 h-3.5" /> Qo&apos;shish
-        </button>
+        <button type="button" onClick={() => setEditing("new")} className="btn-primary"><Plus className="h-4 w-4" />Yangi ish joyi qo‘shish</button>
       </div>
 
-      <div className="p-4 space-y-4">
-        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-          Xodimlar yo&apos;naltiriladigan qo&apos;shimcha joylar (maktab, bog&apos;cha, harbiy
-          komissariat, sport zal...). Xodim asosiy binoda va o&apos;ziga biriktirilgan istalgan ish
-          joyida check-in qila oladi; davomatda qaysi joyda kelgani saqlanadi.
-        </p>
-
-        {isLoading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {[1, 2, 3].map((i) => <div key={i} className="h-36 rounded-2xl bg-[var(--bg-hover)] animate-pulse" />)}
-          </div>
-        ) : sites.length === 0 ? (
-          <div className="text-center py-5 text-sm text-[var(--text-muted)]">
-            <MapPinned className="w-7 h-7 mx-auto mb-2 opacity-30" />
-            Hali ish joyi qo&apos;shilmagan
-          </div>
-        ) : (
-          <>
-            {/* Qidiruv va filtr */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative min-w-[200px] flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Nomi yoki manzili bo'yicha qidirish..."
-                  className="input-field w-full !pl-9 text-sm"
-                />
-              </div>
-              <div className="grid w-full grid-cols-4 gap-0.5 rounded-xl border border-[var(--border)] p-0.5 text-xs font-semibold sm:flex sm:w-auto">
-                {([
-                  ["all", "Hammasi"],
-                  ["active", "Faol"],
-                  ["inactive", "Nofaol"],
-                  ["empty", "Xodimsiz"],
-                ] as const).map(([v, label]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setFilter(v)}
-                    className={cn(
-                      "whitespace-nowrap rounded-lg px-2 py-1.5 transition-colors sm:px-3",
-                      filter === v
-                        ? "bg-indigo-600 text-white"
-                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
-                    )}
-                  >
-                    {label} <span className="opacity-70">{counts[v]}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {visible.length === 0 ? (
-              <p className="py-6 text-center text-sm text-[var(--text-muted)]">Hech narsa topilmadi</p>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {visible.map((s) => (
-                  <div
-                    key={s.id}
-                    className={cn(
-                      "group flex flex-col gap-3 rounded-2xl border bg-[var(--bg-card)] p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-400/40 hover:shadow-md",
-                      s.isActive ? "border-[var(--border)]" : "border-dashed border-[var(--border)] opacity-70",
-                    )}
-                  >
-                    <div className="flex items-start gap-3">
-                      <span
-                        className={cn(
-                          "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl",
-                          s.isActive ? "bg-indigo-500/10 text-indigo-500" : "bg-[var(--bg-hover)] text-[var(--text-muted)]",
-                        )}
-                      >
-                        <MapPinned className="h-5 w-5" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--text-primary)]" title={s.name}>
-                          {s.name}
-                        </p>
-                        <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]" title={s.address ?? undefined}>
-                          {s.address || "Manzil kiritilmagan"}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => toggleMut.mutate(s)}
-                        disabled={toggleMut.isPending}
-                        title={s.isActive ? "Nofaol qilish" : "Faollashtirish"}
-                        aria-pressed={s.isActive}
-                        className={cn(
-                          "relative h-5 w-9 flex-shrink-0 rounded-full transition-colors",
-                          s.isActive ? "bg-emerald-500" : "bg-[var(--border)]",
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all",
-                            s.isActive ? "left-[18px]" : "left-0.5",
-                          )}
-                        />
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                      <span className="rounded-full bg-[var(--bg-hover)] px-2.5 py-1 text-[var(--text-muted)]">
-                        radius {s.gpsRadius} m
-                      </span>
-                      <span
-                        className={cn(
-                          "rounded-full px-2.5 py-1",
-                          s.employeeCount > 0
-                            ? "bg-sky-500/10 text-sky-600 dark:text-sky-400"
-                            : "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-                        )}
-                      >
-                        {s.employeeCount > 0 ? `${s.employeeCount} xodim` : "xodim biriktirilmagan"}
-                      </span>
-                      {!s.isActive && (
-                        <span className="rounded-full bg-[var(--bg-hover)] px-2.5 py-1 text-[var(--text-muted)]">nofaol</span>
-                      )}
-                    </div>
-
-                    <div className="mt-auto flex items-center gap-1 border-t border-[var(--border)] pt-3">
-                      <button
-                        onClick={() => setAssigning(s)}
-                        className="btn-secondary !gap-1.5 !rounded-lg !px-3 !py-1.5 !text-xs"
-                        title="Xodimlarni biriktirish"
-                      >
-                        <Users className="h-3.5 w-3.5" /> Xodimlar
-                      </button>
-                      <a
-                        href={`https://yandex.uz/maps/?pt=${s.gpsLng},${s.gpsLat}&z=17&l=map`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-ghost ml-auto p-2"
-                        title="Xaritada ko'rish"
-                        aria-label="Xaritada ko'rish"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                      <button onClick={() => setEditing(s)} className="btn-ghost p-2" aria-label="Tahrirlash" title="Tahrirlash">
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        onClick={() =>
-                          void confirm({
-                            title: "Ish joyi o'chirilsinmi?",
-                            description: `«${s.name}» o'chiriladi, xodimlar undan uziladi. O'tgan davomat yozuvlari saqlanadi.`,
-                            confirmLabel: "O'chirish",
-                            tone: "danger",
-                          }).then((ok) => ok && removeMut.mutate(s.id))
-                        }
-                        className="btn-ghost p-2 text-red-400 hover:bg-red-500/10"
-                        aria-label="O'chirish"
-                        title="O'chirish"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-
-        {legacy.length > 0 && (
-          <div className="space-y-2 pt-3 border-t border-[var(--border)]">
-            <p className="text-xs font-semibold text-[var(--text-primary)]">
-              Tasdiqlanmagan shaxsiy markazlar ({legacy.length})
-            </p>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Bu markazlarni xodimlar ilgari o&apos;zlari belgilagan. Ko&apos;rib chiqilguncha ular
-              ishlashda davom etadi. To&apos;g&apos;ri joy bo&apos;lsa — ish joyi sifatida saqlang,
-              aks holda o&apos;chiring.
-            </p>
-            {legacy.map((l) => (
-              <div
-                key={l.employeeId}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg bg-[var(--bg-hover)] border border-[var(--border)]"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-[var(--text-primary)] truncate">
-                    {l.fullName}
-                    {l.position && <span className="text-[var(--text-muted)]"> · {l.position}</span>}
-                  </p>
-                  <p className="text-xs text-[var(--text-muted)] flex items-center gap-1">
-                    {l.distanceFromMain != null
-                      ? `Asosiy binodan ${l.distanceFromMain >= 1000 ? `${(l.distanceFromMain / 1000).toFixed(1)} km` : `${l.distanceFromMain} m`}`
-                      : "Asosiy bino belgilanmagan"}
-                    <a
-                      href={`https://yandex.uz/maps/?pt=${l.gpsLng},${l.gpsLat}&z=17`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-0.5 text-indigo-400 hover:underline ml-1"
-                    >
-                      xaritada <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </p>
-                </div>
-                <button
-                  onClick={() => setApproving(l)}
-                  className="btn-secondary py-1 px-2.5 text-xs gap-1"
-                >
-                  <Check className="w-3.5 h-3.5" /> Saqlash
-                </button>
-                <button
-                  onClick={() =>
-                    void confirm({
-                      title: "Shaxsiy markaz o'chirilsinmi?",
-                      description: `${l.fullName} endi faqat asosiy bino va biriktirilgan ish joylarida check-in qila oladi.`,
-                      confirmLabel: "O'chirish",
-                      tone: "warning",
-                    }).then((ok) => ok && rejectMut.mutate(l.employeeId))
-                  }
-                  className="btn-ghost p-1.5 text-red-400 hover:bg-red-500/10"
-                  aria-label="Rad etish"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
+      {sites.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-1 rounded-[14px] bg-[var(--bg-soft)] p-1" role="group" aria-label="Holat">
+            {([["all", "Hammasi"], ["active", "Faol"], ["inactive", "Nofaol"], ["empty", "Xodimsiz"]] as const).map(([v, label]) => (
+              <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}
+                className={cn("h-8 whitespace-nowrap rounded-[10px] px-3 text-[13px] font-semibold transition-colors",
+                  filter === v ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-card" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
+                {label} <span className="tabular-nums opacity-60">{counts[v]}</span>
+              </button>
             ))}
           </div>
-        )}
-      </div>
+          {sites.length > 5 && (
+            <div className="relative min-w-[200px] flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nomi yoki manzili bo‘yicha qidirish..." className="input-field !pl-10" />
+            </div>
+          )}
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="flex flex-col gap-2.5">{[1, 2, 3].map((i) => <div key={i} className="h-[74px] animate-pulse rounded-2xl bg-[var(--bg-soft)]" />)}</div>
+      ) : visible.length === 0 ? (
+        <div className="flex flex-col items-center px-5 py-12 text-center text-[13px] text-[var(--text-muted)]">
+          <MapPinned className="mb-2 h-8 w-8 opacity-60" />{sites.length ? "Hech narsa topilmadi" : "Ish joyi yo‘q"}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2.5">
+          {visible.map((s, i) => (
+            <div key={s.id} style={{ animationDelay: `${Math.min(i, 10) * 25}ms` }}
+              className={cn("oc-row grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-[var(--border)] p-3 transition-[border-color,opacity] hover:border-[var(--brand)]", !s.isActive && "opacity-60")}>
+              <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-[var(--brand-soft)] text-[var(--brand-strong)]">
+                {/maktab/i.test(s.name) ? <School className="h-[19px] w-[19px]" /> : /bog/i.test(s.name) ? <Baby className="h-[19px] w-[19px]" /> : <Building2 className="h-[19px] w-[19px]" />}
+              </span>
+              <div className="min-w-0">
+                <b className="flex items-center gap-2 font-semibold"><span className="truncate" title={s.name}>{s.name}</span>
+                  {!s.isActive && <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)]">Nofaol</span>}</b>
+                <small className="block truncate text-[12.5px] text-[var(--text-muted)]">{s.address || "Manzil kiritilmagan"} · radius {s.gpsRadius} m</small>
+                <button type="button" onClick={() => setAssigning(s)} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--brand-strong)]">
+                  <Users className="h-3.5 w-3.5" />{s.employeeCount > 0 ? `${s.employeeCount} xodim` : "Xodimsiz — biriktirish"}
+                </button>
+              </div>
+              <div className="flex gap-0.5">
+                <a href={`https://yandex.uz/maps/?pt=${s.gpsLng},${s.gpsLat}&z=17&l=map`} target="_blank" rel="noopener noreferrer" aria-label="Xaritada ko‘rish" title="Xaritada ko‘rish"
+                  className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><MapIcon className="h-4 w-4" /></a>
+                <button type="button" onClick={() => toggleMut.mutate(s)} disabled={toggleMut.isPending} aria-label={s.isActive ? "Nofaol qilish" : "Faollashtirish"} title={s.isActive ? "Nofaol qilish" : "Faollashtirish"}
+                  className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]">
+                  {s.isActive ? <PauseCircle className="h-4 w-4" /> : <PlayCircle className="h-4 w-4" />}
+                </button>
+                <button type="button" onClick={() => setEditing(s)} aria-label="Tahrirlash" title="Tahrirlash" className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><Pencil className="h-4 w-4" /></button>
+                <button type="button" aria-label="O‘chirish" title="O‘chirish" className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--danger-strong)]"
+                  onClick={() => void confirm({
+                    title: "Ish joyi o‘chirilsinmi?",
+                    description: `«${s.name}»${s.employeeCount ? ` — ${s.employeeCount} xodim endi bu yerda check-in qila olmaydi` : ""}. O‘tgan davomat yozuvlari saqlanadi.`,
+                    confirmLabel: "O‘chirish", tone: "danger",
+                  }).then((ok) => ok && removeMut.mutate(s.id))}>
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {legacy.length > 0 && (
+        <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-4">
+          <p className="text-[13px] font-semibold">Tasdiqlanmagan shaxsiy markazlar ({legacy.length})</p>
+          <p className="text-xs text-[var(--text-muted)]">Bu markazlarni xodimlar ilgari o‘zlari belgilagan. Ko‘rib chiqilguncha ular ishlashda davom etadi. To‘g‘ri joy bo‘lsa — ish joyi sifatida saqlang, aks holda o‘chiring.</p>
+          {legacy.map((l) => (
+            <div key={l.employeeId} className="flex items-center gap-3 rounded-[14px] border border-[var(--border)] px-3 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{l.fullName}{l.position && <span className="font-normal text-[var(--text-muted)]"> · {l.position}</span>}</p>
+                <p className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
+                  {l.distanceFromMain != null ? `Asosiy binodan ${l.distanceFromMain >= 1000 ? `${(l.distanceFromMain / 1000).toFixed(1)} km` : `${l.distanceFromMain} m`}` : "Asosiy bino belgilanmagan"}
+                  <a href={`https://yandex.uz/maps/?pt=${l.gpsLng},${l.gpsLat}&z=17`} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-0.5 text-[var(--brand-strong)] hover:underline">xaritada <ExternalLink className="h-3 w-3" /></a>
+                </p>
+              </div>
+              <button type="button" onClick={() => setApproving(l)} className="btn-secondary !min-h-8 !px-2.5 !text-xs"><Check className="h-3.5 w-3.5" />Saqlash</button>
+              <button type="button" aria-label="Rad etish" className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]"
+                onClick={() => void confirm({
+                  title: "Shaxsiy markaz o‘chirilsinmi?",
+                  description: `${l.fullName} endi faqat asosiy bino va biriktirilgan ish joylarida check-in qila oladi.`,
+                  confirmLabel: "O‘chirish", tone: "warning",
+                }).then((ok) => ok && rejectMut.mutate(l.employeeId))}>
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {editing && (
         <WorkSiteDialog
@@ -603,7 +466,7 @@ function AssignEmployeesDialog({
                 >
                   {fullName}
                   <button onClick={() => toggle(id, fullName)} aria-label={`${fullName}ni olib tashlash`}>
-                    <X className="w-3 h-3 text-[var(--text-muted)] hover:text-red-400" />
+                    <X className="w-3 h-3 text-[var(--text-muted)] hover:text-[var(--danger-strong)]" />
                   </button>
                 </span>
               ))}
