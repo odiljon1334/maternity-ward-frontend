@@ -691,3 +691,8 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .lv-grow { transform-origin: left; animation: lv-grow .6s cubic-bezier(.2,.8,.2,1) backwards; }
 @keyframes lv-grow { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .lv-grow { animation: none; } }
+
+/* ── Chuqur tahlil: ustunlar pastdan o'sadi (dizayn ct-grow) ── */
+.ct-grow { transform-box: fill-box; transform-origin: bottom; animation: ct-grow .7s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes ct-grow { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .ct-grow { animation: none; } }
