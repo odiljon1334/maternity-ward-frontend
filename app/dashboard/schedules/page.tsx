@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import {
   ChevronLeft, ChevronRight, X, Edit3, Check, Clock, Sun, Moon,
   Plus, Edit2, Trash2, Search, Copy, Upload, FileSpreadsheet,
-  Calendar, Users, UserCheck, UserX, Sparkles, AlertCircle, Lock
+  Calendar, Users, UserCheck, UserX, Sparkles, AlertCircle, Lock, SunMoon, Timer, Utensils
 } from "lucide-react";
 import dayjs from "dayjs";
 import { useForm } from "react-hook-form";
@@ -116,16 +116,16 @@ function ShiftModal({ open, onClose, shift, targetHospitalId }: {
   return (
     <div className="ui-dialog-backdrop">
       <div className="ui-dialog-panel max-w-md space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-4">
+        <div className="flex items-center justify-between border-b border-[var(--border)] dark:border-white/5 pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2.5 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-strong)]">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 {shift ? "Smenni tahrirlash" : "Yangi smen yaratish"}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Ish vaqti parametrlarini kiriting</p>
+              <p className="text-xs text-[var(--text-muted)]">Ish vaqti parametrlarini kiriting</p>
             </div>
           </div>
           <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label="Oynani yopish">
@@ -135,13 +135,13 @@ function ShiftModal({ open, onClose, shift, targetHospitalId }: {
 
         <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Smen nomi *</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Smen nomi *</label>
             <input {...register("name", { required: "Nomini kiritish majburiy" })} className="input-field text-xs" placeholder="Masalan: Kunduzgi 12 soat" />
-            {errors.name && <p className="text-xs text-rose-500 dark:text-rose-400 mt-1">{errors.name.message}</p>}
+            {errors.name && <p className="text-xs text-[var(--danger-strong)] mt-1">{errors.name.message}</p>}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Smen turi *</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Smen turi *</label>
             <select {...register("type", { required: true })} className="input-field text-xs">
               <option value="DAYTIME">☀️ Kunduzgi</option>
               <option value="NIGHTTIME">🌙 Tungi</option>
@@ -151,42 +151,42 @@ function ShiftModal({ open, onClose, shift, targetHospitalId }: {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Boshlanish vaqti</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Boshlanish vaqti</label>
               <input {...register("startTime", { required: true })} type="time" className="input-field text-xs" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tugash vaqti</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Tugash vaqti</label>
               <input {...register("endTime", { required: true })} type="time" className="input-field text-xs" />
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 text-xs text-slate-700 dark:text-slate-300">
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[var(--bg-soft)] dark:bg-white/[0.02] border border-[var(--border)] dark:border-white/5 text-xs text-[var(--text-primary)]">
             <span className="flex items-center gap-1.5 font-medium">
-              ⏱ Davomiyligi: <b className="text-slate-900 dark:text-white text-sm ml-1">{durationH} soat</b>
+              ⏱ Davomiyligi: <b className="text-[var(--text-primary)] text-sm ml-1">{durationH} soat</b>
             </span>
             {isOvernight && (
-              <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold text-[11px] flex items-center gap-1">
+              <span className="px-2.5 py-1 rounded-full bg-[var(--warning-soft)] text-[var(--warning-strong)] font-semibold text-[11px] flex items-center gap-1">
                 🌙 Tungi smen
               </span>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kechikish uchun ruxsat (daqiqa)</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Kechikish uchun ruxsat (daqiqa)</label>
             <input {...register("graceMinutes", { min: 0, max: 60 })} type="number" min={0} max={60} className="input-field text-xs" placeholder="15" />
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-white/5 p-4 space-y-3 bg-slate-50/50 dark:bg-white/[0.01]">
-            <p className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-              🍽️ Tushlik vaqti <span className="text-slate-400 font-normal">(ixtiyoriy)</span>
+          <div className="rounded-xl border border-[var(--border)] dark:border-white/5 p-4 space-y-3 bg-[var(--bg-soft)] dark:bg-white/[0.01]">
+            <p className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2">
+              🍽️ Tushlik vaqti <span className="text-[var(--text-muted)] font-normal">(ixtiyoriy)</span>
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Boshlanishi</label>
+                <label className="block text-[11px] text-[var(--text-muted)] mb-1">Boshlanishi</label>
                 <input {...register("lunchStart")} type="time" className="input-field text-xs" />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Tugashi</label>
+                <label className="block text-[11px] text-[var(--text-muted)] mb-1">Tugashi</label>
                 <input {...register("lunchEnd")} type="time" className="input-field text-xs" />
               </div>
             </div>
@@ -230,95 +230,109 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
 
   return (
     <>
-      <div className="ui-surface overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-secondary)] px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-slate-900 dark:text-white text-base">Mavjud smenlar</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Tizimdagi ish tartiblari ro&apos;yxati</p>
-            </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20">
-              {(shifts as any[]).length}
-            </span>
-          </div>
-          <Button onClick={() => setShiftModal({ open: true })} size="sm">
-            <Plus className="w-4 h-4" /> Smen qo&apos;shish
-          </Button>
+      {/* Dizayn: sarlavha kartasi + smena kartalari to'ri (24 soatlik chiziq bilan) */}
+      <div className="card mb-3.5 flex flex-wrap items-center justify-between gap-3 px-[18px] py-4">
+        <div className="flex items-center gap-2.5">
+          <h3 className="text-base font-semibold">Mavjud smenalar</h3>
+          <span className="rounded-full bg-[var(--bg-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold tabular-nums text-[var(--text-muted)]">{(shifts as any[]).length}</span>
         </div>
+        <Button onClick={() => setShiftModal({ open: true })} size="sm">
+          <Plus className="h-4 w-4" /> Yangi smena
+        </Button>
+      </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-white/[0.03]">
-          {isLoading && (
-            <StatePanel kind="loading" title="Smenalar yuklanmoqda" className="m-4" />
-          )}
+      {isLoading && <StatePanel kind="loading" title="Smenalar yuklanmoqda" />}
 
-          {isError && !isLoading && (
-            <StatePanel
-              kind="error"
-              className="m-4"
-              title="Smenalarni yuklab bo‘lmadi"
-              description="Internet aloqasini tekshirib, qayta urinib ko‘ring."
-              actionLabel="Qayta urinish"
-              onAction={() => void refetch()}
-              actionLoading={isFetching}
-            />
-          )}
+      {isError && !isLoading && (
+        <StatePanel
+          kind="error"
+          title="Smenalarni yuklab bo‘lmadi"
+          description="Internet aloqasini tekshirib, qayta urinib ko‘ring."
+          actionLabel="Qayta urinish"
+          onAction={() => void refetch()}
+          actionLoading={isFetching}
+        />
+      )}
 
-          {!isError && (shifts as any[]).map((s) => (
-            <div key={s.id} className="flex items-center justify-between px-6 py-4 hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors group">
-              <div className="flex items-center gap-4 min-w-0">
-                <div className={cn(
-                  "p-3 rounded-xl flex-shrink-0 border",
-                  s.type === "DAYTIME" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20" : "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20"
-                )}>
-                  {s.type === "DAYTIME" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-                </div>
-                <div className="min-w-0 space-y-0.5">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{s.name}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 flex-wrap">
-                    <span className="font-mono bg-slate-100 dark:bg-white/5 px-2 py-0.5 rounded text-[11px] border border-slate-200 dark:border-white/5">{s.startTime} – {s.endTime}</span>
-                    <span>•</span>
-                    <span>{s.durationH} soat</span>
-                    {s.lunchStart && <span className="text-amber-600 dark:text-amber-400">🍽 {s.lunchStart}–{s.lunchEnd}</span>}
-                  </p>
-                </div>
-              </div>
+      {!isLoading && !isError && (shifts as any[]).length === 0 && (
+        <StatePanel
+          title="Hozircha hech qanday smena yo‘q"
+          description="Ish grafiklarini boshlash uchun standart smenalarni yarating."
+          icon={Clock}
+          actionLabel="Standart smenalarni yaratish"
+          onAction={() => seedMut.mutate()}
+          actionLoading={seedMut.isPending}
+        />
+      )}
 
-              <div className="flex items-center gap-3 flex-shrink-0">
-                <span className={cn(
-                  "text-xs px-3 py-1 rounded-full font-semibold border",
-                  s.type === "DAYTIME" ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20" : "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20"
-                )}>
-                  {s.type === "DAYTIME" ? "Kunduzgi" : s.type === "NIGHTTIME" ? "Tungi" : "Maxsus"}
-                </span>
-                
-                <div className="flex items-center gap-1">
-                  <Button onClick={() => setShiftModal({ open: true, shift: s })} variant="ghost" size="icon" aria-label={`${s.name} smenasini tahrirlash`}>
-                    <Edit2 className="w-4 h-4" />
-                  </Button>
-                  <button onClick={() => setDeleteShift(s)} className="btn-ghost min-h-10 p-2 text-slate-400 hover:bg-rose-500/10 hover:text-rose-500" aria-label={`${s.name} smenasini o‘chirish`}>
-                    <Trash2 className="w-4 h-4" />
+      {!isLoading && !isError && (shifts as any[]).length > 0 && (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3.5">
+          {(shifts as any[]).map((s, i) => {
+            const day = s.type === "DAYTIME", night = s.type === "NIGHTTIME";
+            const color = day ? "var(--shift-day)" : night ? "var(--shift-night)" : "var(--success)";
+            const toMin = (t?: string) => { const [h, m] = String(t ?? "0:0").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+            const st = toMin(s.startTime), en = toMin(s.endTime);
+            const segs: [number, number][] = en > st ? [[st, en]] : en === st ? [[0, 1440]] : [[st, 1440], [0, en]];
+            const lunch = s.lunchStart && s.lunchEnd ? toMin(s.lunchEnd) - toMin(s.lunchStart) : 0;
+            const gross = (en > st ? en - st : 1440 - st + en) || 1440;
+            const net = Math.max(0, gross - (lunch > 0 ? lunch : 0)) / 60;
+            return (
+              <div key={s.id} className="card oc-row flex flex-col gap-3.5 p-[18px]" style={{ animationDelay: `${i * 50}ms` }}>
+                <div className="flex items-center gap-3">
+                  <span className={cn("grid h-11 w-11 flex-shrink-0 place-items-center rounded-[14px]",
+                    day ? "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]" : night ? "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]" : "bg-[var(--success-soft)] text-[var(--success-strong)]")}>
+                    {day ? <Sun className="h-5 w-5" aria-hidden /> : night ? <Moon className="h-5 w-5" aria-hidden /> : <Clock className="h-5 w-5" aria-hidden />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <b className="block truncate font-semibold">{s.name}</b>
+                    <span className="text-[12.5px] text-[var(--text-muted)]">{day ? "Kunduzgi" : night ? "Tungi" : "Maxsus"} smena</span>
+                  </div>
+                  <button type="button" onClick={() => setShiftModal({ open: true, shift: s })} aria-label={`${s.name} smenasini tahrirlash`} className="grid h-[34px] w-[34px] place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]">
+                    <Edit2 className="h-4 w-4" />
+                  </button>
+                  <button type="button" onClick={() => setDeleteShift(s)} aria-label={`${s.name} smenasini o‘chirish`} className="grid h-[34px] w-[34px] place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]">
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-              </div>
-            </div>
-          ))}
 
-          {!isLoading && !isError && (shifts as any[]).length === 0 && (
-            <StatePanel
-              className="m-4"
-              title="Hozircha hech qanday smena yo‘q"
-              description="Ish grafiklarini boshlash uchun standart smenalarni yarating."
-              icon={Clock}
-              actionLabel="Standart smenalarni yaratish"
-              onAction={() => seedMut.mutate()}
-              actionLoading={seedMut.isPending}
-            />
-          )}
+                <div className="flex items-baseline gap-2 text-[26px] font-semibold tabular-nums tracking-tight">
+                  {s.startTime?.slice(0, 5)}<span className="text-base text-[var(--text-muted)]">—</span>{s.endTime?.slice(0, 5)}
+                  {s.isOvernight ? <sup className="text-xs text-[var(--text-muted)]">+1</sup> : null}
+                  <em className="ml-auto text-[12.5px] font-medium not-italic text-[var(--text-muted)]" title={`Umumiy ${s.durationH} soat`}>
+                    {String(+net.toFixed(1)).replace(".", ",")} soat sof
+                  </em>
+                </div>
+
+                <div>
+                  <div className="relative h-3 rounded-full bg-[var(--bg-soft)]" aria-hidden>
+                    {segs.map(([a, b]) => (
+                      <i key={a} className="absolute inset-y-0 rounded-full" style={{ left: `${a / 14.4}%`, width: `${(b - a) / 14.4}%`, background: color }} />
+                    ))}
+                    {lunch > 0 && (
+                      <u className="absolute inset-y-[3px] rounded-[4px] bg-[repeating-linear-gradient(45deg,rgba(255,255,255,.6)_0_3px,transparent_3px_6px)]" style={{ left: `${toMin(s.lunchStart) / 14.4}%`, width: `${lunch / 14.4}%` }} />
+                    )}
+                  </div>
+                  <div className="mt-1 flex justify-between font-mono text-[10.5px] text-[var(--text-muted)]">
+                    <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5 border-t border-[var(--border)] pt-3 text-[12.5px] text-[var(--text-muted)]">
+                  <span className="flex items-center gap-2"><Timer className="h-3.5 w-3.5" aria-hidden />Kechikish ruxsati: <b className="font-semibold text-[var(--text-primary)]">{s.graceMinutes ?? 0} daq</b></span>
+                  <span className="flex items-center gap-2"><Utensils className="h-3.5 w-3.5" aria-hidden />Tushlik: <b className="font-semibold text-[var(--text-primary)]">{s.lunchStart ? `${s.lunchStart.slice(0, 5)}–${s.lunchEnd?.slice(0, 5)}` : "belgilanmagan"}</b></span>
+                </div>
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setShiftModal({ open: true })}
+            className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border-2 border-dashed border-[var(--border-hover)] text-[13.5px] font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-strong)]"
+          >
+            <Plus className="h-6 w-6" aria-hidden /> Yangi smena yaratish
+          </button>
         </div>
-      </div>
+      )}
 
       <ShiftModal
         open={shiftModal.open}
@@ -343,20 +357,20 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
 // ─── Cell Badge Component ────────────────────────────────────────────────     
 // Ishlamaydigan kunlar uchun qisqa belgilar
 const NON_WORKING_BADGE: Record<string, { mark: string; title: string; cls: string }> = {
-  DAY_OFF:  { mark: "○",  title: "Dam olish kuni", cls: "text-slate-400 dark:text-slate-500" },
-  VACATION: { mark: "Ta", title: "Ta'til",         cls: "text-teal-600 dark:text-teal-400" },
-  SICK:     { mark: "Ka", title: "Kasallik",       cls: "text-pink-600 dark:text-pink-400" },
-  HOLIDAY:  { mark: "B",  title: "Bayram",         cls: "text-indigo-600 dark:text-indigo-400" },
-  MATERNITY_LEAVE: { mark: "TT", title: "Tug‘ruq ta’tili", cls: "text-fuchsia-600 dark:text-fuchsia-400" },
-  TRAINING: { mark: "MO", title: "Malaka oshirish", cls: "text-cyan-600 dark:text-cyan-400" },
-  OTHER_ABSENCE: { mark: "B", title: "Boshqa yo‘qlik", cls: "text-orange-600 dark:text-orange-400" },
+  DAY_OFF:  { mark: "○",  title: "Dam olish kuni", cls: "text-[var(--text-muted)]" },
+  VACATION: { mark: "Ta", title: "Ta'til",         cls: "text-[var(--success-strong)]" },
+  SICK:     { mark: "Ka", title: "Kasallik",       cls: "text-[var(--danger-strong)]" },
+  HOLIDAY:  { mark: "B",  title: "Bayram",         cls: "text-[var(--brand-strong)]" },
+  MATERNITY_LEAVE: { mark: "TT", title: "Tug‘ruq ta’tili", cls: "text-[var(--accent-strong)]" },
+  TRAINING: { mark: "MO", title: "Malaka oshirish", cls: "text-[var(--brand-strong)]" },
+  OTHER_ABSENCE: { mark: "B", title: "Boshqa yo‘qlik", cls: "text-[var(--warning-strong)]" },
 };
 
 function CellBadge({ sch }: { sch?: any }) {
-  if (!sch) return <span className="text-slate-300 dark:text-slate-600 text-xs font-light">—</span>;
+  if (!sch) return <span className="text-[var(--text-muted)] text-xs font-light">—</span>;
 
   const sourceLock = sch.sourcePlanId ? (
-    <span title="Tasdiqlangan post rejasidan" className="absolute -right-1 -top-1 rounded-full bg-indigo-600 p-0.5 text-white shadow-sm">
+    <span title="Tasdiqlangan post rejasidan" className="absolute -right-1 -top-1 rounded-full bg-[var(--brand)] p-0.5 text-white shadow-sm">
       <Lock className="h-2 w-2" />
     </span>
   ) : null;
@@ -392,15 +406,15 @@ function CellBadge({ sch }: { sch?: any }) {
 
   const cls =
     type === "DAYTIME"
-      ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20"
+      ? "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]"
       : type === "NIGHTTIME"
-        ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20"
-        : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
+        ? "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]"
+        : "bg-[var(--success-soft)] text-[var(--success-strong)]";
 
   return (
     <div
       className={cn(
-        "relative inline-flex flex-col items-center justify-center w-full py-1 px-0.5 rounded-xl border group-hover:scale-105 transition-transform",
+        "relative inline-flex flex-col items-center justify-center w-full py-1 px-0.5 rounded-[9px] group-hover:scale-105 transition-transform",
         cls
       )}
       title={`${shiftName} — ${startTime ?? "?"} dan ${endTime ?? "?"} gacha${overnight ? " (ertangi kun)" : ""}`}
@@ -456,17 +470,17 @@ function CellEditModal({
   return (
     <div className="ui-dialog-backdrop">
       <div className="ui-dialog-panel max-w-sm space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-4">
+        <div className="flex items-center justify-between border-b border-[var(--border)] dark:border-white/5 pb-4">
           <div>
-            <h2 className="font-semibold text-slate-900 dark:text-white text-sm">Grafikni tahrirlash</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{entry.employeeName} • {dayjs(entry.date).format("DD.MM.YYYY")}</p>
+            <h2 className="font-semibold text-[var(--text-primary)] text-sm">Grafikni tahrirlash</h2>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">{entry.employeeName} • {dayjs(entry.date).format("DD.MM.YYYY")}</p>
           </div>
           <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label="Oynani yopish"><X className="w-4 h-4" /></button>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Kunlik holat</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-2">Kunlik holat</label>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { v: "WORKING", l: "Ish kuni", icon: "💼" },
@@ -478,8 +492,8 @@ function CellEditModal({
                   className={cn(
                     "flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition-all border",
                     status === s.v
-                      ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/20"
-                      : "border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-white/[0.02] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-[var(--brand)] text-white border-[var(--brand)] shadow-md"
+                      : "border-[var(--border)] dark:border-white/5 bg-[var(--bg-soft)] dark:bg-white/[0.02] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] dark:hover:bg-white/5 hover:text-[var(--text-primary)]"
                   )}
                 >
                   <span>{s.icon}</span>
@@ -491,7 +505,7 @@ function CellEditModal({
 
           {status === "WORKING" && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Smenni tanlang</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Smenni tanlang</label>
               <Select
                 value={shiftId}
                 onChange={(e) => setShiftId(e.target.value)}
@@ -560,28 +574,28 @@ function ImportModal({
   return (
     <div className="ui-dialog-backdrop">
       <div className="ui-dialog-panel max-w-md space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-4">
+        <div className="flex items-center justify-between border-b border-[var(--border)] dark:border-white/5 pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="p-2.5 rounded-xl bg-[var(--success-soft)] text-[var(--success-strong)]">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <h2 className="font-semibold text-slate-900 dark:text-white text-base">XLSX Import</h2>
+            <h2 className="font-semibold text-[var(--text-primary)] text-base">XLSX Import</h2>
           </div>
           <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label="Oynani yopish"><X className="w-4 h-4" /></button>
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-xl bg-slate-50 dark:bg-white/[0.02] p-4 text-xs text-slate-700 dark:text-slate-300 space-y-1.5 border border-slate-200 dark:border-white/5">
-            <p className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5 mb-1">
-              <AlertCircle className="w-4 h-4 text-amber-500 dark:text-amber-400" /> Qoidalar:
+          <div className="rounded-xl bg-[var(--bg-soft)] dark:bg-white/[0.02] p-4 text-xs text-[var(--text-primary)] space-y-1.5 border border-[var(--border)] dark:border-white/5">
+            <p className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 mb-1">
+              <AlertCircle className="w-4 h-4 text-[var(--warning-strong)]" /> Qoidalar:
             </p>
             <p>• <b>A ustun:</b> Xodim F.I.Sh</p>
-            <p>• <b>F–J ustunlar:</b> Dushanba–Juma ish soatlari (Masalan: <code className="text-emerald-600 dark:text-emerald-400 font-bold bg-slate-100 dark:bg-white/5 px-1.5 py-0.5 rounded">08:00 16:30</code>)</p>
+            <p>• <b>F–J ustunlar:</b> Dushanba–Juma ish soatlari (Masalan: <code className="text-[var(--success-strong)] font-bold bg-[var(--bg-soft)] dark:bg-white/5 px-1.5 py-0.5 rounded">08:00 16:30</code>)</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Oy</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Oy</label>
               <Select value={importMonth} onChange={(e) => setImportMonth(+e.target.value)} className="text-xs">
                 {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                   <option key={m} value={m}>{dayjs().month(m - 1).format("MMMM")}</option>
@@ -589,7 +603,7 @@ function ImportModal({
               </Select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Yil</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Yil</label>
               <Select value={importYear} onChange={(e) => setImportYear(+e.target.value)} className="text-xs">
                 {[2025, 2026, 2027].map((y) => <option key={y} value={y}>{y}</option>)}
               </Select>
@@ -597,13 +611,13 @@ function ImportModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Fayl (.xlsx)</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Fayl (.xlsx)</label>
             <label className={cn(
               "flex flex-col items-center justify-center gap-2.5 p-6 rounded-2xl border-2 border-dashed cursor-pointer transition-all",
-              file ? "border-emerald-500/40 bg-emerald-500/5" : "border-slate-200 dark:border-white/10 hover:border-indigo-500/40 hover:bg-slate-50 dark:hover:bg-white/[0.02]"
+              file ? "border-[var(--success-soft)] bg-[var(--success-soft)]" : "border-[var(--border)] dark:border-white/10 hover:border-[var(--brand-soft)] hover:bg-[var(--bg-soft)] dark:hover:bg-white/[0.02]"
             )}>
-              <Upload className={cn("w-6 h-6", file ? "text-emerald-500 dark:text-emerald-400" : "text-slate-400")} />
-              <span className="text-xs text-center font-medium text-slate-700 dark:text-slate-300">
+              <Upload className={cn("w-6 h-6", file ? "text-[var(--success-strong)]" : "text-[var(--text-muted)]")} />
+              <span className="text-xs text-center font-medium text-[var(--text-primary)]">
                 {file ? file.name : "Excel faylini tanlang"}
               </span>
               <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
@@ -612,8 +626,8 @@ function ImportModal({
           </div>
 
           {result && (
-            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3 text-xs space-y-1">
-              <p className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
+            <div className="rounded-xl bg-[var(--success-soft)] border border-[var(--success-soft)] p-3 text-xs space-y-1">
+              <p className="text-[var(--success-strong)] font-semibold flex items-center gap-1.5">
                 <Check className="w-4 h-4" /> Muvaffaqiyatli import qilindi
               </p>
             </div>
@@ -935,7 +949,7 @@ export default function SchedulesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-12 text-[var(--text-primary)]">
+    <div className="min-h-screen pb-12">
       <Topbar title="Ish Grafigi" subtitle="Xodimlarning oylik smena jadvallarini boshqarish" />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-5 max-w-[1700px] mx-auto">
@@ -943,38 +957,26 @@ export default function SchedulesPage() {
         {/* Navigation & Controls Header */}
         <Surface className="flex flex-col justify-between gap-4 p-4 xl:flex-row xl:items-center">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-1">
-              <Button
-                onClick={() => setView("grafik")}
-                variant={view === "grafik" ? "primary" : "ghost"}
-                size="sm"
-              >
-                  <Calendar className="w-3.5 h-3.5" /> Asosiy grafik
-              </Button>
-              <Button
-                onClick={() => setView("smenlar")}
-                variant={view === "smenlar" ? "primary" : "ghost"}
-                size="sm"
-              >
+            <div className="flex items-center rounded-[12px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label="Ko'rinish">
+              <button type="button" role="tab" aria-selected={view === "grafik"} onClick={() => setView("grafik")} className={cn("inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors", view === "grafik" ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
+                <Calendar className="w-3.5 h-3.5" /> Asosiy grafik
+              </button>
+              <button type="button" role="tab" aria-selected={view === "smenlar"} onClick={() => setView("smenlar")} className={cn("inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors", view === "smenlar" ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
                 <Clock className="w-3.5 h-3.5" /> Smenlar
-              </Button>
+              </button>
               {postCoverageEnabled && (
-                <Button
-                  onClick={() => setView("postlar")}
-                  variant={view === "postlar" ? "primary" : "ghost"}
-                  size="sm"
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5" /> Post reja
-                </Button>
+                <button type="button" role="tab" aria-selected={view === "postlar"} onClick={() => setView("postlar")} className={cn("inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors", view === "postlar" ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
+                <FileSpreadsheet className="w-3.5 h-3.5" /> Post reja
+              </button>
               )}
             </div>
 
             {(view === "grafik" || view === "postlar") && (
-              <div className="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-1 shadow-sm">
+              <div className="flex items-center gap-1 rounded-[12px] border border-[var(--border)] bg-[var(--bg-card)] p-1">
                 <Button onClick={() => navMonth(-1)} variant="ghost" size="icon" className="h-8 w-8" aria-label="Oldingi oy">
                   <ChevronLeft className="w-4 h-4" />
                 </Button>
-                <span className="min-w-[120px] px-3 text-center text-xs font-bold text-[var(--text-primary)]">
+                <span className="min-w-[120px] px-3 text-center text-[13px] font-semibold capitalize">
                   {dayjs(`${year}-${String(month).padStart(2, "0")}-01`).format("MMMM YYYY")}
                 </span>
                 <Button onClick={() => navMonth(1)} variant="ghost" size="icon" className="h-8 w-8" aria-label="Keyingi oy">
@@ -1004,12 +1006,12 @@ export default function SchedulesPage() {
               </Select>
 
               <Button onClick={() => setRolloverConfirmOpen(true)} loading={rollingOver} variant="secondary" size="sm">
-                <Copy className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                <Copy className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 <span className="hidden sm:inline">Nusxa olish</span>
               </Button>
 
               <Button onClick={() => setImportOpen(true)} variant="secondary" size="sm">
-                <Upload className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                <Upload className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 <span className="hidden sm:inline">Import</span>
               </Button>
 
@@ -1022,54 +1024,36 @@ export default function SchedulesPage() {
 
         {/* Stats Cards (Scroll qilinganda o'zgarmaydigan umumiy statistika) */}
         {view === "grafik" && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            <div className="ui-surface flex items-center gap-3.5 p-4">
-              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                <Users className="w-5 h-5" />
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            {[
+              { l: "Jami Xodimlar", v: statsData?.totalEmployees ?? 0, Icon: Users, tone: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+              { l: "Grafikli", v: statsData?.withSchedule ?? 0, Icon: UserCheck, tone: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
+              { l: "Grafiksiz", v: statsData?.withoutSchedule ?? 0, Icon: UserX, tone: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+            ].map(({ l, v, Icon, tone }) => (
+              <div key={l} className="card flex items-center gap-3 px-4 py-3.5">
+                <span className={cn("grid h-10 w-10 flex-shrink-0 place-items-center rounded-[13px]", tone)}><Icon className="h-[19px] w-[19px]" aria-hidden /></span>
+                <div className="min-w-0">
+                  <span className="block text-[12.5px] text-[var(--text-muted)]">{l}</span>
+                  <b className="text-2xl font-semibold leading-tight tabular-nums tracking-tight">{statsLoading ? "…" : v}</b>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Jami Xodimlar</p>
-                <p className="text-lg font-bold text-slate-900 dark:text-white">
-                  {statsLoading ? "..." : (statsData?.totalEmployees ?? 0)}
-                </p>
-              </div>
-            </div>
-
-            <div className="ui-surface flex items-center gap-3.5 p-4">
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <UserCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Grafikli</p>
-                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                  {statsLoading ? "..." : (statsData?.withSchedule ?? 0)}
-                </p>
-              </div>
-            </div>
-
-            <div className="ui-surface flex items-center gap-3.5 p-4">
-              <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                <UserX className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Grafiksiz</p>
-                <p className="text-lg font-bold text-amber-600 dark:text-amber-400">
-                  {statsLoading ? "..." : (statsData?.withoutSchedule ?? 0)}
-                </p>
-              </div>
-            </div>
-
-            <div className="ui-surface flex items-center gap-3.5 p-4">
-              <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
-                <Clock className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Kunduzgi / Tungi</p>
-                <p className="text-lg font-bold text-slate-900 dark:text-white">
-                  {statsLoading ? "..." : `${statsData?.daytime ?? 0} / ${statsData?.nighttime ?? 0}`}
-                </p>
-              </div>
-            </div>
+            ))}
+            {(() => {
+              const d = statsData?.daytime ?? 0, n = statsData?.nighttime ?? 0, t = d + n || 1;
+              return (
+                <div className="card flex items-center gap-3 px-4 py-3.5">
+                  <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-[13px] bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]"><SunMoon className="h-[19px] w-[19px]" aria-hidden /></span>
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[12.5px] text-[var(--text-muted)]">Kunduzgi / Tungi</span>
+                    <b className="text-2xl font-semibold leading-tight tabular-nums tracking-tight">{statsLoading ? "…" : `${d} / ${n}`}</b>
+                    <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-[var(--bg-soft)]" aria-hidden>
+                      <i className="bg-[var(--shift-day)] transition-[width] duration-700" style={{ width: `${(d / t) * 100}%` }} />
+                      <i className="bg-[var(--shift-night)] transition-[width] duration-700" style={{ width: `${(n / t) * 100}%` }} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1077,40 +1061,42 @@ export default function SchedulesPage() {
         {view === "grafik" && (
           <Surface className="flex flex-col items-center justify-between gap-3 p-3.5 sm:flex-row">
             <div className="relative w-full sm:w-80">
-              {!empSearch && (
-                <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              )}
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden />
               <Input
                 value={empSearch}
                 onChange={(e) => setEmpSearch(e.target.value)}
                 placeholder="Xodim ismini izlash..."
-                className="h-9 pr-10 text-xs"
+                aria-label="Xodim qidirish"
+                className="h-9 !pl-10 !pr-9 text-[13px]"
               />
               {empSearch && (
-                <button 
-                  onClick={() => setEmpSearch("")} 
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors p-1 rounded-md"
+                <button
+                  type="button"
+                  onClick={() => setEmpSearch("")}
+                  aria-label="Qidiruvni tozalash"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
+            <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label="Grafik bo'yicha filtr">
               {([
                 { v: "all", l: "Barchasi" },
                 { v: "with", l: "Grafikli" },
                 { v: "without", l: "Grafiksiz" },
               ] as const).map((f) => (
-                <Button
+                <button
                   key={f.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={scheduleFilter === f.v}
                   onClick={() => setScheduleFilter(f.v)}
-                  variant={scheduleFilter === f.v ? "primary" : "secondary"}
-                  size="sm"
-                  className="whitespace-nowrap"
+                  className={cn("whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors", scheduleFilter === f.v ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}
                 >
                   {f.l}
-                </Button>
+                </button>
               ))}
             </div>
           </Surface>
@@ -1163,8 +1149,8 @@ export default function SchedulesPage() {
                         key={c.dateStr}
                         className={cn(
                           "text-center py-2.5 px-1 w-[46px] min-w-[46px] border-r border-[var(--border)] font-medium transition-colors",
-                          c.isWeekend ? "bg-rose-500/5 text-rose-500 dark:text-rose-400" : "text-[var(--text-muted)]",
-                          c.isToday && "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold"
+                          c.isWeekend ? "bg-[var(--danger-soft)] text-[var(--danger-strong)]" : "text-[var(--text-muted)]",
+                          c.isToday && "bg-[var(--brand-soft)] text-[var(--brand-strong)] font-bold"
                         )}
                       >
                         <div className="text-xs font-bold">{c.day}</div>
@@ -1173,16 +1159,16 @@ export default function SchedulesPage() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.03]">
+                <tbody className="divide-y divide-[var(--border)] dark:divide-white/[0.03]">
                   {isLoading &&
                     [...Array(8)].map((_, i) => (
                       <tr key={i}>
                         <td className="sticky left-0 z-20 border-r border-[var(--border)] bg-[var(--bg-card)] px-4 py-3">
-                          <div className="h-4 w-32 bg-slate-100 dark:bg-white/5 rounded animate-pulse" />
+                          <div className="h-4 w-32 bg-[var(--bg-soft)] dark:bg-white/5 rounded animate-pulse" />
                         </td>
                         {[...Array(daysInMonth)].map((_, j) => (
                           <td key={j} className="border-r border-[var(--border)] p-2">
-                            <div className="h-7 w-full bg-slate-100 dark:bg-white/5 rounded animate-pulse" />
+                            <div className="h-7 w-full bg-[var(--bg-soft)] dark:bg-white/5 rounded animate-pulse" />
                           </td>
                         ))}
                       </tr>
@@ -1190,7 +1176,7 @@ export default function SchedulesPage() {
 
                   {!isLoading && employees.length === 0 && (
                     <tr>
-                      <td colSpan={daysInMonth + 1} className="text-center py-16 text-slate-400">
+                      <td colSpan={daysInMonth + 1} className="text-center py-16 text-[var(--text-muted)]">
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Users className="w-8 h-8 opacity-30" />
                           <p className="text-sm font-medium">Xodimlar topilmadi</p>
@@ -1220,10 +1206,10 @@ export default function SchedulesPage() {
                                 setModalOpen(true);
                               }}
                             >
-                              <p className="font-semibold text-slate-900 dark:text-white truncate max-w-[190px] group-hover/item:text-indigo-600 dark:group-hover/item:text-indigo-400 transition-colors">
+                              <p className="font-semibold text-[var(--text-primary)] truncate max-w-[190px] group-hover/item:text-indigo-600 dark:group-hover/item:text-indigo-400 transition-colors">
                                 {emp.fullName}
                               </p>
-                              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{emp.department?.name || "Bo'limsiz"}</p>
+                              <p className="text-[10px] text-[var(--text-muted)] truncate">{emp.department?.name || "Bo'limsiz"}</p>
                             </div>
                           </td>
 
@@ -1237,10 +1223,10 @@ export default function SchedulesPage() {
                                 key={c.dateStr}
                                 className={cn(
                                   "text-center p-1 border-r border-[var(--border)] relative transition-all",
-                                  c.isWeekend && "bg-slate-50/50 dark:bg-white/[0.01]",
-                                  c.isToday && "bg-indigo-500/5",
-                                  sch && !sch.sourcePlanId && "cursor-pointer hover:bg-slate-100 dark:hover:bg-white/[0.04]",
-                                  sch?.sourcePlanId && "cursor-not-allowed bg-indigo-500/[0.03]"
+                                  c.isWeekend && "bg-[var(--bg-soft)] dark:bg-white/[0.01]",
+                                  c.isToday && "bg-[var(--brand-soft)]",
+                                  sch && !sch.sourcePlanId && "cursor-pointer hover:bg-[var(--bg-soft)] dark:hover:bg-white/[0.04]",
+                                  sch?.sourcePlanId && "cursor-not-allowed bg-[var(--brand-soft)]"
                                 )}
                                 onClick={() => {
                                   if (!sch) return;
@@ -1269,8 +1255,8 @@ export default function SchedulesPage() {
 
               {/* Infinite Scroll Loading Indicator */}
               {isFetchingNextPage && (
-                <div className="py-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2 bg-slate-50/50 dark:bg-white/[0.01]">
-                  <div className="w-4 h-4 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
+                <div className="py-4 text-center text-xs text-[var(--text-muted)] flex items-center justify-center gap-2 bg-[var(--bg-soft)] dark:bg-white/[0.01]">
+                  <div className="w-4 h-4 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />
                   Keyingi xodimlar yuklanmoqda...
                 </div>
               )}
@@ -1283,13 +1269,13 @@ export default function SchedulesPage() {
             <div className="divide-y divide-[var(--border)] sm:hidden">
               {isLoading && [...Array(4)].map((_, i) => (
                 <div key={i} className="p-4 space-y-2">
-                  <div className="h-4 w-40 rounded bg-slate-100 dark:bg-white/5 animate-pulse" />
-                  <div className="h-10 w-full rounded bg-slate-100 dark:bg-white/5 animate-pulse" />
+                  <div className="h-4 w-40 rounded bg-[var(--bg-soft)] dark:bg-white/5 animate-pulse" />
+                  <div className="h-10 w-full rounded bg-[var(--bg-soft)] dark:bg-white/5 animate-pulse" />
                 </div>
               ))}
 
               {!isLoading && employees.length === 0 && (
-                <div className="py-12 text-center text-sm text-slate-400 dark:text-slate-500">
+                <div className="py-12 text-center text-sm text-[var(--text-muted)]">
                   Xodimlar topilmadi
                 </div>
               )}
@@ -1324,21 +1310,21 @@ export default function SchedulesPage() {
                       }}
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+                        <p className="font-semibold text-sm text-[var(--text-primary)] truncate">
                           {emp.fullName}
                         </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <p className="text-[11px] text-[var(--text-muted)] truncate">
                           {emp.department?.name || "Bo'limsiz"}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)] border border-[var(--shift-day-soft)]">
                           Ish {ish}
                         </span>
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--bg-soft)] text-[var(--text-muted)] border border-[var(--border)]">
                           Dam {dam}
                         </span>
-                        <Edit3 className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0" />
+                        <Edit3 className="w-3.5 h-3.5 text-[var(--brand-strong)] flex-shrink-0" />
                       </div>
                     </div>
 
@@ -1367,21 +1353,21 @@ export default function SchedulesPage() {
                             className={cn(
                               "flex-shrink-0 w-[46px] rounded-lg border p-1 text-center transition-colors",
                               c.isToday
-                                ? "border-indigo-500/60 bg-indigo-500/10"
+                                ? "border-[var(--brand)] bg-[var(--brand-soft)]"
                                 : c.isWeekend
-                                  ? "border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-white/[0.02]"
-                                  : "border-slate-200 dark:border-white/5",
-                              sch && !sch.sourcePlanId && "active:bg-slate-100 dark:active:bg-white/5",
-                              sch?.sourcePlanId && "cursor-not-allowed bg-indigo-500/[0.03]"
+                                  ? "border-[var(--border)] dark:border-white/5 bg-[var(--bg-soft)] dark:bg-white/[0.02]"
+                                  : "border-[var(--border)] dark:border-white/5",
+                              sch && !sch.sourcePlanId && "active:bg-[var(--bg-soft)] dark:active:bg-white/5",
+                              sch?.sourcePlanId && "cursor-not-allowed bg-[var(--brand-soft)]"
                             )}
                           >
                             <span className={cn(
                               "block text-[10px] font-bold leading-none mb-1",
                               c.isToday
-                                ? "text-indigo-600 dark:text-indigo-400"
+                                ? "text-[var(--brand-strong)]"
                                 : c.isWeekend
-                                  ? "text-rose-500 dark:text-rose-400"
-                                  : "text-slate-500 dark:text-slate-400"
+                                  ? "text-[var(--danger-strong)]"
+                                  : "text-[var(--text-muted)]"
                             )}>
                               {c.day}
                             </span>
@@ -1396,9 +1382,9 @@ export default function SchedulesPage() {
 
               {/* Mobil sentinel — keyingi xodimlar sahifa scrolli bilan yuklanadi */}
               {!isLoading && hasNextPage && (
-                <div ref={mobileLoadRef} className="py-4 text-center text-xs text-slate-400">
+                <div ref={mobileLoadRef} className="py-4 text-center text-xs text-[var(--text-muted)]">
                   <span className="inline-flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
+                    <span className="w-4 h-4 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />
                     Keyingi xodimlar yuklanmoqda...
                   </span>
                 </div>
@@ -1409,34 +1395,34 @@ export default function SchedulesPage() {
             {/* Table Footer / Legend */}
             <div className="flex flex-wrap items-center gap-6 border-t border-[var(--border)] bg-[var(--bg-secondary)] px-6 py-3.5 text-xs text-[var(--text-muted)]">
               <span className="flex items-center gap-2 font-medium">
-                <span className="bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold px-2 py-0.5 rounded-lg border border-sky-500/20 text-[10px]">K</span> Kunduzgi smen
+                <span className="bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)] font-bold px-2 py-0.5 rounded-lg border border-[var(--shift-day-soft)] text-[10px]">K</span> Kunduzgi smen
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="bg-purple-500/10 text-purple-600 dark:text-purple-400 font-bold px-2 py-0.5 rounded-lg border border-purple-500/20 text-[10px]">Tu</span> Tungi smen
+                <span className="bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)] font-bold px-2 py-0.5 rounded-lg border border-[var(--shift-night-soft)] text-[10px]">Tu</span> Tungi smen
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="inline-flex flex-col items-center leading-none font-mono text-[9px] text-slate-500 dark:text-slate-400">
+                <span className="inline-flex flex-col items-center leading-none font-mono text-[9px] text-[var(--text-muted)]">
                   <span className="font-semibold">08:00</span>
                   <span className="opacity-70">20:00</span>
                 </span>
                 Kelish / ketish vaqti
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">+1</span> Ertangi kunga o&apos;tadi
+                <span className="font-mono text-[10px] text-[var(--text-muted)]">+1</span> Ertangi kunga o&apos;tadi
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="font-bold text-slate-400 dark:text-slate-500">○</span> Dam olish
+                <span className="font-bold text-[var(--text-muted)]">○</span> Dam olish
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="font-bold text-teal-600 dark:text-teal-400 text-[10px]">Ta</span> Ta&apos;til
+                <span className="font-bold text-[var(--success-strong)] text-[10px]">Ta</span> Ta&apos;til
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="font-bold text-pink-600 dark:text-pink-400 text-[10px]">Ka</span> Kasallik
+                <span className="font-bold text-[var(--danger-strong)] text-[10px]">Ka</span> Kasallik
               </span>
-              <span className="flex items-center gap-2 font-medium text-indigo-600 dark:text-indigo-400">
-                <span className="rounded-full bg-indigo-600 p-1 text-white"><Lock className="h-2.5 w-2.5" /></span> Post rejasidan — shu yerda tahrirlanmaydi
+              <span className="flex items-center gap-2 font-medium text-[var(--brand-strong)]">
+                <span className="rounded-full bg-[var(--brand)] p-1 text-white"><Lock className="h-2.5 w-2.5" /></span> Post rejasidan — shu yerda tahrirlanmaydi
               </span>
-              <span className="flex items-center gap-1.5 ml-auto text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
+              <span className="flex items-center gap-1.5 ml-auto text-[11px] font-medium text-[var(--brand-strong)]">
                 <Edit3 className="w-3.5 h-3.5" /> Oddiy katak ustiga bosib grafikni o&apos;zgartiring
               </span>
             </div>

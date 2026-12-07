@@ -13,12 +13,9 @@ import { getInitials, getAvatarColor, formatMinutes, cn, isSuperLike } from "@/l
 import {
   ChevronLeft,
   ChevronRight,
-  Calendar,
   Coffee,
   Search,
-  Filter,
   RotateCcw,
-  Clock,
   UserCheck,
   UserX,
   AlertTriangle,
@@ -26,10 +23,12 @@ import {
   Moon,
   CalendarOff,
   Palmtree,
+  Users,
+  FileSpreadsheet,
 } from "lucide-react";
 import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
-import { Button, Input, Select, StatePanel, Surface, TableShell } from "@/components/ui";
+import { Button, Input, Select, StatePanel, TableShell } from "@/components/ui";
 
 dayjs.extend(isoWeek);
 
@@ -41,24 +40,24 @@ type ShiftFilter  = "ALL" | "DAY" | "NIGHT";
 // ─── STATUS CONFIG ────────────────────────────────────────────────────────────
 
 const STATUS_CONFIG: Record<string, { label: string; badgeCls: string }> = {
-  PRESENT:     { label: "Keldi",        badgeCls: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20" },
-  LATE:        { label: "Kechikdi",     badgeCls: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20" },
-  INCOMPLETE:  { label: "Kirish qaydi yo‘q", badgeCls: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20" },
-  ABSENT:      { label: "Kelmadi",      badgeCls: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20" },
+  PRESENT:     { label: "Keldi",        badgeCls: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
+  LATE:        { label: "Kechikdi",     badgeCls: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+  INCOMPLETE:  { label: "Kirish qaydi yo‘q", badgeCls: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+  ABSENT:      { label: "Kelmadi",      badgeCls: "bg-[var(--danger-soft)] text-[var(--danger-strong)]" },
   // Smenasi hali boshlanmagan (masalan 20:00 dagi kechki smena) — backend virtual
-  SCHEDULED:   { label: "Rejada",       badgeCls: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border-indigo-500/20" },
-  EARLY_LEAVE: { label: "Erta ketdi",   badgeCls: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20" },
-  LATE_EARLY:  { label: "Kech+Erta",    badgeCls: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20" },
+  SCHEDULED:   { label: "Rejada",       badgeCls: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+  EARLY_LEAVE: { label: "Erta ketdi",   badgeCls: "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]" },
+  LATE_EARLY:  { label: "Kech+Erta",    badgeCls: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
   // ─── Grafik bo'yicha ishlamaydigan kunlar (backend dan virtual keladi) ──────
-  DAY_OFF:     { label: "Dam olish",    badgeCls: "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20" },
-  VACATION:    { label: "Ta'tilda",     badgeCls: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20" },
-  SICK:        { label: "Kasallik",     badgeCls: "bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20" },
-  HOLIDAY:     { label: "Bayram",       badgeCls: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20" },
-  MATERNITY_LEAVE: { label: "Tug‘ruq ta’tili", badgeCls: "bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400 border-fuchsia-500/20" },
-  TRAINING:    { label: "Malaka oshirish", badgeCls: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20" },
-  OTHER_ABSENCE: { label: "Boshqa yo‘qlik", badgeCls: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20" },
+  DAY_OFF:     { label: "Dam olish",    badgeCls: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
+  VACATION:    { label: "Ta'tilda",     badgeCls: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+  SICK:        { label: "Kasallik",     badgeCls: "bg-[var(--danger-soft)] text-[var(--danger-strong)]" },
+  HOLIDAY:     { label: "Bayram",       badgeCls: "bg-[var(--accent-soft)] text-[var(--accent-strong)]" },
+  MATERNITY_LEAVE: { label: "Tug‘ruq ta’tili", badgeCls: "bg-[var(--accent-soft)] text-[var(--accent-strong)]" },
+  TRAINING:    { label: "Malaka oshirish", badgeCls: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+  OTHER_ABSENCE: { label: "Boshqa yo‘qlik", badgeCls: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
   // Grafik yozuvi umuman yo'q — DB ga yozilmaydi, virtual object
-  NO_SCHEDULE: { label: "Grafik yo'q",  badgeCls: "bg-slate-500/10 text-slate-500 dark:text-slate-400 border-slate-400/20" },
+  NO_SCHEDULE: { label: "Grafik yo'q",  badgeCls: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
 };
 
 // Keldi deb hisoblanadigan statuslar
@@ -255,225 +254,176 @@ export default function AttendancePage() {
 
   // ─────────────────────────────────────────────────────────────────────────────
 
-  return (
-    <div className="min-h-screen space-y-5 bg-[var(--bg-primary)] p-4 font-sans text-[var(--text-primary)] transition-colors duration-200 lg:p-6">
-      <Topbar title="Davomat Monitoringi" subtitle="Xodimlarning kunlik davomat va smena hisoboti" />
+  // Holat filtri chiplari uchun sonlar (dizayn: har chipda son)
+  const countOf = (st: StatusFilter) => {
+    const all = records as any[];
+    switch (st) {
+      case "ALL": return all.length;
+      case "PRESENT": return summary.present;
+      case "LATE": return summary.late;
+      case "ABSENT": return summary.absent;
+      case "INCOMPLETE": return summary.incomplete;
+      case "SCHEDULED": return summary.upcoming;
+      case "EARLY_LEAVE": return all.filter(r => r.status === "EARLY_LEAVE" || r.status === "LATE_EARLY").length;
+      case "OFF_DUTY": return summary.offDuty;
+      case "NO_SCHEDULE": return summary.noSchedule;
+    }
+  };
 
-      {/* Weekend Banner */}
+  // Excel (CSV) — joriy filtr bo'yicha ko'rinib turgan ro'yxat
+  const exportCsv = () => {
+    const hm = (v?: string | null) => (v ? dayjs(v).format("HH:mm") : "");
+    const rows = [["Xodim", "Bo'lim", "Lavozim", "Smena", "Kelish", "Ketish", "Tushlik kech (daq)", "Holat", "Kechikish (daq)", "Overtime (daq)"]];
+    for (const r of filteredRecords as any[]) {
+      const sh = r.schedule?.shift;
+      rows.push([
+        r.employee?.fullName ?? "", r.employee?.department?.name ?? "", r.employee?.position?.name ?? "",
+        sh?.startTime ? `${String(sh.startTime).slice(0, 5)}–${String(sh.endTime ?? "").slice(0, 5)}` : "",
+        hm(r.checkIn), hm(r.checkOut), String(r.lunchLateMin ?? 0),
+        STATUS_CONFIG[r.status]?.label ?? r.status, String(r.lateMinutes ?? 0), String(r.overtimeMin ?? 0),
+      ]);
+    }
+    const csv = "\ufeff" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `Davomat ${date}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  const isToday = date === dayjs().format("YYYY-MM-DD");
+  const segOn = "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm";
+  const segOff = "text-[var(--text-muted)] hover:text-[var(--text-primary)]";
+
+  return (
+    <div className="min-h-screen">
+      <Topbar title="Davomat Monitoringi" subtitle="Xodimlarning kunlik davomat va smena hisoboti" />
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 lg:p-6">
+
+      {/* Dam olish kuni haqida */}
       {weekend && (
-        <Surface tone="muted" className="flex items-center gap-3 border-violet-500/20 bg-violet-500/10 px-4 py-3 text-sm font-medium text-violet-700 dark:text-violet-300">
-          <Palmtree className="w-4 h-4 flex-shrink-0" />
+        <div role="status" className="flex items-center gap-3 rounded-[14px] bg-[var(--accent-soft)] px-4 py-3 text-[13px] font-medium text-[var(--accent-strong)]">
+          <Palmtree className="h-4 w-4 flex-shrink-0" aria-hidden />
           <span>
             {dayjs(date).day() === 6 ? "Shanba" : "Yakshanba"}.
             Holat grafik bo&apos;yicha aniqlanadi — grafigida ish kuni bo&apos;lganlargina
             smenasi boshlangandan keyin &quot;Kelmadi&quot; deb belgilanadi.
           </span>
-        </Surface>
+        </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
-        {/* Jami */}
-        <KpiCard
-          label="Jami xodimlar"
-          value={summary.total}
-          icon={<Clock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />}
-          valueClass="text-slate-900 dark:text-slate-100"
-        />
-        {/* Kelganlar */}
-        <KpiCard
-          label="Kelganlar"
-          value={summary.present}
-          icon={<UserCheck className="w-3.5 h-3.5 text-emerald-500" />}
-          valueClass="text-emerald-600 dark:text-emerald-400"
-          suffix={`${summary.rate}%`}
-        />
-        {/* Kelmadi */}
-        <KpiCard
-          label="Kelmadi"
-          value={summary.absent}
-          icon={<UserX className="w-3.5 h-3.5 text-rose-500" />}
-          valueClass="text-rose-600 dark:text-rose-400"
-        />
-        {/* Kechikkan */}
-        <KpiCard
-          label="Kechikkanlar"
-          value={summary.late}
-          icon={<AlertTriangle className="w-3.5 h-3.5 text-amber-500" />}
-          valueClass="text-amber-600 dark:text-amber-400"
-        />
-        {/* Tushlikdan kech */}
-        <KpiCard
-          label="Tushlikdan kech."
-          value={summary.lunchLate}
-          icon={<Coffee className="w-3.5 h-3.5 text-orange-500" />}
-          valueClass="text-orange-600 dark:text-orange-400"
-        />
-        {/* Dam olish / Ta'til / Kasallik — grafigi BOR, lekin bugun ishlamaydi */}
-        <KpiCard
-          label="Dam/Ta'til"
-          value={summary.offDuty}
-          icon={<Palmtree className="w-3.5 h-3.5 text-violet-500" />}
-          valueClass="text-violet-600 dark:text-violet-400"
-        />
-        {/* Grafik yo'q — grafik yozuvi umuman yo'q */}
-        <KpiCard
-          label="Grafik yo'q"
-          value={summary.noSchedule}
-          icon={<CalendarOff className="w-3.5 h-3.5 text-slate-400" />}
-          valueClass="text-slate-500 dark:text-slate-400"
-        />
+      {/* KPI kartalar — bosilganda shu holat bo'yicha filtrlaydi (dizayn) */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-7">
+        <KpiCard label="Jami xodimlar" value={summary.total} total={summary.total} icon={Users} color="var(--brand)" active={statusFilter === "ALL"} onClick={() => setStatusFilter("ALL")} loading={isLoading} />
+        <KpiCard label="Kelganlar" value={summary.present} total={summary.total} icon={UserCheck} color="var(--success)" hint={`${summary.rate}%`} active={statusFilter === "PRESENT"} onClick={() => setStatusFilter(statusFilter === "PRESENT" ? "ALL" : "PRESENT")} loading={isLoading} />
+        <KpiCard label="Kelmadi" value={summary.absent} total={summary.total} icon={UserX} color="var(--danger)" active={statusFilter === "ABSENT"} onClick={() => setStatusFilter(statusFilter === "ABSENT" ? "ALL" : "ABSENT")} loading={isLoading} />
+        <KpiCard label="Kechikkanlar" value={summary.late} total={summary.total} icon={AlertTriangle} color="var(--warning)" active={statusFilter === "LATE"} onClick={() => setStatusFilter(statusFilter === "LATE" ? "ALL" : "LATE")} loading={isLoading} />
+        <KpiCard label="Tushlikdan kech." value={summary.lunchLate} total={summary.total} icon={Coffee} color="var(--warning)" loading={isLoading} />
+        <KpiCard label="Dam/Ta'til" value={summary.offDuty} total={summary.total} icon={Palmtree} color="var(--cal-vacation)" active={statusFilter === "OFF_DUTY"} onClick={() => setStatusFilter(statusFilter === "OFF_DUTY" ? "ALL" : "OFF_DUTY")} loading={isLoading} />
+        <KpiCard label="Grafik yo'q" value={summary.noSchedule} total={summary.total} icon={CalendarOff} color="var(--border-strong)" active={statusFilter === "NO_SCHEDULE"} onClick={() => setStatusFilter(statusFilter === "NO_SCHEDULE" ? "ALL" : "NO_SCHEDULE")} loading={isLoading} />
       </div>
 
-      {/* Davomat ko'rsatkichi — alohida full-width card */}
-      <Surface className="flex items-center gap-4 p-3.5">
-        <span className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-          Davomat ko&apos;rsatkichi
-          <span className="ml-1.5 text-slate-400 dark:text-slate-500">
-            ({summary.present}/{summary.scheduledTotal} ishlashi kerak{summary.upcoming ? ` · ${summary.upcoming} tasining smenasi hali boshlanmagan` : ""})
-          </span>
-        </span>
-        <div className="flex-1 bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-          <div
-            className="bg-indigo-600 dark:bg-indigo-500 h-full rounded-full transition-all duration-500"
-            style={{ width: `${summary.rate}%` }}
+      {/* Kelish oqimi (dizayn) + davomat ko'rsatkichi */}
+      <ArrivalFlow records={records as any[]} rate={summary.rate} present={summary.present} scheduledTotal={summary.scheduledTotal} upcoming={summary.upcoming} />
+
+      {/* Sana, qidiruv, bo'lim, Excel */}
+      <section className="card flex flex-wrap items-center gap-2.5 p-3">
+        <div className="flex items-center gap-1 rounded-[12px] border border-[var(--border-hover)] bg-[var(--bg-card)] p-1">
+          <button type="button" onClick={handlePrevDay} aria-label="Oldingi kun" className="grid h-8 w-8 place-items-center rounded-[9px] hover:bg-[var(--bg-soft)]"><ChevronLeft className="h-4 w-4" /></button>
+          <input
+            type="date"
+            value={date}
+            max={dayjs().format("YYYY-MM-DD")}
+            onChange={e => e.target.value && setDate(e.target.value)}
+            aria-label="Sana"
+            className="cursor-pointer bg-transparent px-1 text-[13px] font-semibold tabular-nums outline-none"
+          />
+          <button type="button" onClick={handleNextDay} disabled={isToday} aria-label="Keyingi kun" className="grid h-8 w-8 place-items-center rounded-[9px] hover:bg-[var(--bg-soft)] disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
+        </div>
+        {!isToday && (
+          <Button onClick={() => setDate(dayjs().format("YYYY-MM-DD"))} variant="secondary" size="sm">Bugun</Button>
+        )}
+
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden />
+          {/* .input-field @layer utilities ichida — oddiy pl-9 uning px-3 idan yutqazadi, shuning uchun ! */}
+          <Input
+            type="search"
+            inputMode="search"
+            autoComplete="off"
+            placeholder="Ism, familiya, lavozim yoki bo'lim..."
+            aria-label="Qidirish"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="!pl-10 text-[13px]"
           />
         </div>
-        <span className="text-sm font-bold font-mono text-indigo-600 dark:text-indigo-400 w-10 text-right">
-          {summary.rate}%
-        </span>
-      </Surface>
 
-      {/* Filters Toolbar */}
-      <Surface className="space-y-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <Select value={deptFilter} onChange={e => setDeptFilter(e.target.value)} aria-label="Bo'lim" className="w-full text-[13px] sm:w-52">
+          <option value="">Barcha bo&apos;limlar</option>
+          {departments.map((d: any) => (
+            <option key={d.id} value={d.id}>{d.name}</option>
+          ))}
+        </Select>
 
-          {/* Date Selector */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-1">
-              <Button onClick={handlePrevDay} variant="ghost" size="icon" className="h-8 w-8" aria-label="Oldingi kun">
-                <ChevronLeft className="w-4 h-4" />
-              </Button>
-              <div className="flex items-center gap-2 px-3">
-                <Calendar className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <input
-                  type="date"
-                  value={date}
-                  onChange={e => setDate(e.target.value)}
-                  className="bg-transparent text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 outline-none cursor-pointer"
-                />
-              </div>
-              <Button onClick={handleNextDay} variant="ghost" size="icon" className="h-8 w-8" aria-label="Keyingi kun">
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            </div>
-            {date !== dayjs().format("YYYY-MM-DD") && (
-              <Button
-                onClick={() => setDate(dayjs().format("YYYY-MM-DD"))}
-                variant="secondary"
-                size="sm"
+        <Button onClick={exportCsv} variant="secondary" size="sm" disabled={!filteredRecords.length}>
+          <FileSpreadsheet className="h-4 w-4 text-[var(--success-strong)]" aria-hidden /> Excel
+        </Button>
+
+        {(searchQuery || deptFilter || statusFilter !== "ALL" || shiftFilter !== "ALL") && (
+          <Button onClick={handleResetFilters} variant="ghost" size="sm">
+            <RotateCcw className="h-3.5 w-3.5" /> Tozalash
+          </Button>
+        )}
+      </section>
+
+      {/* Holat chiplari (sonlari bilan) va smena tanlagich */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="Holat">
+          {(["ALL", "PRESENT", "LATE", "ABSENT", "INCOMPLETE", "SCHEDULED", "EARLY_LEAVE", "OFF_DUTY", "NO_SCHEDULE"] as StatusFilter[]).map(st => {
+            const n = countOf(st);
+            if (st !== "ALL" && st !== statusFilter && !n) return null;
+            return (
+              <button
+                key={st}
+                type="button"
+                role="radio"
+                aria-checked={statusFilter === st}
+                onClick={() => setStatusFilter(st)}
+                className={cn(
+                  "flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition-colors",
+                  statusFilter === st
+                    ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-card)]"
+                    : "border-[var(--border-hover)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-soft)]",
+                )}
               >
-                Bugun
-              </Button>
-            )}
-          </div>
-
-          {/* Search */}
-          <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            {/* .input-field @layer utilities ichida — oddiy pl-9 uning px-3 idan yutqazadi, shuning uchun ! */}
-            <Input
-              type="search"
-              inputMode="search"
-              autoComplete="off"
-              placeholder="Ism, familiya, lavozim yoki bo'lim..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="!pl-9 text-xs"
-            />
-          </div>
-
-          {/* Reset */}
-          {(searchQuery || deptFilter || statusFilter !== "ALL" || shiftFilter !== "ALL") && (
-            <Button
-              onClick={handleResetFilters}
-              variant="danger"
-              size="sm"
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> Filtrni tozash
-            </Button>
-          )}
+                {st === "ALL" ? "Barchasi" : st === "OFF_DUTY" ? "Dam/Ta'til" : STATUS_CONFIG[st]?.label ?? st}
+                <em className={cn("not-italic rounded-full px-1.5 text-[11px] tabular-nums", statusFilter === st ? "bg-white/15 dark:bg-black/15" : "bg-[var(--bg-soft)] text-[var(--text-muted)]")}>{n}</em>
+              </button>
+            );
+          })}
         </div>
 
-       {/* Secondary Filters */}
-<div className="flex flex-col gap-2 pt-2 border-t border-slate-200 dark:border-slate-800/60 text-xs">
-  
-  {/* Status + Shift — bir qatorda scroll */}
-  <div className="flex gap-2 overflow-x-auto scrollbar-none pb-1">
-    {/* Status Filter */}
-    <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-lg border border-slate-200 dark:border-slate-800 flex-shrink-0">
-      <span className="text-slate-400 px-1 flex items-center gap-1 whitespace-nowrap">
-        <Filter className="w-3 h-3" /> Holat:
-      </span>
-      {(["ALL", "PRESENT", "ABSENT", "INCOMPLETE", "SCHEDULED", "LATE", "EARLY_LEAVE", "OFF_DUTY", "NO_SCHEDULE"] as StatusFilter[]).map(st => (
-        <button
-          key={st}
-          onClick={() => setStatusFilter(st)}
-          className={cn(
-            "px-2.5 py-1 rounded font-medium transition whitespace-nowrap",
-            statusFilter === st
-              ? "bg-indigo-600 text-white shadow-sm"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800"
-          )}
-        >
-          {st === "ALL" ? "Barchasi" : st === "OFF_DUTY" ? "Dam/Ta'til" : STATUS_CONFIG[st]?.label ?? st}
-        </button>
-      ))}
-    </div>
-
-    {/* Shift Filter */}
-    <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-lg border border-slate-200 dark:border-slate-800 flex-shrink-0">
-      {(["ALL", "DAY", "NIGHT"] as ShiftFilter[]).map(sf => (
-        <button
-          key={sf}
-          onClick={() => setShiftFilter(sf)}
-          className={cn(
-            "px-2.5 py-1 rounded flex items-center gap-1 transition whitespace-nowrap",
-            shiftFilter === sf
-              ? sf === "DAY"
-                ? "bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30"
-                : sf === "NIGHT"
-                  ? "bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30"
-                  : "bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-          )}
-        >
-          {sf === "DAY" && <Sun className="w-3 h-3 text-sky-500" />}
-          {sf === "NIGHT" && <Moon className="w-3 h-3 text-purple-500" />}
-          {sf === "ALL" ? "Barcha smenalar" : sf === "DAY" ? "Kunduzgi" : "Kechki"}
-        </button>
-      ))}
-    </div>
-  </div>
-
-  {/* Department Filter — full width */}
-  <Select
-    value={deptFilter}
-    onChange={e => setDeptFilter(e.target.value)}
-    className="w-full text-xs"
-  >
-    <option value="">Barcha bo&apos;limlar</option>
-    {departments.map((d: any) => (
-      <option key={d.id} value={d.id} className="bg-white dark:bg-slate-900">
-        {d.name}
-      </option>
-    ))}
-  </Select>
-</div>
-      </Surface>
+        <div className="ml-auto flex flex-shrink-0 rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label="Smena">
+          {(["ALL", "DAY", "NIGHT"] as ShiftFilter[]).map(sf => (
+            <button
+              key={sf}
+              type="button"
+              role="radio"
+              aria-checked={shiftFilter === sf}
+              onClick={() => setShiftFilter(sf)}
+              className={cn("flex items-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-colors", shiftFilter === sf ? segOn : segOff)}
+            >
+              {sf === "DAY" && <Sun className="h-3.5 w-3.5 text-[var(--shift-day)]" aria-hidden />}
+              {sf === "NIGHT" && <Moon className="h-3.5 w-3.5 text-[var(--shift-night)]" aria-hidden />}
+              {sf === "ALL" ? "Barcha smenalar" : sf === "DAY" ? "Kunduzgi" : "Kechki"}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {summary.incomplete > 0 && (
-        <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+        <div role="status" className="rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[13px] text-[var(--warning-strong)]">
           {summary.incomplete} ta davomatni tekshirish kerak: chiqish qaydi bor, kirish vaqti noma’lum. Ishlangan vaqt hisoblanmagan. Xodim kartasida asl hodisalarni tekshiring.
         </div>
       )}
@@ -506,14 +456,14 @@ export default function AttendancePage() {
                 <th className="px-4 py-3">Overtime</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+            <tbody className="divide-y divide-[var(--border)]">
 
               {/* Skeleton */}
               {isLoading && [...Array(8)].map((_, i) => (
                 <tr key={i} className="animate-pulse">
                   {[...Array(9)].map((_, j) => (
                     <td key={j} className="px-4 py-3.5">
-                      <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded" />
+                      <div className="h-4 bg-[var(--bg-soft)] rounded" />
                     </td>
                   ))}
                 </tr>
@@ -526,7 +476,7 @@ export default function AttendancePage() {
                 const isDimmed     = isNoSchedule || isOffDuty;
                 const st = STATUS_CONFIG[r.status] ?? {
                   label: r.status,
-                  badgeCls: "bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-300",
+                  badgeCls: "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]",
                 };
                 const hasSchedule = !!r.schedule || !!r.expectedCheckIn;
                 const isNight = r.schedule?.shift?.type === "NIGHTTIME" ||
@@ -540,14 +490,14 @@ export default function AttendancePage() {
                       "transition-colors cursor-pointer group",
                       // Ishlamaydigan kun — biroz xira ko'rinish
                       isDimmed
-                        ? "bg-slate-50/60 dark:bg-slate-900/30 hover:bg-slate-100/80 dark:hover:bg-slate-800/30 opacity-70"
-                        : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                        ? "bg-[var(--bg-soft)] hover:bg-[var(--bg-soft)] opacity-70"
+                        : "hover:bg-[var(--bg-soft)]"
                     )}
                   >
                     {/* Employee */}
                     <td className="px-4 py-3 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 flex-shrink-0 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60">
+                        <div className="w-8 h-8 flex-shrink-0 rounded-lg overflow-hidden bg-[var(--bg-soft)] border border-[var(--border)]">
                           {r.employee?.photoUrl ? (
                             <img src={photoThumbUrl(r.employee.photoUrl)} alt={r.employee.fullName} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                           ) : (
@@ -557,10 +507,10 @@ export default function AttendancePage() {
                           )}
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                          <p className="font-semibold text-[var(--text-primary)] group-hover:text-[var(--brand-strong)] transition-colors">
                             {r.employee?.fullName || "—"}
                           </p>
-                          <p className="text-[10px] text-slate-400 font-mono">
+                          <p className="text-[10px] text-[var(--text-muted)] tabular-nums">
                             ID: {r.employee?.id?.slice(-6) || "—"}
                           </p>
                         </div>
@@ -569,90 +519,90 @@ export default function AttendancePage() {
 
                     {/* Department & Position */}
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <p className="text-slate-700 dark:text-slate-300 font-medium">{r.employee?.department?.name || "—"}</p>
-                      <p className="text-[10px] text-slate-400">{r.employee?.position?.name || "—"}</p>
+                      <p className="text-[var(--text-primary)] font-medium">{r.employee?.department?.name || "—"}</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">{r.employee?.position?.name || "—"}</p>
                     </td>
 
                     {/* Shift — NO_SCHEDULE da CalendarOff icon */}
                     <td className="px-4 py-3 whitespace-nowrap">
                       {isNoSchedule ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-slate-400 dark:text-slate-400">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
                           <CalendarOff className="w-3 h-3" /> Grafik yo&apos;q
                         </span>
                       ) : isOffDuty ? (
                         // Grafigi BOR, lekin bugun ishlamaydi — sababini ko'rsatamiz
                         <span className={cn(
-                          "inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded border",
+                          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
                           st.badgeCls
                         )}>
                           <Palmtree className="w-2.5 h-2.5" /> {st.label}
                         </span>
                       ) : hasSchedule ? (
                         <span className={cn(
-                          "inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded border",
+                          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
                           !isNight
-                            ? "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20"
-                            : "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20"
+                            ? "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)] border-[var(--shift-day-soft)]"
+                            : "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)] border-[var(--shift-night-soft)]"
                         )}>
                           {!isNight ? <Sun className="w-2.5 h-2.5" /> : <Moon className="w-2.5 h-2.5" />}
                           {!isNight ? "Kunduzgi" : "Kechki"}
                         </span>
                       ) : (
-                        <span className="text-slate-400 dark:text-slate-600 font-mono">—</span>
+                        <span className="text-[var(--text-muted)] tabular-nums">—</span>
                       )}
                     </td>
 
                     {/* Check In */}
-                    <td className="px-4 py-3 whitespace-nowrap font-mono font-semibold text-slate-800 dark:text-slate-200">
-                      {r.checkIn ? dayjs(r.checkIn).format("HH:mm") : <span className="text-slate-400 dark:text-slate-600 font-normal">—</span>}
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums font-semibold text-[var(--text-primary)]">
+                      {r.checkIn ? dayjs(r.checkIn).format("HH:mm") : <span className="text-[var(--text-muted)] font-normal">—</span>}
                     </td>
 
                     {/* Check Out */}
-                    <td className="px-4 py-3 whitespace-nowrap font-mono text-slate-600 dark:text-slate-400">
-                      {r.checkOut ? dayjs(r.checkOut).format("HH:mm") : <span className="text-slate-400 dark:text-slate-600 font-normal">—</span>}
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums text-[var(--text-muted)]">
+                      {r.checkOut ? dayjs(r.checkOut).format("HH:mm") : <span className="text-[var(--text-muted)] font-normal">—</span>}
                     </td>
 
                     {/* Lunch */}
-                    <td className="px-4 py-3 whitespace-nowrap font-mono">
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {r.lunchOut ? (
-                        <div className="flex items-center gap-1 text-orange-600 dark:text-orange-400">
+                        <div className="flex items-center gap-1 text-[var(--warning-strong)]">
                           <Coffee className="w-3 h-3 flex-shrink-0" />
                           <span>{dayjs(r.lunchOut).format("HH:mm")}–{r.lunchIn ? dayjs(r.lunchIn).format("HH:mm") : "…"}</span>
                           {(r.lunchLateMin ?? 0) > 0 && (
-                            <span className="text-rose-600 dark:text-rose-400 font-bold ml-1">+{r.lunchLateMin}m</span>
+                            <span className="text-[var(--danger-strong)] font-bold ml-1">+{r.lunchLateMin}m</span>
                           )}
                         </div>
                       ) : r.checkIn && r.schedule?.shift?.lunchStart ? (
-                        <span className="text-slate-400 dark:text-slate-600 text-[11px]">
+                        <span className="text-[var(--text-muted)] text-[11px]">
                           {r.schedule.shift.lunchStart}–{r.schedule.shift.lunchEnd}
                         </span>
                       ) : (
-                        <span className="text-slate-400 dark:text-slate-600">—</span>
+                        <span className="text-[var(--text-muted)]">—</span>
                       )}
                     </td>
 
                     {/* Status Badge */}
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded border inline-block", st.badgeCls)}>
+                      <span className={cn("inline-block rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold", st.badgeCls)}>
                         {st.label}
                       </span>
                     </td>
 
                     {/* Late */}
-                    <td className="px-4 py-3 whitespace-nowrap font-mono">
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {r.lateMinutes > 0 ? (
-                        <span className="text-amber-600 dark:text-amber-400 font-semibold">+{formatMinutes(r.lateMinutes)}</span>
+                        <span className="text-[var(--warning-strong)] font-semibold">+{formatMinutes(r.lateMinutes)}</span>
                       ) : (
-                        <span className="text-slate-400 dark:text-slate-600">—</span>
+                        <span className="text-[var(--text-muted)]">—</span>
                       )}
                     </td>
 
                     {/* Overtime */}
-                    <td className="px-4 py-3 whitespace-nowrap font-mono">
+                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {r.overtimeMinutes > 0 ? (
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">+{formatMinutes(r.overtimeMinutes)}</span>
+                        <span className="text-[var(--success-strong)] font-semibold">+{formatMinutes(r.overtimeMinutes)}</span>
                       ) : (
-                        <span className="text-slate-400 dark:text-slate-600">—</span>
+                        <span className="text-[var(--text-muted)]">—</span>
                       )}
                     </td>
                   </tr>
@@ -662,9 +612,9 @@ export default function AttendancePage() {
               {/* Scroll sentinel (jadval scrolli ichida) */}
               {!isLoading && hasMore && (
                 <tr ref={desktopSentinelRef}>
-                  <td colSpan={9} className="px-4 py-4 text-center text-[11px] text-slate-400 dark:text-slate-500">
+                  <td colSpan={9} className="px-4 py-4 text-center text-[11px] text-[var(--text-muted)]">
                     <span className="inline-flex items-center gap-2">
-                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-[var(--brand)] border-t-transparent" />
                       Yana {filteredRecords.length - visibleCount} xodim yuklanmoqda...
                     </span>
                   </td>
@@ -674,7 +624,7 @@ export default function AttendancePage() {
               {/* Empty */}
               {!isLoading && filteredRecords.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-slate-400 dark:text-slate-500">
+                  <td colSpan={9} className="px-4 py-12 text-center text-[var(--text-muted)]">
                     Kiritilgan filtrlar bo&apos;yicha hech qanday ma&apos;lumot topilmadi.
                   </td>
                 </tr>
@@ -684,11 +634,11 @@ export default function AttendancePage() {
         </div>
 
         {/* ── Mobil ko'rinish: kartochkalar ── */}
-        <div className="sm:hidden divide-y divide-slate-200 dark:divide-slate-800">
+        <div className="sm:hidden divide-y divide-[var(--border)]">
           {isLoading && [...Array(6)].map((_, i) => (
             <div key={i} className="p-4 space-y-2">
-              <div className="h-4 w-40 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
-              <div className="h-3 w-24 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
+              <div className="h-4 w-40 rounded bg-[var(--bg-soft)] animate-pulse" />
+              <div className="h-3 w-24 rounded bg-[var(--bg-soft)] animate-pulse" />
             </div>
           ))}
 
@@ -697,7 +647,7 @@ export default function AttendancePage() {
             const isOffDuty    = OFF_DUTY_STATUSES.has(r.status);
             const st = STATUS_CONFIG[r.status] ?? {
               label: r.status,
-              badgeCls: "bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-300",
+              badgeCls: "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]",
             };
             const isNight = r.schedule?.shift?.type === "NIGHTTIME" ||
               (r.expectedCheckIn ? dayjs(r.expectedCheckIn).hour() >= 14 : false);
@@ -707,13 +657,13 @@ export default function AttendancePage() {
                 key={r.id}
                 onClick={() => r.employee?.id && router.push(`/dashboard/employees/${r.employee.id}`)}
                 className={cn(
-                  "p-4 active:bg-slate-50 dark:active:bg-slate-800/40 transition-colors",
+                  "p-4 active:bg-[var(--bg-soft)] transition-colors",
                   (isNoSchedule || isOffDuty) && "opacity-70"
                 )}
               >
                 {/* Yuqori qator: xodim + holat */}
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-xl overflow-hidden bg-[var(--bg-soft)] border border-[var(--border)]">
                     {r.employee?.photoUrl ? (
                       <img
                         src={photoThumbUrl(r.employee.photoUrl)}
@@ -730,16 +680,16 @@ export default function AttendancePage() {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm truncate">
+                    <p className="font-semibold text-[var(--text-primary)] text-sm truncate">
                       {r.employee?.fullName || "—"}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    <p className="text-[11px] text-[var(--text-muted)] truncate">
                       {r.employee?.department?.name || "—"} · {r.employee?.position?.name || "—"}
                     </p>
                   </div>
 
                   <span className={cn(
-                    "flex-shrink-0 text-[10px] font-semibold px-2 py-1 rounded-lg border whitespace-nowrap",
+                    "flex-shrink-0 whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold",
                     st.badgeCls
                   )}>
                     {st.label}
@@ -748,28 +698,28 @@ export default function AttendancePage() {
 
                 {/* Pastki qator: vaqtlar */}
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 py-1.5">
-                    <p className="text-[9px] uppercase tracking-wide text-slate-400">Kelish</p>
-                    <p className="text-xs font-mono font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="rounded-lg bg-[var(--bg-soft)] py-1.5">
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)]">Kelish</p>
+                    <p className="text-xs tabular-nums font-semibold text-[var(--text-primary)]">
                       {r.checkIn ? dayjs(r.checkIn).format("HH:mm") : "—"}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 py-1.5">
-                    <p className="text-[9px] uppercase tracking-wide text-slate-400">Ketish</p>
-                    <p className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                  <div className="rounded-lg bg-[var(--bg-soft)] py-1.5">
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)]">Ketish</p>
+                    <p className="text-xs tabular-nums text-[var(--text-muted)]">
                       {r.checkOut ? dayjs(r.checkOut).format("HH:mm") : "—"}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-50 dark:bg-slate-800/40 py-1.5">
-                    <p className="text-[9px] uppercase tracking-wide text-slate-400">Smena</p>
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <div className="rounded-lg bg-[var(--bg-soft)] py-1.5">
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)]">Smena</p>
+                    <p className="text-xs font-medium text-[var(--text-muted)]">
                       {isNoSchedule ? "Yo'q" : isOffDuty ? "—" : isNight ? "Kechki" : "Kunduzgi"}
                     </p>
                   </div>
                 </div>
 
                 {(r.lateMinutes ?? 0) > 0 && (
-                  <p className="mt-2 text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+                  <p className="mt-2 text-[11px] text-[var(--warning-strong)] font-medium">
                     ⏱ {r.lateMinutes} daqiqa kechikdi
                   </p>
                 )}
@@ -778,16 +728,16 @@ export default function AttendancePage() {
           })}
 
           {!isLoading && filteredRecords.length === 0 && (
-            <div className="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
+            <div className="py-12 text-center text-xs text-[var(--text-muted)]">
               Xodim topilmadi
             </div>
           )}
 
           {/* Scroll sentinel (sahifa scrolli) */}
           {!isLoading && hasMore && (
-            <div ref={mobileSentinelRef} className="py-4 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            <div ref={mobileSentinelRef} className="py-4 text-center text-[11px] text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-2">
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-[var(--brand)] border-t-transparent" />
                 Yana {filteredRecords.length - visibleCount} xodim yuklanmoqda...
               </span>
             </div>
@@ -795,11 +745,12 @@ export default function AttendancePage() {
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950/80 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="px-4 py-2.5 bg-[var(--bg-soft)] border-t border-[var(--border)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
           <span>Ko&apos;rsatilmoqda: {visibleRecords.length} / {filteredRecords.length} xodim</span>
           <span>Avtomatik yangilanish: Har 1 daqiqada</span>
         </div>
       </TableShell>}
+      </div>
     </div>
   );
 }
@@ -807,29 +758,108 @@ export default function AttendancePage() {
 // ─── KPI CARD (sub-component) ─────────────────────────────────────────────────
 
 function KpiCard({
-  label,
-  value,
-  icon,
-  valueClass,
-  suffix,
+  label, value, total, icon: Icon, color, hint, active, onClick, loading,
 }: {
-  label:      string;
-  value:      number;
-  icon:       React.ReactNode;
-  valueClass: string;
-  suffix?:    string;
+  label: string;
+  value: number;
+  total: number;
+  icon: React.ElementType;
+  color: string;
+  hint?: string;
+  active?: boolean;
+  onClick?: () => void;
+  loading?: boolean;
 }) {
+  const body = (
+    <>
+      <span className="flex items-center justify-between text-[12.5px] font-medium text-[var(--text-muted)]">
+        {label}
+        <Icon className="h-4 w-4" style={{ color }} aria-hidden />
+      </span>
+      <span className="flex items-baseline justify-between">
+        <b className={cn("text-2xl font-semibold tabular-nums tracking-tight", loading && "animate-pulse opacity-50")}>{loading ? "—" : value}</b>
+        {hint && <small className="text-[11.5px] text-[var(--text-muted)]">{hint}</small>}
+      </span>
+      <span className="h-1 overflow-hidden rounded-full bg-[var(--bg-soft)]" aria-hidden>
+        <i className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${total ? (value / total) * 100 : 0}%`, background: color }} />
+      </span>
+    </>
+  );
+  const cls = cn("card flex flex-col gap-2 px-3.5 py-3 text-left", active && "ring-2 ring-[var(--brand)]");
+  return onClick ? (
+    <button type="button" onClick={onClick} aria-pressed={active} className={cn(cls, "transition-transform hover:-translate-y-0.5")}>{body}</button>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+/**
+ * "Kelish oqimi" (dizayn): eng ko'p uchraydigan smena boshlanishi atrofida
+ * har 10 daqiqada nechta xodim keldi — o'z vaqtida va kechikib.
+ */
+function ArrivalFlow({ records, rate, present, scheduledTotal, upcoming }: {
+  records: any[]; rate: number; present: number; scheduledTotal: number; upcoming: number;
+}) {
+  const data = useMemo(() => {
+    const toMin = (v?: string | null) => (v ? dayjs(v).hour() * 60 + dayjs(v).minute() : null);
+    const startOf = (r: any): number | null => {
+      const t = r.schedule?.shift?.startTime;
+      if (t) { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); }
+      return toMin(r.expectedCheckIn);
+    };
+    const freq = new Map<number, number>();
+    for (const r of records) { const s = startOf(r); if (s != null && r.checkIn) freq.set(s, (freq.get(s) ?? 0) + 1); }
+    if (!freq.size) return null;
+    const start = Array.from(freq.entries()).sort((a, b) => b[1] - a[1])[0][0];
+    const from = start - 60;
+    const bins = Array.from({ length: 15 }, (_, i) => ({ m: from + i * 10, ok: 0, late: 0 }));
+    for (const r of records) {
+      if (startOf(r) !== start) continue;
+      const m = toMin(r.checkIn);
+      if (m == null) continue;
+      const b = bins.find((x) => m >= x.m && m < x.m + 10);
+      if (!b) continue;
+      if ((r.lateMinutes ?? 0) > 0) b.late++;
+      else b.ok++;
+    }
+    return { start, from, bins, max: Math.max(1, ...bins.map((b) => b.ok + b.late)) };
+  }, [records]);
+  const hm = (m: number) => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, "0")}:${String(((m % 60) + 60) % 60).padStart(2, "0")}`;
+
   return (
-    <Surface className="p-3.5">
-      <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
-        <span>{label}</span>
-        {icon}
+    <section className="card flex flex-col gap-3.5 px-[22px] py-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold">Kelish oqimi</h3>
+          <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">
+            {data ? `Har 10 daqiqada nechta xodim keldi · ${hm(data.start)} smena boshlanishi` : "Bugun hali kelish qayd etilmagan"}
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex gap-3.5 text-xs text-[var(--text-muted)]">
+            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--success)]" />O&apos;z vaqtida</span>
+            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--warning)]" />Kechikib</span>
+          </div>
+          <span className="rounded-full bg-[var(--success-soft)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--success-strong)]" title={`${present}/${scheduledTotal} ishlashi kerak${upcoming ? ` · ${upcoming} tasining smenasi hali boshlanmagan` : ""}`}>
+            Davomat {rate}%
+          </span>
+        </div>
       </div>
-      <div className="flex items-baseline justify-between">
-        <p className={cn("text-xl font-bold font-mono", valueClass)}>{value}</p>
-        {suffix && <span className="text-[10px] text-slate-400 dark:text-slate-500">{suffix}</span>}
-      </div>
-    </Surface>
+      {data && (
+        <div className="relative flex h-[120px] items-end gap-1 pb-5">
+          {data.bins.map((b) => (
+            <div key={b.m} className="relative flex h-full flex-1 flex-col justify-end gap-px" title={`${hm(b.m)}–${hm(b.m + 10)} · O'z vaqtida: ${b.ok} · Kechikib: ${b.late}`}>
+              <i className="block rounded-t-[4px] bg-[var(--warning)] transition-[height] duration-700" style={{ height: `${(b.late / data.max) * 100}%` }} />
+              <i className={cn("block bg-[var(--success)] transition-[height] duration-700", !b.late && "rounded-t-[4px]")} style={{ height: `${(b.ok / data.max) * 100}%` }} />
+              {(b.m - data.from) % 30 === 0 && <span className="absolute -bottom-5 left-0 tabular-nums text-[10.5px] text-[var(--text-muted)]">{hm(b.m)}</span>}
+            </div>
+          ))}
+          <div className="pointer-events-none absolute bottom-5 top-0 border-l-2 border-dashed border-[var(--text-muted)]" style={{ left: `${(60 / 150) * 100}%` }}>
+            <em className="absolute -top-0.5 left-1 tabular-nums text-[10.5px] not-italic text-[var(--text-muted)]">{hm(data.start)}</em>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo, useEffect, useCallback, memo } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef, memo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { schedulesApi, shiftsApi } from "@/lib/api";
@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import {
   X, Sun, Moon, Coffee, ChevronLeft, ChevronRight,
   Copy, Zap, Users, User, Search, Check, Palmtree, HeartPulse,
-  Baby, WalletCards, CircleEllipsis,
+  Baby, WalletCards, CircleEllipsis, Eraser, Briefcase, MoonStar, Utensils,
 } from "lucide-react";
 import dayjs from "dayjs";
 
@@ -43,14 +43,14 @@ type DayEntry = ShiftPreset;
 const ABSENCE_TYPES = ["vacation", "sick", "maternity", "unpaid", "other"] as const;
 
 const ENTRY_META: Record<ShiftType, { label: string; short: string; color: string; cell: string }> = {
-  day:       { label: "Kunduzgi",        short: "K",   color: "text-blue-500",    cell: "bg-blue-500/10 border-blue-500/50" },
-  night:     { label: "Tungi",           short: "Tu",  color: "text-violet-500",  cell: "bg-violet-500/10 border-violet-500/50" },
-  off:       { label: "Dam olish",       short: "Dam", color: "text-slate-500",   cell: "bg-[var(--bg-hover)] border-[var(--border)]" },
-  vacation:  { label: "Mehnat ta’tili", short: "MT",  color: "text-teal-500",    cell: "bg-teal-500/10 border-teal-500/40" },
-  sick:      { label: "Kasallik",        short: "Ka",  color: "text-pink-500",    cell: "bg-pink-500/10 border-pink-500/40" },
-  maternity: { label: "Tug‘ruq ta’tili",short: "TT",  color: "text-fuchsia-500", cell: "bg-fuchsia-500/10 border-fuchsia-500/40" },
-  unpaid:    { label: "Haqsiz ta’til",   short: "HT",  color: "text-amber-600",   cell: "bg-amber-500/10 border-amber-500/40" },
-  other:     { label: "Boshqa yo‘qlik", short: "B",   color: "text-orange-500",  cell: "bg-orange-500/10 border-orange-500/40" },
+  day:       { label: "Kunduzgi",        short: "K",   color: "text-[var(--shift-day-strong)]",    cell: "bg-[var(--shift-day-soft)] border-[var(--shift-day)]" },
+  night:     { label: "Tungi",           short: "Tu",  color: "text-[var(--shift-night-strong)]",  cell: "bg-[var(--shift-night-soft)] border-[var(--shift-night)]" },
+  off:       { label: "Dam olish",       short: "Dam", color: "text-[var(--text-muted)]",   cell: "bg-[var(--bg-hover)] border-[var(--border)]" },
+  vacation:  { label: "Mehnat ta’tili", short: "MT",  color: "text-[var(--success-strong)]",    cell: "bg-[var(--success-soft)] border-[var(--success-soft)]" },
+  sick:      { label: "Kasallik",        short: "Ka",  color: "text-[var(--danger-strong)]",    cell: "bg-[var(--danger-soft)] border-[var(--danger-soft)]" },
+  maternity: { label: "Tug‘ruq ta’tili",short: "TT",  color: "text-[var(--accent-strong)]", cell: "bg-[var(--accent-soft)] border-[var(--accent-strong)]" },
+  unpaid:    { label: "Haqsiz ta’til",   short: "HT",  color: "text-[var(--warning-strong)]",   cell: "bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
+  other:     { label: "Boshqa yo‘qlik", short: "B",   color: "text-[var(--warning-strong)]",  cell: "bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
 };
 
 function isWorkingType(type: ShiftType) {
@@ -105,6 +105,14 @@ const MONTH_NAMES = [
 ];
 
 // ─── ShiftCard ────────────────────────────────────────────────────────────────
+// Dizayn (spp-grafik-plus.css g2*): kartalar 1.5px chegara, faol — brand chegara + brand-soft fon
+const SHIFT_ICON: Record<"day" | "night" | "off", { Icon: React.ElementType; tone: string; title: string }> = {
+  day:   { Icon: Sun,    tone: "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]",     title: "Kunduzgi" },
+  night: { Icon: Moon,   tone: "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]", title: "Tungi" },
+  off:   { Icon: Coffee, tone: "bg-[var(--bg-soft)] text-[var(--text-muted)]",                   title: "Dam olish" },
+};
+const timeInput = "input-field !min-h-9 !w-[112px] !px-2.5 !py-1 text-[13px] tabular-nums";
+
 const ShiftCard = memo(function ShiftCard({
   preset, active, onSelect, onChange,
 }: {
@@ -121,116 +129,57 @@ const ShiftCard = memo(function ShiftCard({
   const gross    = calcGross(safeStart, safeEnd);
   const lunchMin = preset.lunchEnabled ? calcLunch(safeLs, safeLe) : 0;
   const net      = Math.max(0, gross - lunchMin);
-
-  const isDay   = preset.type === "day";
-  const isNight = preset.type === "night";
-  const isOff   = preset.type === "off";
+  const kind     = preset.type as "day" | "night" | "off";
+  const isOff    = kind === "off";
+  const { Icon, tone, title } = SHIFT_ICON[kind];
 
   return (
     <div
+      role="radio"
+      aria-checked={active}
+      tabIndex={0}
       onClick={onSelect}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(); } }}
       className={cn(
-        "rounded-xl border-2 px-4 py-3 cursor-pointer transition-colors select-none relative",
-        active && isDay   && "border-blue-500 bg-blue-500/10",
-        active && isNight && "border-violet-500 bg-violet-500/10",
-        active && isOff   && "border-slate-500 bg-slate-500/10",
-        !active && "border-[var(--border)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]"
+        "flex w-full cursor-pointer select-none flex-wrap items-center gap-3 rounded-[16px] border-[1.5px] px-3.5 py-3 text-left transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
+        active ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-[var(--border-hover)] bg-[var(--bg-card)] hover:bg-[var(--bg-soft)]",
       )}
     >
-      {active && (
-        <div className={cn(
-          "absolute top-3 right-3 w-5 h-5 rounded-full flex items-center justify-center",
-          isDay && "bg-blue-500", isNight && "bg-violet-500", isOff && "bg-slate-500"
-        )}>
-          <Check className="w-3 h-3 text-white" />
-        </div>
-      )}
-
-      <div className="flex items-center gap-3 mb-3">
-        <div className={cn(
-          "w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0",
-          active && isDay   && "bg-blue-500 text-white",
-          active && isNight && "bg-violet-500 text-white",
-          active && isOff   && "bg-slate-500 text-white",
-          !active && "bg-[var(--bg-hover)] border border-[var(--border)] text-[var(--text-muted)]"
-        )}>
-          {isDay   && <Sun className="w-4 h-4" />}
-          {isNight && <Moon className="w-4 h-4" />}
-          {isOff   && <Coffee className="w-4 h-4" />}
-        </div>
-        <div>
-          <p className={cn(
-            "text-sm font-semibold",
-            active && isDay   && "text-blue-500 dark:text-blue-400",
-            active && isNight && "text-violet-500 dark:text-violet-400",
-            active && isOff   && "text-slate-400 dark:text-slate-300",
-            !active && "text-[var(--text-primary)]"
-          )}>
-            {isDay ? "Kunduzgi" : isNight ? "Tungi" : "Dam olish"}
-          </p>
-          {!isOff ? (
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              {preset.lunchEnabled
-                ? <><span>{fmtDur(gross)}</span> → <span className="text-emerald-500 font-medium">{fmtDur(net)} sof</span></>
-                : <span>{fmtDur(gross)} ish</span>
-              }
-            </p>
-          ) : (
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              {active ? "Kunlarga bosing" : "Ishlamaydigan kun"}
-            </p>
-          )}
-        </div>
+      <span className={cn("grid h-10 w-10 flex-shrink-0 place-items-center rounded-[12px]", tone)}>
+        <Icon className="h-[18px] w-[18px]" aria-hidden />
+      </span>
+      <div className="min-w-[120px]">
+        <b className="block font-semibold">{title}</b>
+        <span className="text-[12.5px] text-[var(--text-muted)]">
+          {isOff
+            ? (active ? "Kunlarga bosing" : "Ishlamaydigan kun")
+            : preset.lunchEnabled
+              ? <>{fmtDur(gross)} → <span className="font-semibold text-[var(--success-strong)]">{fmtDur(net)} sof</span></>
+              : <>{fmtDur(gross)} ish</>}
+        </span>
       </div>
 
       {!isOff && (
-        <div className="flex items-center gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
-          {/* DIQQAT: style={{ colorScheme: "dark" }} OLIB TASHALNDI! (Osilish sababi shu edi) */}
-          <input
-            type="time"
-            value={safeStart}
-            onChange={(e) => onChange({ startTime: e.target.value })}
-            className="h-9 rounded-lg border text-sm font-medium px-3 w-28 bg-[var(--bg-primary)] text-[var(--text-primary)] border-[var(--border)] outline-none focus:ring-1 focus:ring-indigo-500"
-          />
+        <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+          {/* DIQQAT: style={{ colorScheme: "dark" }} qo'shilmasin (osilish sababi edi) */}
+          <input type="time" aria-label={`${title} boshlanishi`} value={safeStart} onChange={(e) => onChange({ startTime: e.target.value })} className={timeInput} />
           <span className="text-[var(--text-muted)]">–</span>
-          <input
-            type="time"
-            value={safeEnd}
-            onChange={(e) => onChange({ endTime: e.target.value })}
-            className="h-9 rounded-lg border text-sm font-medium px-3 w-28 bg-[var(--bg-primary)] text-[var(--text-primary)] border-[var(--border)] outline-none focus:ring-1 focus:ring-indigo-500"
-          />
-
-          <div
-            className="flex items-center gap-2 ml-2 cursor-pointer"
-            onClick={(e) => { e.stopPropagation(); onChange({ lunchEnabled: !preset.lunchEnabled }); }}
-          >
-            <div className={cn(
-              "w-9 h-5 rounded-full relative flex-shrink-0 transition-colors",
-              preset.lunchEnabled ? "bg-amber-500" : "bg-[var(--bg-hover)] border border-[var(--border)]"
-            )}>
-              <div className={cn(
-                "absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform",
-                preset.lunchEnabled ? "translate-x-4" : "translate-x-0.5"
-              )} />
-            </div>
-            <span className="text-xs text-[var(--text-muted)] whitespace-nowrap">Tushlik</span>
-          </div>
-
+          <input type="time" aria-label={`${title} tugashi`} value={safeEnd} onChange={(e) => onChange({ endTime: e.target.value })} className={timeInput} />
+          <label className="ml-1 flex cursor-pointer items-center gap-1.5 px-1.5 text-xs font-semibold text-[var(--text-muted)]">
+            <input
+              type="checkbox"
+              checked={preset.lunchEnabled}
+              onChange={() => onChange({ lunchEnabled: !preset.lunchEnabled })}
+              className="h-4 w-4 accent-[var(--brand)]"
+            />
+            Tushlik
+          </label>
           {preset.lunchEnabled && (
             <>
-              <input
-                type="time"
-                value={safeLs}
-                onChange={(e) => onChange({ lunchStart: e.target.value })}
-                className="h-9 rounded-lg border text-sm font-medium px-3 w-25 bg-amber-500/10 border-amber-500/40 text-[var(--text-primary)] outline-none"
-              />
-              <span className="text-amber-500 text-sm">–</span>
-              <input
-                type="time"
-                value={safeLe}
-                onChange={(e) => onChange({ lunchEnd: e.target.value })}
-                className="h-9 rounded-lg border text-sm font-medium px-3 w-25 bg-amber-500/10 border-amber-500/40 text-[var(--text-primary)] outline-none"
-              />
+              <input type="time" aria-label="Tushlik boshlanishi" value={safeLs} onChange={(e) => onChange({ lunchStart: e.target.value })} className={timeInput} />
+              <span className="text-[var(--text-muted)]">–</span>
+              <input type="time" aria-label="Tushlik tugashi" value={safeLe} onChange={(e) => onChange({ lunchEnd: e.target.value })} className={timeInput} />
             </>
           )}
         </div>
@@ -239,63 +188,57 @@ const ShiftCard = memo(function ShiftCard({
   );
 });
 
-// ─── ActiveShiftBar ───────────────────────────────────────────────────────────
-const ActiveShiftBar = memo(function ActiveShiftBar({ activeShift, presets }: {
+// ─── ActiveShiftBar (dizayn g2h) ──────────────────────────────────────────────
+const ABSENCE_ICON: Record<string, React.ElementType> = {
+  vacation: Palmtree, sick: HeartPulse, maternity: Baby, unpaid: WalletCards, other: CircleEllipsis,
+};
+
+const ActiveShiftBar = memo(function ActiveShiftBar({ activeShift, presets, erasing }: {
   activeShift: ShiftType;
   presets: Record<ShiftType, ShiftPreset>;
+  erasing: boolean;
 }) {
   const preset = presets[activeShift];
   const safeStart = preset.startTime || "08:00";
   const safeEnd   = preset.endTime   || "20:00";
-  const safeLs    = preset.lunchStart || "12:00";
-  const safeLe    = preset.lunchEnd   || "13:00";
   const gross     = calcGross(safeStart, safeEnd);
-  const lunchMin  = preset.lunchEnabled ? calcLunch(safeLs, safeLe) : 0;
+  const lunchMin  = preset.lunchEnabled ? calcLunch(preset.lunchStart || "12:00", preset.lunchEnd || "13:00") : 0;
   const net       = Math.max(0, gross - lunchMin);
   const meta      = ENTRY_META[activeShift];
   const working   = isWorkingType(activeShift);
+  const Icon = erasing ? Eraser
+    : activeShift === "day" ? Sun : activeShift === "night" ? Moon : activeShift === "off" ? Coffee : ABSENCE_ICON[activeShift];
 
   return (
-    <div className={cn(
-      "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border",
-      activeShift === "day"   && "bg-blue-500/10 border-blue-500/30 text-blue-500 dark:text-blue-400",
-      activeShift === "night" && "bg-violet-500/10 border-violet-500/30 text-violet-500 dark:text-violet-400",
-      activeShift === "off"   && "bg-slate-500/10 border-slate-500/30 text-slate-500 dark:text-slate-400",
-      activeShift === "vacation" && "bg-teal-500/10 border-teal-500/30 text-teal-500",
-      activeShift === "sick" && "bg-pink-500/10 border-pink-500/30 text-pink-500",
-      activeShift === "maternity" && "bg-fuchsia-500/10 border-fuchsia-500/30 text-fuchsia-500",
-      activeShift === "unpaid" && "bg-amber-500/10 border-amber-500/30 text-amber-600",
-      activeShift === "other" && "bg-orange-500/10 border-orange-500/30 text-orange-500",
+    <div role="status" className={cn(
+      "flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-[12.5px]",
+      erasing ? "bg-[var(--danger-soft)] text-[var(--danger-strong)]" : "bg-[var(--brand-soft)] text-[var(--brand-strong)]",
     )}>
-      {activeShift === "day"   && <Sun className="w-3.5 h-3.5 flex-shrink-0" />}
-      {activeShift === "night" && <Moon className="w-3.5 h-3.5 flex-shrink-0" />}
-      {activeShift === "off"   && <Coffee className="w-3.5 h-3.5 flex-shrink-0" />}
-      {activeShift === "vacation" && <Palmtree className="w-3.5 h-3.5 flex-shrink-0" />}
-      {activeShift === "sick" && <HeartPulse className="w-3.5 h-3.5 flex-shrink-0" />}
-      {activeShift === "maternity" && <Baby className="w-3.5 h-3.5 flex-shrink-0" />}
-      {activeShift === "unpaid" && <WalletCards className="w-3.5 h-3.5 flex-shrink-0" />}
-      {activeShift === "other" && <CircleEllipsis className="w-3.5 h-3.5 flex-shrink-0" />}
+      <Icon className="h-[15px] w-[15px] flex-shrink-0" aria-hidden />
       <span>
-        {!working
+        {erasing
+          ? "Tozalash rejimi — o'chiriladigan kunlarga bosing yoki sudrang"
+          : !working
           ? `${meta.label} tanlangan — tegishli kunlarga bosing`
-          : `${meta.label} ${safeStart}–${safeEnd}${preset.lunchEnabled ? ` · ${fmtDur(net)} sof` : ` · ${fmtDur(gross)}`} tanlangan — kunlarga bosing`
-        }
+          : `${meta.label} ${safeStart}–${safeEnd}${preset.lunchEnabled ? ` · ${fmtDur(net)} sof` : ` · ${fmtDur(gross)}`} tanlangan — kunlarga bosing`}
       </span>
     </div>
   );
 });
 
-// ─── Calendar ─────────────────────────────────────────────────────────────────
+// ─── Calendar (dizayn g2box: tez to'ldirish, bosish yoki sudrab bo'yash) ───────
+type QuickFill = "weekdays" | "sutka" | "empty";
+
 const ScheduleCalendar = memo(function ScheduleCalendar({
-  year, month, dayMap, dayPresets, activeShift, onDayClick, onCopyPrev,
+  year, month, dayMap, onPaint, onQuick, erasing, onToggleErase,
 }: {
   year: number;
   month: number;
   dayMap: Record<number, DayEntry>;
-  dayPresets: Record<ShiftType, ShiftPreset>;
-  activeShift: ShiftType;
-  onDayClick: (day: number) => void;
-  onCopyPrev: () => void;
+  onPaint: (day: number) => void;
+  onQuick: (kind: QuickFill) => void;
+  erasing: boolean;
+  onToggleErase: () => void;
 }) {
   const daysInMonth = dayjs(`${year}-${String(month).padStart(2, "0")}-01`).daysInMonth();
   const firstDow    = dayjs(`${year}-${String(month).padStart(2, "0")}-01`).day();
@@ -322,37 +265,54 @@ const ScheduleCalendar = memo(function ScheduleCalendar({
     return Array.from(map.values()).sort((a, b) => b.count - a.count);
   }, [entries]);
 
+  // Sudrab bo'yash: sichqoncha ham, barmoq ham (elementFromPoint orqali)
+  const painting = useRef(false);
+  const lastDay = useRef<number | null>(null);
+  const dayAt = (x: number, y: number) => {
+    const el = (document.elementFromPoint(x, y) as HTMLElement | null)?.closest("[data-day]") as HTMLElement | null;
+    return el ? Number(el.dataset.day) : null;
+  };
+  const paintAt = (x: number, y: number) => {
+    const d = dayAt(x, y);
+    if (d && d !== lastDay.current) { lastDay.current = d; onPaint(d); }
+  };
+  useEffect(() => {
+    const stop = () => { painting.current = false; lastDay.current = null; };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => { window.removeEventListener("pointerup", stop); window.removeEventListener("pointercancel", stop); };
+  }, []);
+
+  const quickBtn = "inline-flex min-h-8 items-center gap-1.5 rounded-[10px] border border-[var(--border-hover)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold transition-colors hover:bg-[var(--bg-soft)]";
+
   return (
-    <div>
-      <ActiveShiftBar activeShift={activeShift} presets={dayPresets} />
-
-      <div className="flex flex-wrap gap-3 mt-2.5 mb-2">
-        {[
-          { cls: "bg-blue-500",   label: "Kunduzgi" },
-          { cls: "bg-violet-500", label: "Tungi" },
-          { cls: "bg-amber-500/40 border border-amber-500/50", label: "Tushlik" },
-          { cls: "bg-[var(--bg-hover)] border border-[var(--border)]", label: "Dam olish" },
-          { cls: "bg-orange-500/20 border border-orange-500/40", label: "Ta’til / yo‘qlik" },
-        ].map((l) => (
-          <div key={l.label} className="flex items-center gap-1.5">
-            <div className={cn("w-2.5 h-2.5 rounded-xs flex-shrink-0", l.cls)} />
-            <span className="text-[11px] text-[var(--text-muted)]">{l.label}</span>
-          </div>
-        ))}
+    <div className="rounded-[18px] border border-[var(--border-hover)] p-3.5">
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <button type="button" onClick={() => onQuick("weekdays")} className={quickBtn}><Briefcase className="h-3.5 w-3.5" aria-hidden />Du–Ju kunduzgi</button>
+        <button type="button" onClick={() => onQuick("sutka")} className={quickBtn}><MoonStar className="h-3.5 w-3.5" aria-hidden />Sutka: K–Tu–Dam–Dam</button>
+        <button type="button" onClick={() => onQuick("empty")} className={quickBtn}><Copy className="h-3.5 w-3.5" aria-hidden />Bo&apos;sh kunlarni to&apos;ldirish</button>
+        <button
+          type="button"
+          onClick={onToggleErase}
+          aria-pressed={erasing}
+          className={cn(quickBtn, erasing && "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]")}
+        >
+          <Eraser className="h-3.5 w-3.5" aria-hidden />Tozalash
+        </button>
+        <span className="ml-auto text-xs text-[var(--text-muted)]">Bosing yoki sudrab bo&apos;yang</span>
       </div>
 
-      <div className="grid grid-cols-7 gap-[2px] mb-[2px]">
+      <div className="mb-1.5 grid grid-cols-7 gap-[5px]">
         {["Du","Se","Ch","Pa","Ju","Sh","Ya"].map((d, i) => (
-          <div key={d} className={cn(
-            "text-center text-[10px] font-semibold py-1 uppercase tracking-wide",
-            i >= 5 ? "text-red-400" : "text-[var(--text-muted)]"
-          )}>
-            {d}
-          </div>
+          <div key={d} className={cn("text-center text-[11px] font-semibold uppercase", i >= 5 ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>{d}</div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-[2px]">
+      <div
+        className="grid touch-none select-none grid-cols-7 gap-[5px]"
+        onPointerDown={(e) => { painting.current = true; lastDay.current = null; paintAt(e.clientX, e.clientY); }}
+        onPointerMove={(e) => { if (painting.current) paintAt(e.clientX, e.clientY); }}
+      >
         {Array.from({ length: offset }).map((_, i) => <div key={`e-${i}`} />)}
         {Array.from({ length: daysInMonth }, (_, i) => {
           const day    = i + 1;
@@ -361,50 +321,35 @@ const ScheduleCalendar = memo(function ScheduleCalendar({
           // Har bir kun o'z vaqtini saqlaydi — umumiy preset dan olinmaydi
           const entry  = dayMap[day];
           const type   = entry?.type;
-          const preset = entry ?? null;
-          const hasLunch = preset?.lunchEnabled && type ? isWorkingType(type) : false;
+          const hasLunch = entry?.lunchEnabled && type ? isWorkingType(type) : false;
 
           return (
             <div
               key={day}
-              onClick={() => onDayClick(day)}
+              data-day={day}
               className={cn(
-                "rounded-md border cursor-pointer min-h-[44px] p-1 select-none",
-                type === "day"   && "bg-blue-500/10 border-blue-500/50",
-                type === "night" && "bg-violet-500/10 border-violet-500/50",
-                type === "off"   && "bg-[var(--bg-hover)] border-[var(--border)]",
-                type && ABSENCE_TYPES.includes(type as (typeof ABSENCE_TYPES)[number]) && ENTRY_META[type].cell,
-                !type && isWk   && "border-[var(--border)] bg-transparent hover:bg-red-500/5 hover:border-red-500/30",
-                !type && !isWk  && "border-[var(--border)] bg-transparent hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)]"
+                "flex min-h-[48px] cursor-crosshair flex-col gap-[3px] rounded-[12px] border bg-[var(--bg-card)] p-[5px] transition-colors hover:border-[var(--brand)] sm:min-h-[64px]",
+                type ? "border-[var(--border-hover)]" : "border-dashed border-[var(--border-hover)]",
               )}
             >
-              <div className={cn(
-                "text-[10px] font-medium px-0.5 mb-0.5",
-                type === "day"   && "text-blue-400",
-                type === "night" && "text-violet-400",
-                type === "off"   && "text-[var(--text-muted)]",
-                type && ABSENCE_TYPES.includes(type as (typeof ABSENCE_TYPES)[number]) && ENTRY_META[type].color,
-                !type && isWk   && "text-red-400",
-                !type && !isWk  && "text-[var(--text-muted)]"
-              )}>
-                {day}
-              </div>
+              <span className={cn("text-xs font-semibold", isWk ? "text-[var(--danger-strong)]" : "text-[var(--text-primary)]")}>{day}</span>
               {type && (
                 <div className={cn(
-                  "text-[8px] font-bold px-0.5 py-0.5 rounded text-center leading-tight",
-                  type === "day"   && "bg-blue-500 text-white",
-                  type === "night" && "bg-violet-500 text-white",
-                  type === "off"   && "bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-muted)]",
-                  ABSENCE_TYPES.includes(type as (typeof ABSENCE_TYPES)[number]) && "bg-[var(--bg-card)] border border-current"
+                  "overflow-hidden whitespace-nowrap rounded-[7px] px-0.5 py-1 text-center font-mono text-[8.5px] font-semibold sm:text-[10px]",
+                  type === "day"   && "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]",
+                  type === "night" && "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]",
+                  type === "off"   && "bg-[var(--bg-soft)] text-[var(--text-muted)]",
+                  ABSENCE_TYPES.includes(type as (typeof ABSENCE_TYPES)[number]) && cn("shadow-[inset_0_0_0_1px_currentColor]", ENTRY_META[type].color),
                 )}>
                   {isWorkingType(type)
-                    ? `${preset?.startTime?.slice(0,5)}–${preset?.endTime?.slice(0,5)}`
-                    : ENTRY_META[type].short}
+                    ? `${entry?.startTime?.slice(0,5)}–${entry?.endTime?.slice(0,5)}`
+                    : type === "off" ? "Dam" : ENTRY_META[type].short}
                 </div>
               )}
               {hasLunch && (
-                <div className="text-[7px] px-0.5 py-0.5 rounded mt-0.5 text-center bg-amber-500/20 text-amber-400 leading-tight">
-                  🍽 {preset?.lunchStart?.slice(0,5)}–{preset?.lunchEnd?.slice(0,5)}
+                <div className="hidden items-center justify-center gap-[3px] rounded-[6px] bg-[var(--warning-soft)] p-0.5 font-mono text-[8.5px] font-medium text-[var(--warning-strong)] sm:flex">
+                  <Utensils className="h-[9px] w-[9px]" aria-hidden />
+                  {entry?.lunchStart?.slice(0,5)}–{entry?.lunchEnd?.slice(0,5)}
                 </div>
               )}
             </div>
@@ -412,65 +357,27 @@ const ScheduleCalendar = memo(function ScheduleCalendar({
         })}
       </div>
 
-      <div className="flex items-center justify-between mt-3 pt-3 border-t border-[var(--border)]">
-        <div className="flex gap-4 text-xs">
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-xs bg-blue-500 flex-shrink-0" />
-            <span className="text-[var(--text-muted)]">Ish:</span>
-            <span className="font-semibold text-[var(--text-primary)]">{workedDays}</span>
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-xs bg-[var(--bg-hover)] border border-[var(--border)] flex-shrink-0" />
-            <span className="text-[var(--text-muted)]">Dam:</span>
-            <span className="font-semibold text-[var(--text-primary)]">{offDays}</span>
-          </span>
-          {emptyDays > 0 && (
-            <span className="text-[var(--text-muted)]">
-              Bo'sh: <span className="font-semibold text-amber-400">{emptyDays}</span>
-            </span>
-          )}
-          {absenceDays > 0 && (
-            <span className="text-[var(--text-muted)]">
-              Ta’til/yo‘qlik: <span className="font-semibold text-orange-500">{absenceDays}</span>
-            </span>
-          )}
-        </div>
-        <button
-          onClick={onCopyPrev}
-          type="button"
-          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors"
-        >
-          <Copy className="w-3 h-3" />
-          Bo'sh kunlarni to'ldirish
-        </button>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-[var(--border)] pt-3 text-[12.5px]">
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--shift-day)]" />Ish: <b className="font-semibold">{workedDays}</b></span>
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--border-strong)]" />Dam: <b className="font-semibold">{offDays}</b></span>
+        {absenceDays > 0 && <span>Ta&apos;til/yo&apos;qlik: <b className="font-semibold text-[var(--warning-strong)]">{absenceDays}</b></span>}
+        {emptyDays > 0 && <span className="text-[var(--text-muted)]">Bo&apos;sh: <b className="font-semibold text-[var(--warning-strong)]">{emptyDays}</b></span>}
       </div>
 
       {/* Ishlatilgan vaqtlar xulosasi — har xil vaqtlar aniq ko'rinishi uchun */}
       {timeGroups.length > 0 && (
-        <div className="mt-3 pt-3 border-t border-[var(--border)]">
-          <p className="text-[11px] text-[var(--text-muted)] mb-1.5">
-            Ishlatilgan vaqtlar
-            {timeGroups.length > 1 && (
-              <span className="ml-1 text-indigo-400 font-medium">
-                ({timeGroups.length} xil)
-              </span>
-            )}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {timeGroups.map((g) => (
-              <span
-                key={g.label + g.type}
-                className={cn(
-                  "text-[10px] font-mono px-2 py-1 rounded-md border",
-                  g.type === "day"
-                    ? "bg-blue-500/10 border-blue-500/30 text-blue-500 dark:text-blue-400"
-                    : "bg-violet-500/10 border-violet-500/30 text-violet-500 dark:text-violet-400"
-                )}
-              >
-                {g.label} · {g.count} kun
-              </span>
-            ))}
-          </div>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {timeGroups.map((g) => (
+            <span
+              key={g.label + g.type}
+              className={cn(
+                "rounded-[8px] px-[9px] py-1 font-mono text-[10.5px] font-semibold",
+                g.type === "day" ? "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]" : "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]",
+              )}
+            >
+              {g.label} · {g.count} kun
+            </span>
+          ))}
         </div>
       )}
     </div>
@@ -518,13 +425,13 @@ const EmployeeSelect = memo(function EmployeeSelect({
           ))}
         </select>
         <div className="relative">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-muted)] pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-muted)] pointer-events-none" />
           <input
             type="text"
             placeholder="Ism qidirish..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="input-field text-sm h-9 w-full pl-8"
+            className="input-field !min-h-9 w-full !pl-8 text-sm"
           />
         </div>
       </div>
@@ -532,14 +439,14 @@ const EmployeeSelect = memo(function EmployeeSelect({
       <div className="flex items-center justify-between">
         <span className="text-xs text-[var(--text-muted)]">
           {selected.size > 0
-            ? <><span className="font-semibold text-indigo-400">{selected.size}</span> ta tanlangan</>
+            ? <><span className="font-semibold text-[var(--brand-strong)]">{selected.size}</span> ta tanlangan</>
             : "Hech kim tanlanmagan"
           }
         </span>
         <button
           type="button"
           onClick={() => onToggleAll(filteredIds)}
-          className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1"
+          className="text-xs font-medium text-[var(--brand-strong)] hover:text-[var(--brand-strong)] transition-colors flex items-center gap-1"
         >
           {allSelected
             ? <><X className="w-3 h-3" /> Barchasini olib tashlash</>
@@ -548,7 +455,7 @@ const EmployeeSelect = memo(function EmployeeSelect({
         </button>
       </div>
 
-      <div className="border border-[var(--border)] rounded-xl overflow-hidden max-h-44 overflow-y-auto">
+      <div className="max-h-[220px] overflow-y-auto overflow-hidden rounded-[14px] border border-[var(--border-hover)]">
         {filtered.length === 0 && (
           <div className="py-8 text-center text-xs text-[var(--text-muted)]">
             <Search className="w-5 h-5 mx-auto mb-1.5 opacity-30" />
@@ -563,12 +470,12 @@ const EmployeeSelect = memo(function EmployeeSelect({
               onClick={() => onToggle(emp.id)}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 border-b border-[var(--border)] last:border-0 cursor-pointer transition-colors",
-                isSel ? "bg-indigo-500/10" : "hover:bg-[var(--bg-hover)]"
+                isSel ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--bg-hover)]"
               )}
             >
               <div className={cn(
                 "w-4 h-4 rounded flex items-center justify-center flex-shrink-0 border transition-colors",
-                isSel ? "bg-indigo-500 border-indigo-500" : "border-[var(--border)] bg-transparent"
+                isSel ? "bg-[var(--brand)] border-[var(--brand)]" : "border-[var(--border-strong)] bg-transparent"
               )}>
                 {isSel && <Check className="w-2.5 h-2.5 text-white" />}
               </div>
@@ -578,7 +485,7 @@ const EmployeeSelect = memo(function EmployeeSelect({
                 </p>
                 <p className="text-xs text-[var(--text-muted)] truncate">{emp.department?.name}</p>
               </div>
-              {isSel && <Check className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />}
+              {isSel && <Check className="w-3.5 h-3.5 text-[var(--brand-strong)] flex-shrink-0" />}
             </div>
           );
         })}
@@ -612,6 +519,7 @@ export function GenerateModal({
   const [activeShift, setActiveShift] = useState<ShiftType>("day");
   const [dayMap, setDayMap]           = useState<Record<number, DayEntry>>({});
   const [submitting, setSubmitting]   = useState(false);
+  const [erasing, setErasing]         = useState(false);
 
   const [presets, setPresets] = useState<Record<ShiftType, ShiftPreset>>({
     day:   { type: "day",   startTime: "08:00", endTime: "20:00", lunchEnabled: false, lunchStart: "12:00", lunchEnd: "13:00" },
@@ -629,7 +537,7 @@ export function GenerateModal({
   }, [preEmployeeId, open]);
 
   useEffect(() => {
-    if (!open) { setDayMap({}); setMultiSelected(new Set()); }
+    if (!open) { setDayMap({}); setMultiSelected(new Set()); setErasing(false); }
   }, [open]);
 
   const navMonth = useCallback((dir: number) => {
@@ -643,22 +551,34 @@ export function GenerateModal({
   // Kunga bosilganda — HOZIRGI preset vaqtlari o'sha kunga nusxalanadi.
   // Shu sababli vaqtni o'zgartirib boshqa kunga bossangiz, u kun boshqa
   // vaqtni oladi → bir oyda har xil grafiklar bo'lishi mumkin.
-  const handleDayClick = useCallback((day: number) => {
-    setDayMap((prev) => ({ ...prev, [day]: { ...presets[activeShift] } }));
-  }, [activeShift, presets]);
-
-  const handleCopyPrev = useCallback(() => {
-    const daysInMonth = dayjs(`${calYear}-${String(calMonth).padStart(2, "0")}-01`).daysInMonth();
+  // Bosish yoki sudrab bo'yash: tozalash rejimida kun o'chiriladi
+  const handlePaint = useCallback((day: number) => {
     setDayMap((prev) => {
-      const newMap: Record<number, DayEntry> = { ...prev };
-      for (let d = 1; d <= daysInMonth; d++) {
-        if (!newMap[d]) {
-          const dow = dayjs(`${calYear}-${String(calMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`).day();
-          // Bo'sh kunlar joriy preset vaqtlari bilan to'ldiriladi
-          newMap[d] = { ...presets[(dow === 0 || dow === 6) ? "off" : "day"] };
-        }
+      if (erasing) {
+        if (!prev[day]) return prev;
+        const next = { ...prev };
+        delete next[day];
+        return next;
       }
-      return newMap;
+      return { ...prev, [day]: { ...presets[activeShift] } };
+    });
+  }, [activeShift, presets, erasing]);
+
+  // Tez to'ldirish (dizayn): Du–Ju kunduzgi, sutka K–Tu–Dam–Dam, bo'sh kunlarni to'ldirish
+  const handleQuick = useCallback((kind: "weekdays" | "sutka" | "empty") => {
+    const daysInMonth = dayjs(`${calYear}-${String(calMonth).padStart(2, "0")}-01`).daysInMonth();
+    const dowOf = (d: number) => dayjs(`${calYear}-${String(calMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`).day();
+    setErasing(false);
+    setDayMap((prev) => {
+      const next: Record<number, DayEntry> = kind === "empty" ? { ...prev } : {};
+      for (let d = 1; d <= daysInMonth; d++) {
+        const wk = dowOf(d) === 0 || dowOf(d) === 6;
+        if (kind === "weekdays") next[d] = { ...presets[wk ? "off" : "day"] };
+        else if (kind === "sutka") next[d] = { ...presets[(["day", "night", "off", "off"] as const)[(d - 1) % 4]] };
+        // Bo'sh kunlar joriy preset vaqtlari bilan to'ldiriladi
+        else if (!next[d]) next[d] = { ...presets[wk ? "off" : "day"] };
+      }
+      return next;
     });
   }, [calYear, calMonth, presets]);
 
@@ -801,30 +721,30 @@ export function GenerateModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center sheet-safe justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-[var(--bg-card)] border border-[var(--border)] w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl">
+      <div className="absolute inset-0 bg-[rgba(23,32,40,.45)] backdrop-blur-[6px] dark:bg-[rgba(4,7,12,.7)]" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-labelledby="gen-title" className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[var(--border)] bg-[var(--bg-card)] shadow-dialog sm:max-w-[720px] sm:rounded-[24px]">
 
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-[var(--bg-card)] flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
+        <div className="flex flex-shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4">
           <div>
-            <h2 className="font-semibold text-[var(--text-primary)]">Grafik yaratish</h2>
+            <h2 id="gen-title" className="text-lg font-semibold">Grafik yaratish</h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
               {MONTH_NAMES[calMonth - 1]} {calYear}
               {mode === "single" && singleEmpId && (
                 <> · {employees.find((e) => e.id === singleEmpId)?.fullName}</>
               )}
               {mode === "multi" && multiSelected.size > 0 && (
-                <> · <span className="text-indigo-400">{multiSelected.size} hodim</span></>
+                <> · <span className="text-[var(--brand-strong)]">{multiSelected.size} hodim</span></>
               )}
             </p>
           </div>
-          <button onClick={onClose} className="btn-ghost p-1.5"><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} aria-label="Yopish" className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><X className="h-4 w-4" /></button>
         </div>
 
-        <div className="p-5 space-y-5">
+        <div className="flex-1 space-y-[18px] overflow-y-auto p-5">
 
           {/* Mode tabs */}
-          <div className="flex gap-1 p-1 bg-[var(--bg-primary)] border border-[var(--border)] rounded-xl">
+          <div className="flex gap-1 rounded-[12px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label="Rejim">
             {([
               { v: "single", l: "Bitta hodim", icon: User },
               { v: "multi",  l: "Ko'p hodim",  icon: Users },
@@ -834,9 +754,9 @@ export function GenerateModal({
                 type="button"
                 onClick={() => setMode(v)}
                 className={cn(
-                  "flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium transition-all",
+                  "flex flex-1 items-center justify-center gap-1.5 rounded-[9px] py-2 text-[13px] font-semibold transition-colors",
                   mode === v
-                    ? "bg-indigo-600 text-white shadow-sm"
+                    ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 )}
               >
@@ -848,7 +768,7 @@ export function GenerateModal({
           {/* Single employee */}
           {mode === "single" && (
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5 uppercase tracking-wide">
+              <label className="mb-2 block text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
                 Hodim
               </label>
               <select
@@ -867,7 +787,7 @@ export function GenerateModal({
           {/* Multi employee */}
           {mode === "multi" && (
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5 uppercase tracking-wide">
+              <label className="mb-2 block text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
                 Hodimlarni tanlang
               </label>
               <EmployeeSelect
@@ -880,48 +800,46 @@ export function GenerateModal({
             </div>
           )}
 
-          <div className="border-t border-[var(--border)]" />
 
           {/* Month nav */}
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide">
+            <label className="text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
               Oy tanlang
             </label>
-            <div className="flex items-center gap-1 bg-[var(--bg-primary)] border border-[var(--border)] rounded-lg px-1 py-0.5">
-              <button type="button" onClick={() => navMonth(-1)} className="btn-ghost p-1.5 rounded-md">
+            <div className="flex items-center gap-1 rounded-[12px] border border-[var(--border-hover)] bg-[var(--bg-card)] p-1">
+              <button type="button" onClick={() => navMonth(-1)} aria-label="Oldingi oy" className="grid h-8 w-8 place-items-center rounded-[9px] hover:bg-[var(--bg-soft)]">
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <span className="text-sm font-semibold text-[var(--text-primary)] min-w-28 text-center">
                 {MONTH_NAMES[calMonth - 1]} {calYear}
               </span>
-              <button type="button" onClick={() => navMonth(1)} className="btn-ghost p-1.5 rounded-md">
+              <button type="button" onClick={() => navMonth(1)} aria-label="Keyingi oy" className="grid h-8 w-8 place-items-center rounded-[9px] hover:bg-[var(--bg-soft)]">
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div className="border-t border-[var(--border)]" />
 
           {/* Shift presets */}
           <div>
-            <label className="block text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-2.5">
-              Smen turi tanlang
+            <label className="mb-2 block text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
+              Smena turi tanlang
             </label>
-            <div className="grid grid-cols-1 gap-2">
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label="Smena turi">
               {(["day", "night", "off"] as ShiftType[]).map((type) => (
                 <ShiftCard
                   key={type}
                   preset={presets[type]}
                   active={activeShift === type}
-                  onSelect={() => setActiveShift(type)}
+                  onSelect={() => { setActiveShift(type); setErasing(false); }}
                   onChange={(patch) => updatePreset(type, patch)}
                 />
               ))}
             </div>
-            <p className="mt-4 mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+            <p className="mb-2 mt-4 text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
               Ta’til va yo‘qlik
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
               {ABSENCE_TYPES.map((type) => {
                 const meta = ENTRY_META[type];
                 const Icon = type === "vacation" ? Palmtree
@@ -933,49 +851,46 @@ export function GenerateModal({
                   <button
                     key={type}
                     type="button"
-                    onClick={() => setActiveShift(type)}
+                    onClick={() => { setActiveShift(type); setErasing(false); }}
+                    aria-pressed={activeShift === type}
                     className={cn(
-                      "flex min-h-16 items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
+                      "flex min-h-[52px] items-center gap-2 rounded-[14px] border-[1.5px] px-3 py-2 text-left text-[12.5px] font-semibold transition-colors",
                       activeShift === type
-                        ? `${meta.cell} ${meta.color}`
-                        : "border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]",
+                        ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-strong)]"
+                        : "border-[var(--border-hover)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-soft)]",
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="text-xs font-semibold leading-tight">{meta.label}</span>
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                    <span className="leading-tight">{meta.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="border-t border-[var(--border)]" />
 
           {/* Calendar */}
+          <ActiveShiftBar activeShift={activeShift} presets={presets} erasing={erasing} />
+
           <ScheduleCalendar
             year={calYear}
             month={calMonth}
             dayMap={dayMap}
-            dayPresets={presets}
-            activeShift={activeShift}
-            onDayClick={handleDayClick}
-            onCopyPrev={handleCopyPrev}
+            onPaint={handlePaint}
+            onQuick={handleQuick}
+            erasing={erasing}
+            onToggleErase={() => setErasing((v) => !v)}
           />
 
-          {/* Footer */}
-          <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose} className="btn-secondary flex-1">Bekor</button>
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={submitting}
-              className="btn-primary flex-1 gap-2"
-            >
-              <Zap className="w-4 h-4" />
-              {submitting ? "Yaratilmoqda..." : "Grafik saqlash"}
-            </button>
-          </div>
+        </div>
 
+        {/* Footer */}
+        <div className="flex flex-shrink-0 justify-end gap-2 border-t border-[var(--border)] px-5 py-3.5">
+          <button type="button" onClick={onClose} className="btn-secondary">Bekor</button>
+          <button type="button" onClick={handleSubmit} disabled={submitting} className="btn-primary">
+            <Zap className="h-4 w-4" aria-hidden />
+            {submitting ? "Saqlanmoqda..." : "Grafik saqlash"}
+          </button>
         </div>
       </div>
     </div>

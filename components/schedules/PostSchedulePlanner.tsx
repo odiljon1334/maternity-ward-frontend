@@ -750,7 +750,7 @@ export function PostSchedulePlanner({
               if (coverageMode === "CONTINUOUS_24_7" && nextMode === "WEEKDAYS") setDailyCoverageHours("8");
               setCoverageMode(nextMode);
             }} className="text-xs">{COVERAGE_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}</Select></Field>
-            {coverageMode !== "CONTINUOUS_24_7" && coverageMode !== "CUSTOM_WEEKLY" ? <Field label="Norma koeffitsiyenti (soat)"><Input type="number" min="0.5" max="24" step="0.5" value={dailyCoverageHours} onChange={(event) => setDailyCoverageHours(event.target.value)} className="text-xs" /></Field> : <div className="flex min-h-10 items-end"><div className="w-full rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-3 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">{coverageMode === "CONTINUOUS_24_7" ? "Oy normasi: kalendar kunlari × 24 soat" : "Oy normasi hafta kunlari kesimida hisoblanadi"}</div></div>}
+            {coverageMode !== "CONTINUOUS_24_7" && coverageMode !== "CUSTOM_WEEKLY" ? <Field label="Norma koeffitsiyenti (soat)"><Input type="number" min="0.5" max="24" step="0.5" value={dailyCoverageHours} onChange={(event) => setDailyCoverageHours(event.target.value)} className="text-xs" /></Field> : <div className="flex min-h-10 items-end"><div className="w-full rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-3 py-2.5 text-xs font-semibold text-[var(--brand-strong)]">{coverageMode === "CONTINUOUS_24_7" ? "Oy normasi: kalendar kunlari × 24 soat" : "Oy normasi hafta kunlari kesimida hisoblanadi"}</div></div>}
           </div>
           {coverageMode === "CUSTOM_WEEKLY" && <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
             {COVERAGE_WEEKDAYS.map((weekday) => <Field key={weekday.index} label={`${weekday.label} (soat)`}><Input type="number" min="0" max="24" step="0.5" value={weeklyCoverageHours[weekday.index]} onChange={(event) => setWeeklyCoverageHours((current) => current.map((value, index) => index === weekday.index ? event.target.value : value))} className="text-xs" /></Field>)}
@@ -767,7 +767,7 @@ export function PostSchedulePlanner({
           <Field label="Turi"><Select value={shiftType} onChange={(event) => setShiftType(event.target.value)} className="text-xs"><option value="DAYTIME">Kunduzgi</option><option value="NIGHTTIME">Tungi</option><option value="CUSTOM">Maxsus</option></Select></Field>
           <Field label="Boshlanishi"><Input type="time" value={shiftStartTime} onChange={(event) => setShiftStartTime(event.target.value)} className="text-xs" /></Field>
           <Field label="Tugashi"><Input type="time" value={shiftEndTime} onChange={(event) => setShiftEndTime(event.target.value)} className="text-xs" /></Field>
-          <div className="flex min-h-10 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-3 text-xs font-semibold text-indigo-700 dark:text-indigo-300">{calculateShiftHours(shiftStartTime, shiftEndTime)} soat</div>
+          <div className="flex min-h-10 items-center justify-center rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-3 text-xs font-semibold text-[var(--brand-strong)]">{calculateShiftHours(shiftStartTime, shiftEndTime)} soat</div>
           <Button onClick={() => createShift.mutate()} loading={createShift.isPending} disabled={!shiftName.trim() || !shiftStartTime || !shiftEndTime} size="sm">Yaratish</Button>
           <Button onClick={() => setShiftFormOpen(false)} variant="ghost" size="icon" aria-label="Smena formasini yopish"><X className="h-4 w-4" /></Button>
         </div>}
@@ -795,15 +795,15 @@ export function PostSchedulePlanner({
         </div>
 
         {postCoverageRequired && norm.fullPostCount > 0 && norm.remainderMinutes > 0 && (
-          <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
+          <div role="status" className="rounded-xl border border-[var(--warning-soft)] bg-[var(--warning-soft)] px-4 py-3 text-xs text-[var(--warning-strong)]">
             <span className="font-bold">{norm.fullPostCount} ta post to‘liq ({formatMinutes(norm.fullPostCount * postNormMinutes)}), {formatMinutes(norm.remainderMinutes)} ortib qoldi.</span>{" "}
             Oxirgi postni {formatMinutes(postNormMinutes)}ga to‘ldiring (yana {formatMinutes(norm.missingMinutes)}) yoki ortiqcha xodimni «Postdan tashqari» deb belgilang. Dastur hech kimni o‘zi postdan tashqari qilmaydi.
           </div>
         )}
 
-        <div className="rounded-xl border border-sky-500/20 bg-sky-500/10 px-4 py-3 text-xs text-sky-800 dark:text-sky-200">Postdan tashqari xodim uchun alohida post ochish shart emas: shu jadvalda xodim nomi ostidan «Postdan tashqari»ni tanlang va saqlang. U pastdagi alohida bo‘limda, Excelda ham alohida ko‘rinadi va post normasiga (720/744 soat) qo‘shilmaydi.</div>
+        <div className="rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-4 py-3 text-xs text-[var(--brand-strong)]">Postdan tashqari xodim uchun alohida post ochish shart emas: shu jadvalda xodim nomi ostidan «Postdan tashqari»ni tanlang va saqlang. U pastdagi alohida bo‘limda, Excelda ham alohida ko‘rinadi va post normasiga (720/744 soat) qo‘shilmaydi.</div>
 
-        <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.07] px-4 py-3 text-xs leading-relaxed text-indigo-800 dark:text-indigo-200">
+        <div className="rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-4 py-3 text-xs leading-relaxed text-[var(--brand-strong)]">
           <span className="font-bold">Amal tartibi:</span> {workflowMessage}
         </div>
 
@@ -854,15 +854,15 @@ export function PostSchedulePlanner({
                 <tr><th className="ui-table-head sticky left-0 z-30 min-w-56 border border-[var(--border)] p-2 text-left">Xodim</th>{days.map((day) => {
                   const plannedMinutes = liveCoverage.byDate[day.date] ?? 0;
                   const outsideMinutes = liveCoverage.outsideByDate[day.date] ?? 0;
-                  return <th key={day.date} title={`${day.date} — ${day.weekday}`} className={cn("w-20 min-w-20 border border-[var(--border)] p-1", day.carryIn ? "bg-amber-100 dark:bg-amber-500/10" : day.isWeekend && "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300")}>
-                    <span className={cn("block", day.isWeekend && !day.carryIn && "text-rose-600 dark:text-rose-300")}>{day.label}</span>
-                    <span className={cn("mt-0.5 block text-[8px] font-bold uppercase", day.isWeekend && !day.carryIn ? "text-rose-600 dark:text-rose-300" : "text-[var(--text-muted)]")}>{day.weekday}</span>
-                    {!day.carryIn && <span className={cn("mt-0.5 block font-mono text-[8px]", plannedMinutes ? "text-indigo-600 dark:text-indigo-300" : "text-[var(--text-muted)]")}>{formatCompactMinutes(plannedMinutes)}</span>}
-                    {!day.carryIn && !!outsideMinutes && <span className="mt-0.5 block font-mono text-[7px] text-slate-500">+{formatCompactMinutes(outsideMinutes)} tash.</span>}
+                  return <th key={day.date} title={`${day.date} — ${day.weekday}`} className={cn("w-20 min-w-20 border border-[var(--border)] p-1", day.carryIn ? "bg-[var(--warning-soft)]" : day.isWeekend && "bg-[var(--danger-soft)] text-[var(--danger-strong)]")}>
+                    <span className={cn("block", day.isWeekend && !day.carryIn && "text-[var(--danger-strong)]")}>{day.label}</span>
+                    <span className={cn("mt-0.5 block text-[8px] font-bold uppercase", day.isWeekend && !day.carryIn ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>{day.weekday}</span>
+                    {!day.carryIn && <span className={cn("mt-0.5 block font-mono text-[8px]", plannedMinutes ? "text-[var(--brand-strong)]" : "text-[var(--text-muted)]")}>{formatCompactMinutes(plannedMinutes)}</span>}
+                    {!day.carryIn && !!outsideMinutes && <span className="mt-0.5 block font-mono text-[7px] text-[var(--text-muted)]">+{formatCompactMinutes(outsideMinutes)} tash.</span>}
                   </th>;
                 })}
-                  <th className="min-w-20 border border-[var(--border)] bg-amber-50 p-1 text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">Kunduzgi<span className="block text-[8px] font-medium">kun · soat</span></th>
-                  <th className="min-w-20 border border-[var(--border)] bg-indigo-50 p-1 text-indigo-800 dark:bg-indigo-500/10 dark:text-indigo-200">Kechki<span className="block text-[8px] font-medium">kun · soat</span></th>
+                  <th className="min-w-20 border border-[var(--border)] bg-[var(--warning-soft)] p-1 text-[var(--warning-strong)]">Kunduzgi<span className="block text-[8px] font-medium">kun · soat</span></th>
+                  <th className="min-w-20 border border-[var(--border)] bg-[var(--brand-soft)] p-1 text-[var(--brand-strong)]">Kechki<span className="block text-[8px] font-medium">kun · soat</span></th>
                   <th className="min-w-16 border border-[var(--border)] p-1">Jami</th>
                 </tr>
               </thead>
@@ -872,7 +872,7 @@ export function PostSchedulePlanner({
                   ["outside", employeeSections.outside],
                 ] as const).map(([section, list]) => <Fragment key={section}>
                   {section === "outside" && list.length > 0 && <tr>
-                    <td colSpan={days.length + 4} className="sticky left-0 border border-[var(--border)] bg-slate-100 px-3 py-2 text-left text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    <td colSpan={days.length + 4} className="sticky left-0 border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2 text-left text-[11px] font-bold text-[var(--text-primary)]">
                       Postdan tashqari xodimlar ({list.length}) — post normasiga kirmaydi
                     </td>
                   </tr>}
@@ -908,7 +908,7 @@ export function PostSchedulePlanner({
                 {liveCoverage.outsidePlannedMinutes > 0 && <TotalsRow label="Postdan tashqari jami" days={days} byDate={liveCoverage.outsideByDate} stats={outsideTotals} totalMinutes={liveCoverage.outsidePlannedMinutes} />}
               </tfoot>
             </table>
-          <div className="border-t border-slate-200 dark:border-slate-800 px-4 py-3 text-[11px] text-slate-500"><FileSpreadsheet className="inline h-4 w-4 mr-1" />← ustuni oldingi oyning eng so‘nggi faol rejasidagi tungi smenadan olinadi. Kun sarlavhasidagi asosiy soat post normasiga kiradigan vaqtni, “tash.” esa postdan tashqari xodimlar vaqtini ko‘rsatadi.</div>
+          <div className="border-t border-[var(--border)] px-4 py-3 text-[11px] text-[var(--text-muted)]"><FileSpreadsheet className="inline h-4 w-4 mr-1" />← ustuni oldingi oyning eng so‘nggi faol rejasidagi tungi smenadan olinadi. Kun sarlavhasidagi asosiy soat post normasiga kiradigan vaqtni, “tash.” esa postdan tashqari xodimlar vaqtini ko‘rsatadi.</div>
         </TableShell>
 
         {detail.status === "APPROVED" && <ScheduleChangePanel detail={detail} employees={employees} targetHospitalId={targetHospitalId} userRole={userRole} />}
@@ -916,7 +916,7 @@ export function PostSchedulePlanner({
 
       {postsLoading && <StatePanel kind="loading" title="Postlar yuklanmoqda" description="Bo‘limning navbatchilik postlari olinmoqda." />}
       {!postsLoading && departmentId && !posts.length && <StatePanel title="Bu bo‘limda hali post yaratilmagan" description="Avval navbatchilik posti yarating, keyin shu post uchun oylik reja tuzing." icon={FileSpreadsheet} actionLabel={canWrite ? "Birinchi postni yaratish" : undefined} onAction={canWrite ? () => setPostFormOpen(true) : undefined} />}
-      {selectedPost && !selectedPost.isActive && <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">Bu post arxivlangan. Eski grafiklar ko‘rish uchun saqlanadi, yangi oylik reja yaratish uchun postni qayta faollashtiring.</div>}
+      {selectedPost && !selectedPost.isActive && <div className="rounded-2xl border border-[var(--warning-soft)] bg-[var(--warning-soft)] p-4 text-sm text-[var(--warning-strong)]">Bu post arxivlangan. Eski grafiklar ko‘rish uchun saqlanadi, yangi oylik reja yaratish uchun postni qayta faollashtiring.</div>}
       {detailLoading && planId && <StatePanel kind="loading" title="Post grafigi yuklanmoqda" />}
       {!detailLoading && postId && !plans.length && <StatePanel title="Oylik grafik hali yaratilmagan" description={`Bu post uchun ${month}/${year} grafigi mavjud emas.`} />}
 
@@ -998,7 +998,7 @@ type PlanEmployeeRowProps = {
 
 function StatsCell({ shifts, minutes, tone }: { shifts: number; minutes: number; tone: "day" | "night" }) {
   return (
-    <td className={cn("border border-[var(--border)] p-1 text-center align-middle", tone === "day" ? "bg-amber-50/70 dark:bg-amber-500/[0.06]" : "bg-indigo-50/70 dark:bg-indigo-500/[0.06]")}>
+    <td className={cn("border border-[var(--border)] p-1 text-center align-middle", tone === "day" ? "bg-[var(--warning-soft)]" : "bg-[var(--brand-soft)]")}>
       <span className="block font-bold text-[var(--text-primary)]">{shifts} kun</span>
       <span className="block font-mono text-[9px] text-[var(--text-muted)]">{formatCompactMinutes(minutes)}</span>
     </td>
@@ -1033,7 +1033,7 @@ const PlanEmployeeRow = memo(function PlanEmployeeRow({
           value={outside ? "OUTSIDE" : "POST"}
           disabled={!editable}
           onChange={(event) => onOutsideChange(employee.id, event.target.value === "OUTSIDE")}
-          className={cn("mt-1 h-6 w-full rounded-md border px-1 text-[9px] font-semibold", outside ? "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" : "border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300")}
+          className={cn("mt-1 h-6 w-full rounded-md border px-1 text-[9px] font-semibold", outside ? "border-[var(--border)] bg-[var(--bg-soft)] text-[var(--text-primary)]" : "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-strong)]")}
         >
           <option value="POST">Post xodimi</option>
           <option value="OUTSIDE">Postdan tashqari</option>
@@ -1046,23 +1046,23 @@ const PlanEmployeeRow = memo(function PlanEmployeeRow({
         const incomingMinutes = liveCoverage.incomingByCell[key] ?? 0;
         const sourcePart = liveCoverage.sourceParts[key];
         const isCanonicalCarryIn = canonicalCarryInKeys.has(key);
-        return <td key={day.date} className={cn("border border-[var(--border)] p-1 align-top", day.carryIn ? "bg-amber-50 dark:bg-amber-500/5" : day.isWeekend && "bg-rose-50/60 dark:bg-rose-500/[0.04]")}>
-          <select aria-label={`${employee.fullName}, ${day.label}-kun`} value={selectedValue} disabled={!editable || isCanonicalCarryIn} onChange={(event) => onCellChange(key, event.target.value)} className="h-8 w-full rounded-lg border border-transparent bg-transparent px-1 text-[10px] text-[var(--text-primary)] hover:border-[var(--border)] focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 disabled:opacity-70">
+        return <td key={day.date} className={cn("border border-[var(--border)] p-1 align-top", day.carryIn ? "bg-[var(--warning-soft)]" : day.isWeekend && "bg-[var(--danger-soft)]")}>
+          <select aria-label={`${employee.fullName}, ${day.label}-kun`} value={selectedValue} disabled={!editable || isCanonicalCarryIn} onChange={(event) => onCellChange(key, event.target.value)} className="h-8 w-full rounded-lg border border-transparent bg-transparent px-1 text-[10px] text-[var(--text-primary)] hover:border-[var(--border)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)] disabled:opacity-70">
             <option value="">—</option>
             {shifts.map((shift) => <option key={shift.id} value={shift.id}>{shift.name} {shift.startTime}-{shift.endTime}</option>)}
             {STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
           {selectedShift && (
             <div
-              className="mt-0.5 whitespace-nowrap text-center font-mono text-[9px] font-semibold leading-none text-indigo-600 dark:text-indigo-300"
+              className="mt-0.5 whitespace-nowrap text-center font-mono text-[9px] font-semibold leading-none text-[var(--brand-strong)]"
               title={`${selectedShift.name}: ${selectedShift.startTime}–${selectedShift.endTime}${selectedShift.isOvernight ? " (ertangi kun)" : ""}`}
             >
               {selectedShift.startTime}–{selectedShift.endTime}{selectedShift.isOvernight ? <sup className="ml-0.5 text-[7px]">+1</sup> : null}
               {sourcePart && <span className="ml-1 text-[8px] text-[var(--text-muted)]">({formatCompactMinutes(sourcePart.sameDay)}{sourcePart.nextDays ? ` + ${formatCompactMinutes(sourcePart.nextDays)}→` : ""})</span>}
             </div>
           )}
-          {!!incomingMinutes && <div className="mt-1 rounded bg-sky-500/10 px-1 py-0.5 text-center font-mono text-[8px] font-semibold text-sky-700 dark:text-sky-300">← {formatCompactMinutes(incomingMinutes)} oldingi smenadan</div>}
-          {isCanonicalCarryIn && <div className="mt-1 text-center text-[8px] font-medium text-amber-700 dark:text-amber-300">Oldingi oy rejasidan</div>}
+          {!!incomingMinutes && <div className="mt-1 rounded bg-[var(--brand-soft)] px-1 py-0.5 text-center font-mono text-[8px] font-semibold text-[var(--brand-strong)]">← {formatCompactMinutes(incomingMinutes)} oldingi smenadan</div>}
+          {isCanonicalCarryIn && <div className="mt-1 text-center text-[8px] font-medium text-[var(--warning-strong)]">Oldingi oy rejasidan</div>}
         </td>;
       })}
       <StatsCell shifts={stats.dayShifts} minutes={stats.dayMinutes} tone="day" />
@@ -1138,7 +1138,7 @@ function ScheduleChangePanel({ detail, employees, targetHospitalId, userRole }: 
   };
 
   return <Surface className="space-y-4 p-4">
-    <div><h3 className="font-bold">Tasdiqlangan grafikdagi o‘zgarish</h3><p className="text-xs text-slate-500">Bazaviy grafik va tasdiq tarixi o‘zgarmaydi. Rahbar tasdiqlagan o‘zgarish amaldagi grafik va ish soatiga qo‘llanadi.</p></div>
+    <div><h3 className="font-bold">Tasdiqlangan grafikdagi o‘zgarish</h3><p className="text-xs text-[var(--text-muted)]">Bazaviy grafik va tasdiq tarixi o‘zgarmaydi. Rahbar tasdiqlagan o‘zgarish amaldagi grafik va ish soatiga qo‘llanadi.</p></div>
     <div className="grid gap-2 md:grid-cols-6">
       <Select aria-label="O‘zgarish turi" value={type} onChange={(event) => setType(event.target.value)} className="text-xs"><option value="SUBSTITUTION">O‘rnini bosish</option><option value="SWAP">O‘zaro almashish</option><option value="ABSENCE">Ishga chiqmaslik</option></Select>
       <Select aria-label="Asosiy smena" value={primaryEntryId} onChange={(event) => setPrimaryEntryId(event.target.value)} className="text-xs"><option value="">Asosiy smena</option>{workingEntries.map((entry: any) => <option key={entry.id} value={entry.id}>{entry.employee.fullName} — {dayjs(entry.workDate).format("DD.MM")}</option>)}</Select>
@@ -1150,8 +1150,8 @@ function ScheduleChangePanel({ detail, employees, targetHospitalId, userRole }: 
       <Button onClick={() => create.mutate()} loading={create.isPending} disabled={!primaryEntryId || !reason.trim() || (type === "SUBSTITUTION" && !replacementEmployeeId) || (type === "SWAP" && !counterpartEntryId)} size="sm">So‘rov yuborish</Button>
     </div>
     <div className="space-y-2">
-      {(detail.changeRequests ?? []).map((request: any) => <div key={request.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] p-3 text-xs">
-        <span className="font-semibold">{request.type}</span><span>{request.primaryEntry.employee.fullName}</span><span className="text-slate-500">{request.reason}</span><span className="ml-auto rounded-full bg-slate-200 dark:bg-white/10 px-2 py-1 font-semibold">{request.status}</span>
+      {(detail.changeRequests ?? []).map((request: any) => <div key={request.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--bg-soft)] dark:bg-white/[0.03] p-3 text-xs">
+        <span className="font-semibold">{request.type}</span><span>{request.primaryEntry.employee.fullName}</span><span className="text-[var(--text-muted)]">{request.reason}</span><span className="ml-auto rounded-full bg-[var(--bg-soft)] dark:bg-white/10 px-2 py-1 font-semibold">{request.status}</span>
         {request.status === "REQUESTED" && <Button onClick={() => act("accept", request.id)} variant="secondary" size="sm">Qabul qilish</Button>}
         {["REQUESTED", "ACCEPTED"].includes(request.status) && PLAN_APPROVER_ROLES.includes(userRole ?? "") && <><Button onClick={() => act("approve", request.id)} variant="success" size="sm">Tasdiqlash</Button><Button onClick={() => setRejectRequestId(request.id)} variant="danger" size="sm">Rad etish</Button></>}
       </div>)}

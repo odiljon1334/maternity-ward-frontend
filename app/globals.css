@@ -46,30 +46,32 @@
 
 /* ── Dark Mode ── */
 .dark {
-  --bg-primary:    #0b1014;
-  --bg-secondary:  #13191e;
-  --bg-card:       #13191e;
-  --bg-hover:      #1d2228;
-  --bg-soft:       #1d2228;
-  --bg-control:    #13191e;
-  --border:        #262c32;
-  --border-hover:  #373e45;
-  --border-strong: #4f565d;
-  --text-primary:  #e8ecef;
-  --text-secondary:#c3cacf;
-  --text-muted:    #98a0a5;
+  /* Dizayn faylidagi aniq qiymatlar (spp-base.css [data-theme=dark]) — avvalgi hex'lar 1–2 pog'ona qorong'i edi.
+     Barcha poliklinikalar Chrome'da — oklch to'liq qo'llab-quvvatlanadi. */
+  --bg-primary:    oklch(17% .012 245);
+  --bg-secondary:  oklch(21% .013 245);
+  --bg-card:       oklch(21% .013 245);
+  --bg-hover:      oklch(25% .013 245);
+  --bg-soft:       oklch(25% .013 245);
+  --bg-control:    oklch(21% .013 245);
+  --border:        oklch(29% .014 245);
+  --border-hover:  oklch(37% .014 245);
+  --border-strong: oklch(48% .014 245);
+  --text-primary:  oklch(94% .006 240);
+  --text-secondary:oklch(84% .01 240);
+  --text-muted:    oklch(70% .012 240);
   --focus-ring:    #86cccf;
   --danger:        #cd7670;
   --success:       #4b9779;
   --warning:       #daa75d;
   --brand:         #208085;
-  --brand-soft:    #113436;
-  --brand-strong:  #86cccf;
-  --success-soft:  #193429;
+  --brand-soft:    oklch(30% .04 200);
+  --brand-strong:  oklch(80% .07 200);
+  --success-soft:  oklch(30% .04 165);
   --success-strong:#98dcbe;
-  --warning-soft:  #402f17;
-  --warning-strong:#eac586;
-  --danger-soft:   #452725;
+  --warning-soft:  oklch(32% .045 75);
+  --warning-strong:oklch(84% .09 80);
+  --danger-soft:   oklch(31% .045 25);
   --danger-strong: #f9aea7;
   --accent-soft:   #2b2a46;
   --accent-strong: #bebdf7;
@@ -679,3 +681,8 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 /* ── Xodim profili: yillik kalendar ranglari (ikkala rejimda o'rta ton) ── */
 :root { --cal-vacation: #7fb8bc; --cal-sick: #d39ab6; --cal-holiday: #9e98d8; }
 .dark { --cal-vacation: #5f9fa4; --cal-sick: #b97f9b; --cal-holiday: #8580c4; }
+
+/* ── Ish grafigi: kunduzgi (ko'k) va tungi (binafsha) smena ranglari — dizayn sD/sN ── */
+:root { --shift-day: #64a8d8; --shift-day-soft: #e5f1fb; --shift-day-strong: #2c6189;
+        --shift-night: #6a5fb3; --shift-night-soft: #efedfb; --shift-night-strong: #4a4192; }
+.dark { --shift-day-soft: oklch(31% .05 235); --shift-day-strong: oklch(84% .07 235); --shift-night-soft: oklch(31% .06 285); --shift-night-strong: oklch(84% .07 285); }
