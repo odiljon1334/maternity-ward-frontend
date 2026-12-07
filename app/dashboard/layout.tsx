@@ -37,9 +37,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }}>
       <ConfirmationProvider>
       {/* 100dvh: iOS Safari'da 100vh manzil satri ortidagi joyni ham o'z ichiga oladi — pastki menyu yashirinib qolardi */}
-      <div className="relative flex h-screen supports-[height:100dvh]:h-[100dvh] overflow-hidden bg-[var(--bg-primary)]">
-        <div aria-hidden className="pointer-events-none absolute -top-48 -left-48 h-[32rem] w-[32rem] rounded-full bg-blue-600/10 blur-[140px] dark:block hidden" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-56 -right-48 h-[34rem] w-[34rem] rounded-full bg-violet-600/10 blur-[150px] dark:block hidden" />
+      {/* font-ui: dashboard yangi dizayn shrifti (Onest); marketing sahifalari Inter'da qoladi */}
+      <div className="relative flex h-screen supports-[height:100dvh]:h-[100dvh] overflow-hidden bg-[var(--bg-primary)] font-ui">
         <Sidebar />
         {/*
           ⚠️ Bu yerda `z-10` BO'LMASLIGI kerak.
@@ -53,8 +52,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           `relative` z-index'siz stacking context yaratmaydi — modallar endi
           to'g'ridan-to'g'ri BottomNav bilan solishtiriladi va ustida turadi.
-          Bezak dog'lari (absolute, pointer-events-none) main dan oldin
-          kelgani uchun baribir orqada qoladi.
         */}
         <main
           className={

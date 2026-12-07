@@ -31,7 +31,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         }`}
       >
         <Link href="/panel" onClick={() => setOpen(false)} className="mb-8 flex items-center gap-2.5 px-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand)]">
             <ShieldCheck className="h-5 w-5 text-white" />
           </span>
           <span className="leading-tight">

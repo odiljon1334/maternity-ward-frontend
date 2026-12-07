@@ -266,20 +266,6 @@ body {
     @apply flex min-h-40 flex-col items-center justify-center px-5 py-10 text-center;
   }
 
-  /* ── Sidebar nav item ── */
-  .nav-item {
-    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 cursor-pointer;
-    color: var(--sidebar-text);
-  }
-  .nav-item:hover {
-    background-color: var(--sidebar-hover);
-    color: #fff;
-  }
-  .nav-item.active {
-    background-color: var(--sidebar-active);
-    color: #fff;
-  }
-
   /* ── Table row hover ── */
   .table-row-hover { transition: background-color 0.1s ease; }
   .table-row-hover:hover { background-color: var(--bg-hover); }
@@ -291,20 +277,7 @@ body {
   }
 }
 
-/* Dark rejim endi faqat tokenlar orqali (yuqoridagi .dark). Sidebar override'lari 2-bosqichda yangilanadi. */
-
-/* Sidebar nav active — indigo glow */
-html.dark .nav-item.active {
-  background: rgba(99, 102, 241, 0.18);
-  border: 1px solid rgba(99, 102, 241, 0.28);
-  color: #fff;
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.08);
-}
-
-html.dark .nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.07);
-  color: #fff;
-}
+/* Dark rejim faqat tokenlar orqali (yuqoridagi .dark). */
 
 /* ── Mobil self-check-in: Face ID uslubidagi holat animatsiyasi ── */
 .face-verification-card {

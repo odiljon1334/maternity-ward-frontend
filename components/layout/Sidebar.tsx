@@ -7,11 +7,10 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard, Users, CalendarDays, ClipboardList,
   DollarSign, FileBarChart2, Settings, LogOut,
-  Activity, ChevronLeft, ChevronRight, Building2, Bell,
-  CreditCard, UserPlus, Shield, Send, Eye, X, Video, 
+  PanelLeftClose, PanelLeftOpen, Building2, Bell, ChevronDown,
+  CreditCard, UserPlus, Shield, Send, Eye, X, Video,
   ScanFace, UserCircle, Palmtree, BarChart2, Wallet, Bot, Archive, UserCog,
-  Sparkles, BookOpen, HandCoins,
-  MapPin, Clock3, ArrowLeftRight, ShieldCheck
+  BookOpen, HandCoins, MapPin, Clock3, ArrowLeftRight, ShieldCheck,
 } from "lucide-react";
 import { cn, getInitials, getAvatarColor } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
@@ -28,46 +27,81 @@ type NavItem = {
   exact?: boolean;
 };
 
-const mainNavItems: NavItem[] = [
-  { href: "/dashboard/ministry",          label: "Vazirlik Paneli",    icon: Eye,            exact: true,  roles: ["MINISTRY"] },
-  { href: "/dashboard/my-checkin",        label: "Check-in",           icon: ScanFace,       exact: true,  roles: ["EMPLOYEE"] },
-  { href: "/dashboard/my-attendance",     label: "Mening davomatim",   icon: ClipboardList,  exact: false, roles: ["EMPLOYEE"] },
-  { href: "/dashboard/my-schedule",       label: "Mening grafigim",    icon: CalendarDays,   exact: false, roles: ["EMPLOYEE"] },
-  { href: "/dashboard/my-leaves",         label: "Ta'til so'rovlari",  icon: Palmtree,       exact: false, roles: ["EMPLOYEE"] },
-  { href: "/dashboard/my-payroll",        label: "Maoshim",            icon: Wallet,         exact: false, roles: ["EMPLOYEE"] },
-  { href: "/dashboard/my-compensation",   label: "Bonus va avans",     icon: HandCoins,      exact: false, roles: ["EMPLOYEE"] },
-  { href: "/dashboard/labor-law",         label: "Mehnat huquqi",      icon: BookOpen,       exact: false, roles: ["EMPLOYEE"] },
-  { href: "/dashboard/profile",           label: "Profilim",           icon: UserCircle,     exact: false, roles: ["EMPLOYEE"] },
-  { href: "/dashboard",                   label: "Dashboard",          icon: LayoutDashboard, exact: true, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/employees",         label: "Xodimlar",           icon: Users,          exact: true,  roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/schedules",         label: "Grafik",             icon: CalendarDays,   exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/attendance",        label: "Davomat",            icon: ClipboardList,  exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/operational-center", label: "Operativ markaz",    icon: ShieldCheck,    exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/employees/archive", label: "Xodimlar arxivi",    icon: Archive,        exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/admin/users",       label: "Hodimlar hisoblari", icon: UserCog,       exact: false, roles: ["ADMIN", "DIRECTOR"] },
-  { 
-  href: "/dashboard/live-map", 
-  label: "Live Xarita", 
-  icon: MapPin, 
-  exact: false, 
-  roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] 
-},
-  { href: "/dashboard/leaves",            label: "Ta'til so'rovlari",  icon: Palmtree,       exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/attendance-notices", label: "Kechikish xabarlari", icon: Clock3,        exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/shift-swaps", label: "Smena almashish", icon: ArrowLeftRight, exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/cameras", label: "Kameralar", icon: Video, exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "MINISTRY"] },
-  { href: "/dashboard/payroll",           label: "Maosh",              icon: DollarSign,     exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/compensation",      label: "KPI, jarima, avans", icon: HandCoins,      exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"] },
-  { href: "/dashboard/labor-law",         label: "Mehnat huquqi",      icon: BookOpen,       exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/analytics",         label: "Chuqur tahlil",      icon: BarChart2,      exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/reports",           label: "Hisobotlar",         icon: FileBarChart2,  exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"] },
-  { href: "/dashboard/hospitals",         label: "Muassasalar",        icon: Building2,      exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"] },
-  { href: "/dashboard/payments",          label: "To'lovlar",          icon: CreditCard,     exact: false, roles: ["SUPER_ADMIN",] },
-  { href: "/dashboard/notifications",     label: "Bildirishnomalar",   icon: Bell,           exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"] },
-  { href: "/dashboard/audit-logs",        label: "Audit Log",          icon: Shield,         exact: false, roles: ["SUPER_ADMIN"] },
-  { href: "/dashboard/telegram",          label: "Telegram",           icon: Send,           exact: false, roles: ["SUPER_ADMIN"] },
-  { href: "/agent",                       label: "AI Agent",           icon: Bot,            exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"] },
+type NavGroup = { key: string; title: string | null; items: NavItem[] };
+
+// Rollar ro'yxati production bilan bir xil — faqat guruhlarga ajratildi (dizayn: spp-grafik.js NAVG).
+const STAFF = ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"];
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    key: "main", title: null, items: [
+      { href: "/dashboard/ministry",           label: "Vazirlik Paneli",   icon: Eye,           exact: true,  roles: ["MINISTRY"] },
+      { href: "/dashboard/my-checkin",         label: "Check-in",          icon: ScanFace,      exact: true,  roles: ["EMPLOYEE"] },
+      { href: "/dashboard/my-attendance",      label: "Mening davomatim",  icon: ClipboardList, exact: false, roles: ["EMPLOYEE"] },
+      { href: "/dashboard/my-schedule",        label: "Mening grafigim",   icon: CalendarDays,  exact: false, roles: ["EMPLOYEE"] },
+      { href: "/dashboard/my-leaves",          label: "Ta'til so'rovlari", icon: Palmtree,      exact: false, roles: ["EMPLOYEE"] },
+      { href: "/dashboard/my-payroll",         label: "Maoshim",           icon: Wallet,        exact: false, roles: ["EMPLOYEE"] },
+      { href: "/dashboard/my-compensation",    label: "Bonus va avans",    icon: HandCoins,     exact: false, roles: ["EMPLOYEE"] },
+      { href: "/dashboard/labor-law",          label: "Mehnat huquqi",     icon: BookOpen,      exact: false, roles: ["EMPLOYEE"] },
+      { href: "/dashboard/profile",            label: "Profilim",          icon: UserCircle,    exact: false, roles: ["EMPLOYEE"] },
+      { href: "/dashboard",                    label: "Dashboard",         icon: LayoutDashboard, exact: true, roles: STAFF },
+      { href: "/dashboard/operational-center", label: "Operativ markaz",   icon: ShieldCheck,   exact: false, roles: STAFF },
+    ],
+  },
+  {
+    key: "staff", title: "Xodimlar", items: [
+      { href: "/dashboard/employees",         label: "Xodimlar",           icon: Users,   exact: true,  roles: STAFF },
+      { href: "/dashboard/admin/users",       label: "Hodimlar hisoblari", icon: UserCog, exact: false, roles: ["ADMIN", "DIRECTOR"] },
+      { href: "/dashboard/employees/archive", label: "Xodimlar arxivi",    icon: Archive, exact: false, roles: STAFF },
+    ],
+  },
+  {
+    key: "time", title: "Ish vaqti", items: [
+      { href: "/dashboard/schedules",  label: "Grafik",      icon: CalendarDays,  exact: false, roles: STAFF },
+      { href: "/dashboard/attendance", label: "Davomat",     icon: ClipboardList, exact: false, roles: STAFF },
+      { href: "/dashboard/live-map",   label: "Live Xarita", icon: MapPin,        exact: false, roles: STAFF },
+      { href: "/dashboard/cameras",    label: "Kameralar",   icon: Video,         exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "MINISTRY"] },
+    ],
+  },
+  {
+    key: "requests", title: "So'rovlar", items: [
+      { href: "/dashboard/leaves",             label: "Ta'til so'rovlari",   icon: Palmtree,       exact: false, roles: STAFF },
+      { href: "/dashboard/shift-swaps",        label: "Smena almashish",     icon: ArrowLeftRight, exact: false, roles: STAFF },
+      { href: "/dashboard/attendance-notices", label: "Kechikish xabarlari", icon: Clock3,         exact: false, roles: STAFF },
+    ],
+  },
+  {
+    key: "finance", title: "Moliya va tahlil", items: [
+      { href: "/dashboard/payroll",      label: "Maosh",              icon: DollarSign,    exact: false, roles: STAFF },
+      { href: "/dashboard/compensation", label: "KPI, jarima, avans", icon: HandCoins,     exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"] },
+      { href: "/dashboard/reports",      label: "Hisobotlar",         icon: FileBarChart2, exact: false, roles: STAFF },
+      { href: "/dashboard/analytics",    label: "Chuqur tahlil",      icon: BarChart2,     exact: false, roles: STAFF },
+    ],
+  },
+  {
+    key: "platform", title: "Platforma", items: [
+      { href: "/dashboard/hospitals",     label: "Muassasalar",      icon: Building2,  exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"] },
+      { href: "/dashboard/payments",      label: "To'lovlar",        icon: CreditCard, exact: false, roles: ["SUPER_ADMIN"] },
+      { href: "/dashboard/notifications", label: "Bildirishnomalar", icon: Bell,       exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"] },
+      { href: "/dashboard/audit-logs",    label: "Audit Log",        icon: Shield,     exact: false, roles: ["SUPER_ADMIN"] },
+      { href: "/dashboard/telegram",      label: "Telegram",         icon: Send,       exact: false, roles: ["SUPER_ADMIN"] },
+      { href: "/register",                label: "Admin yaratish",   icon: UserPlus,   exact: true,  roles: ["SUPER_ADMIN"] },
+    ],
+  },
 ];
+
+// Pastki qism: AI Agent ajralib turadi, keyin Mehnat huquqi (xodim uchun yuqorida) va Sozlamalar
+const FOOTER_ITEMS: NavItem[] = [
+  { href: "/agent",              label: "AI Agent",      icon: Bot,      exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"] },
+  { href: "/dashboard/labor-law", label: "Mehnat huquqi", icon: BookOpen, exact: false, roles: STAFF },
+  { href: "/dashboard/settings", label: "Sozlamalar",    icon: Settings, exact: false, roles: STAFF },
+];
+
+const LS_MINI = "spp-sb-mini";
+const LS_CLOSED = "spp-nav-cl";
+
+const isActive = (pathname: string, item: NavItem) =>
+  item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -75,9 +109,17 @@ export function Sidebar() {
   const { user, logout } = useAuthStore();
   const { open: mobileOpen, close } = useMobileMenu();
   const [collapsed, setCollapsed] = useState(false);
+  const [closedGroups, setClosedGroups] = useState<string[]>([]);
   const [mounted, setMounted]     = useState(false);
 
-  useEffect(() => setMounted(true), []);
+  // Ixcham rejim va yopilgan guruhlar brauzerda eslab qolinadi
+  useEffect(() => {
+    setMounted(true);
+    try {
+      setCollapsed(localStorage.getItem(LS_MINI) === "1");
+      setClosedGroups(JSON.parse(localStorage.getItem(LS_CLOSED) || "[]"));
+    } catch { /* localStorage yo'q yoki buzilgan — standart holat */ }
+  }, []);
 
   // Navigatsiya qilinganda mobile menyu yopilsin
   useEffect(() => { close(); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -88,14 +130,14 @@ export function Sidebar() {
     queryFn: () => authApi.profile(),
     enabled: mounted && !!user,
   });
-  
+
   const emp = (profile as any)?.employee;
   const hospital = (profile as any)?.hospital;
   const hospitalLogoUrl = hospital?.logoUrl ? photoUrl(hospital.logoUrl) : undefined;
   const hospitalName = hospital?.name as string | undefined;
-  
-  const fullName = emp?.fullName 
-    ? emp.fullName 
+
+  const fullName = emp?.fullName
+    ? emp.fullName
     : emp && (emp.firstName || emp.lastName)
     ? `${emp.lastName || ""} ${emp.firstName || ""}`.trim()
     : (user?.username || "Foydalanuvchi");
@@ -103,13 +145,61 @@ export function Sidebar() {
   const roleName = emp?.position?.name || user?.role || "";
   const userPhoto = emp?.photoUrl ? photoUrl(emp.photoUrl) : null;
 
-  const navItems = mainNavItems.filter(
-    (item) => !item.roles || (mounted && user?.role && item.roles.includes(user.role))
+  const allowed = (item: NavItem) => mounted && !!user?.role && item.roles.includes(user.role);
+  const groups = NAV_GROUPS
+    .map((g) => ({ ...g, items: g.items.filter(allowed) }))
+    .filter((g) => g.items.length > 0);
+  // Sozlamalar production'dagi kabi: MINISTRY va EMPLOYEE'dan boshqa barcha rollar
+  const footer = FOOTER_ITEMS.filter((i) =>
+    i.href === "/dashboard/settings"
+      ? mounted && !!user?.role && user.role !== "MINISTRY" && user.role !== "EMPLOYEE"
+      : allowed(i),
   );
+
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem(LS_MINI, next ? "1" : "0"); } catch { /* e'tiborsiz */ }
+  };
+
+  const toggleGroup = (key: string) => {
+    const next = closedGroups.includes(key) ? closedGroups.filter((k) => k !== key) : [...closedGroups, key];
+    setClosedGroups(next);
+    try { localStorage.setItem(LS_CLOSED, JSON.stringify(next)); } catch { /* e'tiborsiz */ }
+  };
 
   const handleLogout = () => {
     logout();
     router.push("/login");
+  };
+
+  const renderItem = (item: NavItem, highlight = false) => {
+    const { href, label, icon: Icon } = item;
+    const active = isActive(pathname, item);
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={active ? "page" : undefined}
+        title={collapsed ? label : undefined}
+        className={cn(
+          "group relative flex items-center gap-[11px] rounded-[10px] px-2.5 py-[7px] text-[13.5px] transition-colors duration-150",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
+          active
+            ? "bg-[var(--brand-soft)] font-semibold text-[var(--brand-strong)]"
+            : highlight
+            ? "border border-[var(--brand-soft)] text-[var(--brand-strong)] hover:bg-[var(--brand-soft)]"
+            : "text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]",
+          collapsed && "lg:justify-center lg:px-0",
+        )}
+      >
+        {active && !collapsed ? (
+          <span aria-hidden className="absolute -left-3 bottom-2 top-2 w-[3px] rounded-r bg-[var(--brand)]" />
+        ) : null}
+        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
+        <span className={cn("truncate", collapsed && "lg:hidden")}>{label}</span>
+      </Link>
+    );
   };
 
   return (
@@ -117,166 +207,137 @@ export function Sidebar() {
       {/* ── Mobile backdrop ──────────────────────────────────── */}
       <div
         className={cn(
-          "fixed inset-0 z-40 bg-black/60 backdrop-blur-md transition-opacity lg:hidden",
-          mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          "fixed inset-0 z-40 bg-[rgba(11,16,20,0.55)] backdrop-blur-sm transition-opacity lg:hidden",
+          mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
         onClick={close}
+        aria-hidden
       />
 
       {/* ── Sidebar ──────────────────────────────────────────── */}
       <aside
+        aria-label="Asosiy menyu"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col h-full transition-all duration-300",
-          "bg-[var(--sidebar-bg)] backdrop-blur-2xl border-r border-[var(--border)] shadow-2xl shadow-black/25",
+          "fixed inset-y-0 left-0 z-50 flex h-full flex-col font-ui transition-[transform,width] duration-300",
+          "border-r border-[var(--border)] bg-[var(--bg-card)]",
           // Mobile: drawer
-          mobileOpen ? "translate-x-0" : "-translate-x-full",
+          mobileOpen ? "translate-x-0 shadow-dialog" : "-translate-x-full",
           // Desktop: sticky
-          "lg:relative lg:translate-x-0 lg:h-screen lg:sticky lg:top-0",
-          // Width
-          "w-72 lg:w-auto",
-          collapsed ? "lg:w-20" : "lg:w-72"
+          "lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none",
+          "w-[min(288px,86vw)]",
+          collapsed ? "lg:w-[76px]" : "lg:w-[248px]",
         )}
       >
-       {/* Logo — shifoxonaning o'z brendi bo'lsa shuni, aks holda standart (2026-09-19, tenant branding) */}
-       <div className="flex items-center gap-3 px-5 py-5 border-b border-[var(--border)] relative overflow-hidden">
-          <div className="absolute -right-6 -top-6 opacity-10 pointer-events-none text-indigo-400">
-            <Sparkles className="w-20 h-20" />
-          </div>
-
+        {/* Brend: muassasa logotipi va nomi (tenant branding) */}
+        <div className={cn("flex items-center gap-2.5 border-b border-[var(--border)] px-4 pb-3 pt-4", collapsed && "lg:justify-center lg:px-0")}>
           {hospitalLogoUrl ? (
-            <div className="flex-shrink-0 w-9 h-9 rounded-2xl overflow-hidden bg-white border border-indigo-400/20 shadow-lg shadow-indigo-500/30 flex items-center justify-center">
-              <img src={hospitalLogoUrl} alt={hospitalName || ""} className="w-full h-full object-cover" />
-            </div>
+            <span className="grid h-[38px] w-[38px] shrink-0 place-items-center overflow-hidden rounded-[var(--radius-control)] border border-[var(--border)] bg-white">
+              <img src={hospitalLogoUrl} alt={hospitalName || ""} className="h-full w-full object-cover" />
+            </span>
           ) : (
-            <div className="flex-shrink-0 p-2.5 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-white shadow-lg shadow-indigo-500/30 border border-indigo-400/20">
-              <Activity className="w-5 h-5" />
-            </div>
+            <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[var(--radius-control)] bg-[var(--brand)] text-[13px] font-bold text-white">
+              {getInitials(hospitalName || "StaffPlus PRO")}
+            </span>
           )}
-
-          {!collapsed && (
-            <div className="min-w-0">
-              <span className="font-black text-white text-sm tracking-tight block truncate">
-                {hospitalName || "StaffPlusPRO"}
-              </span>
-              <span className="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-widest block">
-                Enterprise
-              </span>
-            </div>
-          )}
-
-          {/* Desktop collapse toggle */}
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className={cn(
-              "hidden lg:flex items-center justify-center ml-auto p-2 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all cursor-pointer shadow-sm",
-              collapsed && "mx-auto"
-            )}
-            title={collapsed ? "Kengaytirish" : "Yig'ish"}
-          >
-            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
-
+          <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
+            <b className="line-clamp-2 block text-[13.5px] font-semibold leading-tight text-[var(--text-primary)]">
+              {hospitalName || "StaffPlusPRO"}
+            </b>
+            <small className="text-[10.5px] font-semibold uppercase tracking-[.06em] text-[var(--brand-strong)]">Enterprise</small>
+          </div>
           {/* Mobile close button */}
           <button
+            type="button"
             onClick={close}
-            className="lg:hidden ml-auto p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all"
+            aria-label="Menyuni yopish"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] lg:hidden"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Nav items */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto custom-scrollbar">
-          {navItems.map((item) => {
-            const { href, label, icon: Icon } = item;
-            const active = item.exact
-              ? pathname === href
-              : pathname === href || pathname.startsWith(href + "/");
+        {/* Guruhlangan navigatsiya */}
+        <nav className="flex-1 overflow-y-auto px-3 py-2">
+          {groups.map((g) => {
+            const hasActive = g.items.some((i) => isActive(pathname, i));
+            // Faol sahifa joylashgan guruh hech qachon yopiq ko'rinmaydi
+            const closed = !!g.title && closedGroups.includes(g.key) && !hasActive && !collapsed;
             return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-bold transition-all group relative",
-                  active
-                    ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/25 border border-indigo-400/20"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-transparent",
-                  collapsed && "lg:justify-center lg:px-0 lg:py-3.5"
-                )}
-                title={collapsed ? label : undefined}
-              >
-                <Icon className={cn("w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110", active ? "text-white" : "text-indigo-400")} />
-                <span className={cn("truncate", collapsed && "lg:hidden")}>{label}</span>
-                {active && !collapsed && (
-                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white hidden lg:block shadow-md shadow-white" />
-                )}
-              </Link>
+              <div key={g.key} className="mt-1 first:mt-0">
+                {g.title ? (
+                  collapsed ? (
+                    <span aria-hidden className="mx-auto my-2 hidden h-px w-6 bg-[var(--border)] lg:block" />
+                  ) : null
+                ) : null}
+                {g.title ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(g.key)}
+                    aria-expanded={!closed}
+                    className={cn(
+                      "flex w-full items-center gap-1.5 px-2.5 pb-1 pt-2 text-[10.5px] font-bold uppercase tracking-[.08em] text-[var(--text-muted)] hover:text-[var(--text-primary)]",
+                      collapsed && "lg:hidden",
+                    )}
+                  >
+                    {g.title}
+                    <ChevronDown className={cn("ml-auto h-[13px] w-[13px] opacity-60 transition-transform", closed && "-rotate-90")} aria-hidden />
+                  </button>
+                ) : null}
+                <div className={cn("grid transition-[grid-template-rows] duration-200", closed ? "grid-rows-[0fr]" : "grid-rows-[1fr]")}>
+                  <div className="flex flex-col gap-px overflow-hidden">{g.items.map((i) => renderItem(i))}</div>
+                </div>
+              </div>
             );
           })}
         </nav>
 
-        {/* Bottom actions */}
-        <div className="px-3 pb-3 space-y-1.5 border-t border-[var(--border)] pt-4">
-          {mounted && user?.role === "SUPER_ADMIN" && (
-            <Link
-              href="/register"
-              className={cn(
-                "flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-bold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 border border-transparent transition-all",
-                collapsed && "lg:justify-center lg:px-0"
-              )}
-              title={collapsed ? "Admin yaratish" : undefined}
-            >
-              <UserPlus className="w-5 h-5 flex-shrink-0" />
-              <span className={cn(collapsed && "lg:hidden")}>Admin yaratish</span>
-            </Link>
-          )}
-
-          {mounted && user?.role !== "MINISTRY" && user?.role !== "EMPLOYEE" && (
-            <Link
-              href="/dashboard/settings"
-              className={cn(
-                "flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-transparent transition-all",
-                collapsed && "lg:justify-center lg:px-0"
-              )}
-              title={collapsed ? "Sozlamalar" : undefined}
-            >
-              <Settings className="w-5 h-5 flex-shrink-0" />
-              <span className={cn(collapsed && "lg:hidden")}>Sozlamalar</span>
-            </Link>
-          )}
-
+        {/* Pastki qism */}
+        <div className="flex flex-col gap-px border-t border-[var(--border)] px-3 pb-2 pt-2">
+          {footer.map((i) => renderItem(i, i.href === "/agent"))}
           <button
+            type="button"
             onClick={handleLogout}
-            className={cn(
-              "w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-bold text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent transition-all cursor-pointer",
-              collapsed && "lg:justify-center lg:px-0"
-            )}
             title={collapsed ? "Chiqish" : undefined}
+            className={cn(
+              "flex items-center gap-[11px] rounded-[10px] px-2.5 py-[7px] text-[13.5px] text-[var(--danger-strong)] transition-colors hover:bg-[var(--danger-soft)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
+              collapsed && "lg:justify-center lg:px-0",
+            )}
           >
-            <LogOut className="w-5 h-5 flex-shrink-0" />
+            <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden />
             <span className={cn(collapsed && "lg:hidden")}>Chiqish</span>
+          </button>
+          {/* Desktop: ixcham rejim */}
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-pressed={collapsed}
+            title={collapsed ? "Kengaytirish" : "Ixchamlash"}
+            className={cn(
+              "hidden items-center gap-[11px] rounded-[10px] px-2.5 py-[7px] text-[13px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] lg:flex",
+              collapsed && "lg:justify-center lg:px-0",
+            )}
+          >
+            {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" aria-hidden /> : <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden />}
+            <span className={cn(collapsed && "lg:hidden")}>Ixchamlash</span>
           </button>
         </div>
 
-        {/* User profile (Bottom) */}
+        {/* Foydalanuvchi */}
         {user && (
-          <div className={cn(
-            "flex items-center gap-3 px-3.5 py-4 border-t border-[var(--border)] bg-[var(--bg-main)]/50",
-            collapsed && "lg:justify-center lg:px-0"
-          )}>
-            <div className="relative w-10 h-10 rounded-2xl overflow-hidden border border-indigo-500/30 bg-indigo-500/10 flex items-center justify-center shadow-md flex-shrink-0">
+          <div className={cn("flex items-center gap-2.5 border-t border-[var(--border)] px-4 py-3", collapsed && "lg:justify-center lg:px-0")}>
+            <span className="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full">
               {userPhoto ? (
-                <img src={userPhoto} alt={fullName} className="w-full h-full object-cover" />
+                <img src={userPhoto} alt={fullName} className="h-full w-full object-cover" />
               ) : (
-                <div className={cn("w-full h-full flex items-center justify-center text-xs font-black text-white", getAvatarColor(fullName))}>
+                <span className={cn("grid h-full w-full place-items-center text-xs font-bold text-white", getAvatarColor(fullName))}>
                   {getInitials(fullName)}
-                </div>
+                </span>
               )}
-            </div>
-
+            </span>
             <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
-              <p className="text-xs font-extrabold text-white truncate">{fullName}</p>
-              <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider truncate mt-0.5">{roleName || user.role}</p>
+              <p className="truncate text-[13px] font-semibold text-[var(--text-primary)]">{fullName}</p>
+              <p className="truncate text-[11.5px] text-[var(--text-muted)]">{roleName || user.role}</p>
             </div>
           </div>
         )}

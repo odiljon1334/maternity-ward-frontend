@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import { useTheme } from "next-themes";
-import { Sun, Moon, Bell, Building2, X, CheckCheck, Menu } from "lucide-react";
+import { Sun, Moon, Bell, Building2, X, CheckCheck, Menu, CreditCard, Megaphone, AlertTriangle } from "lucide-react";
 import { useAuthStore } from "@/stores/auth";
 import { getAvatarColor, getInitials, isSuperLike, cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -17,10 +17,11 @@ interface TopbarProps {
   subtitle?: string;
 }
 
-const TYPE_ICONS: Record<string, string> = {
-  PAYMENT: "💰",
-  SYSTEM: "📢",
-  ALERT: "⚠️",
+// Dizayn qoidasi: emoji o'rniga bir xil uslubdagi ikonlar
+const TYPE_ICONS: Record<string, React.ElementType> = {
+  PAYMENT: CreditCard,
+  SYSTEM: Megaphone,
+  ALERT: AlertTriangle,
 };
 
 /** Notification metadata.kind asosida qaysi sahifaga o'tish kerakligini aniqlaydi */
@@ -92,15 +93,15 @@ function NotificationDropdown({ onClose }: { onClose: () => void }) {
   return (
     <div
       ref={ref}
-      className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[4.5rem] sm:top-full sm:mt-3 w-auto sm:w-96 rounded-3xl bg-white dark:bg-zinc-900 border border-[var(--border)] z-50 shadow-2xl overflow-hidden"
+      className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[4.5rem] sm:top-full sm:mt-2 w-auto sm:w-96 rounded-[var(--radius-card)] bg-[var(--bg-card)] border border-[var(--border)] z-50 shadow-dialog overflow-hidden"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)] bg-[var(--bg-main)]/50">
+      <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--border)]">
         <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4 text-indigo-400" />
-          <span className="font-black text-xs uppercase tracking-wider text-[var(--text-primary)]">Bildirishnomalar</span>
+          <Bell className="w-4 h-4 text-[var(--brand-strong)]" />
+          <span className="text-sm font-semibold text-[var(--text-primary)]">Bildirishnomalar</span>
           {unread > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white shadow-md shadow-indigo-500/25">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--danger)] text-white tabular-nums">
               {unread}
             </span>
           )}
@@ -109,7 +110,7 @@ function NotificationDropdown({ onClose }: { onClose: () => void }) {
           {unread > 0 && (
             <button
               onClick={() => markAllMut.mutate()}
-              className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-[var(--brand-strong)] hover:underline flex items-center gap-1"
             >
               <CheckCheck className="w-3.5 h-3.5" /> Hammasini o&apos;qish
             </button>
@@ -136,16 +137,21 @@ function NotificationDropdown({ onClose }: { onClose: () => void }) {
               key={n.id}
               onClick={() => handleItemClick(n)}
               className={cn(
-                "p-4 cursor-pointer hover:bg-[var(--bg-hover)] transition-colors relative",
-                !n.isRead && "bg-indigo-500/5 border-l-4 border-l-indigo-500"
+                "p-4 cursor-pointer hover:bg-[var(--bg-soft)] transition-colors relative",
+                !n.isRead && "bg-[var(--brand-soft)]/50 border-l-[3px] border-l-[var(--brand)]"
               )}
             >
               <div className="flex items-start gap-3">
-                <span className="text-lg flex-shrink-0 p-2 rounded-2xl bg-[var(--bg-main)] border border-[var(--border)]">
-                  {TYPE_ICONS[n.type] || "🔔"}
-                </span>
+                {(() => {
+                  const TypeIcon = TYPE_ICONS[n.type] || Bell;
+                  return (
+                    <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-[10px] bg-[var(--bg-soft)] text-[var(--text-muted)]">
+                      <TypeIcon className="h-4 w-4" aria-hidden />
+                    </span>
+                  );
+                })()}
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-[var(--text-primary)] leading-tight">{n.title}</p>
+                  <p className="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">{n.title}</p>
                   <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{n.message}</p>
                   <p className="text-[10px] font-semibold text-[var(--text-muted)]/60 mt-1.5">
                     {new Date(n.createdAt).toLocaleString("uz-UZ", {
@@ -155,7 +161,7 @@ function NotificationDropdown({ onClose }: { onClose: () => void }) {
                   </p>
                 </div>
                 {!n.isRead && (
-                  <span className="w-2 h-2 rounded-full bg-indigo-500 flex-shrink-0 mt-1 shadow-md shadow-indigo-500/50" />
+                  <span className="w-2 h-2 rounded-full bg-[var(--brand)] flex-shrink-0 mt-1" />
                 )}
               </div>
             </div>
@@ -222,21 +228,22 @@ export function Topbar({ title, subtitle }: TopbarProps) {
     <div>
       {/* SUPER_ADMIN: selected hospital banner */}
       {isSuperAdmin && selectedHospital && (
-        <div className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600/10 border-b border-indigo-500/20 text-xs backdrop-blur-md">
-          <Building2 className="w-4 h-4 text-indigo-400 flex-shrink-0" />
-          <span className="text-indigo-300 font-bold">{selectedHospital.name}</span>
-          <span className="text-indigo-400/60 font-mono">({selectedHospital.code})</span>
-          <span className="text-indigo-400/50 ml-1 hidden sm:inline">— shu kasalxona ma&apos;lumotlari ko&apos;rsatilmoqda</span>
+        <div role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 lg:px-6 py-2 bg-[var(--brand-soft)] border-b border-[var(--border)] text-[13px] text-[var(--brand-strong)]">
+          <Building2 className="w-4 h-4 flex-shrink-0" aria-hidden />
+          <span className="font-bold uppercase tracking-[.02em]">{selectedHospital.name}</span>
+          <span className="font-mono text-xs opacity-75">({selectedHospital.code})</span>
+          <span className="opacity-80 hidden sm:inline">— shu muassasa ma&apos;lumotlari ko&apos;rsatilmoqda</span>
           <div className="flex items-center gap-3 ml-auto">
             <Link
               href="/dashboard/hospitals"
-              className="text-indigo-400 hover:text-indigo-300 underline font-semibold transition-colors"
+              className="font-semibold underline underline-offset-[3px] hover:opacity-80"
             >
               O&apos;zgartirish
             </Link>
             <button
               onClick={() => setSelectedHospital(null)}
-              className="p-1 rounded-xl bg-indigo-500/10 text-indigo-400/80 hover:text-indigo-300 hover:bg-indigo-500/20 transition-all cursor-pointer"
+              aria-label="Muassasa tanlovini bekor qilish"
+              className="grid h-7 w-7 place-items-center rounded-lg hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -244,19 +251,19 @@ export function Topbar({ title, subtitle }: TopbarProps) {
         </div>
       )}
 
-      <header className="sticky top-0 z-30 flex items-center gap-3 justify-between px-4 lg:px-6 py-3.5 lg:py-4 border-b border-[var(--border)] bg-[var(--bg-primary)]/80 backdrop-blur-2xl shadow-sm shadow-black/5">
+      <header className="sticky top-0 z-30 flex items-center gap-3 justify-between px-4 lg:px-6 py-3 lg:py-3.5 border-b border-[var(--border)] bg-[var(--bg-card)]/90 backdrop-blur-md">
         <div className="flex items-center gap-3 min-w-0">
           {/* Hamburger — mobile only */}
           <button
             onClick={toggleMenu}
-            className="lg:hidden flex-shrink-0 p-2.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all cursor-pointer shadow-sm"
+            className="lg:hidden grid h-10 w-10 flex-shrink-0 place-items-center rounded-[var(--radius-control)] bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors cursor-pointer"
             aria-label="Menyuni ochish"
           >
             <Menu className="w-4 h-4" />
           </button>
           <div className="min-w-0">
-            <h1 className="text-base lg:text-lg font-black text-[var(--text-primary)] truncate tracking-tight">{title}</h1>
-            {subtitle && <p className="text-xs text-[var(--text-muted)] truncate font-medium mt-0.5">{subtitle}</p>}
+            <h1 className="text-lg lg:text-[19px] font-semibold text-[var(--text-primary)] truncate tracking-tight">{title}</h1>
+            {subtitle && <p className="hidden sm:block text-[12.5px] text-[var(--text-muted)] truncate mt-0.5">{subtitle}</p>}
           </div>
         </div>
 
@@ -266,13 +273,13 @@ export function Topbar({ title, subtitle }: TopbarProps) {
             <div
               title={tgStatus.active ? `Telegram bot ulangan (${tgStatus.count} ta)` : "Telegram bot ulanmagan"}
               className={cn(
-                "hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-bold border transition-all shadow-sm",
+                "hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold",
                 tgStatus.active
-                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                  : "bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border)]"
+                  ? "bg-[var(--success-soft)] text-[var(--success-strong)]"
+                  : "bg-[var(--bg-soft)] text-[var(--text-muted)]"
               )}
             >
-              <span className={cn("w-2 h-2 rounded-full", tgStatus.active ? "bg-emerald-400 shadow-md shadow-emerald-500/50 animate-pulse" : "bg-gray-500")} />
+              <span className={cn("w-2 h-2 rounded-full", tgStatus.active ? "bg-[var(--success)] motion-safe:animate-pulse" : "bg-[var(--border-strong)]")} />
               TG {tgStatus.active ? "Active" : "Inactive"}
             </div>
           )}
@@ -280,10 +287,11 @@ export function Topbar({ title, subtitle }: TopbarProps) {
           {/* Theme toggle */}
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="p-2.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all cursor-pointer shadow-sm"
+            className="grid h-10 w-10 place-items-center rounded-[var(--radius-control)] bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors cursor-pointer"
             title="Mavzuni o'zgartirish"
+            aria-label="Mavzuni o'zgartirish"
           >
-            {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
           {/* Notification Bell — barcha rollar uchun */}
@@ -291,12 +299,14 @@ export function Topbar({ title, subtitle }: TopbarProps) {
             <div className="relative">
               <button
                 onClick={() => setNotifOpen((v) => !v)}
-                className="relative p-2.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all cursor-pointer shadow-sm"
+                className="relative grid h-10 w-10 place-items-center rounded-[var(--radius-control)] bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors cursor-pointer"
                 title="Bildirishnomalar"
+                aria-label="Bildirishnomalar"
+                aria-expanded={notifOpen}
               >
                 <Bell className="w-4 h-4" />
                 {(unreadCount as number) > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-indigo-600 text-white text-[10px] font-black leading-none shadow-lg shadow-indigo-500/50">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-[var(--danger)] text-white text-[10px] font-bold leading-none tabular-nums ring-2 ring-[var(--bg-card)]">
                     {(unreadCount as number) > 99 ? "99+" : unreadCount}
                   </span>
                 )}
@@ -309,15 +319,15 @@ export function Topbar({ title, subtitle }: TopbarProps) {
           {user && (
             <div className="flex items-center gap-3 pl-3 border-l border-[var(--border)]">
               <div className="text-right hidden sm:block">
-                <p className="text-xs font-extrabold text-[var(--text-primary)] leading-none">{fullName}</p>
-                <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider mt-1">{roleName}</p>
+                <p className="text-[13px] font-semibold text-[var(--text-primary)] leading-none">{fullName}</p>
+                <p className="text-[11.5px] text-[var(--text-muted)] mt-1">{roleName}</p>
               </div>
 
-              <div className="relative w-10 h-10 rounded-2xl overflow-hidden border border-indigo-500/30 bg-indigo-500/10 flex items-center justify-center shadow-lg shadow-indigo-500/10 flex-shrink-0">
+              <div className="relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0">
                 {userPhoto ? (
                   <img src={userPhoto} alt={fullName} className="w-full h-full object-cover" />
                 ) : (
-                  <div className={cn("w-full h-full flex items-center justify-center text-xs font-black text-white", getAvatarColor(user.username))}>
+                  <div className={cn("w-full h-full flex items-center justify-center text-xs font-bold text-white", getAvatarColor(user.username))}>
                     {getInitials(fullName || user.username)}
                   </div>
                 )}
