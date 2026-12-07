@@ -1,10 +1,8 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export const controlClassName = cn(
-  "input-field",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30",
-);
+// Fokus ko'rinishi .input-field:focus'da (app/globals.css): brand chegara + yumshoq halqa.
+export const controlClassName = cn("input-field");
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => <input ref={ref} className={cn(controlClassName, className)} {...props} />,
@@ -41,7 +39,7 @@ export function Field({ label, htmlFor, hint, error, required, className, childr
   return (
     <div className={cn("min-w-0", className)}>
       <label htmlFor={htmlFor} className="ui-label">
-        {label}{required ? <span className="ml-1 text-rose-500">*</span> : null}
+        {label}{required ? <span className="ml-1 text-[var(--danger-strong)]">*</span> : null}
       </label>
       {children}
       {error ? <p className="ui-error" role="alert">{error}</p> : hint ? <p className="ui-help">{hint}</p> : null}

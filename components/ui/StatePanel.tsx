@@ -21,8 +21,8 @@ export function StatePanel({ kind = "empty", title, description, icon, actionLab
   return (
     <div className={cn("ui-state-panel", className)} role={kind === "error" ? "alert" : "status"} aria-live="polite">
       <span className={cn(
-        "mb-3 grid h-11 w-11 place-items-center rounded-xl border",
-        kind === "error" ? "border-rose-500/25 bg-rose-500/10 text-rose-500" : "border-[var(--border)] bg-[var(--bg-hover)] text-[var(--text-muted)]",
+        "mb-3 grid h-11 w-11 place-items-center rounded-[var(--radius-control)] border",
+        kind === "error" ? "border-transparent bg-[var(--danger-soft)] text-[var(--danger-strong)]" : "border-transparent bg-[var(--bg-soft)] text-[var(--text-muted)]",
       )}>
         <Icon className={cn("h-5 w-5", kind === "loading" && "animate-spin")} aria-hidden />
       </span>

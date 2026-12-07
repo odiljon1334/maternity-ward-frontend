@@ -3,24 +3,41 @@
 @tailwind utilities;
 
 /* ── Light Mode ── */
+/* StaffPlusPRO dizayn tizimi (Claude Design kanvasi: spp-base.css) — oklch qiymatlari eski brauzerlar uchun hex'ga o'girilgan. */
 :root {
-  --bg-primary:    #f5f7fb;
+  --bg-primary:    #f4f8f9;
   --bg-secondary:  #ffffff;
   --bg-card:       #ffffff;
-  --bg-hover:      #eef2f7;
+  --bg-hover:      #eef2f5;
+  --bg-soft:       #eef2f5;
   --bg-control:    #ffffff;
-  --border:        #dce3ec;
-  --border-hover:  #bcc8d8;
-  --border-strong: #94a3b8;
-  --text-primary:  #101828;
-  --text-secondary:#344054;
-  --text-muted:    #667085;
-  --focus-ring:    #6366f1;
-  --danger:        #e11d48;
-  --success:       #059669;
-  --warning:       #d97706;
-  --shadow-card:   0 10px 30px rgba(15, 23, 42, 0.07);
-  --shadow-dialog: 0 24px 72px rgba(15, 23, 42, 0.20);
+  --border:        #e3e7ea;
+  --border-hover:  #ccd2d6;
+  --border-strong: #98a0a5;
+  --text-primary:  #172028;
+  --text-secondary:#3b444c;
+  --text-muted:    #626a71;
+  --focus-ring:    #208085;
+  --danger:        #cd7670;
+  --success:       #4b9779;
+  --warning:       #daa75d;
+  /* Brend (teal) — faqat asosiy amal, faol holat va urg'u uchun */
+  --brand:         #208085;
+  --brand-soft:    #dcf4f5;
+  --brand-strong:  #05585f;
+  /* Holat ranglari: asos / fon / matn */
+  --success-soft:  #dff7eb;
+  --success-strong:#135b42;
+  --warning-soft:  #fff1da;
+  --warning-strong:#865725;
+  --danger-soft:   #ffece9;
+  --danger-strong: #984742;
+  --accent-soft:   #ececff;
+  --accent-strong: #504a8f;
+  --radius-card:   20px;
+  --radius-control:12px;
+  --shadow-card:   0 1px 2px rgba(23, 32, 40, 0.05), 0 6px 20px rgba(23, 32, 40, 0.04);
+  --shadow-dialog: 0 30px 80px rgba(15, 23, 42, 0.30);
   --sidebar-bg:    #1e2638;
   --sidebar-text:  #d1d5db;
   --sidebar-hover: #232d42;
@@ -29,27 +46,39 @@
 
 /* ── Dark Mode ── */
 .dark {
-  --bg-primary:    #080d19;
-  --bg-secondary:  #0d1525;
-  --bg-card:       #111a2c;
-  --bg-hover:      #1a2639;
-  --bg-control:    #0e1728;
-  --border:        #29374d;
-  --border-hover:  #3b4d68;
-  --border-strong: #536784;
-  --text-primary:  #f8fafc;
-  --text-secondary:#d4dbe7;
-  --text-muted:    #aab6ca;
-  --focus-ring:    #818cf8;
-  --danger:        #fb7185;
-  --success:       #34d399;
-  --warning:       #fbbf24;
-  --shadow-card:   0 16px 42px rgba(0, 0, 0, 0.28);
-  --shadow-dialog: 0 28px 90px rgba(0, 0, 0, 0.58);
+  --bg-primary:    #0b1014;
+  --bg-secondary:  #13191e;
+  --bg-card:       #13191e;
+  --bg-hover:      #1d2228;
+  --bg-soft:       #1d2228;
+  --bg-control:    #13191e;
+  --border:        #262c32;
+  --border-hover:  #373e45;
+  --border-strong: #4f565d;
+  --text-primary:  #e8ecef;
+  --text-secondary:#c3cacf;
+  --text-muted:    #98a0a5;
+  --focus-ring:    #86cccf;
+  --danger:        #cd7670;
+  --success:       #4b9779;
+  --warning:       #daa75d;
+  --brand:         #208085;
+  --brand-soft:    #113436;
+  --brand-strong:  #86cccf;
+  --success-soft:  #193429;
+  --success-strong:#98dcbe;
+  --warning-soft:  #402f17;
+  --warning-strong:#eac586;
+  --danger-soft:   #452725;
+  --danger-strong: #f9aea7;
+  --accent-soft:   #2b2a46;
+  --accent-strong: #bebdf7;
+  --shadow-card:   0 1px 2px rgba(0, 0, 0, 0.20);
+  --shadow-dialog: 0 30px 80px rgba(0, 0, 0, 0.55);
   --sidebar-bg:    rgba(8, 13, 27, 0.96);
   --sidebar-text:  #cbd5e1;
   --sidebar-hover: rgba(255, 255, 255, 0.07);
-  --sidebar-active:rgba(99, 102, 241, 0.20);
+  --sidebar-active:rgba(32, 128, 133, 0.22);
 }
 
 /* Eski sahifalardagi nomlarni semantic tokenlarga bog'laydi. */
@@ -76,15 +105,6 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* ── Dark mode: mesh-gradient fon ── */
-html.dark body {
-  background-image:
-    radial-gradient(circle at 8%  2%,  rgba(37,  99, 235, 0.22), transparent 32rem),
-    radial-gradient(circle at 92% 92%, rgba(126, 34, 206, 0.20), transparent 35rem),
-    radial-gradient(circle at 50% 45%, rgba(67,  56, 202, 0.12), transparent 30rem);
-  background-attachment: fixed;
-}
-
 /* ── Scrollbar ── */
 ::-webkit-scrollbar       { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -103,85 +123,99 @@ html.dark body {
   .text-theme   { color: var(--text-primary); }
   .text-muted   { color: var(--text-muted); }
 
-  /* ── Card ── */
+  /* ── Card ── (dizayn: oq yuza, ingichka chiziq, 20px radius, yumshoq soya) */
   .card {
     background-color: var(--bg-card);
     border: 1px solid var(--border);
-    @apply rounded-xl transition-all duration-200;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    @apply transition-colors duration-200;
   }
 
-  /* ── Badges ── */
-  .badge-green  { @apply inline-flex items-center rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400; }
-  .badge-red    { @apply inline-flex items-center rounded-full border border-red-500/40    bg-red-500/10    px-2.5 py-0.5 text-xs font-medium text-red-400; }
-  .badge-yellow { @apply inline-flex items-center rounded-full border border-yellow-500/40 bg-yellow-500/10 px-2.5 py-0.5 text-xs font-medium text-yellow-400; }
-  .badge-gray   { @apply inline-flex items-center rounded-full border border-gray-500/40   bg-gray-500/10   px-2.5 py-0.5 text-xs font-medium text-gray-400; }
-  .badge-blue   { @apply inline-flex items-center rounded-full border border-blue-500/40   bg-blue-500/10   px-2.5 py-0.5 text-xs font-medium text-blue-400; }
-  .badge-purple { @apply inline-flex items-center rounded-full border border-purple-500/40 bg-purple-500/10 px-2.5 py-0.5 text-xs font-medium text-purple-400; }
+  /* ── Badges (eski nomlar) → dizayndagi "pill" ranglari ── */
+  .badge-green, .badge-red, .badge-yellow, .badge-gray, .badge-blue, .badge-purple {
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums;
+  }
+  .badge-green  { background-color: var(--success-soft); color: var(--success-strong); }
+  .badge-red    { background-color: var(--danger-soft);  color: var(--danger-strong); }
+  .badge-yellow { background-color: var(--warning-soft); color: var(--warning-strong); }
+  .badge-gray   { background-color: var(--bg-soft);      color: var(--text-muted); }
+  .badge-blue   { background-color: var(--brand-soft);   color: var(--brand-strong); }
+  .badge-purple { background-color: var(--accent-soft);  color: var(--accent-strong); }
 
   /* ── Inputs ── */
   .input-field {
-    @apply block min-h-10 w-full rounded-xl px-3 py-2 text-sm
-           focus:outline-none focus:ring-2 focus:ring-indigo-500/30
-           transition-all duration-150;
+    @apply block min-h-[42px] w-full px-3.5 py-2 text-sm transition-[border-color,box-shadow] duration-150;
+    border-radius: var(--radius-control);
     background-color: var(--bg-control);
     border: 1px solid var(--border);
     color: var(--text-primary);
   }
   .input-field::placeholder { color: var(--text-muted); }
   .input-field:hover:not(:disabled) { border-color: var(--border-hover); }
-  .input-field:focus { border-color: var(--focus-ring); }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px var(--brand-soft);
+  }
   .input-field:disabled {
     cursor: not-allowed;
     opacity: .6;
-    background-color: var(--bg-hover);
+    background-color: var(--bg-soft);
+  }
+  select.input-field option {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
   }
 
-  /* ── Buttons ── */
+  /* ── Buttons (eski klasslar) — components/ui/Button bilan bir xil ko'rinish ── */
+  .btn-primary, .btn-secondary, .btn-ghost, .btn-danger {
+    @apply inline-flex min-h-[42px] items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-colors duration-150
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]
+           disabled:cursor-not-allowed disabled:opacity-50;
+    border-radius: var(--radius-control);
+  }
   .btn-primary {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white
-           hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40
-           transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: var(--text-primary);
+    border: 1px solid var(--text-primary);
+    color: var(--bg-card);
   }
+  .btn-primary:hover:not(:disabled) { opacity: .9; }
   .btn-secondary {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold
-           focus:outline-none focus:ring-2 focus:ring-indigo-500/25 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
-    background-color: var(--bg-hover);
-    color: var(--text-primary);
+    background-color: var(--bg-card);
     border: 1px solid var(--border);
+    color: var(--text-primary);
   }
-  .btn-secondary:hover {
-    border-color: var(--border-hover);
-  }
+  .btn-secondary:hover:not(:disabled) { background-color: var(--bg-soft); border-color: var(--border-hover); }
   .btn-ghost {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium
-           transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply px-3 font-medium;
+    border: 1px solid transparent;
     color: var(--text-muted);
   }
-  .btn-ghost:hover {
-    background-color: var(--bg-hover);
-    color: var(--text-primary);
-  }
+  .btn-ghost:hover:not(:disabled) { background-color: var(--bg-soft); color: var(--text-primary); }
   .btn-danger {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-600 dark:text-rose-300
-           hover:bg-rose-500/20 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: var(--danger-soft);
+    border: 1px solid transparent;
+    color: var(--danger-strong);
   }
+  .btn-danger:hover:not(:disabled) { border-color: var(--danger); }
 
   /* ── Design system primitives ── */
   .ui-surface {
     background-color: var(--bg-card);
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
-    @apply rounded-2xl;
   }
 
   .ui-surface-muted {
-    background-color: var(--bg-secondary);
+    background-color: var(--bg-soft);
     border: 1px solid var(--border);
-    @apply rounded-xl;
+    border-radius: var(--radius-control);
   }
 
   .ui-label {
-    color: var(--text-secondary);
+    color: var(--text-primary);
     @apply mb-1.5 block text-xs font-semibold;
   }
 
@@ -191,42 +225,45 @@ html.dark body {
   }
 
   .ui-error {
-    color: var(--danger);
+    color: var(--danger-strong);
     @apply mt-1 text-xs font-medium;
   }
 
   .ui-dialog-backdrop {
-    @apply fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm;
+    @apply fixed inset-0 z-50 backdrop-blur-[6px];
+    background-color: rgba(23, 32, 40, 0.45);
   }
 
   .ui-dialog-panel {
-    width: min(100%, 36rem);
-    max-height: min(90vh, 52rem);
+    width: min(100%, 35rem);
+    max-height: min(92vh, 52rem);
     background-color: var(--bg-card);
     border: 1px solid var(--border);
     box-shadow: var(--shadow-dialog);
     @apply fixed inset-x-0 bottom-0 z-50 overflow-y-auto rounded-t-3xl p-5 text-left
-           sm:bottom-auto sm:left-1/2 sm:right-auto sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6;
+           sm:bottom-auto sm:left-1/2 sm:right-auto sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:p-6;
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   .ui-table-shell {
     background-color: var(--bg-card);
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
-    @apply overflow-hidden rounded-2xl;
+    @apply overflow-hidden;
   }
 
   .ui-table-head {
-    background-color: var(--bg-secondary);
-    color: var(--text-secondary);
+    background-color: var(--bg-soft);
+    color: var(--text-muted);
   }
 
   .ui-state-panel {
     background-color: var(--bg-card);
-    border: 1px dashed var(--border-strong);
+    border: 1px dashed var(--border-hover);
+    border-radius: var(--radius-card);
     color: var(--text-muted);
-    @apply flex min-h-40 flex-col items-center justify-center rounded-2xl px-5 py-10 text-center;
+    @apply flex min-h-40 flex-col items-center justify-center px-5 py-10 text-center;
   }
 
   /* ── Sidebar nav item ── */
@@ -254,58 +291,7 @@ html.dark body {
   }
 }
 
-/* ════════════════════════════════════════
-   DARK MODE — Glass Morphism overrides
-   ════════════════════════════════════════ */
-
-/* Card */
-html.dark .card {
-  background-color: rgba(17, 26, 44, 0.94);
-  border-color: rgba(148, 163, 184, 0.18);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-}
-
-html.dark .card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 12px 40px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
-}
-
-/* Input */
-html.dark .input-field {
-  background-color: var(--bg-control);
-  border-color: var(--border);
-  color: #f8fafc;
-}
-
-html.dark .input-field:focus {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(99, 102, 241, 0.55);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
-}
-
-/* Select dark */
-html.dark select.input-field option {
-  background-color: #111a2c;
-  color: #f8fafc;
-}
-
-/* btn-secondary dark */
-html.dark .btn-secondary {
-  background-color: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.11);
-  color: #e2e8f0;
-}
-
-html.dark .btn-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.18);
-}
+/* Dark rejim endi faqat tokenlar orqali (yuqoridagi .dark). Sidebar override'lari 2-bosqichda yangilanadi. */
 
 /* Sidebar nav active — indigo glow */
 html.dark .nav-item.active {
@@ -420,23 +406,11 @@ html.dark .nav-item:hover {
   .face-camera-scan-line { animation: none; }
 }
 
-/* Table row */
-html.dark .table-row-hover:hover {
-  background-color: rgba(255, 255, 255, 0.04);
-}
-
-/* Badge glow dark */
-html.dark .badge-green  { box-shadow: 0 0 10px rgba(52,  211, 153, 0.12); }
-html.dark .badge-red    { box-shadow: 0 0 10px rgba(248, 113, 113, 0.12); }
-html.dark .badge-blue   { box-shadow: 0 0 10px rgba(96,  165, 250, 0.12); }
-html.dark .badge-purple { box-shadow: 0 0 10px rgba(167, 139, 250, 0.12); }
-html.dark .badge-yellow { box-shadow: 0 0 10px rgba(251, 191,  36, 0.12); }
-
 /* Modal backdrop dark */
 html.dark .modal-backdrop {
-  background: rgba(4, 7, 18, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(4, 7, 12, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 /* Scrollbar dark */
