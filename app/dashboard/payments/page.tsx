@@ -1,10 +1,7 @@
 "use client";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { DashboardFrame } from "@/components/panel/views/DashboardFrame";
+import { PaymentsView } from "@/components/panel/views/PaymentsView";
 
-// To'lovlar endi faqat Superadmin panelida (/panel/payments)
-export default function PaymentsRedirect() {
-  const router = useRouter();
-  useEffect(() => { router.replace("/panel/payments"); }, [router]);
-  return null;
+export default function PaymentsPage() {
+  return <DashboardFrame title="To‘lovlar va qarzdorlik" subtitle="Muassasalar obuna to‘lovlari"><PaymentsView /></DashboardFrame>;
 }

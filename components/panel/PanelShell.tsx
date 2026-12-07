@@ -50,8 +50,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
       </div>
       <p className="px-2.5 pb-[18px] text-[11.5px] text-[oklch(66%_.012_240)]">Superadmin boshqaruv paneli</p>
       <nav aria-label="Panel bo‘limlari" className="flex flex-col gap-0.5 overflow-y-auto">
-        {PANEL_NAV.map((n) => {
-          const on = n === item;
+        {PANEL_NAV.filter((n) => !n.hidden).map((n) => {
+          const on = n === item || (!!item?.hidden && item.label === n.label);
           const b = n.badge ? badges[n.badge] : 0;
           return (
             <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}

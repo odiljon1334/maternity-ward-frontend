@@ -89,7 +89,7 @@ export default function PanelUsersPage() {
         <select value={ev} onChange={(e) => { setEv(e.target.value); setPage(1); }} aria-label="Email" className="input-field !w-auto">
           <option value="">Email: hammasi</option><option value="true">Tasdiqlangan</option><option value="false">Tasdiqlanmagan</option>
         </select>
-        <Link href="/register" className="btn-primary"><UserPlus className="h-4 w-4" />Yangi hisob</Link>
+        <Link href="/panel/users/new" className="btn-primary"><UserPlus className="h-4 w-4" />Yangi hisob</Link>
       </section>
 
       <section className="card oc-row flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5" style={{ animationDelay: "60ms" }}>

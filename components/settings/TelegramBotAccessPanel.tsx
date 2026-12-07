@@ -29,9 +29,12 @@ type ApiError = { response?: { data?: { message?: string } } };
 export function TelegramBotAccessPanel({
   hospitalId,
   sendHospitalId,
+  bare = false,
 }: {
   hospitalId?: string;
   sendHospitalId: boolean;
+  // bare — kartasiz, sarlavhasiz (Telegram sahifasidagi muassasa qatori ichida)
+  bare?: boolean;
 }) {
   const qc = useQueryClient();
   const { confirm } = useConfirmation();
@@ -67,6 +70,7 @@ export function TelegramBotAccessPanel({
       telegramApi.setBotAccess(employeeId, enabled, scopeId),
     onSuccess: (_r, v) => {
       qc.invalidateQueries({ queryKey });
+      qc.invalidateQueries({ queryKey: ["telegram-subscriptions"] });
       toast.success(v.enabled ? "Ruxsat berildi" : "Ruxsat olib tashlandi");
       if (v.enabled) setSearch("");
     },
@@ -77,6 +81,7 @@ export function TelegramBotAccessPanel({
     mutationFn: (subscriptionId: string) => telegramApi.revokeBotChat(subscriptionId, scopeId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey });
+      qc.invalidateQueries({ queryKey: ["telegram-subscriptions"] });
       toast.success("Chat uzildi");
     },
     onError,
@@ -96,11 +101,11 @@ export function TelegramBotAccessPanel({
   );
 
   return (
-    <div className="card flex flex-col gap-4 p-5">
-      <div>
+    <div className={bare ? "flex flex-col gap-3" : "card flex flex-col gap-4 p-5"}>
+      {!bare && <div>
         <h2 className="text-lg font-semibold tracking-[-.01em]">Telegram bot ruxsati</h2>
         <p className="mt-[3px] text-[13px] text-[var(--text-muted)]">Ruxsat berilgan rahbarlar botda davomat xabarlari va hisobotlarini oladi. Telegram akkauntidagi raqam xodim kartasidagi raqam bilan bir xil bo‘lishi kerak.</p>
-      </div>
+      </div>}
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
         {["/start", "Tizimga ulanish", "📱 Raqamni ulashish"].map((x, i) => (
           <span key={x} className="flex items-center gap-2">
@@ -121,7 +126,7 @@ export function TelegramBotAccessPanel({
         <input value={search} onChange={(e) => setSearch(e.target.value)} disabled={full} autoComplete="off" className="input-field !pl-10"
           placeholder={full ? `Limit to‘lgan (${limit} kishi)` : "Xodim ismi yoki telefoni bo‘yicha qidiring"} aria-label="Xodim qidirish" />
         {term.length >= 2 && !full && (
-          <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 max-h-[260px] overflow-auto rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] p-1.5 shadow-lg">
+          <div className={cn("max-h-[260px] overflow-auto rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] p-1.5 shadow-lg", bare ? "mt-1.5" : "absolute inset-x-0 top-[calc(100%+6px)] z-10")}>
             {searching && found.length === 0 ? <p className="p-2 text-[13px] text-[var(--text-muted)]">Qidirilmoqda...</p>
               : found.length === 0 ? <p className="p-2 text-[13px] text-[var(--text-muted)]">Xodim topilmadi</p>
               : found.map((e) => {

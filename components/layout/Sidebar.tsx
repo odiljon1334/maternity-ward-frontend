@@ -81,11 +81,11 @@ const NAV_GROUPS: NavGroup[] = [
   {
     key: "platform", title: "Platforma", items: [
       { href: "/dashboard/hospitals",     label: "Muassasalar",      icon: Building2,  exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"] },
-      { href: "/panel/payments",          label: "To'lovlar",        icon: CreditCard, exact: false, roles: ["SUPER_ADMIN"] },
+      { href: "/dashboard/payments",      label: "To'lovlar",        icon: CreditCard, exact: false, roles: ["SUPER_ADMIN"] },
       { href: "/dashboard/notifications", label: "Bildirishnomalar", icon: Bell,       exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"] },
       { href: "/dashboard/audit-logs",    label: "Audit Log",        icon: Shield,     exact: false, roles: ["SUPER_ADMIN"] },
       { href: "/dashboard/telegram",      label: "Telegram",         icon: Send,       exact: false, roles: ["SUPER_ADMIN"] },
-      { href: "/register",                label: "Admin yaratish",   icon: UserPlus,   exact: true,  roles: ["SUPER_ADMIN"] },
+      { href: "/dashboard/register",      label: "Admin yaratish",   icon: UserPlus,   exact: true,  roles: ["SUPER_ADMIN"] },
     ],
   },
 ];
