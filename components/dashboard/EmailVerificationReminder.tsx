@@ -51,7 +51,7 @@ export function EmailVerificationReminder() {
   };
 
   return (
-    <div className="flex items-center gap-3 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400">
+    <div className="flex items-center gap-3 border-b border-[var(--warning-soft)] bg-[var(--warning-soft)] px-4 py-2.5 text-sm text-[var(--warning-strong)] ">
       <Mail className="h-4 w-4 shrink-0" />
       <p className="flex-1">
         {profile.email
@@ -63,7 +63,7 @@ export function EmailVerificationReminder() {
       </p>
       <button
         onClick={handleDismiss}
-        className="shrink-0 text-amber-700/70 hover:text-amber-700 dark:text-amber-400/70 dark:hover:text-amber-400"
+        className="shrink-0 text-[var(--warning-strong)] hover:text-[var(--warning-strong)] "
       >
         <X className="h-4 w-4" />
       </button>

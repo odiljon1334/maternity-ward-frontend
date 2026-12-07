@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -6,7 +7,7 @@ import { VideoPlayer } from "./VideoPlayer";
 import { cn } from "@/lib/utils";
 import {
   X, Camera, WifiOff, AlertCircle, RefreshCw,
-  Grid2x2, Maximize2, ChevronLeft,
+  Grid2x2,
 } from "lucide-react";
 
 interface Props {
@@ -44,8 +45,8 @@ function CameraTile({
         layout === 1 ? "aspect-video w-full" : "aspect-video"
       )}>
         <div className="flex flex-col items-center gap-2">
-          <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs text-gray-500">{cam.name}</p>
+          <div className="w-6 h-6 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs text-[var(--text-muted)]">{cam.name}</p>
         </div>
       </div>
     );
@@ -57,12 +58,12 @@ function CameraTile({
         "bg-[#0d0f17] rounded-xl flex flex-col items-center justify-center gap-3 border border-[#2d3748] p-4",
         layout === 1 ? "aspect-video w-full" : "aspect-video"
       )}>
-        <AlertCircle className="w-8 h-8 text-red-400/60" />
-        <p className="text-xs text-gray-500 text-center">{cam.name}</p>
-        <p className="text-[10px] text-red-400/70 text-center">{cam.error ?? "URL olinmadi"}</p>
+        <AlertCircle className="w-8 h-8 text-[var(--danger-strong)]" />
+        <p className="text-xs text-[var(--text-muted)] text-center">{cam.name}</p>
+        <p className="text-[10px] text-[var(--danger-strong)] text-center">{cam.error ?? "URL olinmadi"}</p>
         <button
           onClick={() => onRefresh(cam.id)}
-          className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-white px-2 py-1 bg-white/5 rounded-lg transition-colors"
+          className="flex items-center gap-1 text-[10px] text-[var(--text-muted)] hover:text-white px-2 py-1 bg-white/5 rounded-lg transition-colors"
         >
           <RefreshCw className="w-3 h-3" />
           Qayta
@@ -143,25 +144,19 @@ export function HospitalVideoModal({ hospitalId, hospitalName, onClose }: Props)
     error:           liveUrls[c.id]?.error   ?? null,
   }));
 
-  const gridClass: Record<GridLayout, string> = {
-    1: "grid-cols-1",
-    2: "grid-cols-2",
-    4: "grid-cols-2 md:grid-cols-2 lg:grid-cols-2",
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <div className="bg-[#0d0f17] border border-[#2d3748] rounded-2xl w-full max-w-6xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl">
+      <div className="bg-[#0d0f17] border border-[#2d3748] rounded-2xl w-full max-w-6xl max-h-[95vh] overflow-hidden flex flex-col">
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#2d3748] flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-red-500/20">
-              <Camera className="w-4 h-4 text-red-400" />
+            <div className="p-2 rounded-lg bg-[var(--danger-soft)]">
+              <Camera className="w-4 h-4 text-[var(--danger-strong)]" />
             </div>
             <div>
               <h2 className="font-semibold text-white text-sm">{hospitalName}</h2>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-[var(--text-muted)]">
                 Real vaqt video kuzatuv
                 {camList.length > 0 && ` — ${camList.length} ta kamera`}
               </p>
@@ -178,7 +173,7 @@ export function HospitalVideoModal({ hospitalId, hospitalName, onClose }: Props)
                     onClick={() => setLayout(l)}
                     className={cn(
                       "p-1.5 rounded text-xs transition-colors",
-                      layout === l ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-white"
+                      layout === l ? "bg-[var(--brand)] text-white" : "text-[var(--text-muted)] hover:text-white"
                     )}
                     title={l === 1 ? "1 kamera" : l === 2 ? "2 kamera" : "4 kamera"}
                   >
@@ -190,7 +185,7 @@ export function HospitalVideoModal({ hospitalId, hospitalName, onClose }: Props)
 
             <button
               onClick={onClose}
-              className="p-2 rounded-lg text-gray-500 hover:text-white hover:bg-white/10 transition-colors"
+              className="p-2 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -204,8 +199,8 @@ export function HospitalVideoModal({ hospitalId, hospitalName, onClose }: Props)
           {camsLoading && (
             <div className="flex items-center justify-center py-20">
               <div className="flex flex-col items-center gap-3">
-                <div className="w-7 h-7 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm text-gray-500">Kameralar yuklanmoqda...</p>
+                <div className="w-7 h-7 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
+                <p className="text-sm text-[var(--text-muted)]">Kameralar yuklanmoqda...</p>
               </div>
             </div>
           )}
@@ -214,8 +209,8 @@ export function HospitalVideoModal({ hospitalId, hospitalName, onClose }: Props)
           {camsError && (
             <div className="flex items-center justify-center py-20">
               <div className="flex flex-col items-center gap-3 text-center">
-                <WifiOff className="w-12 h-12 text-red-400/50" />
-                <p className="text-sm text-gray-500">Kameralarni yuklab bo'lmadi</p>
+                <WifiOff className="w-12 h-12 text-[var(--danger-strong)]" />
+                <p className="text-sm text-[var(--text-muted)]">Kameralarni yuklab bo&apos;lmadi</p>
               </div>
             </div>
           )}
@@ -224,10 +219,10 @@ export function HospitalVideoModal({ hospitalId, hospitalName, onClose }: Props)
           {!camsLoading && !camsError && camList.length === 0 && (
             <div className="flex items-center justify-center py-20">
               <div className="flex flex-col items-center gap-3 text-center">
-                <Camera className="w-12 h-12 text-gray-600" />
-                <p className="text-sm text-gray-500">Bu kasalxona uchun kamera qo'shilmagan</p>
-                <p className="text-xs text-gray-600">
-                  Sozlamalar → Kameralar bo'limida qo'shing
+                <Camera className="w-12 h-12 text-[var(--text-muted)]" />
+                <p className="text-sm text-[var(--text-muted)]">Bu kasalxona uchun kamera qo&apos;shilmagan</p>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Sozlamalar → Kameralar bo&apos;limida qo&apos;shing
                 </p>
               </div>
             </div>
@@ -258,20 +253,20 @@ export function HospitalVideoModal({ hospitalId, hospitalName, onClose }: Props)
 
           {/* More cameras hint */}
           {camList.length > 4 && layout === 4 && (
-            <p className="text-center text-xs text-gray-600 mt-3">
-              + {camList.length - 4} ta kamera ko'rsatilmagan. Layout ni o'zgartiring.
+            <p className="text-center text-xs text-[var(--text-muted)] mt-3">
+              + {camList.length - 4} ta kamera ko&apos;rsatilmagan. Layout ni o&apos;zgartiring.
             </p>
           )}
         </div>
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-[#2d3748] flex items-center justify-between flex-shrink-0">
-          <p className="text-[11px] text-gray-600">
+          <p className="text-[11px] text-[var(--text-muted)]">
             HikConnect OpenAPI • HLS stream
           </p>
           <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-            <span className="text-[11px] text-gray-500">Real vaqt</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--danger)] animate-pulse" />
+            <span className="text-[11px] text-[var(--text-muted)]">Real vaqt</span>
           </div>
         </div>
       </div>

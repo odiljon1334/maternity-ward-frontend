@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -6,7 +7,7 @@ import { payrollApi, downloadBlob } from "@/lib/api";
 import { formatMoney, formatMinutes, cn } from "@/lib/utils";
 import {
   DollarSign, Download,
-  FileText, RefreshCw, ChevronDown, Clock,
+  FileText, RefreshCw, ChevronDown,
   CheckCircle, Clock3, Sparkles, Wallet, Calendar,
 } from "lucide-react";
 import dayjs from "dayjs";
@@ -15,9 +16,9 @@ import { EmployeeScreen } from "@/components/employee/EmployeeScreen";
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 
 const STATUS_MAP: Record<string, { label: string; icon: any; cls: string }> = {
-  DRAFT:    { label: "Qoralama",     icon: Clock3,      cls: "text-amber-400 bg-amber-500/10 border-amber-500/20"     },
-  APPROVED: { label: "Tasdiqlangan", icon: CheckCircle, cls: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
-  PAID:     { label: "To'langan",    icon: CheckCircle, cls: "text-blue-400 bg-blue-500/10 border-blue-500/20"         },
+  DRAFT:    { label: "Qoralama",     icon: Clock3,      cls: "text-[var(--warning-strong)] bg-[var(--warning-soft)] border-[var(--warning-soft)]"     },
+  APPROVED: { label: "Tasdiqlangan", icon: CheckCircle, cls: "text-[var(--success-strong)] bg-[var(--success-soft)] border-[var(--success-soft)]" },
+  PAID:     { label: "To'langan",    icon: CheckCircle, cls: "text-[var(--brand-strong)] bg-[var(--brand-soft)] border-[var(--brand-soft)]"         },
 };
 
 const MONTH_NAMES = [
@@ -50,7 +51,7 @@ function calcTotalBonuses(r: any): number {
 function StatusBadge({ status }: { status: string }) {
   const st = STATUS_MAP[status];
   if (!st) return (
-    <span className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-400 bg-slate-500/10 border-slate-500/20">
+    <span className="px-3 py-1.5 rounded-xl border text-xs font-bold text-[var(--text-muted)] bg-[var(--bg-soft)] border-[var(--border)]">
       {status}
     </span>
   );
@@ -82,8 +83,8 @@ function DownloadBtn({
       className={cn(
         "w-full flex items-center justify-center gap-2 text-xs font-bold transition-all rounded-2xl py-3",
         variant === "primary"
-          ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/25 uppercase tracking-wider"
-          : "text-indigo-400 hover:text-indigo-300 border border-indigo-500/20 bg-indigo-500/5 hover:bg-indigo-500/10",
+          ? "bg-[var(--brand)] hover:bg-[var(--brand)] text-white shadow-lg  uppercase tracking-wider"
+          : "text-[var(--brand-strong)] hover:text-[var(--brand-strong)] border border-[var(--brand-soft)] bg-[var(--brand-soft)] hover:bg-[var(--brand-soft)]",
       )}
     >
       {isDownloading
@@ -132,17 +133,17 @@ export default function MyPayrollPage() {
       <div className="px-4 pt-2 sm:p-6 max-w-2xl mx-auto space-y-4 sm:space-y-5">
 
         {/* ── Banner ────────────────────────────────────────────────── */}
-        <div className="ci-banner relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/50 via-indigo-950/40 to-[var(--bg-card)] border dark:border-emerald-500/20 p-6 shadow-2xl backdrop-blur-xl">
-          <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none text-emerald-400">
+        <div className="ci-banner relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[var(--success-soft)] via-[var(--brand-soft)] to-[var(--bg-card)] border p-6">
+          <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none text-[var(--success-strong)]">
             <Wallet className="w-32 h-32" />
           </div>
           <div className="relative z-10 space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--success-soft)] border border-[var(--success-soft)] text-[var(--success-strong)] text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" /> Moliyaviy balans
             </div>
-            <h2 className="text-xl font-black text-[var(--text-primary)]">Daromadlaringiz nazorati</h2>
+            <h2 className="text-xl font-semibold text-[var(--text-primary)]">Daromadlaringiz nazorati</h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Har oylik ish haqi, mukofot pullari va davomat bo'yicha chegirmalarni kuzatib boring.
+              Har oylik ish haqi, mukofot pullari va davomat bo&apos;yicha chegirmalarni kuzatib boring.
             </p>
           </div>
         </div>
@@ -154,7 +155,7 @@ export default function MyPayrollPage() {
             <select
               value={selectedMonth ?? ""}
               onChange={e => setSelectedMonth(e.target.value ? Number(e.target.value) : undefined)}
-              className="w-full appearance-none bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 cursor-pointer shadow-sm"
+              className="w-full appearance-none bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] cursor-pointer shadow-sm"
             >
               <option value="">Barcha oylar</option>
               {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
@@ -169,7 +170,7 @@ export default function MyPayrollPage() {
             <select
               value={selectedYear}
               onChange={e => setSelectedYear(Number(e.target.value))}
-              className="w-full appearance-none bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 cursor-pointer shadow-sm"
+              className="w-full appearance-none bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] cursor-pointer shadow-sm"
             >
               {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
@@ -181,33 +182,33 @@ export default function MyPayrollPage() {
         {isLoading && (
           <div className="space-y-3">
             {[1, 2].map(i => (
-              <div key={i} className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-5 animate-pulse h-40" />
+              <div key={i} className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-5 animate-pulse h-40" />
             ))}
           </div>
         )}
 
         {/* ── Empty state ───────────────────────────────────────────── */}
         {!isLoading && (records as any[]).length === 0 && (
-          <div className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-12 text-center space-y-3 shadow-xl">
-            <div className="w-16 h-16 rounded-3xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto border border-indigo-500/20">
+          <div className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-12 text-center space-y-3">
+            <div className="w-16 h-16 rounded-[22px] bg-[var(--brand-soft)] text-[var(--brand-strong)] flex items-center justify-center mx-auto border border-[var(--brand-soft)]">
               <DollarSign className="w-8 h-8" />
             </div>
             <p className="text-sm font-bold text-[var(--text-primary)]">Hisoblangan maosh topilmadi</p>
             <p className="text-xs text-[var(--text-muted)] max-w-xs mx-auto">
-              Direktor yoki ma'muriyat maosh hisoblagandan so'ng bu yerda namoyon bo'ladi.
+              Direktor yoki ma&apos;muriyat maosh hisoblagandan so&apos;ng bu yerda namoyon bo&apos;ladi.
             </p>
           </div>
         )}
 
         {/* ── So'nggi hisob-kitob (featured card) ──────────────────── */}
         {!isLoading && latest && (
-          <div className="rounded-3xl bg-[var(--bg-card)] border border-indigo-500/30 p-6 shadow-2xl space-y-5">
+          <div className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--brand-soft)] p-6 space-y-5">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider">
-                  So'nggi hisob-kitob
+                <span className="text-[11px] font-bold text-[var(--brand-strong)] uppercase tracking-wider">
+                  So&apos;nggi hisob-kitob
                 </span>
-                <h3 className="text-lg font-black text-[var(--text-primary)] mt-0.5">
+                <h3 className="text-lg font-semibold text-[var(--text-primary)] mt-0.5">
                   {MONTH_NAMES[latest.month]} {latest.year}
                 </h3>
               </div>
@@ -215,11 +216,11 @@ export default function MyPayrollPage() {
             </div>
 
             {/* Net salary */}
-            <div className="text-center py-6 bg-gradient-to-b from-emerald-500/10 via-emerald-500/5 to-transparent rounded-2xl border border-emerald-500/20">
+            <div className="text-center py-6 bg-gradient-to-b from-[var(--success-soft)] via-[var(--success-soft)] to-transparent rounded-2xl border border-[var(--success-soft)]">
               <p className="text-xs font-semibold text-[var(--text-muted)] mb-1 uppercase tracking-wider">
                 Sof maosh miqdori
               </p>
-              <p className="text-4xl font-black text-emerald-400 tracking-tight">
+              <p className="text-4xl font-semibold text-[var(--success-strong)] tracking-tight">
                 {formatMoney(latest.netSalary)}
               </p>
             </div>
@@ -229,17 +230,17 @@ export default function MyPayrollPage() {
               {[
                 { label: "Asosiy maosh", value: formatMoney(latest.baseSalary),   color: ""                },
                 { label: "Ish kunlari",  value: `${latest.totalWorkDays} kun`,    color: ""                },
-                { label: "Yo'qlik",      value: `${latest.totalAbsences} kun`,    color: latest.totalAbsences > 0 ? "text-rose-400" : "" },
-                { label: "Ish soati",    value: latest.totalNetWorkMin > 0 ? formatMinutes(latest.totalNetWorkMin) : "—", color: "text-indigo-400" },
+                { label: "Yo'qlik",      value: `${latest.totalAbsences} kun`,    color: latest.totalAbsences > 0 ? "text-[var(--danger-strong)]" : "" },
+                { label: "Ish soati",    value: latest.totalNetWorkMin > 0 ? formatMinutes(latest.totalNetWorkMin) : "—", color: "text-[var(--brand-strong)]" },
                 {
                   label: "Jami kesimlar",
                   value: calcTotalDeductions(latest) > 0 ? `−${formatMoney(calcTotalDeductions(latest))}` : "—",
-                  color: calcTotalDeductions(latest) > 0 ? "text-rose-400" : "",
+                  color: calcTotalDeductions(latest) > 0 ? "text-[var(--danger-strong)]" : "",
                 },
                 {
                   label: "Jami bonuslar",
                   value: calcTotalBonuses(latest) > 0 ? `+${formatMoney(calcTotalBonuses(latest))}` : "—",
-                  color: calcTotalBonuses(latest) > 0 ? "text-emerald-400" : "",
+                  color: calcTotalBonuses(latest) > 0 ? "text-[var(--success-strong)]" : "",
                 },
               ].map(({ label, value, color }) => (
                 <div key={label} className="flex items-center justify-between p-3 bg-[var(--bg-main)] rounded-2xl border border-[var(--border)]">
@@ -264,8 +265,8 @@ export default function MyPayrollPage() {
         {!isLoading && (records as any[]).length > 1 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <h3 className="text-sm font-extrabold text-[var(--text-primary)] flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-indigo-400" />
+              <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[var(--brand-strong)]" />
                 Maosh tarixi
               </h3>
               <span className="text-xs font-bold text-[var(--text-muted)]">
@@ -279,21 +280,20 @@ export default function MyPayrollPage() {
               .map((r: any) => {
                 const deductions = calcTotalDeductions(r);
                 const bonuses    = calcTotalBonuses(r);
-                const st         = STATUS_MAP[r.status];
 
                 return (
                   <div
                     key={r.id}
-                    className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-5 space-y-4 shadow-lg hover:border-indigo-500/30 transition-all"
+                    className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-5 space-y-4 shadow-lg hover:border-[var(--brand-soft)] transition-all"
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-black text-sm text-[var(--text-primary)]">
+                        <h4 className="font-semibold text-sm text-[var(--text-primary)]">
                           {MONTH_NAMES[r.month]} {r.year}
                         </h4>
                         <p className="text-xs text-[var(--text-muted)] mt-0.5">
                           {r.totalWorkDays} ish kuni ·{" "}
-                          <span className="text-rose-400">{r.totalAbsences} yo'qlik</span>
+                          <span className="text-[var(--danger-strong)]">{r.totalAbsences} yo&apos;qlik</span>
                         </p>
                       </div>
                       <StatusBadge status={r.status} />
@@ -305,20 +305,20 @@ export default function MyPayrollPage() {
                       <MiniCell
                         label="Kesim"
                         value={deductions > 0 ? `−${formatMoney(deductions)}` : "—"}
-                        color={deductions > 0 ? "text-rose-400" : ""}
-                        bg={deductions > 0 ? "bg-rose-500/5 border-rose-500/10" : ""}
+                        color={deductions > 0 ? "text-[var(--danger-strong)]" : ""}
+                        bg={deductions > 0 ? "bg-[var(--danger-soft)] border-[var(--danger-soft)]" : ""}
                       />
                       <MiniCell
                         label="Bonus"
                         value={bonuses > 0 ? `+${formatMoney(bonuses)}` : "—"}
-                        color={bonuses > 0 ? "text-emerald-400" : ""}
-                        bg={bonuses > 0 ? "bg-emerald-500/5 border-emerald-500/10" : ""}
+                        color={bonuses > 0 ? "text-[var(--success-strong)]" : ""}
+                        bg={bonuses > 0 ? "bg-[var(--success-soft)] border-[var(--success-soft)]" : ""}
                       />
                       <MiniCell
                         label="Sof maosh"
                         value={formatMoney(r.netSalary)}
-                        color="text-indigo-400"
-                        bg="bg-indigo-500/10 border-indigo-500/20"
+                        color="text-[var(--brand-strong)]"
+                        bg="bg-[var(--brand-soft)] border-[var(--brand-soft)]"
                       />
                     </div>
 

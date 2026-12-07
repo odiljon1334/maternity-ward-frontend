@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { GenerateModal } from "@/components/schedules/GenerateModal";
@@ -1206,7 +1207,7 @@ export default function SchedulesPage() {
                                 setModalOpen(true);
                               }}
                             >
-                              <p className="font-semibold text-[var(--text-primary)] truncate max-w-[190px] group-hover/item:text-indigo-600 dark:group-hover/item:text-indigo-400 transition-colors">
+                              <p className="font-semibold text-[var(--text-primary)] truncate max-w-[190px] group-hover/item:text-[var(--brand-strong)] dark:group-hover/item:text-[var(--brand-strong)] transition-colors">
                                 {emp.fullName}
                               </p>
                               <p className="text-[10px] text-[var(--text-muted)] truncate">{emp.department?.name || "Bo'limsiz"}</p>

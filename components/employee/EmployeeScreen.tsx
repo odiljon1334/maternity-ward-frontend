@@ -40,7 +40,7 @@ export function EmployeeScreen({
   });
 
   return (
-    <div className="ci ci-screen min-h-full bg-[var(--ci-bg)] font-jakarta text-[var(--ci-ink)] sm:bg-transparent sm:font-sans sm:text-[var(--text-primary)]">
+    <div className="ci ci-screen min-h-full bg-[var(--ci-bg)] text-[var(--ci-ink)] sm:bg-transparent sm:text-[var(--text-primary)]">
       <div className="hidden sm:block">
         <Topbar title={title} subtitle={subtitle} />
       </div>

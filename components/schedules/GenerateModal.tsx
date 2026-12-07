@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useState, useMemo, useEffect, useCallback, useRef, memo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -419,7 +420,7 @@ const EmployeeSelect = memo(function EmployeeSelect({
           onChange={(e) => setDept(e.target.value)}
           className="input-field text-sm h-9"
         >
-          <option value="">Barcha bo'limlar</option>
+          <option value="">Barcha bo&apos;limlar</option>
           {departments.map((d: any) => (
             <option key={d.id} value={d.id}>{d.name}</option>
           ))}
@@ -703,7 +704,7 @@ export function GenerateModal({
   const toggleMulti = useCallback((id: string) => {
     setMultiSelected((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
   }, []);

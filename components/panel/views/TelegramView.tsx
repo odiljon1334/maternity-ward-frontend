@@ -7,15 +7,10 @@ import { Building2, CheckCircle2, ChevronDown, CircleCheck, MessageCircle, Searc
 import { hospitalsApi, notificationsApi, telegramApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useConfirmation } from "@/components/ui";
-import { fmtDT } from "@/components/panel/ui";
+import { fmtDT, HospLogo } from "@/components/panel/ui";
 import { TelegramBotAccessPanel } from "@/components/settings/TelegramBotAccessPanel";
 
 const RL: Record<string, string> = { DIRECTOR: "Direktor", ADMIN: "Admin", DEPARTMENT_HEAD: "Bo‘lim boshlig‘i" };
-const LOGO_BG = ["oklch(52% .08 200)", "oklch(55% .08 165)", "oklch(60% .1 70)", "oklch(50% .07 250)", "oklch(56% .1 25)", "oklch(45% .04 245)"];
-const HospLogo = ({ code }: { code: string }) => (
-  <span className="grid h-[38px] w-[38px] flex-shrink-0 place-items-center rounded-[12px] text-xs font-bold text-white"
-    style={{ background: LOGO_BG[Array.from(code || "?").reduce((a, c) => a + c.charCodeAt(0), 0) % LOGO_BG.length] }}>{(code || "?").split("-")[0].slice(0, 3)}</span>
-);
 const Dot = ({ s }: { s: "on" | "off" | "blk" }) => (
   <i className={cn("h-2 w-2 rounded-full", s === "on" ? "bg-[var(--success)] shadow-[0_0_0_3px_var(--success-soft)]" : s === "blk" ? "bg-[var(--danger)]" : "bg-[var(--border-strong)]")} />
 );

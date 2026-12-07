@@ -69,11 +69,10 @@ const MORE_ITEMS = [
 
 /** Markaziy tugma ko'rinishi bugungi holatga qarab */
 const FAB: Record<TodayState, { bg: string; shadow: string; text: string; icon: string; label: string }> = {
-  in:   { bg: "#4338CA", shadow: "rgba(67,56,202,0.35)",  text: "var(--ci-indigo-text)", icon: "#ffffff", label: "Kelish" },
-  out:  { bg: "#C2410C", shadow: "rgba(194,65,12,0.32)",  text: "var(--ci-orange-text)", icon: "#ffffff", label: "Ketish" },
-  done: { bg: "#0F766E", shadow: "rgba(15,118,110,0.3)",  text: "var(--ci-teal-text)",   icon: "#ffffff", label: "Tugadi" },
-  // Tungi rejimda ham mos: tokenlar .ci ning dark variantidan olinadi
-  off:  { bg: "var(--ci-disabled)", shadow: "rgba(15,18,34,0.08)", text: "var(--ci-faint)", icon: "var(--ci-muted)", label: "Dam olish" },
+  in:   { bg: "var(--brand)",          shadow: "oklch(55% .085 200 / .55)", text: "var(--brand-strong)",   icon: "#ffffff", label: "Kelish" },
+  out:  { bg: "oklch(58% .14 45)",     shadow: "oklch(58% .14 45 / .5)",    text: "var(--ci-orange-text)", icon: "#ffffff", label: "Ketish" },
+  done: { bg: "oklch(52% .09 165)",    shadow: "oklch(52% .09 165 / .45)",  text: "var(--success-strong)", icon: "#ffffff", label: "Tugadi" },
+  off:  { bg: "var(--border)",         shadow: "transparent",               text: "var(--text-muted)",     icon: "var(--text-muted)", label: "Dam olish" },
 };
 
 function TabLink({ href, label, icon, active }: { href: string; label: string; icon: ReactNode; active: boolean }) {
@@ -123,10 +122,10 @@ function EmployeeBottomNav({ pathname }: { pathname: string }) {
 
   const iconCls = "h-[23px] w-[23px]";
   return (
-    <div className="ci font-jakarta sm:hidden">
+    <div className="ci sm:hidden">
       <nav
         aria-label="Asosiy menyu"
-        className="fixed inset-x-0 bottom-0 z-40 rounded-t-[26px] border-t border-[var(--ci-border)] bg-[var(--ci-card)] pb-[env(safe-area-inset-bottom)] shadow-[var(--ci-shadow)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--ci-border)] bg-[color-mix(in_oklch,var(--ci-card)_92%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-[14px]"
       >
         <div className="flex h-[68px] items-end justify-around px-2 pb-2.5">
           <TabLink href="/dashboard/my-attendance" label="Davomat" active={pathname.startsWith("/dashboard/my-attendance")} icon={<ClipboardList className={iconCls} />} />
@@ -139,14 +138,14 @@ function EmployeeBottomNav({ pathname }: { pathname: string }) {
             className="flex w-[88px] flex-col items-center gap-1.5 self-end"
           >
             <span
-              className="-mt-9 flex h-[68px] w-[68px] items-center justify-center rounded-full border-[6px] border-[var(--ci-bg)] transition active:scale-95"
-              style={{ background: fab.bg, color: fab.icon, boxShadow: `0 10px 22px ${fab.shadow}` }}
+              className="-mt-[30px] flex h-[60px] w-[60px] items-center justify-center rounded-[20px] transition active:scale-95"
+              style={{ background: fab.bg, color: fab.icon, boxShadow: `0 10px 24px -8px ${fab.shadow}` }}
             >
               {state === "done" ? <Check className="h-[30px] w-[30px]" strokeWidth={3} />
                 : state === "out" ? <LogOut className="h-[26px] w-[26px]" strokeWidth={2.4} />
                 : <ScanFace className="h-7 w-7" strokeWidth={2.2} />}
             </span>
-            <span className="text-[11px] font-extrabold" style={{ color: fab.text }}>{fab.label}</span>
+            <span className="text-[11px] font-bold" style={{ color: fab.text }}>{fab.label}</span>
           </Link>
 
           <TabLink href="/dashboard/my-leaves" label="Ta'til" active={pathname.startsWith("/dashboard/my-leaves")} icon={<Palmtree className={iconCls} />} />

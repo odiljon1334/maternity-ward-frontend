@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -24,9 +25,9 @@ type Tab = "overview" | "absent" | "payroll";
 
 function AttendanceBadge({ rate }: { rate: number }) {
   const color =
-    rate >= 90 ? "text-emerald-400 bg-emerald-400/10" :
-    rate >= 70 ? "text-yellow-400 bg-yellow-400/10" :
-                 "text-red-400 bg-red-400/10";
+    rate >= 90 ? "text-[var(--success-strong)] bg-[var(--success-soft)]" :
+    rate >= 70 ? "text-[var(--warning-strong)] bg-[var(--warning-soft)]" :
+                 "text-[var(--danger-strong)] bg-[var(--danger-soft)]";
   return (
     <span className={cn("text-xs font-semibold px-2 py-0.5 rounded-full", color)}>
       {rate}%
@@ -34,7 +35,7 @@ function AttendanceBadge({ rate }: { rate: number }) {
   );
 }
 
-function ProgressBar({ value, color = "bg-indigo-500" }: { value: number; color?: string }) {
+function ProgressBar({ value, color = "bg-[var(--brand)]" }: { value: number; color?: string }) {
   return (
     <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
       <div
@@ -70,8 +71,8 @@ function StatCard({
 function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#1e2638] border border-[#2d3748] rounded-lg px-3 py-2 text-xs">
-      <p className="text-gray-400 mb-1">{label}</p>
+    <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-[10px] shadow-dialog px-3 py-2 text-xs">
+      <p className="text-[var(--text-muted)] mb-1">{label}</p>
       {payload.map((p: any) => (
         <p key={p.name} style={{ color: p.color }} className="font-medium">
           {p.name}: {p.value}
@@ -105,12 +106,12 @@ function HospitalDetailModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-indigo-500/20">
-              <Building2 className="w-5 h-5 text-indigo-400" />
+            <div className="p-2 rounded-lg bg-[var(--brand-soft)]">
+              <Building2 className="w-5 h-5 text-[var(--brand-strong)]" />
             </div>
             <div>
               <h2 className="font-semibold text-[var(--text-primary)]">{hospitalName}</h2>
-              <p className="text-xs text-[var(--text-muted)]">{date} — batafsil ko'rinish</p>
+              <p className="text-xs text-[var(--text-muted)]">{date} — batafsil ko&apos;rinish</p>
             </div>
           </div>
           <button
@@ -123,17 +124,17 @@ function HospitalDetailModal({
 
         {isLoading ? (
           <div className="flex-1 flex items-center justify-center py-20">
-            <div className="w-7 h-7 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-7 h-7 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Summary cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { label: "Jami xodim", value: data?.summary?.totalEmployees ?? 0, color: "text-indigo-400" },
-                { label: "Keldi", value: data?.summary?.todayPresent ?? 0, color: "text-emerald-400" },
-                { label: "Kelmadi", value: data?.summary?.todayAbsent ?? 0, color: "text-red-400" },
-                { label: "Kechikdi", value: data?.summary?.todayLate ?? 0, color: "text-yellow-400" },
+                { label: "Jami xodim", value: data?.summary?.totalEmployees ?? 0, color: "text-[var(--brand-strong)]" },
+                { label: "Keldi", value: data?.summary?.todayPresent ?? 0, color: "text-[var(--success-strong)]" },
+                { label: "Kelmadi", value: data?.summary?.todayAbsent ?? 0, color: "text-[var(--danger-strong)]" },
+                { label: "Kechikdi", value: data?.summary?.todayLate ?? 0, color: "text-[var(--warning-strong)]" },
               ].map((s) => (
                 <div key={s.label} className="card p-4 text-center">
                   <p className={cn("text-2xl font-bold", s.color)}>{s.value}</p>
@@ -145,21 +146,21 @@ function HospitalDetailModal({
             {/* Department breakdown */}
             {data?.departmentStats && data.departmentStats.length > 0 && (
               <div className="card p-5">
-                <h3 className="font-semibold text-[var(--text-primary)] mb-4">Bo'limlar bo'yicha</h3>
+                <h3 className="font-semibold text-[var(--text-primary)] mb-4">Bo&apos;limlar bo&apos;yicha</h3>
                 <div className="space-y-3">
                   {data.departmentStats.map((dept: any) => (
                     <div key={dept.id} className="space-y-1">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-[var(--text-primary)] font-medium">{dept.name}</span>
                         <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
-                          <span className="text-emerald-400">{dept.present} keldi</span>
-                          <span className="text-red-400">{dept.absent} kelmadi</span>
+                          <span className="text-[var(--success-strong)]">{dept.present} keldi</span>
+                          <span className="text-[var(--danger-strong)]">{dept.absent} kelmadi</span>
                           <AttendanceBadge rate={dept.attendanceRate} />
                         </div>
                       </div>
                       <ProgressBar
                         value={dept.attendanceRate}
-                        color={dept.attendanceRate >= 90 ? "bg-emerald-500" : dept.attendanceRate >= 70 ? "bg-yellow-500" : "bg-red-500"}
+                        color={dept.attendanceRate >= 90 ? "bg-[var(--success)]" : dept.attendanceRate >= 70 ? "bg-[var(--warning)]" : "bg-[var(--danger)]"}
                       />
                     </div>
                   ))}
@@ -171,7 +172,7 @@ function HospitalDetailModal({
             {data?.topLate && data.topLate.length > 0 && (
               <div className="card p-5">
                 <h3 className="font-semibold text-[var(--text-primary)] mb-4">
-                  Bu oy ko'p kechikkanlar (top {data.topLate.length})
+                  Bu oy ko&apos;p kechikkanlar (top {data.topLate.length})
                 </h3>
                 <div className="space-y-2">
                   {data.topLate.map((emp: any, i: number) => (
@@ -181,7 +182,7 @@ function HospitalDetailModal({
                         <p className="text-sm font-medium text-[var(--text-primary)] truncate">{emp.fullName}</p>
                         <p className="text-xs text-[var(--text-muted)]">{emp.department}</p>
                       </div>
-                      <span className="text-xs text-yellow-400 font-semibold">{emp.lateCount} marta</span>
+                      <span className="text-xs text-[var(--warning-strong)] font-semibold">{emp.lateCount} marta</span>
                       <span className="text-xs text-[var(--text-muted)]">{emp.totalLateMin} min</span>
                     </div>
                   ))}
@@ -304,28 +305,28 @@ export default function MinistryDashboardPage() {
             value={overview?.totalHospitals ?? 0}
             sub={`${overview?.activeHospitals ?? 0} ta aktiv`}
             icon={Building2}
-            iconBg="bg-indigo-600"
+            iconBg="bg-[var(--brand)]"
           />
           <StatCard
             label="Jami xodimlar"
             value={(overview?.totalEmployees ?? 0).toLocaleString()}
             sub="Barcha kasalxonalar"
             icon={Users}
-            iconBg="bg-violet-600"
+            iconBg="bg-[var(--brand)]"
           />
           <StatCard
             label="Bugun keldi / kelmadi"
             value={`${overview?.todayPresent ?? 0} / ${overview?.todayAbsent ?? 0}`}
             sub={`${overview?.attendanceRate ?? 0}% davomat`}
             icon={UserCheck}
-            iconBg="bg-emerald-600"
+            iconBg="bg-[var(--success)]"
           />
           <StatCard
             label="Kutilgan oylik fond"
             value={overview?.expectedMonthlySalary ? formatMoney(overview.expectedMonthlySalary) : "—"}
             sub={dayjs().format("MMMM YYYY")}
             icon={DollarSign}
-            iconBg="bg-amber-600"
+            iconBg="bg-[var(--warning)]"
           />
         </div>
 
@@ -343,7 +344,7 @@ export default function MinistryDashboardPage() {
                 className={cn(
                   "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
                   tab === key
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-[var(--brand)] text-white"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                 )}
               >
@@ -398,7 +399,7 @@ export default function MinistryDashboardPage() {
             {/* Bar chart */}
             {chartData.length > 0 && (
               <div className="card p-5">
-                <h3 className="font-semibold text-[var(--text-primary)] mb-1">Kasalxonalar bo'yicha davomat</h3>
+                <h3 className="font-semibold text-[var(--text-primary)] mb-1">Kasalxonalar bo&apos;yicha davomat</h3>
                 <p className="text-xs text-[var(--text-muted)] mb-4">{dayjs(date).format("DD MMMM YYYY")}</p>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={chartData} barCategoryGap="30%">
@@ -413,9 +414,9 @@ export default function MinistryDashboardPage() {
                     <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend wrapperStyle={{ fontSize: 12, color: "var(--text-muted)" }} />
-                    <Bar dataKey="Keldi"    fill="#6366f1" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="Kelmadi"  fill="#f87171" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="Kechikdi" fill="#fbbf24" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Keldi"    fill="#208085" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Kelmadi"  fill="#cd7670" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Kechikdi" fill="#daa75d" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -424,16 +425,16 @@ export default function MinistryDashboardPage() {
             {/* Hospital cards grid */}
             <div>
               <h3 className="font-semibold text-[var(--text-primary)] mb-3">
-                Kasalxonalar ro'yxati
+                Kasalxonalar ro&apos;yxati
                 <span className="text-[var(--text-muted)] font-normal text-sm ml-2">
-                  (batafsil ko'rish uchun bosing)
+                  (batafsil ko&apos;rish uchun bosing)
                 </span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 {(overview?.hospitals ?? []).map((h: any) => (
                   <div
                     key={h.id}
-                    className="card p-5 flex flex-col hover:border-indigo-500/30 transition-all"
+                    className="card p-5 flex flex-col hover:border-[var(--brand-soft)] transition-all"
                   >
                     {/* Hospital name + status */}
                     <div className="flex items-start justify-between mb-3">
@@ -441,7 +442,7 @@ export default function MinistryDashboardPage() {
                         <div className="flex items-center gap-2 mb-1">
                           <span className={cn(
                             "w-2 h-2 rounded-full flex-shrink-0",
-                            h.isBlocked ? "bg-red-500" : h.isActive ? "bg-emerald-500" : "bg-gray-500"
+                            h.isBlocked ? "bg-[var(--danger)]" : h.isActive ? "bg-[var(--success)]" : "bg-[var(--bg-soft)]"
                           )} />
                           <p className="font-semibold text-[var(--text-primary)] truncate">{h.name}</p>
                         </div>
@@ -457,23 +458,23 @@ export default function MinistryDashboardPage() {
                     <ProgressBar
                       value={h.attendanceRate}
                       color={
-                        h.attendanceRate >= 90 ? "bg-emerald-500" :
-                        h.attendanceRate >= 70 ? "bg-yellow-500" : "bg-red-500"
+                        h.attendanceRate >= 90 ? "bg-[var(--success)]" :
+                        h.attendanceRate >= 70 ? "bg-[var(--warning)]" : "bg-[var(--danger)]"
                       }
                     />
 
                     {/* Stats row */}
                     <div className="grid grid-cols-3 gap-2 mt-3">
                       <div className="text-center">
-                        <p className="text-lg font-bold text-emerald-400">{h.todayPresent}</p>
+                        <p className="text-lg font-bold text-[var(--success-strong)]">{h.todayPresent}</p>
                         <p className="text-[10px] text-[var(--text-muted)]">Keldi</p>
                       </div>
                       <div className="text-center">
-                        <p className="text-lg font-bold text-red-400">{h.todayAbsent}</p>
+                        <p className="text-lg font-bold text-[var(--danger-strong)]">{h.todayAbsent}</p>
                         <p className="text-[10px] text-[var(--text-muted)]">Kelmadi</p>
                       </div>
                       <div className="text-center">
-                        <p className="text-lg font-bold text-yellow-400">{h.todayLate}</p>
+                        <p className="text-lg font-bold text-[var(--warning-strong)]">{h.todayLate}</p>
                         <p className="text-[10px] text-[var(--text-muted)]">Kechikdi</p>
                       </div>
                     </div>
@@ -499,7 +500,7 @@ export default function MinistryDashboardPage() {
                       </button>
                       <button
                         onClick={() => setVideoHospital({ id: h.id, name: h.name })}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                        className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium text-[var(--danger-strong)] hover:text-[var(--danger-strong)] hover:bg-[var(--danger-soft)] transition-colors"
                       >
                         <Video className="w-3.5 h-3.5" />
                         Video
@@ -529,11 +530,11 @@ export default function MinistryDashboardPage() {
 
             {absentLoading ? (
               <div className="flex items-center justify-center py-16">
-                <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-6 h-6 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
               </div>
             ) : !absentList || absentList.length === 0 ? (
               <div className="py-16 text-center">
-                <UserCheck className="w-12 h-12 text-emerald-500/40 mx-auto mb-3" />
+                <UserCheck className="w-12 h-12 text-[var(--success-strong)] mx-auto mb-3" />
                 <p className="text-[var(--text-muted)]">Barcha xodimlar kelgan!</p>
               </div>
             ) : (
@@ -577,7 +578,7 @@ export default function MinistryDashboardPage() {
           <div className="space-y-4">
             {payrollLoading ? (
               <div className="card flex items-center justify-center py-16">
-                <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-6 h-6 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
               </div>
             ) : (
               <>
@@ -585,10 +586,10 @@ export default function MinistryDashboardPage() {
                 {payroll?.totals && (
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     {[
-                      { label: "Umumiy base maosh", value: formatMoney(payroll.totals.totalBaseSalary), color: "text-indigo-400" },
-                      { label: "Umumiy net maosh", value: formatMoney(payroll.totals.totalNetSalary), color: "text-emerald-400" },
-                      { label: "Umumiy jarimalar", value: formatMoney(payroll.totals.totalDeductions), color: "text-red-400" },
-                      { label: "Umumiy bonuslar", value: formatMoney(payroll.totals.totalBonuses), color: "text-yellow-400" },
+                      { label: "Umumiy base maosh", value: formatMoney(payroll.totals.totalBaseSalary), color: "text-[var(--brand-strong)]" },
+                      { label: "Umumiy net maosh", value: formatMoney(payroll.totals.totalNetSalary), color: "text-[var(--success-strong)]" },
+                      { label: "Umumiy jarimalar", value: formatMoney(payroll.totals.totalDeductions), color: "text-[var(--danger-strong)]" },
+                      { label: "Umumiy bonuslar", value: formatMoney(payroll.totals.totalBonuses), color: "text-[var(--warning-strong)]" },
                     ].map((s) => (
                       <div key={s.label} className="card p-4">
                         <p className="text-xs text-[var(--text-muted)] mb-1">{s.label}</p>
@@ -602,7 +603,7 @@ export default function MinistryDashboardPage() {
                 <div className="card">
                   <div className="px-5 py-4 border-b border-[var(--border)]">
                     <h3 className="font-semibold text-[var(--text-primary)]">
-                      Kasalxonalar bo'yicha maosh xulosasi
+                      Kasalxonalar bo&apos;yicha maosh xulosasi
                     </h3>
                     <p className="text-xs text-[var(--text-muted)]">
                       {dayjs().month(payrollMonth - 1).format("MMMM")} {payrollYear}
@@ -625,13 +626,13 @@ export default function MinistryDashboardPage() {
                             <td className="px-5 py-3 font-medium text-[var(--text-primary)]">{h.hospitalName}</td>
                             <td className="px-5 py-3 text-[var(--text-muted)] text-center">{h.employeeCount}</td>
                             <td className="px-5 py-3 text-[var(--text-muted)]">{formatMoney(h.totalBaseSalary)}</td>
-                            <td className="px-5 py-3 text-emerald-400 font-medium">{formatMoney(h.totalNetSalary)}</td>
-                            <td className="px-5 py-3 text-red-400">{formatMoney(h.totalDeductions)}</td>
-                            <td className="px-5 py-3 text-yellow-400">{formatMoney(h.totalBonuses)}</td>
+                            <td className="px-5 py-3 text-[var(--success-strong)] font-medium">{formatMoney(h.totalNetSalary)}</td>
+                            <td className="px-5 py-3 text-[var(--danger-strong)]">{formatMoney(h.totalDeductions)}</td>
+                            <td className="px-5 py-3 text-[var(--warning-strong)]">{formatMoney(h.totalBonuses)}</td>
                             <td className="px-5 py-3">
                               <div className="flex gap-1.5 flex-wrap">
                                 {h.paidCount > 0 && (
-                                  <span className="badge-green text-[10px]">{h.paidCount} to'landi</span>
+                                  <span className="badge-green text-[10px]">{h.paidCount} to&apos;landi</span>
                                 )}
                                 {h.approvedCount > 0 && (
                                   <span className="badge-blue text-[10px]">{h.approvedCount} tasdiqlandi</span>
@@ -649,7 +650,7 @@ export default function MinistryDashboardPage() {
                         {(!payroll?.hospitals || payroll.hospitals.length === 0) && (
                           <tr>
                             <td colSpan={7} className="px-5 py-10 text-center text-[var(--text-muted)] text-sm">
-                              Ma'lumot yo'q
+                              Ma&apos;lumot yo&apos;q
                             </td>
                           </tr>
                         )}

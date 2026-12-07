@@ -44,24 +44,24 @@ export function PushNotificationBanner() {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-md p-5 animate-fade-in">
       <div className="relative w-full max-w-sm animate-ios-sheet">
         {/* Glow */}
-        <div className="absolute inset-0 rounded-[30px] bg-indigo-500/20 blur-2xl" />
+        <div className="absolute inset-0 rounded-[30px] bg-[var(--brand-soft)] blur-2xl" />
 
         {/* Card */}
         <div className="relative overflow-hidden rounded-[30px] border border-white/15 bg-white/10 backdrop-blur-2xl shadow-[0_20px_80px_rgba(0,0,0,0.45)]">
           {/* Gradient top */}
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-indigo-500/20 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[var(--brand-soft)] to-transparent" />
 
           {/* Close */}
           <button
             onClick={handleDismiss}
-            className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-gray-300 transition hover:bg-white/20 hover:text-white"
+            className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[var(--text-muted)] transition hover:bg-white/20 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div className="relative p-7 text-center">
             {/* Icon */}
-            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/40">
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-[22px] bg-gradient-to-br from-[var(--brand)] to-[var(--brand)] shadow-lg ">
               <Bell className="h-10 w-10 text-white" />
             </div>
 
@@ -71,13 +71,13 @@ export function PushNotificationBanner() {
             </h2>
 
             {/* Description */}
-            <p className="mt-3 text-sm leading-6 text-gray-300">
+            <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
               Ta&apos;til tasdiqlanganda, maosh hisoblanganda va muhim
               yangilanishlarda darhol xabar oling.
             </p>
 
             {lastError && (
-              <p className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-xs leading-5 text-red-200">
+              <p className="mt-3 rounded-xl bg-[var(--danger-soft)] px-3 py-2 text-xs leading-5 text-[var(--danger-strong)]">
                 {lastError}
               </p>
             )}
@@ -87,7 +87,7 @@ export function PushNotificationBanner() {
               <button
                 onClick={handleEnable}
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3 text-sm font-semibold text-gray-900 transition active:scale-[0.98] hover:bg-gray-100"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3 text-sm font-semibold text-[var(--text-primary)] transition active:scale-[0.98] hover:bg-[var(--bg-soft)]"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

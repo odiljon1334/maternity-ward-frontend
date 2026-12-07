@@ -478,64 +478,46 @@ html.dark ::-webkit-scrollbar-thumb:hover {
    Xodim mobil ekranlari (check-in, pastki menyu, "Ko'proq") — FAZA 6 · 4c.
    Dizayn kanvasidagi ranglar; tungi rejim uchun alohida qiymatlar.
    ───────────────────────────────────────────────────────────────────────── */
+/* Xodim kabineti (check-in, BottomNav, xodim sahifalari) — dizayn tokenlariga
+   bog'langan; tungi rejim tokenlarning o'zidan keladi (alohida .dark blok kerak emas) */
 .ci {
-  --ci-bg: #F4F5FA;
-  --ci-card: #FFFFFF;
-  --ci-border: #E6E8F0;
-  --ci-ink: #0F1222;
-  --ci-muted: #5B6078;
-  --ci-faint: #6B7090;
-  --ci-soft: #F4F5FA;
-  --ci-disabled: #E3E5EF;
-  --ci-indigo: #4338CA;
-  --ci-indigo-text: #4338CA;
-  --ci-indigo-tint: #EEF0FF;
-  --ci-avatar: #E0E3FF;
-  --ci-avatar-ink: #3730A3;
-  --ci-orange: #C2410C;
-  --ci-orange-text: #C2410C;
-  --ci-orange-tint: #FFF1E8;
-  --ci-teal: #0F766E;
-  --ci-teal-text: #0F766E;
-  --ci-teal-tint: #E3F5F2;
-  --ci-amber: #D97706;
-  --ci-amber-ink: #92400E;
-  --ci-amber-tint: #FEF3C7;
-  --ci-amber-track: #F1E7C8;
-  --ci-rose-ink: #BE123C;
-  --ci-rose-tint: #FFE4E6;
-  --ci-hero: #12152B;
-  --ci-hero-track: #2A2F55;
-  --ci-hero-muted: #A9AECB;
-  --ci-camera: #1B1F36;
-  --ci-shadow: 0 -8px 24px rgba(15, 18, 34, 0.06);
+  --ci-bg: var(--bg-primary);
+  --ci-card: var(--bg-card);
+  --ci-border: var(--border);
+  --ci-ink: var(--text-primary);
+  --ci-muted: var(--text-muted);
+  --ci-faint: var(--text-muted);
+  --ci-soft: var(--bg-soft);
+  --ci-disabled: var(--border);
+  --ci-indigo: var(--brand);
+  --ci-indigo-text: var(--brand-strong);
+  --ci-indigo-tint: var(--brand-soft);
+  --ci-avatar: var(--brand-soft);
+  --ci-avatar-ink: var(--brand-strong);
+  --ci-orange: oklch(58% .14 45);
+  --ci-orange-text: oklch(52% .13 45);
+  --ci-orange-tint: oklch(95.5% .03 50);
+  --ci-teal: var(--success);
+  --ci-teal-text: var(--success-strong);
+  --ci-teal-tint: var(--success-soft);
+  --ci-amber: var(--warning);
+  --ci-amber-ink: var(--warning-strong);
+  --ci-amber-tint: var(--warning-soft);
+  --ci-amber-track: var(--warning-soft);
+  --ci-rose-ink: var(--danger-strong);
+  --ci-rose-tint: var(--danger-soft);
+  --ci-hero: oklch(24% .02 245);
+  --ci-hero-track: oklch(34% .02 245);
+  --ci-hero-muted: oklch(78% .012 240);
+  --ci-camera: oklch(21% .015 245);
+  --ci-shadow: 0 -8px 24px rgb(15 18 34 / .06);
 }
 .dark .ci {
-  --ci-bg: #0B0E1C;
-  --ci-card: #141831;
-  --ci-border: #262B4A;
-  --ci-ink: #EEF0F8;
-  --ci-muted: #9CA2C0;
-  --ci-faint: #8A90AE;
-  --ci-soft: #1C2140;
-  --ci-disabled: #232845;
-  --ci-indigo: #4F46E5;
-  --ci-indigo-text: #A5B4FC;
-  --ci-indigo-tint: rgba(99, 102, 241, 0.16);
-  --ci-avatar: rgba(99, 102, 241, 0.22);
-  --ci-avatar-ink: #C7D2FE;
-  --ci-orange-text: #FDBA74;
-  --ci-orange-tint: rgba(234, 88, 12, 0.16);
-  --ci-teal-text: #5EEAD4;
-  --ci-teal-tint: rgba(20, 184, 166, 0.16);
-  --ci-amber-ink: #FCD34D;
-  --ci-amber-tint: rgba(217, 119, 6, 0.18);
-  --ci-amber-track: rgba(217, 119, 6, 0.25);
-  --ci-rose-ink: #FDA4AF;
-  --ci-rose-tint: rgba(244, 63, 94, 0.16);
-  --ci-hero: #171B36;
-  --ci-camera: #10132A;
-  --ci-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  --ci-orange-text: oklch(80% .1 50);
+  --ci-orange-tint: oklch(30% .05 45);
+  --ci-hero: oklch(25% .013 245);
+  --ci-camera: oklch(19% .012 245);
+  --ci-shadow: 0 -8px 24px rgb(0 0 0 / .35);
 }
 @keyframes ci-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.97); } }
 @keyframes ci-sweep { from { transform: translateY(-90px); } to { transform: translateY(90px); } }
@@ -549,13 +531,9 @@ html.dark ::-webkit-scrollbar-thumb:hover {
    Mavjud sahifa kodidagi .card va --text-* ranglari shu yerda qayta
    bog'lanadi, shuning uchun sahifalar ichini qayta yozish shart emas. */
 @media (max-width: 639px) {
+  /* --ci-* endi umumiy tokenlarga bog'langan — bu yerda teskari bog'lash sikl bo'lardi */
   .ci-screen {
-    --bg-card: var(--ci-card);
     --bg-hover: var(--ci-soft);
-    --border: var(--ci-border);
-    --text-primary: var(--ci-ink);
-    --text-secondary: var(--ci-muted);
-    --text-muted: var(--ci-muted);
   }
   /* Sahifa boshidagi banner — check-in'dagi qora "smena" kartasi kabi */
   .ci-screen .ci-banner {
@@ -657,3 +635,11 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .tb-pop { transform-origin: top right; animation: tb-pop .18s cubic-bezier(.2,.8,.2,1); }
 @keyframes tb-pop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .tb-pop { animation: none; } }
+/* Auth forma tomoni: teal nur + nuqtali to'r (dizayn .am) */
+.auth-side { background: radial-gradient(700px 380px at 50% -100px, oklch(92% .045 200 / .9), transparent 70%), var(--bg-primary); }
+.auth-side::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(oklch(80% .02 220 / .45) 1px, transparent 1px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(560px 360px at 50% 0, #000, transparent); mask-image: radial-gradient(560px 360px at 50% 0, #000, transparent); }
+.dark .auth-side { background: radial-gradient(700px 380px at 50% -100px, oklch(35% .05 200 / .55), transparent 70%), var(--bg-primary); }
+.dark .auth-side::before { background-image: radial-gradient(oklch(60% .02 220 / .35) 1px, transparent 1px); }
+@keyframes auth-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.auth-shake { animation: auth-shake .38s cubic-bezier(.36,.07,.19,.97); }
+@keyframes off-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }

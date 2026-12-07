@@ -30,13 +30,13 @@ export class ErrorBoundary extends React.Component<Props, State> {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+        <div className="min-h-screen flex items-center justify-center bg-[var(--bg-soft)] ">
           <div className="text-center p-8 max-w-md">
             <div className="text-5xl mb-4">⚠️</div>
-            <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">
+            <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-2">
               Xatolik yuz berdi
             </h2>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            <p className="text-[var(--text-muted)] text-sm mb-6">
               {this.state.error?.message || 'Kutilmagan xatolik'}
             </p>
             <button
@@ -44,7 +44,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 this.setState({ hasError: false });
                 window.location.href = '/dashboard';
               }}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm"
+              className="px-4 py-2 bg-[var(--brand)] text-white rounded-lg hover:bg-[var(--brand)] transition-colors text-sm"
             >
               Bosh sahifaga qaytish
             </button>

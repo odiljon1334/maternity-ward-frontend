@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { HospLogo } from "@/components/panel/ui";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,13 +26,6 @@ const planOf = (n: number): { plan: Plan; label: string } => {
   const p = getStaffPricing(n);
   return p.negotiated ? { plan: "kelishiladi", label: "Kelishiladi" } : { plan: p.plan, label: p.planLabel };
 };
-const LOGO_BG = ["oklch(52% .08 200)", "oklch(55% .08 165)", "oklch(60% .1 70)", "oklch(50% .07 250)", "oklch(56% .1 25)", "oklch(45% .04 245)"];
-const HospLogo = ({ code }: { code: string }) => (
-  <span className="grid h-[38px] w-[38px] flex-shrink-0 place-items-center rounded-[12px] text-xs font-bold text-white"
-    style={{ background: LOGO_BG[Array.from(code || "?").reduce((a, c) => a + c.charCodeAt(0), 0) % LOGO_BG.length] }}>
-    {(code || "?").split("-")[0].slice(0, 3)}
-  </span>
-);
 const Ava = ({ name, size = 28 }: { name: string; size?: number }) => (
   <span className={cn("grid flex-shrink-0 place-items-center rounded-full font-semibold text-white", getAvatarColor(name))} style={{ width: size, height: size, fontSize: size * 0.36 }}>{getInitials(name)}</span>
 );

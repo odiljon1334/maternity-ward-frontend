@@ -117,8 +117,8 @@ export default function ProfilePage() {
       <div className="px-4 pt-2 sm:p-6 max-w-lg mx-auto space-y-4 sm:space-y-6">
 
         {/* ── Kreativ Banner / Avatar Qismi ────────────────── */}
-        <div className="ci-banner relative overflow-hidden rounded-3xl bg-gradient-to-b from-indigo-950/40 via-[var(--bg-card)] to-[var(--bg-card)] border border-indigo-500/20 p-8 text-center shadow-2xl backdrop-blur-xl">
-          <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none text-indigo-400">
+        <div className="ci-banner relative overflow-hidden rounded-[22px] bg-gradient-to-b from-[var(--brand-soft)] via-[var(--bg-card)] to-[var(--bg-card)] border border-[var(--brand-soft)] p-8 text-center">
+          <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none text-[var(--brand-strong)]">
             <Sparkles className="w-32 h-32" />
           </div>
 
@@ -127,12 +127,12 @@ export default function ProfilePage() {
               <img
                 src={photoUrl((profile as any)?.avatarUrl || emp.photoUrl)}
                 alt={fullName}
-                className="w-24 h-24 rounded-3xl object-cover border-2 border-indigo-500/40 shadow-xl shadow-indigo-500/20"
+                className="w-24 h-24 rounded-[22px] object-cover border-2 border-[var(--brand-soft)] "
               />
             ) : (
               <div
                 className={cn(
-                  "w-24 h-24 rounded-3xl flex items-center justify-center text-3xl font-black text-white shadow-xl shadow-indigo-500/20",
+                  "w-24 h-24 rounded-[22px] flex items-center justify-center text-3xl font-semibold text-white ",
                   getAvatarColor(fullName)
                 )}
               >
@@ -145,7 +145,7 @@ export default function ProfilePage() {
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={photoMut.isPending}
-                className="absolute -bottom-2 -right-2 p-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/30 transition-all border border-indigo-400/30 disabled:opacity-50 cursor-pointer"
+                className="absolute -bottom-2 -right-2 p-2.5 rounded-2xl bg-[var(--brand)] hover:bg-[var(--brand)] text-white shadow-lg transition-all border border-[var(--brand-soft)] disabled:opacity-50 cursor-pointer"
                 title="Rasmni yangilash"
               >
                 {photoMut.isPending
@@ -170,28 +170,28 @@ export default function ProfilePage() {
           />
 
           <div className="relative z-10 space-y-1">
-            <h2 className="text-xl font-black text-[var(--text-primary)] tracking-tight">{fullName}</h2>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider">
+            <h2 className="text-xl font-semibold text-[var(--text-primary)] tracking-tight">{fullName}</h2>
+            <p className="text-xs font-bold text-[var(--brand-strong)] uppercase tracking-wider">
               {emp?.position?.name || user?.role}
             </p>
           </div>
         </div>
 
         {/* ── Ma'lumotlar (Readonly Grid) ──────────────────── */}
-        <div className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-6 shadow-xl space-y-4">
+        <div className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-6 space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-[var(--border)]">
-            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <div className="p-2 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand-soft)]">
               <User className="w-4 h-4" />
             </div>
-            <span className="font-black text-sm text-[var(--text-primary)] uppercase tracking-wider">Ma&apos;lumotlar</span>
+            <span className="font-semibold text-sm text-[var(--text-primary)] uppercase tracking-wider">Ma&apos;lumotlar</span>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5">
             {[
-              { icon: Building2,  label: "Bo'lim",   value: emp?.department?.name || "—", color: "text-blue-400",   bg: "bg-blue-500/10"   },
-              { icon: Briefcase,  label: "Lavozim",  value: emp?.position?.name   || "—", color: "text-emerald-400", bg: "bg-emerald-500/10" },
-              { icon: Hash,       label: "Xodim №",  value: emp?.employeeNo       || "—", color: "text-amber-400",   bg: "bg-amber-500/10"   },
-              { icon: AtSign,     label: "Login",    value: user?.username         || "—", color: "text-purple-400", bg: "bg-purple-500/10" },
+              { icon: Building2,  label: "Bo'lim",   value: emp?.department?.name || "—", color: "text-[var(--brand-strong)]",   bg: "bg-[var(--brand-soft)]"   },
+              { icon: Briefcase,  label: "Lavozim",  value: emp?.position?.name   || "—", color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]" },
+              { icon: Hash,       label: "Xodim №",  value: emp?.employeeNo       || "—", color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]"   },
+              { icon: AtSign,     label: "Login",    value: user?.username         || "—", color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]" },
             ].map(({ icon: Icon, label, value, color, bg }) => (
               <div key={label} className="flex items-center justify-between p-3.5 bg-[var(--bg-main)] rounded-2xl border border-[var(--border)]">
                 <div className="flex items-center gap-3">
@@ -212,12 +212,12 @@ export default function ProfilePage() {
         <TelegramLinkCard />
 
         {/* ── Email tasdiqlash ──────────────────────────────── */}
-        <div className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-6 shadow-xl space-y-4">
+        <div className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-6 space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-[var(--border)]">
-            <div className="p-2 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <div className="p-2 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand-soft)]">
               <Mail className="w-4 h-4" />
             </div>
-            <span className="font-black text-sm text-[var(--text-primary)] uppercase tracking-wider">Email tasdiqlash</span>
+            <span className="font-semibold text-sm text-[var(--text-primary)] uppercase tracking-wider">Email tasdiqlash</span>
           </div>
 
           {/* Holat: email umuman yo'q, yoki o'zgartirish rejimi */}
@@ -232,12 +232,12 @@ export default function ProfilePage() {
                   placeholder="email@masalan.com"
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
-                  className="flex-1 bg-[var(--bg-main)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                  className="flex-1 bg-[var(--bg-main)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
                 />
                 <button
                   onClick={() => emailInput && updateEmailMut.mutate(emailInput)}
                   disabled={updateEmailMut.isPending || !emailInput}
-                  className="px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white transition-all shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer flex-shrink-0"
+                  className="px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider bg-[var(--brand)] hover:bg-[var(--brand)] text-white transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer flex-shrink-0"
                 >
                   {updateEmailMut.isPending ? (
                     <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -260,14 +260,14 @@ export default function ProfilePage() {
           {/* Holat: email bor, lekin hali tasdiqlanmagan — OTP kiritish */}
           {userEmail && !editingEmail && !emailVerifiedAt && (
             <div className="space-y-3.5">
-              <div className="flex items-center justify-between p-3.5 bg-amber-500/10 rounded-2xl border border-amber-500/20">
+              <div className="flex items-center justify-between p-3.5 bg-[var(--warning-soft)] rounded-2xl border border-[var(--warning-soft)]">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex-shrink-0">
+                  <div className="p-2 rounded-xl bg-[var(--warning-soft)] text-[var(--warning-strong)] border border-[var(--warning-soft)] flex-shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
                   <span className="text-xs font-bold text-[var(--text-primary)] truncate">{userEmail}</span>
                 </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex-shrink-0 ml-2">Kutilmoqda</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--warning-strong)] flex-shrink-0 ml-2">Kutilmoqda</span>
               </div>
 
               <div className="space-y-1.5">
@@ -279,7 +279,7 @@ export default function ProfilePage() {
                   placeholder="000000"
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                  className="w-full bg-[var(--bg-main)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] text-center tracking-[0.5em] font-bold text-lg focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                  className="w-full bg-[var(--bg-main)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] text-center tracking-[0.5em] font-bold text-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
                 />
               </div>
 
@@ -287,7 +287,7 @@ export default function ProfilePage() {
                 <button
                   onClick={() => otpCode.length === 6 && verifyOtpMut.mutate(otpCode)}
                   disabled={verifyOtpMut.isPending || otpCode.length !== 6}
-                  className="flex-1 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white transition-all shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className="flex-1 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider bg-[var(--brand)] hover:bg-[var(--brand)] text-white transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {verifyOtpMut.isPending ? (
                     <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -322,15 +322,15 @@ export default function ProfilePage() {
 
           {/* Holat: email tasdiqlangan */}
           {userEmail && !editingEmail && emailVerifiedAt && (
-            <div className="flex items-center justify-between p-3.5 bg-emerald-500/10 rounded-2xl border border-emerald-500/20">
+            <div className="flex items-center justify-between p-3.5 bg-[var(--success-soft)] rounded-2xl border border-[var(--success-soft)]">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex-shrink-0">
+                <div className="p-2 rounded-xl bg-[var(--success-soft)] text-[var(--success-strong)] border border-[var(--success-soft)] flex-shrink-0">
                   <MailCheck className="w-4 h-4" />
                 </div>
                 <span className="text-xs font-bold text-[var(--text-primary)] truncate">{userEmail}</span>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Tasdiqlangan</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--success-strong)]">Tasdiqlangan</span>
                 <button
                   onClick={() => { setEditingEmail(true); setEmailInput(userEmail); }}
                   className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
@@ -344,12 +344,12 @@ export default function ProfilePage() {
         </div>
 
         {/* ── Parolni o'zgartirish ─────────────────────────── */}
-        <div className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-6 shadow-xl space-y-4">
+        <div className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-6 space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-[var(--border)]">
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <div className="p-2 rounded-xl bg-[var(--warning-soft)] text-[var(--warning-strong)] border border-[var(--warning-soft)]">
               <Lock className="w-4 h-4" />
             </div>
-            <span className="font-black text-sm text-[var(--text-primary)] uppercase tracking-wider">Parolni o&apos;zgartirish</span>
+            <span className="font-semibold text-sm text-[var(--text-primary)] uppercase tracking-wider">Parolni o&apos;zgartirish</span>
           </div>
 
           <div className="space-y-3.5">
@@ -362,7 +362,7 @@ export default function ProfilePage() {
                   placeholder="••••••••"
                   value={currentPw}
                   onChange={(e) => setCurrentPw(e.target.value)}
-                  className="w-full bg-[var(--bg-main)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  className="w-full bg-[var(--bg-main)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
                   autoComplete="current-password"
                 />
                 <button
@@ -384,7 +384,7 @@ export default function ProfilePage() {
                   placeholder="••••••••"
                   value={newPw}
                   onChange={(e) => setNewPw(e.target.value)}
-                  className="w-full bg-[var(--bg-main)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  className="w-full bg-[var(--bg-main)] border border-[var(--border)] rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
                   autoComplete="new-password"
                 />
                 <button
@@ -407,8 +407,8 @@ export default function ProfilePage() {
                   value={confirmPw}
                   onChange={(e) => setConfirmPw(e.target.value)}
                   className={cn(
-                    "w-full bg-[var(--bg-main)] border rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-colors",
-                    confirmPw && newPw !== confirmPw ? "border-red-500/50 focus:ring-red-500/40" : "border-[var(--border)]"
+                    "w-full bg-[var(--bg-main)] border rounded-2xl px-4 py-3 text-sm text-[var(--text-primary)] pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] transition-colors",
+                    confirmPw && newPw !== confirmPw ? "border-[var(--danger-soft)] focus:ring-[var(--danger)]" : "border-[var(--border)]"
                   )}
                   autoComplete="new-password"
                 />
@@ -423,12 +423,12 @@ export default function ProfilePage() {
             </div>
 
             {confirmPw && newPw !== confirmPw && (
-              <p className="text-xs text-red-400 font-semibold flex items-center gap-1.5 px-1">
+              <p className="text-xs text-[var(--danger-strong)] font-semibold flex items-center gap-1.5 px-1">
                 ✕ Parollar mos kelmaydi
               </p>
             )}
             {confirmPw && newPw === confirmPw && newPw.length >= 6 && (
-              <p className="text-xs text-emerald-400 font-semibold flex items-center gap-1.5 px-1">
+              <p className="text-xs text-[var(--success-strong)] font-semibold flex items-center gap-1.5 px-1">
                 ✓ Parollar mos keladi
               </p>
             )}
@@ -436,7 +436,7 @@ export default function ProfilePage() {
             <button
               onClick={() => passwordMut.mutate()}
               disabled={passwordMut.isPending || !pwValid}
-              className="w-full py-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer mt-2"
+              className="w-full py-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider bg-[var(--brand)] hover:bg-[var(--brand)] text-white transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer mt-2"
             >
               {passwordMut.isPending ? (
                 <span className="flex items-center justify-center gap-2">
@@ -453,12 +453,12 @@ export default function ProfilePage() {
         </div>
 
         {/* ── Mavzu (Dark/Light Toggle) ────────────────────── */}
-        <div className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-5 shadow-xl flex items-center justify-between">
+        <div className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-5 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <div className="p-2.5 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand-soft)]">
               {theme === "dark"
                 ? <Moon className="w-5 h-5" />
-                : <Sun  className="w-5 h-5 text-amber-500" />
+                : <Sun  className="w-5 h-5 text-[var(--warning-strong)]" />
               }
             </div>
             <div>
@@ -475,16 +475,16 @@ export default function ProfilePage() {
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             className={cn(
               "w-14 h-8 rounded-full transition-colors relative p-1 border cursor-pointer",
-              theme === "dark" ? "bg-indigo-600 border-indigo-500/40" : "bg-slate-700 border-slate-600"
+              theme === "dark" ? "bg-[var(--brand)] border-[var(--brand-soft)]" : "bg-[var(--bg-soft)] border-[var(--border)]"
             )}
           >
             <div
               className={cn(
-                "w-6 h-6 rounded-full bg-white shadow-md transition-transform flex items-center justify-center text-slate-900",
+                "w-6 h-6 rounded-full bg-white shadow-md transition-transform flex items-center justify-center text-[var(--text-primary)]",
                 theme === "dark" ? "translate-x-6" : "translate-x-0"
               )}
             >
-              {theme === "dark" ? <Moon className="w-3 h-3 text-indigo-900" /> : <Sun className="w-3 h-3 text-amber-500" />}
+              {theme === "dark" ? <Moon className="w-3 h-3 text-[var(--brand-strong)]" /> : <Sun className="w-3 h-3 text-[var(--warning-strong)]" />}
             </div>
           </button>
         </div>

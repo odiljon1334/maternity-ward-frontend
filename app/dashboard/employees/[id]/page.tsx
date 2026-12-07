@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
@@ -591,7 +592,7 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
               {Number(data.absenceDeduction ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
                   <span className="text-[var(--text-muted)] flex items-center gap-1.5">
-                    <XCircle className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> Yo'qlik kesimi
+                    <XCircle className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> Yo&apos;qlik kesimi
                   </span>
                   <span className="text-[var(--danger-strong)] font-medium">−{formatMoney(data.absenceDeduction)}</span>
                 </div>
@@ -610,13 +611,13 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
               )}
               {Number(data.manualBonus ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-[var(--text-muted)]">Qo'shimcha bonus</span>
+                  <span className="text-[var(--text-muted)]">Qo&apos;shimcha bonus</span>
                   <span className="text-[var(--success-strong)] font-medium">+{formatMoney(data.manualBonus)}</span>
                 </div>
               )}
 
               <div className="border-t border-[var(--border)] pt-4 mt-2 flex justify-between items-baseline">
-                <span className="font-semibold text-[var(--text-primary)] text-sm">Net Maosh (Qo'lga)</span>
+                <span className="font-semibold text-[var(--text-primary)] text-sm">Net Maosh (Qo&apos;lga)</span>
                 <span className="font-semibold text-[var(--success-strong)] text-2xl tracking-tight">
                   {formatMoney(data.netSalary)}
                 </span>
@@ -632,7 +633,7 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
               <p className="text-[10px] text-[var(--text-muted)]">kun</p>
             </div>
             <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-[var(--text-muted)] mb-1">Yo'qliklar</p>
+              <p className="text-xs text-[var(--text-muted)] mb-1">Yo&apos;qliklar</p>
               <p className="text-2xl font-bold text-[var(--danger-strong)]">{data.totalAbsences ?? 0}</p>
               <p className="text-[10px] text-[var(--text-muted)]">kun</p>
             </div>

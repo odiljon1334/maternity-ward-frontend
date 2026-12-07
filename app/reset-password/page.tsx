@@ -1,10 +1,12 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Activity, ArrowLeft, Eye, EyeOff, ShieldCheck, KeyRound, XCircle } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, ShieldCheck, KeyRound, XCircle } from "lucide-react";
 import { authApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -43,29 +45,21 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-8 dark:bg-[#0d0f17] bg-slate-100">
-      <div className="w-full max-w-md">
-        <div className="flex items-center gap-3 mb-8 justify-center">
-          <div className="p-2 rounded-xl bg-indigo-600">
-            <Activity className="w-6 h-6 text-white" />
-          </div>
-          <span className="text-xl font-bold dark:text-white text-gray-900">StaffPlusPRO</span>
-        </div>
-
-        <div className="dark:bg-[#141824] bg-white rounded-3xl p-8 shadow-xl shadow-black/5 dark:shadow-black/30 border dark:border-[#1e2638] border-gray-200">
+    <AuthShell>
+        <div className="oc-row flex flex-col">
 
           {!token && (
             <div className="text-center py-4">
-              <div className="w-16 h-16 rounded-3xl bg-red-500/10 text-red-500 border border-red-500/20 flex items-center justify-center mx-auto mb-5">
+              <div className="w-16 h-16 rounded-[18px] bg-[var(--danger-soft)] text-[var(--danger-strong)] border border-[var(--danger-soft)] flex items-center justify-center mx-auto mb-5">
                 <XCircle className="w-7 h-7" />
               </div>
-              <h1 className="text-xl font-bold dark:text-white text-gray-900 mb-2">
+              <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">
                 Havola yaroqsiz
               </h1>
-              <p className="dark:text-gray-400 text-gray-500 text-sm leading-relaxed mb-6">
+              <p className=" text-[var(--text-muted)] text-sm leading-relaxed mb-6">
                 Tiklash havolasi noto&apos;g&apos;ri yoki eskirgan. Iltimos, qaytadan so&apos;rang.
               </p>
-              <Link href="/forgot-password" className="btn-primary w-full py-3 text-base inline-flex items-center justify-center">
+              <Link href="/forgot-password" className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] inline-flex items-center justify-center">
                 Qaytadan so&apos;rash
               </Link>
             </div>
@@ -74,20 +68,20 @@ function ResetPasswordForm() {
           {token && !done && (
             <>
               <div className="mb-7">
-                <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 flex items-center justify-center mb-4">
+                <div className="w-11 h-11 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand-soft)] flex items-center justify-center mb-4">
                   <KeyRound className="w-5 h-5" />
                 </div>
-                <h1 className="text-2xl font-bold dark:text-white text-gray-900 mb-1">
+                <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-1">
                   Yangi parol o&apos;rnating
                 </h1>
-                <p className="dark:text-gray-400 text-gray-500 text-sm">
+                <p className=" text-[var(--text-muted)] text-sm">
                   Hisobingiz uchun yangi, xavfsiz parol tanlang
                 </p>
               </div>
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 <div>
-                  <label className="block text-sm font-medium dark:text-gray-300 text-gray-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
                     Yangi parol
                   </label>
                   <div className="relative">
@@ -98,24 +92,24 @@ function ResetPasswordForm() {
                       placeholder="••••••••"
                       className={cn(
                         "input-field pr-10",
-                        errors.newPassword && "border-red-500 focus:ring-red-500"
+                        errors.newPassword && "border-[var(--danger)] focus:ring-[var(--danger)]"
                       )}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPw(!showPw)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 dark:text-gray-500 text-gray-400 hover:dark:text-gray-300 hover:text-gray-600 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]  hover:text-[var(--text-muted)] transition-colors"
                     >
                       {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {errors.newPassword && (
-                    <p className="mt-1 text-xs text-red-400">{errors.newPassword.message}</p>
+                    <p className="mt-1 text-xs text-[var(--danger-strong)]">{errors.newPassword.message}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium dark:text-gray-300 text-gray-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
                     Yangi parolni tasdiqlang
                   </label>
                   <input
@@ -125,15 +119,15 @@ function ResetPasswordForm() {
                     placeholder="••••••••"
                     className={cn(
                       "input-field",
-                      confirmPw && newPw !== confirmPw && "border-red-500 focus:ring-red-500"
+                      confirmPw && newPw !== confirmPw && "border-[var(--danger)] focus:ring-[var(--danger)]"
                     )}
                   />
                   {confirmPw && newPw !== confirmPw && (
-                    <p className="mt-1 text-xs text-red-400">Parollar mos kelmaydi</p>
+                    <p className="mt-1 text-xs text-[var(--danger-strong)]">Parollar mos kelmaydi</p>
                   )}
                 </div>
 
-                <button type="submit" disabled={loading} className="btn-primary w-full py-3 text-base mt-2">
+                <button type="submit" disabled={loading} className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] mt-2">
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
                       <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -149,7 +143,7 @@ function ResetPasswordForm() {
 
                 <Link
                   href="/login"
-                  className="flex items-center justify-center gap-1.5 text-xs font-medium dark:text-gray-500 text-gray-400 hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors"
+                  className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--brand-strong)]  transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Kirish sahifasiga qaytish
                 </Link>
@@ -159,23 +153,22 @@ function ResetPasswordForm() {
 
           {done && (
             <div className="text-center py-4">
-              <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center mx-auto mb-5">
+              <div className="w-16 h-16 rounded-[18px] bg-[var(--success-soft)] text-[var(--success-strong)] border border-[var(--success-soft)] flex items-center justify-center mx-auto mb-5">
                 <ShieldCheck className="w-7 h-7" />
               </div>
-              <h1 className="text-xl font-bold dark:text-white text-gray-900 mb-2">
+              <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">
                 Parol muvaffaqiyatli o&apos;zgartirildi!
               </h1>
-              <p className="dark:text-gray-400 text-gray-500 text-sm leading-relaxed mb-6">
+              <p className=" text-[var(--text-muted)] text-sm leading-relaxed mb-6">
                 Endi yangi parolingiz bilan tizimga kirishingiz mumkin.
               </p>
-              <Link href="/login" className="btn-primary w-full py-3 text-base inline-flex items-center justify-center">
+              <Link href="/login" className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] inline-flex items-center justify-center">
                 Kirish sahifasiga o&apos;tish
               </Link>
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
 

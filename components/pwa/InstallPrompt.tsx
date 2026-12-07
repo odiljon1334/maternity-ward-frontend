@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 /**
@@ -104,23 +105,23 @@ export function InstallPrompt() {
     <div className="fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] sm:bottom-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
       <div className="pointer-events-auto w-full max-w-sm bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl shadow-xl shadow-black/20 p-4 flex items-start gap-3 animate-in slide-in-from-bottom-4 duration-300">
         {/* Ilova ikonkasi */}
-        <div className="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center flex-shrink-0">
+        <div className="w-11 h-11 rounded-xl bg-[var(--brand)] flex items-center justify-center flex-shrink-0">
           <span className="text-white font-bold text-sm">MC</span>
         </div>
 
         {/* Matn */}
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-[var(--text-primary)]">
-            Ilovani o'rnatish
+            Ilovani o&apos;rnatish
           </p>
           {platform === "ios" ? (
             <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
               <Share className="w-3 h-3 inline -mt-0.5" /> Share →{" "}
-              <strong>"Add to Home Screen"</strong> ni bosing
+              <strong>&quot;Add to Home Screen&quot;</strong> ni bosing
             </p>
           ) : (
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              StaffPlusPRO ni telefonga o'rnating
+              StaffPlusPRO ni telefonga o&apos;rnating
             </p>
           )}
 
@@ -129,10 +130,10 @@ export function InstallPrompt() {
             <div className="flex items-center gap-2 mt-2.5">
               <button
                 onClick={handleInstall}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand)] text-white rounded-lg text-xs font-medium transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
-                O'rnatish
+                O&apos;rnatish
               </button>
               <button
                 onClick={handleDismiss}

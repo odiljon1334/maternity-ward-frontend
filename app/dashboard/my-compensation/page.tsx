@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -86,7 +87,7 @@ export default function MyCompensationPage() {
         </Surface>
 
         <Surface as="section" className="p-5">
-          <div className="flex items-center gap-2 mb-4"><HandCoins className="w-5 h-5 text-emerald-500" /><h2 className="font-bold">Avans so‘rash</h2></div>
+          <div className="flex items-center gap-2 mb-4"><HandCoins className="w-5 h-5 text-[var(--success-strong)]" /><h2 className="font-bold">Avans so‘rash</h2></div>
           <div className="grid sm:grid-cols-3 gap-3">
             <Input aria-label="Avans summasi" type="number" min="1" placeholder="Summa" value={amount} onChange={(e) => setAmount(e.target.value)} />
             <Input aria-label="Avans sababi" placeholder="Sabab yoki izoh" value={note} onChange={(e) => setNote(e.target.value)} />
@@ -95,7 +96,7 @@ export default function MyCompensationPage() {
         </Surface>
 
         <section className="space-y-3">
-          <h2 className="font-bold flex items-center gap-2"><Trophy className="w-5 h-5 text-amber-500" /> KPI, mukofot va ushlanmalar</h2>
+          <h2 className="font-bold flex items-center gap-2"><Trophy className="w-5 h-5 text-[var(--warning-strong)]" /> KPI, mukofot va ushlanmalar</h2>
           {adjustmentsQuery.isLoading && <StatePanel kind="loading" title="Yozuvlar yuklanmoqda" />}
           {adjustmentsQuery.isError && <StatePanel kind="error" title="Yozuvlarni yuklab bo‘lmadi" actionLabel="Qayta urinish" onAction={() => void adjustmentsQuery.refetch()} />}
           {!adjustmentsQuery.isLoading && !adjustmentsQuery.isError && (adjustments as any[]).length === 0 && <StatePanel title="Bu davr uchun yozuv yo‘q" />}
@@ -103,7 +104,7 @@ export default function MyCompensationPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-bold flex items-center gap-2"><HandCoins className="w-5 h-5 text-emerald-500" /> Avanslarim</h2>
+          <h2 className="font-bold flex items-center gap-2"><HandCoins className="w-5 h-5 text-[var(--success-strong)]" /> Avanslarim</h2>
           {advancesQuery.isLoading && <StatePanel kind="loading" title="Avanslar yuklanmoqda" />}
           {advancesQuery.isError && <StatePanel kind="error" title="Avanslarni yuklab bo‘lmadi" actionLabel="Qayta urinish" onAction={() => void advancesQuery.refetch()} />}
           {!advancesQuery.isLoading && !advancesQuery.isError && (advances as any[]).length === 0 && <StatePanel title="Bu davr uchun avans yo‘q" />}

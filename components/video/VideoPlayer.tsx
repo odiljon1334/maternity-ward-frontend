@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
@@ -39,7 +40,7 @@ export function VideoPlayer({
 
   // ── Two-way audio state ──────────────────────────────────────────────────
   const [micActive, setMicActive]   = useState(false);
-  const [micError,  setMicError]    = useState<string | null>(null);
+  const [, setMicError] = useState<string | null>(null); // shortcut: xato UI'da ko'rsatilmaydi, kameralar moduli to'xtatilgan
   const wsRef       = useRef<WebSocket | null>(null);
   const ctxRef      = useRef<AudioContext | null>(null);
   const streamRef   = useRef<MediaStream | null>(null);
@@ -208,8 +209,8 @@ export function VideoPlayer({
       {status === "loading" && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/70">
           <div className="flex flex-col items-center gap-2">
-            <Loader2 className="w-8 h-8 text-indigo-400 animate-spin" />
-            <p className="text-xs text-gray-400">Stream yuklanmoqda...</p>
+            <Loader2 className="w-8 h-8 text-[var(--brand-strong)] animate-spin" />
+            <p className="text-xs text-[var(--text-muted)]">Stream yuklanmoqda...</p>
           </div>
         </div>
       )}
@@ -218,8 +219,8 @@ export function VideoPlayer({
       {status === "error" && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/80">
           <div className="flex flex-col items-center gap-3 p-4 text-center">
-            <AlertTriangle className="w-8 h-8 text-red-400" />
-            <p className="text-xs text-red-300">{errorMsg || "Ulanishda xato"}</p>
+            <AlertTriangle className="w-8 h-8 text-[var(--danger-strong)]" />
+            <p className="text-xs text-[var(--danger-strong)]">{errorMsg || "Ulanishda xato"}</p>
             <button
               onClick={initPlayer}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs rounded-lg transition-colors"
@@ -249,7 +250,7 @@ export function VideoPlayer({
               className={cn(
                 "p-1 rounded transition-colors",
                 micActive
-                  ? "text-red-400 hover:text-red-300 animate-pulse"
+                  ? "text-[var(--danger-strong)] hover:text-[var(--danger-strong)] animate-pulse"
                   : "text-white/70 hover:text-white"
               )}
               title={micActive ? "Mikrofonni o'chirish" : "Mikrofon (terminal ga gapirish)"}
@@ -270,7 +271,7 @@ export function VideoPlayer({
 
       {/* Live badge */}
       {status === "playing" && (
-        <div className="absolute top-2 left-2 flex items-center gap-1 bg-red-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+        <div className="absolute top-2 left-2 flex items-center gap-1 bg-[var(--danger-soft)] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
           LIVE
         </div>

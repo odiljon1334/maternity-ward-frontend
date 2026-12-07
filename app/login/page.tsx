@@ -1,12 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Eye, EyeOff, Activity, Users, Clock, TrendingUp, Shield, Mail, Phone, Send, Headset, Lock } from "lucide-react";
-import { SUPPORT_BOT_URL, SUPPORT_BOT_USERNAME, SUPPORT_EMAIL, SUPPORT_OPERATOR_URL, SUPPORT_OPERATOR_USERNAME, SUPPORT_PHONE_LABEL } from "@/lib/contacts";
+import { AlertCircle, ArrowBigUp, Building2, Eye, EyeOff, LockKeyhole, LogIn, Phone, Send, UserRound } from "lucide-react";
+import { SUPPORT_OPERATOR_URL, SUPPORT_OPERATOR_USERNAME, SUPPORT_PHONE_LABEL } from "@/lib/contacts";
 import { Dialog } from "@/components/ui/Dialog";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
@@ -23,18 +25,14 @@ const DEFAULT_BLOCKED_CONTACT: BlockedContact = {
   phone: SUPPORT_PHONE_LABEL,
 };
 
-const features = [
-  { icon: Users, label: "Xodimlar boshqaruvi", desc: "Barcha bo'limlar va lavozimlar" },
-  { icon: Clock, label: "Real-vaqt davomat", desc: "Hikvision integratsiyasi" },
-  { icon: TrendingUp, label: "Maosh hisoblash", desc: "Avtomatik oylik hisob" },
-  { icon: Shield, label: "Xavfsiz tizim", desc: "Rol asosida kirish nazorati" },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const { setAuth } = useAuthStore();
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [formErr, setFormErr] = useState<string | null>(null);
+  const [shake, setShake] = useState(0);
+  const [caps, setCaps] = useState(false);
   // Muassasa admin tomonidan bloklangan: oddiy toast emas, aniq sabab va
   // bog'lanish yo'li ko'rsatilgan modal oyna ochiladi.
   const [blockedContact, setBlockedContact] = useState<BlockedContact | null>(null);
@@ -57,6 +55,7 @@ export default function LoginPage() {
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
+    setFormErr(null);
     try {
       const res = await authApi.login(data);
       setAuth(res.user);
@@ -84,320 +83,87 @@ export default function LoginPage() {
         });
         return;
       }
-      toast.error(body?.message || "Login yoki parol noto'g'ri");
+      setFormErr(body?.message || "Login yoki parol noto‘g‘ri");
+      setShake((k) => k + 1);
     } finally {
       setLoading(false);
     }
   };
 
+  const field = (bad: boolean) => cn("input-field !h-12 !pl-11 text-[15px]", bad && "!border-[var(--danger)]");
   return (
-    <div className="min-h-screen flex dark:bg-[#0d0f17] bg-slate-100">
-      {/* ── Left decorative panel ── */}
-      <div className="hidden lg:flex w-[55%] relative overflow-hidden"
-        style={{ background: "linear-gradient(145deg, #312e81 0%, #4f46e5 45%, #7c3aed 100%)" }}>
-
-        {/* Layered glow blobs */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-violet-500/25 blur-[80px] animate-pulse" />
-          <div className="absolute -bottom-20 -right-20 w-[380px] h-[380px] rounded-full bg-indigo-400/30 blur-[80px] animate-pulse" style={{ animationDelay: "1.4s" }} />
-          <div className="absolute top-1/3 right-1/4 w-[260px] h-[260px] rounded-full bg-purple-400/15 blur-[60px] animate-pulse" style={{ animationDelay: "2.5s" }} />
-        </div>
-
-        {/* Dot grid */}
-        <div
-          className="absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, rgba(255,255,255,0.9) 1px, transparent 0)`,
-            backgroundSize: "30px 30px",
-          }}
-        />
-
-        {/* Diagonal accent line */}
-        <div className="absolute top-0 right-0 w-px h-full bg-gradient-to-b from-transparent via-white/20 to-transparent" />
-
-        {/* Content */}
-        <div className="relative z-10 flex flex-col p-12 xl:p-16 text-white w-full min-h-full">
-
-          {/* ── Logo — top ── */}
-          <div className="flex items-center gap-3 flex-shrink-0">
-            <div className="p-2.5 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/25 shadow-lg">
-              <Activity className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-xl font-bold tracking-tight">StaffPlusPRO</span>
-          </div>
-
-          {/* ── Main content — center (flex-1 so it fills space) ── */}
-          <div className="flex-1 flex flex-col justify-center gap-5 py-4">
-
-            {/* Status badge */}
-            <div className="inline-flex items-center gap-2.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-5 py-2 text-sm w-fit shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse" />
-              <span className="text-white/90 font-medium">Xodimlar boshqaruv tizimi</span>
-            </div>
-
-            {/* Heading */}
-            <div className="flex flex-col gap-3">
-              <h2 className="text-[3.2rem] xl:text-[3.6rem] font-extrabold leading-[1.05] tracking-tight">
-                Aqlli
-                <br />
-                <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #c7d2fe, #a5b4fc)" }}>
-                  Boshqaruv
-                </span>
-                <br />
-                Tizimi
-              </h2>
-              <p className="text-indigo-200/90 text-[15px] leading-relaxed max-w-[320px]">
-                Xodimlar davomati, maosh va kasalxona operatsiyalarini bir platformada boshqaring.
-              </p>
-            </div>
-
-            {/* Feature list */}
-            <div className="flex flex-col gap-2">
-              {features.map(({ icon: Icon, label, desc }) => (
-                <div key={label} className="flex items-center gap-4 group px-3 py-2.5 rounded-2xl hover:bg-white/10 transition-colors duration-200">
-                  <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur border border-white/15 flex items-center justify-center flex-shrink-0 group-hover:bg-white/25 group-hover:border-white/30 transition-all duration-200 shadow-sm">
-                    <Icon className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm text-white">{label}</p>
-                    <p className="text-xs text-indigo-300 mt-0.5">{desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* ── Stats — bottom ── */}
-          <div className="grid grid-cols-3 gap-3 flex-shrink-0">
-            {[
-              { value: "99%", label: "Davomat aniqligi" },
-              { value: "24/7", label: "Monitoring" },
-              { value: "5 daq", label: "O'rnatish" },
-            ].map((s) => (
-              <div
-                key={s.label}
-                className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15 hover:bg-white/15 transition-colors duration-200"
-              >
-                <p className="text-2xl font-extrabold text-white tracking-tight">{s.value}</p>
-                <p className="text-xs text-indigo-300 mt-1 leading-tight">{s.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+    <AuthShell>
+      <div className="oc-row">
+        <h1 className="text-[26px] font-semibold tracking-[-.02em]">Tizimga kirish</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">Muassasa administratori bergan login va parol bilan kiring.</p>
       </div>
 
-      {/* ── Right: Login form ── */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-md">
-          {/* Mobile logo */}
-          <div className="flex items-center gap-3 mb-10 lg:hidden">
-            <div className="p-2 rounded-xl bg-indigo-600">
-              <Activity className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-xl font-bold dark:text-white text-gray-900">StaffPlusPRO</span>
+      <form key={shake} onSubmit={handleSubmit(onSubmit)} noValidate className={cn("oc-row flex flex-col gap-3.5", shake > 0 && "auth-shake")} style={{ animationDelay: "60ms" }}>
+        {formErr && (
+          <div role="alert" className="flex items-start gap-2.5 rounded-[14px] bg-[var(--danger-soft)] px-3.5 py-3 text-[13px] font-medium text-[var(--danger-strong)]">
+            <AlertCircle className="mt-px h-[17px] w-[17px] flex-none" />{formErr}
           </div>
-
-          <div className="dark:bg-[#141824] bg-white rounded-3xl p-8 shadow-xl shadow-black/5 dark:shadow-black/30 border dark:border-[#1e2638] border-gray-200">
-            <div className="mb-8">
-              <h1 className="text-2xl font-bold dark:text-white text-gray-900 mb-1">
-                Xush kelibsiz 👋
-              </h1>
-              <p className="dark:text-gray-400 text-gray-500 text-sm">
-                Hisobingizga kiring
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-              {/* Username */}
-              <div>
-                <label
-                  htmlFor="username"
-                  className="block text-sm font-medium dark:text-gray-300 text-gray-700 mb-1.5"
-                >
-                  Foydalanuvchi nomi
-                </label>
-                <input
-                  id="username"
-                  {...register("username", { required: "Login kiritish shart" })}
-                  type="text"
-                  autoComplete="username"
-                  placeholder="username"
-                  className={cn(
-                    "input-field",
-                    errors.username && "border-red-500 focus:ring-red-500"
-                  )}
-                />
-                {errors.username && (
-                  <p className="mt-1 text-xs text-red-400">{errors.username.message}</p>
-                )}
-              </div>
-
-              {/* Password */}
-              <div>
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium dark:text-gray-300 text-gray-700 mb-1.5"
-                >
-                  Parol
-                </label>
-                <div className="relative">
-                  <input
-                    id="password"
-                    {...register("password", { required: "Parol kiritish shart" })}
-                    type={showPass ? "text" : "password"}
-                    autoComplete="current-password"
-                    placeholder="••••••••"
-                    className={cn(
-                      "input-field pr-10",
-                      errors.password && "border-red-500 focus:ring-red-500"
-                    )}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPass(!showPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 dark:text-gray-500 text-gray-400 hover:dark:text-gray-300 hover:text-gray-600 transition-colors"
-                  >
-                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>
-                )}
-                <div className="flex justify-end mt-2">
-                  <Link
-                    href="/forgot-password"
-                    className="text-xs font-medium text-indigo-500 hover:text-indigo-400 transition-colors"
-                  >
-                    Parolni unutdingizmi?
-                  </Link>
-                </div>
-              </div>
-
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn-primary w-full py-3 text-base mt-2"
-              >
-                {loading ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
-                    Kirish...
-                  </span>
-                ) : (
-                  "Kirish"
-                )}
-              </button>
-            </form>
+        )}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="username" className="text-[13px] font-semibold">Login</label>
+          <div className="relative">
+            <UserRound className="pointer-events-none absolute left-[15px] top-1/2 z-[1] h-[18px] w-[18px] -translate-y-1/2 text-[var(--text-muted)]" />
+            <input id="username" {...register("username", { required: "Login kiritish shart" })} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus
+              placeholder="username" className={field(!!errors.username)} />
           </div>
-
-          {/* Contact / CTA section */}
-          <div className="mt-6 p-5 rounded-2xl dark:bg-[#141824] bg-white border dark:border-[#1e2638] border-gray-200 shadow-sm">
-            <p className="text-xs font-semibold dark:text-gray-400 text-gray-600 mb-3">
-              Tizimdan foydalanmoqchimisiz?{" "}
-              <span className="dark:text-gray-500 text-gray-400 font-normal">Biz bilan bog'laning</span>
-            </p>
-            <div className="space-y-2.5">
-              <a
-                href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL || SUPPORT_EMAIL}`}
-                className="flex items-center gap-3 group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-500/20 transition-colors">
-                  <Mail className="w-3.5 h-3.5 text-indigo-500" />
-                </div>
-                <span className="text-sm dark:text-gray-300 text-gray-700 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                  {process.env.NEXT_PUBLIC_CONTACT_EMAIL || SUPPORT_EMAIL}
-                </span>
-              </a>
-              {process.env.NEXT_PUBLIC_CONTACT_PHONE && (
-                <a
-                  href={`tel:${process.env.NEXT_PUBLIC_CONTACT_PHONE}`}
-                  className="flex items-center gap-3 group"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-500/20 transition-colors">
-                    <Phone className="w-3.5 h-3.5 text-emerald-500" />
-                  </div>
-                  <span className="text-sm dark:text-gray-300 text-gray-700 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                    {process.env.NEXT_PUBLIC_CONTACT_PHONE}
-                  </span>
-                </a>
-              )}
-              <a
-                href={SUPPORT_BOT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-sky-100 dark:group-hover:bg-sky-500/20 transition-colors">
-                  <Send className="w-3.5 h-3.5 text-sky-500" />
-                </div>
-                <span className="text-sm dark:text-gray-300 text-gray-700 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                  @{SUPPORT_BOT_USERNAME}
-                </span>
-              </a>
-              <a
-                href={SUPPORT_OPERATOR_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-500/20 transition-colors">
-                  <Headset className="w-3.5 h-3.5 text-indigo-500" />
-                </div>
-                <span className="text-sm dark:text-gray-300 text-gray-700 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                  Operator: @{SUPPORT_OPERATOR_USERNAME}
-                </span>
-              </a>
-            </div>
-          </div>
+          {errors.username && <span className="text-xs text-[var(--danger-strong)]">{errors.username.message}</span>}
         </div>
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-[13px]">
+            <label htmlFor="password" className="font-semibold">Parol</label>
+            <Link href="/forgot-password" className="font-semibold text-[var(--brand-strong)] hover:underline">Parolni unutdingizmi?</Link>
+          </div>
+          <div className="relative">
+            <LockKeyhole className="pointer-events-none absolute left-[15px] top-1/2 z-[1] h-[18px] w-[18px] -translate-y-1/2 text-[var(--text-muted)]" />
+            <input id="password" {...register("password", { required: "Parol kiritish shart" })} type={showPass ? "text" : "password"} autoComplete="current-password"
+              placeholder="••••••••" onKeyUp={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)} className={cn(field(!!errors.password), "!pr-12")} />
+            <button type="button" onClick={() => setShowPass(!showPass)} aria-label={showPass ? "Parolni yashirish" : "Parolni ko‘rsatish"}
+              className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]">
+              {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {caps && <span className="flex items-center gap-1.5 text-xs text-[var(--warning-strong)]"><ArrowBigUp className="h-3.5 w-3.5" />Caps Lock yoqilgan</span>}
+          {errors.password && <span className="text-xs text-[var(--danger-strong)]">{errors.password.message}</span>}
+        </div>
+        <button type="submit" disabled={loading} className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px]">
+          {loading ? <span className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-white/35 border-t-white" /> : <LogIn className="h-[18px] w-[18px]" />}
+          {loading ? "Kirilmoqda..." : "Kirish"}
+        </button>
+      </form>
+
+      <p className="oc-row text-center text-[12.5px] leading-relaxed text-[var(--text-muted)]" style={{ animationDelay: "120ms" }}>
+        Login yo‘qmi? Muassasangiz administratoriga murojaat qiling.<br />
+        Yordam: <a href={SUPPORT_OPERATOR_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-strong)]">@{SUPPORT_OPERATOR_USERNAME}</a>
+      </p>
 
       <Dialog
         open={!!blockedContact}
         onClose={closeBlocked}
-        title="Muassasa bloklangan"
-        description="Muassasangiz uchun tizimga kirish vaqtincha yopilgan. Qayta ochish uchun quyidagi Telegram yoki telefon raqami orqali bog‘laning."
-        footer={
-          <button type="button" onClick={closeBlocked} className="btn-ghost justify-center px-4 text-sm">
-            Yopish
-          </button>
-        }
+        title="Biz bilan bog‘laning"
+        description="Login va parolingiz to‘g‘ri, lekin muassasa bloklangan. Odatda bu to‘lov muddati o‘tganda yuz beradi — operator bilan bog‘lanib, kirishni tiklang."
+        footer={<button type="button" onClick={closeBlocked} className="btn-secondary justify-center px-4">Yopish</button>}
       >
         {blockedContact && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-300">
-              <Lock className="h-5 w-5 flex-shrink-0" />
-              <span>Login va parolingiz to‘g‘ri, lekin muassasa bloklangan.</span>
-            </div>
-            <a
-              href={`https://t.me/${blockedContact.telegram}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-xl border border-[var(--border)] px-4 py-3 transition hover:border-sky-500/50 hover:bg-sky-500/5"
-            >
-              <Send className="h-5 w-5 flex-shrink-0 text-sky-500" />
-              <span>
-                <span className="block text-xs text-[var(--text-muted)]">Telegram orqali yozing</span>
-                <span className="block font-semibold text-[var(--text-primary)]">@{blockedContact.telegram}</span>
-              </span>
+          <div className="flex flex-col gap-2.5">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-[18px] bg-[var(--danger-soft)] text-[var(--danger-strong)]"><Building2 className="h-[26px] w-[26px]" /></span>
+            <a href={`https://t.me/${blockedContact.telegram}`} target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-[16px] border border-[var(--border)] p-3.5 transition hover:border-[var(--brand)] hover:bg-[var(--bg-soft)]">
+              <span className="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-[var(--brand-soft)] text-[var(--brand-strong)]"><Send className="h-[18px] w-[18px]" /></span>
+              <span><b className="block font-semibold">@{blockedContact.telegram}</b><span className="text-[12.5px] text-[var(--text-muted)]">Telegram orqali yozing</span></span>
             </a>
-            <a
-              href={`tel:${blockedContact.phone.replace(/[^+\d]/g, "")}`}
-              className="flex items-center gap-3 rounded-xl border border-[var(--border)] px-4 py-3 transition hover:border-emerald-500/50 hover:bg-emerald-500/5"
-            >
-              <Phone className="h-5 w-5 flex-shrink-0 text-emerald-500" />
-              <span>
-                <span className="block text-xs text-[var(--text-muted)]">Telefon orqali bog‘laning</span>
-                <span className="block font-semibold text-[var(--text-primary)]">{blockedContact.phone}</span>
-              </span>
+            <a href={`tel:${blockedContact.phone.replace(/[^+\d]/g, "")}`}
+              className="flex items-center gap-3 rounded-[16px] border border-[var(--border)] p-3.5 transition hover:border-[var(--brand)] hover:bg-[var(--bg-soft)]">
+              <span className="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-[var(--brand-soft)] text-[var(--brand-strong)]"><Phone className="h-[18px] w-[18px]" /></span>
+              <span><b className="block font-semibold">{blockedContact.phone}</b><span className="text-[12.5px] text-[var(--text-muted)]">Telefon orqali bog‘laning</span></span>
             </a>
           </div>
         )}
       </Dialog>
-    </div>
+    </AuthShell>
   );
 }

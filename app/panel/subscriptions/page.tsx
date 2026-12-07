@@ -8,15 +8,10 @@ import { paymentsApi } from "@/lib/api";
 import { getStaffPricing } from "@/lib/pricing";
 import { cn, groupThousands } from "@/lib/utils";
 import { MrrChart } from "@/components/panel/MrrChart";
-import { Pill } from "@/components/panel/ui";
+import { Pill, HospLogo } from "@/components/panel/ui";
 
 const n = (v: any) => Number(v || 0);
 const mshort = (v: number) => (v >= 1e9 ? `${(v / 1e9).toFixed(2).replace(".", ",")} mlrd` : v >= 1e6 ? `${(v / 1e6).toFixed(1).replace(".", ",")} mln` : v >= 1e3 ? `${Math.round(v / 1e3)} ming` : String(Math.round(v)));
-const LOGO_BG = ["oklch(52% .08 200)", "oklch(55% .08 165)", "oklch(60% .1 70)", "oklch(50% .07 250)", "oklch(56% .1 25)", "oklch(45% .04 245)"];
-const HospLogo = ({ code }: { code: string }) => (
-  <span className="grid h-[38px] w-[38px] flex-shrink-0 place-items-center rounded-[12px] text-xs font-bold text-white"
-    style={{ background: LOGO_BG[Array.from(code || "?").reduce((a, c) => a + c.charCodeAt(0), 0) % LOGO_BG.length] }}>{(code || "?").split("-")[0].slice(0, 3)}</span>
-);
 function CountUp({ value, fmt }: { value: number; fmt: (v: number) => string }) {
   const [v, setV] = useState(0);
   useEffect(() => {

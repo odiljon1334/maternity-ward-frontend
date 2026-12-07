@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
@@ -224,8 +225,8 @@ export default function ArchivePage() {
       <div className="flex items-start gap-3 p-4 rounded-2xl bg-[var(--brand-soft)] border border-[var(--brand)] backdrop-blur-md text-xs text-[var(--brand-strong)] shadow-sm dark:shadow-lg">
         <Archive className="w-4 h-4 flex-shrink-0 mt-0.5 text-[var(--brand-strong)]" />
         <p className="leading-relaxed">
-          Bu yerda ilgari ishlagan va bo'shatilgan xodimlarning to'liq tarixi saqlanadi.
-          Yangi xodim qo'shilayotganda, kiritilgan telefon raqami orqali uning o'tmishdagi faoliyat tarixi avtomatik ko'rsatiladi.
+          Bu yerda ilgari ishlagan va bo&apos;shatilgan xodimlarning to&apos;liq tarixi saqlanadi.
+          Yangi xodim qo&apos;shilayotganda, kiritilgan telefon raqami orqali uning o&apos;tmishdagi faoliyat tarixi avtomatik ko&apos;rsatiladi.
         </p>
       </div>
 
@@ -295,7 +296,7 @@ export default function ArchivePage() {
       )}
       {!hasNextPage && employees.length > 0 && !isLoading && (
         <p className="text-center text-xs text-[var(--text-muted)] font-medium py-3">
-          Barcha {total} ta arxiv yozuvi yuklab bo'lindi ✓
+          Barcha {total} ta arxiv yozuvi yuklab bo&apos;lindi ✓
         </p>
       )}
 

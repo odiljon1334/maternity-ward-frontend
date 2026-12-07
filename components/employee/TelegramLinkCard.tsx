@@ -58,7 +58,7 @@ export function TelegramLinkCard({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-800 dark:text-sky-200">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-4 py-3 text-sm text-[var(--brand-strong)] ">
         <Send className="h-4 w-4 flex-shrink-0" />
         <span className="min-w-0 flex-1">Telegram’ni ulang — bo‘sh smena takliflari va eslatmalar darhol keladi.</span>
         <Button size="sm" onClick={() => link.mutate()} loading={link.isPending} disabled={!data.botAvailable}>
@@ -69,16 +69,16 @@ export function TelegramLinkCard({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-6 shadow-xl space-y-4">
+    <div className="rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-6 shadow-xl space-y-4">
       <div className="flex items-center gap-2 pb-3 border-b border-[var(--border)]">
-        <div className="p-2 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+        <div className="p-2 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand-soft)]">
           <Send className="w-4 h-4" />
         </div>
-        <span className="font-black text-sm text-[var(--text-primary)] uppercase tracking-wider">Telegram</span>
+        <span className="font-semibold text-sm text-[var(--text-primary)] uppercase tracking-wider">Telegram</span>
       </div>
       {data.linked ? (
         <div className="flex flex-wrap items-center gap-3">
-          <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+          <CheckCircle2 className="h-5 w-5 text-[var(--success-strong)]" />
           <span className="flex-1 text-sm text-[var(--text-primary)]">
             Ulangan{data.botUsername ? ` — @${data.botUsername}` : ""}. Eslatmalar va bo‘sh smena takliflari Telegram’ga keladi.
           </span>

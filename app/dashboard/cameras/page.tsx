@@ -93,7 +93,7 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
       <div className="relative card w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--bg-card)] z-10">
           <h2 className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
-            <Camera className="w-4 h-4 text-red-400" />
+            <Camera className="w-4 h-4 text-[var(--danger-strong)]" />
             {camera ? "Kamerani tahrirlash" : "Yangi kamera"}
           </h2>
           <button onClick={onClose} className="btn-ghost p-1.5"><X className="w-4 h-4" /></button>
@@ -114,11 +114,11 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">
-              Stream Path <span className="text-emerald-400">(MediaMTX)</span>
+              Stream Path <span className="text-[var(--success-strong)]">(MediaMTX)</span>
             </label>
             <input value={form.streamPath} onChange={e => setForm(f => ({ ...f, streamPath: e.target.value }))} className="input-field font-mono" placeholder="hospital1/cam1" />
             <p className="text-xs text-[var(--text-muted)] mt-1">
-              FFmpeg: <code className="font-mono text-emerald-400">ffmpeg -i rtsp://... -f rtsp rtsp://vps:8554/hospital1/cam1</code>
+              FFmpeg: <code className="font-mono text-[var(--success-strong)]">ffmpeg -i rtsp://... -f rtsp rtsp://vps:8554/hospital1/cam1</code>
             </p>
           </div>
           <div>
@@ -169,7 +169,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className={cn("w-2 h-2 rounded-full flex-shrink-0", cam.isActive ? playing ? "bg-red-500 animate-pulse" : "bg-emerald-500" : "bg-gray-500")} />
+          <span className={cn("w-2 h-2 rounded-full flex-shrink-0", cam.isActive ? playing ? "bg-[var(--danger)] animate-pulse" : "bg-[var(--success)]" : "bg-[var(--bg-soft)]")} />
           <p className="text-sm font-medium text-[var(--text-primary)] truncate">{cam.name}</p>
           {cam.hospital && (
             <span className="text-xs text-[var(--text-muted)] bg-[var(--bg-hover)] px-1.5 py-0.5 rounded flex-shrink-0">{cam.hospital.name}</span>
@@ -181,14 +181,14 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
               <Maximize2 className="w-4 h-4" />
             </button>
           )}
-          {playing && <button onClick={stopStream} className="p-1 rounded hover:bg-red-500/20 text-[var(--text-muted)] hover:text-red-400"><X className="w-4 h-4" /></button>}
+          {playing && <button onClick={stopStream} className="p-1 rounded hover:bg-[var(--danger-soft)] text-[var(--text-muted)] hover:text-[var(--danger-strong)]"><X className="w-4 h-4" /></button>}
           {isSuper && (
             <>
-              <button onClick={() => onEdit(cam)} className="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-indigo-400"><Edit2 className="w-4 h-4" /></button>
-              <button onClick={() => onToggle(cam.id, !cam.isActive)} className={cn("p-1 rounded text-[var(--text-muted)] transition-colors", cam.isActive ? "hover:text-amber-400 hover:bg-amber-500/10" : "hover:text-emerald-400 hover:bg-emerald-500/10")}>
+              <button onClick={() => onEdit(cam)} className="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--brand-strong)]"><Edit2 className="w-4 h-4" /></button>
+              <button onClick={() => onToggle(cam.id, !cam.isActive)} className={cn("p-1 rounded text-[var(--text-muted)] transition-colors", cam.isActive ? "hover:text-[var(--warning-strong)] hover:bg-[var(--warning-soft)]" : "hover:text-[var(--success-strong)] hover:bg-[var(--success-soft)]")}>
                 <Settings2 className="w-4 h-4" />
               </button>
-              <button onClick={() => onDelete(cam.id)} className="p-1 rounded hover:bg-red-500/20 text-[var(--text-muted)] hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+              <button onClick={() => onDelete(cam.id)} className="p-1 rounded hover:bg-[var(--danger-soft)] text-[var(--text-muted)] hover:text-[var(--danger-strong)]"><Trash2 className="w-4 h-4" /></button>
             </>
           )}
         </div>
@@ -201,11 +201,11 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
         ) : (
           <div className="flex flex-col items-center gap-3 py-6">
             <div className="w-14 h-14 rounded-full bg-[var(--bg-hover)] flex items-center justify-center">
-              <Camera className="w-6 h-6 text-gray-500" />
+              <Camera className="w-6 h-6 text-[var(--text-muted)]" />
             </div>
             {error ? (
               <>
-                <div className="flex items-center gap-1.5 text-red-400 text-xs px-4 text-center">
+                <div className="flex items-center gap-1.5 text-[var(--danger-strong)] text-xs px-4 text-center">
                   <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" /><span>{error}</span>
                 </div>
                 <button onClick={loadStream} className="btn-secondary py-1 px-3 text-xs flex items-center gap-1.5">
@@ -249,13 +249,13 @@ function FullscreenModal({ cam, onClose }: { cam: any; onClose: () => void }) {
     <div className="fixed inset-0 z-50 bg-black flex flex-col">
       <div className="flex items-center justify-between px-5 py-3 bg-black/80 border-b border-white/10 backdrop-blur-sm">
         <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          <Camera className="w-4 h-4 text-red-400" />
+          <span className="w-2 h-2 rounded-full bg-[var(--danger)] animate-pulse" />
+          <Camera className="w-4 h-4 text-[var(--danger-strong)]" />
           <span className="text-sm font-semibold text-white">{cam.name}</span>
-          {cam.hospital && <span className="text-xs text-gray-400 bg-white/10 px-2 py-0.5 rounded">{cam.hospital.name}</span>}
-          <span className="text-xs bg-red-600/30 text-red-300 border border-red-500/30 px-2 py-0.5 rounded font-mono">LIVE</span>
+          {cam.hospital && <span className="text-xs text-[var(--text-muted)] bg-white/10 px-2 py-0.5 rounded">{cam.hospital.name}</span>}
+          <span className="text-xs bg-[var(--danger-soft)] text-[var(--danger-strong)] border border-[var(--danger-soft)] px-2 py-0.5 rounded font-mono">LIVE</span>
         </div>
-        <button onClick={onClose} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors text-sm">
+        <button onClick={onClose} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-colors text-sm">
           <Minimize2 className="w-4 h-4" /><span>Yopish</span>
         </button>
       </div>
@@ -341,7 +341,7 @@ export default function CamerasPage() {
               {GRID_OPTIONS.map(({ cols }) => (
                 <button key={cols} onClick={() => setGridCols(cols)}
                   className={cn("w-7 h-7 rounded text-xs font-medium transition-colors",
-                    gridCols === cols ? "bg-indigo-600 text-white" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    gridCols === cols ? "bg-[var(--brand)] text-white" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   )}
                 >{cols}</button>
               ))}
@@ -360,13 +360,13 @@ export default function CamerasPage() {
         {/* Grid */}
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
-            <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-[var(--brand-strong)]" />
             <p className="text-sm text-[var(--text-muted)]">Kameralar yuklanmoqda...</p>
           </div>
         ) : camList.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <div className="w-16 h-16 rounded-2xl bg-[var(--bg-hover)] flex items-center justify-center mb-4">
-              <Video className="w-8 h-8 text-gray-500" />
+              <Video className="w-8 h-8 text-[var(--text-muted)]" />
             </div>
             <p className="font-medium text-[var(--text-primary)] mb-1">Kameralar yo&apos;q</p>
             {isPlatformManager && effectiveHospitalId && (

@@ -50,7 +50,7 @@ const STATUS_META: Record<OpenShiftRow["status"], { label: string; className: st
   OPEN: { label: "Kutilmoqda", className: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
   CLAIMED: { label: "Tasdiq kutmoqda", className: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
   FILLED: { label: "To‘ldirildi", className: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
-  CANCELLED: { label: "Bekor qilingan", className: "bg-slate-500/10 text-slate-500" },
+  CANCELLED: { label: "Bekor qilingan", className: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
 };
 
 /**
@@ -310,7 +310,7 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
     <article className="ui-surface overflow-hidden shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
         <div>
-          <h2 className="flex items-center gap-2 text-base font-black text-[var(--text-primary)]">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
             <Megaphone className="h-5 w-5 text-[var(--brand-strong)]" /> Bo‘sh smena birjasi
           </h2>
           <p className="mt-1 text-xs text-[var(--text-muted)]">Bo‘sh qolgan smenani xodimlarga taklif qiling — birinchi rozi bo‘lgan oladi, siz tasdiqlaysiz.</p>
@@ -325,7 +325,7 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
       ) : (
         <div className="divide-y divide-[var(--border)]">
           {[...active, ...recent].map((row) => {
-            const meta = row.expired ? { label: "Muddati o‘tdi", className: "bg-slate-500/10 text-slate-500" } : STATUS_META[row.status];
+            const meta = row.expired ? { label: "Muddati o‘tdi", className: "bg-[var(--bg-soft)] text-[var(--text-muted)]" } : STATUS_META[row.status];
             const declined = row.offers.filter((offer) => offer.response === "DECLINED").length;
             const notified = row.offers.filter((offer) => offer.notifiedAt).length;
             const canAct = !row.expired && (row.status === "OPEN" || row.status === "CLAIMED");

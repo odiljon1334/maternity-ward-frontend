@@ -746,7 +746,7 @@ const EmpRow = memo(function EmpRow({
           <div className="min-w-0">
           <button onClick={() => router.push(`/dashboard/employees/${emp.id}`)} className="block text-left group/name">
             <div className="flex items-center gap-2 flex-wrap">
-              <p className="font-bold text-sm text-[var(--text-primary)] group-hover/name:text-indigo-600 dark:group-hover/name:text-indigo-400 transition-colors">{emp.fullName}</p>
+              <p className="font-bold text-sm text-[var(--text-primary)] group-hover/name:text-[var(--brand-strong)] dark:group-hover/name:text-[var(--brand-strong)] transition-colors">{emp.fullName}</p>
               {lunchLate && lunchLate > 0 ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--warning-soft)] border border-[var(--warning-soft)] text-[var(--warning-strong)] whitespace-nowrap">
                   <Coffee className="w-3 h-3" />+{lunchLate}m

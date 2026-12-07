@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -48,29 +49,29 @@ function CompactScheduleCalendar({
   );
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-5 shadow-xl backdrop-blur-xl space-y-4">
+    <div className="relative overflow-hidden rounded-[22px] bg-[var(--bg-card)] border border-[var(--border)] p-5 space-y-4">
       {/* Bg glow */}
-      <div className="absolute -top-24 -right-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-24 -right-24 w-48 h-48 bg-[var(--brand-soft)] rounded-full blur-3xl pointer-events-none" />
 
       {/* Header */}
       <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border)] relative z-10">
-        <div className="p-2 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-500 dark:text-indigo-400">
+        <div className="p-2 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-soft)] text-[var(--brand-strong)] ">
           <CalendarDays className="w-4 h-4" />
         </div>
-        <h3 className="font-extrabold text-sm text-[var(--text-primary)] tracking-wide">
+        <h3 className="font-bold text-sm text-[var(--text-primary)] tracking-wide">
           Oylik ish grafiki taqvimi
         </h3>
 
         {/* Legend */}
         <div className="ml-auto flex items-center gap-3 text-[10px] text-[var(--text-muted)]">
           <span className="flex items-center gap-1">
-            <Sun  className="w-3 h-3 text-amber-400" /> Kunduzgi
+            <Sun  className="w-3 h-3 text-[var(--warning-strong)]" /> Kunduzgi
           </span>
           <span className="flex items-center gap-1">
-            <Moon className="w-3 h-3 text-indigo-400" /> Kechki
+            <Moon className="w-3 h-3 text-[var(--brand-strong)]" /> Kechki
           </span>
           <span className="flex items-center gap-1">
-            <Star className="w-3 h-3 text-slate-400" /> Dam olish
+            <Star className="w-3 h-3 text-[var(--text-muted)]" /> Dam olish
           </span>
         </div>
       </div>
@@ -81,9 +82,9 @@ function CompactScheduleCalendar({
           <span
             key={d}
             className={cn(
-              "text-xs font-extrabold uppercase tracking-wider py-1",
+              "text-xs font-bold uppercase tracking-wider py-1",
               i >= 5
-                ? "text-rose-500 dark:text-rose-400"
+                ? "text-[var(--danger-strong)] "
                 : "text-[var(--text-muted)]"
             )}
           >
@@ -150,13 +151,13 @@ function CompactScheduleCalendar({
               }
               className={cn(
                 "aspect-square rounded-2xl p-1 flex flex-col justify-between transition-all border overflow-hidden",
-                canRequestChange && "cursor-pointer hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500/50",
+                canRequestChange && "cursor-pointer hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--brand)]",
                 isToday
-                  ? "bg-indigo-500/20 border-indigo-500/60 ring-2 ring-indigo-500/40 shadow-lg shadow-indigo-500/20"
+                  ? "bg-[var(--brand-soft)] border-[var(--brand-soft)] ring-2 ring-[var(--brand)] shadow-lg "
                   : isWorkDay && isNight
-                    ? "bg-indigo-500/10 border-indigo-500/20"
+                    ? "bg-[var(--brand-soft)] border-[var(--brand-soft)]"
                     : isWorkDay
-                      ? "bg-amber-500/10 border-amber-500/20"
+                      ? "bg-[var(--warning-soft)] border-[var(--warning-soft)]"
                       : isDayOff || offLabel
                         ? "bg-[var(--bg-main)] border-[var(--border)] opacity-50"
                         : "border-dashed border-[var(--border)] opacity-30",
@@ -167,7 +168,7 @@ function CompactScheduleCalendar({
                 <span className={cn(
                   "text-xs font-bold leading-none",
                   isToday
-                    ? "text-indigo-600 dark:text-indigo-300"
+                    ? "text-[var(--brand-strong)] "
                     : "text-[var(--text-primary)]"
                 )}>
                   {dayNum}
@@ -176,18 +177,18 @@ function CompactScheduleCalendar({
                 {!hasData ? (
                   <span className="text-[9px] text-[var(--text-muted)] opacity-50">—</span>
                 ) : isDayOff || offLabel ? (
-                  <Star className="w-3 h-3 text-slate-400" />
+                  <Star className="w-3 h-3 text-[var(--text-muted)]" />
                 ) : isNight ? (
-                  <Moon className="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
+                  <Moon className="w-3 h-3 text-[var(--brand-strong)] " />
                 ) : (
-                  <Sun className="w-3 h-3 text-amber-500 dark:text-amber-400" />
+                  <Sun className="w-3 h-3 text-[var(--warning-strong)] " />
                 )}
               </div>
 
               {/* Kelish va ketish vaqti — grafikdan */}
               <div className={cn(
                 "text-center leading-none",
-                isToday ? "text-indigo-500 dark:text-indigo-300" : "text-[var(--text-muted)]"
+                isToday ? "text-[var(--brand-strong)] " : "text-[var(--text-muted)]"
               )}>
                 {isWorkDay && startTime ? (
                   <>
@@ -324,17 +325,17 @@ export default function MySchedulePage() {
         <TelegramLinkCard compact />
 
         {/* Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600/90 via-purple-600/70 to-indigo-700/90 border border-indigo-500/30 p-6 shadow-2xl text-white">
+        <div className="relative overflow-hidden rounded-[22px] bg-[var(--brand)] p-6 text-white">
           <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
             <Sparkles className="w-32 h-32" />
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10">
             <div>
-              <div className="flex items-center gap-2 text-indigo-100 text-xs font-extrabold uppercase tracking-wider mb-1">
+              <div className="flex items-center gap-2 text-white/80 text-xs font-semibold uppercase tracking-wider mb-1">
                 <Sparkles className="w-3.5 h-3.5" /> Shaxsiy Ish Rejasi
               </div>
-              <h2 className="text-2xl font-black text-white capitalize tracking-tight">
+              <h2 className="text-2xl font-semibold text-white capitalize tracking-tight">
                 {monthLabel}
               </h2>
             </div>
@@ -361,10 +362,10 @@ export default function MySchedulePage() {
         {/* Stats */}
         {!isError && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: "Ish kunlari",    value: totalWorkDays, icon: Briefcase, color: "text-indigo-500", bg: "bg-indigo-500/10 border-indigo-500/20" },
-            { label: "Dam olish",      value: totalDayOff,   icon: Coffee,    color: "text-amber-500",  bg: "bg-amber-500/10 border-amber-500/20"   },
-            { label: "Kunduzgi",       value: totalDay,      icon: Sun,       color: "text-orange-500", bg: "bg-orange-500/10 border-orange-500/20" },
-            { label: "Kechki smena",   value: totalNight,    icon: Moon,      color: "text-violet-500", bg: "bg-violet-500/10 border-violet-500/20" },
+            { label: "Ish kunlari",    value: totalWorkDays, icon: Briefcase, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)] border-[var(--brand-soft)]" },
+            { label: "Dam olish",      value: totalDayOff,   icon: Coffee,    color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)] border-[var(--warning-soft)]"   },
+            { label: "Kunduzgi",       value: totalDay,      icon: Sun,       color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
+            { label: "Kechki smena",   value: totalNight,    icon: Moon,      color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)] border-[var(--brand-soft)]" },
           ].map(s => (
             <Surface key={s.label} className="p-4">
               <div className="flex items-center gap-3">
@@ -376,7 +377,7 @@ export default function MySchedulePage() {
                   {isLoading ? (
                     <div className="h-6 w-8 bg-[var(--bg-hover)] rounded animate-pulse mt-0.5" />
                   ) : (
-                    <p className="text-xl font-black text-[var(--text-primary)]">{s.value}</p>
+                    <p className="text-xl font-semibold text-[var(--text-primary)]">{s.value}</p>
                   )}
                 </div>
               </div>
@@ -405,10 +406,10 @@ export default function MySchedulePage() {
         )}
 
         {selectedSchedule && (
-          <Surface className="space-y-4 border-indigo-500/20 p-5">
+          <Surface className="space-y-4 border-[var(--brand-soft)] p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="flex items-center gap-2 font-extrabold"><ArrowLeftRight className="h-4 w-4 text-indigo-500" />Smena o‘zgarishi so‘rovi</h3>
+                <h3 className="flex items-center gap-2 font-bold"><ArrowLeftRight className="h-4 w-4 text-[var(--brand-strong)]" />Smena o‘zgarishi so‘rovi</h3>
                 <p className="mt-1 text-xs text-[var(--text-muted)]">{dayjs(selectedSchedule.date).format("DD.MM.YYYY")} · {selectedSchedule.shift?.startTime}–{selectedSchedule.shift?.endTime}</p>
               </div>
               <Button onClick={closeChangeForm} variant="ghost" size="icon" aria-label="So‘rov formasini yopish"><X className="h-4 w-4" /></Button>
@@ -429,10 +430,10 @@ export default function MySchedulePage() {
 
         {changeRequests.length > 0 && (
           <Surface className="space-y-3 p-5">
-            <h3 className="flex items-center gap-2 font-extrabold"><UserRoundCheck className="h-4 w-4 text-indigo-500" />Smena o‘zgarishlari</h3>
+            <h3 className="flex items-center gap-2 font-bold"><UserRoundCheck className="h-4 w-4 text-[var(--brand-strong)]" />Smena o‘zgarishlari</h3>
             {changeRequests.map((request: any) => <div key={request.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-main)] p-3 text-xs">
               <div><p className="font-bold">{request.type === "SWAP" ? "Smena almashish" : request.type === "SUBSTITUTION" ? "O‘rnini bosish" : "Ishga chiqmaslik"}</p><p className="text-[var(--text-muted)]">{request.primaryEntry.employee.fullName} · {dayjs(request.primaryEntry.workDate).format("DD.MM.YYYY")} · {request.reason}</p></div>
-              <span className="ml-auto rounded-full bg-indigo-500/10 px-2.5 py-1 font-bold text-indigo-600 dark:text-indigo-300">{request.status}</span>
+              <span className="ml-auto rounded-full bg-[var(--brand-soft)] px-2.5 py-1 font-bold text-[var(--brand-strong)] ">{request.status}</span>
               {request.canAccept && <Button onClick={() => acceptChangeRequest.mutate(request.id)} loading={acceptChangeRequest.isPending} variant="success" size="sm"><CheckCircle2 className="h-4 w-4" />Qabul qilish</Button>}
             </div>)}
           </Surface>

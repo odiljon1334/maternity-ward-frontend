@@ -7,7 +7,7 @@ import { AlertTriangle, CalendarCheck, Check, CircleCheck, Hourglass, Pencil, Pl
 import { paymentsApi } from "@/lib/api";
 import { getStaffPricing } from "@/lib/pricing";
 import { cn, groupThousands } from "@/lib/utils";
-import { Modal, Pill, fmtDT } from "@/components/panel/ui";
+import { Modal, Pill, fmtDT, HospLogo } from "@/components/panel/ui";
 
 const OY = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
 const n = (v: any) => Number(v || 0);
@@ -29,11 +29,6 @@ const PLAN_CLS: Record<string, string> = {
   korporativ: "bg-[var(--text-primary)] text-[var(--bg-card)]", kelishiladi: "bg-[var(--warning-soft)] text-[var(--warning-strong)]",
 };
 const TYPE: Record<string, string> = { MONTHLY: "Oylik", ANNUAL: "Yillik", OTHER: "Boshqa" };
-const LOGO_BG = ["oklch(52% .08 200)", "oklch(55% .08 165)", "oklch(60% .1 70)", "oklch(50% .07 250)", "oklch(56% .1 25)", "oklch(45% .04 245)"];
-const HospLogo = ({ code }: { code: string }) => (
-  <span className="grid h-[38px] w-[38px] flex-shrink-0 place-items-center rounded-[12px] text-xs font-bold text-white"
-    style={{ background: LOGO_BG[Array.from(code || "?").reduce((a, c) => a + c.charCodeAt(0), 0) % LOGO_BG.length] }}>{(code || "?").split("-")[0].slice(0, 3)}</span>
-);
 const planOf = (emp: number) => { const p = getStaffPricing(emp); return { plan: p.negotiated ? "kelishiladi" : p.plan, label: p.negotiated ? "Kelishiladi" : p.planLabel, annual: p.negotiated ? null : p.annualTotal }; };
 const Bar = ({ pct, warn }: { pct: number; warn?: boolean }) => (
   <div className="h-[5px] overflow-hidden rounded-full bg-[var(--bg-soft)]"><i className={cn("lv-grow block h-full rounded-full", warn ? "bg-[var(--warning)]" : "bg-[var(--success)]")} style={{ width: `${Math.min(100, pct)}%` }} /></div>

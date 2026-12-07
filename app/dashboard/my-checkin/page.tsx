@@ -353,7 +353,7 @@ function PrimaryButton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "flex h-[60px] w-full items-center justify-center gap-2.5 rounded-[20px] text-base font-extrabold transition active:scale-[0.98]",
+        "flex h-[60px] w-full items-center justify-center gap-2.5 rounded-[20px] text-base font-bold transition active:scale-[0.98]",
         disabled
           ? "cursor-not-allowed bg-[var(--ci-disabled)] text-[var(--ci-muted)]"
           : tone === "indigo"
@@ -391,7 +391,7 @@ function GreetingHeader({ now }: { now: dayjs.Dayjs }) {
       {photo ? (
         <img src={photo} alt="" className="h-11 w-11 flex-shrink-0 rounded-[14px] object-cover" />
       ) : (
-        <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[14px] bg-[var(--ci-avatar)] text-[15px] font-extrabold text-[var(--ci-avatar-ink)]">
+        <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[14px] bg-[var(--ci-avatar)] text-[15px] font-bold text-[var(--ci-avatar-ink)]">
           {initials(fullName)}
         </span>
       )}
@@ -399,7 +399,7 @@ function GreetingHeader({ now }: { now: dayjs.Dayjs }) {
         <p className="text-[12.5px] font-medium text-[var(--ci-muted)]">
           {UZ_WEEKDAYS[now.day()]}, {now.date()}-{UZ_MONTHS[now.month()]}
         </p>
-        <p className="truncate text-lg font-extrabold tracking-[-0.3px]">
+        <p className="truncate text-lg font-bold tracking-[-0.3px]">
           {greeting(now.hour())}{firstName(fullName) ? `, ${firstName(fullName)}` : ""}
         </p>
       </div>
@@ -432,11 +432,11 @@ function ShiftCard({
   }[pillTone];
   const bar = pillTone === "orange" ? "bg-[#FB923C]" : pillTone === "amber" ? "bg-[#F59E0B]" : "bg-[#818CF8]";
   return (
-    <div className="mx-5 flex flex-col gap-3 rounded-3xl bg-[var(--ci-hero)] px-[18px] py-4 text-white">
+    <div className="mx-5 flex flex-col gap-3 rounded-[22px] bg-[var(--ci-hero)] px-[18px] py-4 text-white">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-shrink-0">
           <p className="text-xs font-medium text-[var(--ci-hero-muted)]">{label}</p>
-          <p className="whitespace-nowrap text-[clamp(20px,6vw,25px)] font-extrabold tabular-nums tracking-[-0.6px]">{value}</p>
+          <p className="whitespace-nowrap text-[clamp(20px,6vw,25px)] font-bold tabular-nums tracking-[-0.6px]">{value}</p>
         </div>
         <span className={cn("min-w-0 truncate rounded-full px-3 py-[7px] text-xs font-bold", pillCls)}>{pill}</span>
       </div>
@@ -661,7 +661,7 @@ export default function MyCheckinPage() {
     ?? null;
 
   return (
-    <div className="ci flex min-h-[calc(100dvh-6.5rem-env(safe-area-inset-bottom))] flex-col bg-[var(--ci-bg)] font-jakarta text-[var(--ci-ink)] sm:min-h-screen">
+    <div className="ci flex min-h-[calc(100dvh-6.5rem-env(safe-area-inset-bottom))] flex-col bg-[var(--ci-bg)] text-[var(--ci-ink)] sm:min-h-screen">
       <div className="hidden sm:block">
         <Topbar title="Check-in" subtitle={user?.employee?.fullName ?? user?.username ?? ""} />
       </div>
@@ -672,7 +672,7 @@ export default function MyCheckinPage() {
 
         {view === "loading" && (
           <div className="mx-5 flex flex-1 flex-col gap-3.5 pb-4">
-            <div className="h-[132px] animate-pulse rounded-3xl bg-[var(--ci-hero)] opacity-80" />
+            <div className="h-[132px] animate-pulse rounded-[22px] bg-[var(--ci-hero)] opacity-80" />
             <div className="flex-1 animate-pulse rounded-[28px] bg-[var(--ci-camera)] opacity-80" />
           </div>
         )}
@@ -788,7 +788,7 @@ export default function MyCheckinPage() {
                     <button
                       type="button"
                       onClick={gps.locate}
-                      className="rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-[#0F1222] shadow-lg transition active:scale-95"
+                      className="rounded-2xl bg-white px-6 py-3 text-sm font-bold text-[#0F1222] shadow-lg transition active:scale-95"
                     >
                       Joylashuvni aniqlash
                     </button>
@@ -941,7 +941,7 @@ function LocationOverlay({
       tile = <Tile tone="teal"><MapPin className="h-5 w-5" /></Tile>;
       title = match?.name ?? "Ish joyi";
       sub = `${fmtDistance(match?.distance ?? 0)} · aniqlik ±${acc} m`;
-      pill = <span className="rounded-full bg-[var(--ci-teal-tint)] px-2.5 py-1.5 text-xs font-extrabold text-[var(--ci-teal-text)]">Ichida</span>;
+      pill = <span className="rounded-full bg-[var(--ci-teal-tint)] px-2.5 py-1.5 text-xs font-bold text-[var(--ci-teal-text)]">Ichida</span>;
       break;
     case "no-centers":
       tile = <Tile tone="soft"><MapPin className="h-5 w-5" /></Tile>;
@@ -991,7 +991,7 @@ function LocationOverlay({
       <div className="flex items-center gap-3">
         {tile}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-extrabold tracking-[-0.2px]">{title}</p>
+          <p className="truncate text-[15px] font-bold tracking-[-0.2px]">{title}</p>
           <p className="line-clamp-2 text-[12.5px] tabular-nums text-[var(--ci-muted)]">{sub}</p>
         </div>
         {pill}
@@ -1006,11 +1006,11 @@ function LocationOverlay({
 function OutsideCard({ sorted }: { sorted: CenterDistance[] }) {
   const nearest = sorted[0];
   return (
-    <div className="mx-5 flex flex-col rounded-3xl border border-[var(--ci-border)] bg-[var(--ci-card)] px-[18px] pb-1.5 pt-4">
+    <div className="mx-5 flex flex-col rounded-[22px] border border-[var(--ci-border)] bg-[var(--ci-card)] px-[18px] pb-1.5 pt-4">
       <div className="flex items-start gap-3 pb-2.5">
         <Tile tone="orange"><MapPin className="h-5 w-5" /></Tile>
         <div className="min-w-0">
-          <p className="text-base font-extrabold tracking-[-0.2px]">Ish joyidan tashqaridasiz</p>
+          <p className="text-base font-bold tracking-[-0.2px]">Ish joyidan tashqaridasiz</p>
           {nearest && (
             <p className="text-[13px] text-[var(--ci-muted)]">
               Eng yaqini — {nearest.name}, {fmtDistance(nearest.distance)}. Ruxsat: {nearest.radius} m.
@@ -1030,7 +1030,7 @@ function OutsideCard({ sorted }: { sorted: CenterDistance[] }) {
               {c.source === "SITE" ? "Ish joyi" : c.source === "HOSPITAL" ? "Asosiy bino" : "Markaz"} · radius {c.radius} m
             </p>
           </div>
-          <p className="text-sm font-extrabold tabular-nums text-[var(--ci-orange-text)]">{fmtDistance(c.distance)}</p>
+          <p className="text-sm font-bold tabular-nums text-[var(--ci-orange-text)]">{fmtDistance(c.distance)}</p>
         </div>
       ))}
     </div>
@@ -1046,7 +1046,7 @@ function VerifyOverlay({ state, mode, error }: { state: VerifyState; mode: "in" 
         <FaceFrame className={cn("h-full", !isError && "ci-pulse")} stroke={isError ? "#FB7185" : "#818CF8"} />
         {!isError && <div className="ci-sweep absolute inset-x-4 top-1/2 h-0.5 rounded bg-[#A5B4FC]" />}
       </div>
-      <p className="text-lg font-extrabold text-white">
+      <p className="text-lg font-bold text-white">
         {isError ? "Qayd etilmadi" : mode === "in" ? "Yuz tekshirilmoqda" : "Ketish qayd etilmoqda"}
       </p>
       <p className="-mt-3 max-w-[300px] text-[13px] text-[var(--ci-hero-muted)]">
@@ -1149,7 +1149,7 @@ function ResultView({
         </span>
         <div className="text-center">
           <p className="text-[15px] font-semibold text-[var(--ci-muted)]">{done ? "Ketdingiz" : "Keldingiz"}</p>
-          <p className="text-[56px] font-extrabold leading-[1.05] tracking-[-2px] tabular-nums">
+          <p className="text-[56px] font-bold leading-[1.05] tracking-[-2px] tabular-nums">
             {fmt(done ? record.checkOut : record.checkIn)}
           </p>
         </div>
@@ -1210,7 +1210,7 @@ function EarlyLeaveSheet({ shiftEnd, onConfirm, onCancel }: { shiftEnd: string |
         <div className="flex items-start gap-3">
           <Tile tone="orange"><AlertTriangle className="h-5 w-5" /></Tile>
           <div>
-            <p className="text-[17px] font-extrabold">Ish vaqti hali tugamadi</p>
+            <p className="text-[17px] font-bold">Ish vaqti hali tugamadi</p>
             <p className="mt-0.5 text-[13px] text-[var(--ci-muted)]">
               Smena {shiftEnd ?? "—"} da tugaydi. Hozir ketsangiz «erta ketdi» deb yoziladi.
             </p>

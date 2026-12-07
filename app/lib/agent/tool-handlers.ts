@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api/v1";
 
 const LEAVE_LABELS: Record<string, string> = {

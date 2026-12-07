@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * Marketing Tracking Utility
  * Handles UTM parameters extraction, storage, and analytics events (Meta Pixel, Google Tag Manager).

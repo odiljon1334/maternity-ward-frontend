@@ -67,12 +67,12 @@ const STATUS_MAP: Record<string, {
   gradientCls: string;
   icon: any;
 }> = {
-  PRESENT:     { label: "Keldi",      cls: "bg-emerald-100 text-emerald-700 border-emerald-200", dotCls: "bg-emerald-500", gradientCls: "from-emerald-600 to-emerald-800", icon: CheckCircle2  },
-  LATE:        { label: "Kechikdi",   cls: "bg-amber-100 text-amber-700 border-amber-200",       dotCls: "bg-amber-500",   gradientCls: "from-amber-600 to-amber-800",     icon: AlertTriangle },
-  INCOMPLETE: { label: "Kirish qaydi yo‘q", cls: "bg-amber-100 text-amber-700 border-amber-200", dotCls: "bg-amber-500", gradientCls: "from-amber-600 to-amber-800", icon: AlertTriangle },
-  ABSENT:      { label: "Kelmadi",    cls: "bg-rose-100 text-rose-700 border-rose-200",          dotCls: "bg-rose-500",    gradientCls: "from-rose-600 to-rose-800",       icon: XCircle       },
-  EARLY_LEAVE: { label: "Erta ketdi", cls: "bg-blue-100 text-blue-700 border-blue-200",          dotCls: "bg-blue-500",    gradientCls: "from-blue-600 to-blue-800",       icon: Clock         },
-  LATE_EARLY:  { label: "Kech+Erta",  cls: "bg-purple-100 text-purple-700 border-purple-200",    dotCls: "bg-purple-500",  gradientCls: "from-purple-600 to-purple-800",   icon: AlertTriangle },
+  PRESENT:     { label: "Keldi",      cls: "bg-[var(--success-soft)] text-[var(--success-strong)] border-[var(--success-soft)]", dotCls: "bg-[var(--success)]", gradientCls: "from-[var(--success)] to-[var(--success)]", icon: CheckCircle2  },
+  LATE:        { label: "Kechikdi",   cls: "bg-[var(--warning-soft)] text-[var(--warning-strong)] border-[var(--warning-soft)]",       dotCls: "bg-[var(--warning)]",   gradientCls: "from-[var(--warning)] to-[var(--warning)]",     icon: AlertTriangle },
+  INCOMPLETE: { label: "Kirish qaydi yo‘q", cls: "bg-[var(--warning-soft)] text-[var(--warning-strong)] border-[var(--warning-soft)]", dotCls: "bg-[var(--warning)]", gradientCls: "from-[var(--warning)] to-[var(--warning)]", icon: AlertTriangle },
+  ABSENT:      { label: "Kelmadi",    cls: "bg-[var(--danger-soft)] text-[var(--danger-strong)] border-[var(--danger-soft)]",          dotCls: "bg-[var(--danger)]",    gradientCls: "from-[var(--danger)] to-[var(--danger)]",       icon: XCircle       },
+  EARLY_LEAVE: { label: "Erta ketdi", cls: "bg-[var(--brand-soft)] text-[var(--brand-strong)] border-[var(--brand-soft)]",          dotCls: "bg-[var(--brand)]",    gradientCls: "from-[var(--brand)] to-[var(--brand)]",       icon: Clock         },
+  LATE_EARLY:  { label: "Kech+Erta",  cls: "bg-[var(--brand-soft)] text-[var(--brand-strong)] border-[var(--brand-soft)]",    dotCls: "bg-[var(--brand)]",  gradientCls: "from-[var(--brand)] to-[var(--brand)]",   icon: AlertTriangle },
 };
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
@@ -289,10 +289,10 @@ export default function MyAttendancePage() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "Keldi",     value: stats.present ?? 0,                         icon: CheckCircle2,  color: "text-emerald-400", bg: "bg-emerald-600/15" },
-              { label: "Kechikdi",  value: stats.late ?? 0,                            icon: AlertTriangle, color: "text-amber-400",   bg: "bg-amber-600/15"   },
-              { label: "Kelmadi",   value: stats.absent ?? 0,                          icon: XCircle,       color: "text-red-400",     bg: "bg-red-600/15"     },
-              { label: "Kechikish", value: formatMinutes(stats.totalLateMin ?? 0),     icon: Clock,         color: "text-indigo-400",  bg: "bg-indigo-600/15"  },
+              { label: "Keldi",     value: stats.present ?? 0,                         icon: CheckCircle2,  color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]" },
+              { label: "Kechikdi",  value: stats.late ?? 0,                            icon: AlertTriangle, color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]"   },
+              { label: "Kelmadi",   value: stats.absent ?? 0,                          icon: XCircle,       color: "text-[var(--danger-strong)]",     bg: "bg-[var(--danger-soft)]"     },
+              { label: "Kechikish", value: formatMinutes(stats.totalLateMin ?? 0),     icon: Clock,         color: "text-[var(--brand-strong)]",  bg: "bg-[var(--brand-soft)]"  },
             ].map(s => (
               <div key={s.label} className="card p-4 flex items-center gap-3">
                 <div className={cn("p-2 rounded-xl flex-shrink-0", s.bg)}>
@@ -311,7 +311,7 @@ export default function MyAttendancePage() {
         <div className="card p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CalendarIcon className="w-4 h-4 text-indigo-400" />
+              <CalendarIcon className="w-4 h-4 text-[var(--brand-strong)]" />
               <h3 className="font-semibold text-sm text-[var(--text-primary)]">
                 Oylik davomat taqvimi
               </h3>
@@ -319,13 +319,13 @@ export default function MyAttendancePage() {
             {/* Legend */}
             <div className="flex items-center gap-2.5 text-[10px] text-[var(--text-muted)]">
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />Keldi
+                <span className="w-2 h-2 rounded-full bg-[var(--success)]" />Keldi
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-amber-500" />Kechikdi
+                <span className="w-2 h-2 rounded-full bg-[var(--warning)]" />Kechikdi
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-rose-500" />Kelmadi
+                <span className="w-2 h-2 rounded-full bg-[var(--danger)]" />Kelmadi
               </span>
             </div>
           </div>
@@ -354,7 +354,7 @@ export default function MyAttendancePage() {
                   className={cn(
                     "h-12 sm:h-14 rounded-2xl flex flex-col items-center justify-between p-1.5 border transition-all",
                     isSelected
-                      ? "ring-2 ring-indigo-500 border-indigo-500 bg-indigo-500/10"
+                      ? "ring-2 ring-[var(--brand)] border-[var(--brand)] bg-[var(--brand-soft)]"
                       : st
                         ? cn(st.cls, "hover:opacity-80")
                         : item.isRestDay
@@ -368,18 +368,18 @@ export default function MyAttendancePage() {
                   <div className="w-full flex items-center justify-between">
                     <span className={cn(
                       "text-xs font-semibold leading-none",
-                      isToday && "text-indigo-500 underline font-bold",
+                      isToday && "text-[var(--brand-strong)] underline font-bold",
                     )}>
                       {item.day}
                     </span>
 
                     {/* ✅ Real schedule ga asoslangan smena icon */}
                     {item.isRestDay ? (
-                      <Star className="w-3 h-3 text-amber-400/70 flex-shrink-0" />
+                      <Star className="w-3 h-3 text-[var(--warning-strong)] flex-shrink-0" />
                     ) : item.shiftType === "NIGHT" ? (
-                      <Moon className="w-3 h-3 text-violet-400 flex-shrink-0" />
+                      <Moon className="w-3 h-3 text-[var(--brand-strong)] flex-shrink-0" />
                     ) : item.shiftType === "DAY" ? (
-                      <Sun className="w-3 h-3 text-orange-400 flex-shrink-0" />
+                      <Sun className="w-3 h-3 text-[var(--warning-strong)] flex-shrink-0" />
                     ) : (
                       // Schedule ham, record ham yo'q — bo'sh
                       <span className="w-3 h-3 flex-shrink-0" />
@@ -417,23 +417,23 @@ export default function MyAttendancePage() {
           <div className="card p-4">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-indigo-400" />
+                <TrendingUp className="w-4 h-4 text-[var(--brand-strong)]" />
                 <span className="text-sm font-medium text-[var(--text-primary)]">
                   Davomat foizi
                 </span>
               </div>
-              <span className="text-sm font-bold text-indigo-400">{workDaysPct}%</span>
+              <span className="text-sm font-bold text-[var(--brand-strong)]">{workDaysPct}%</span>
             </div>
             <div className="h-2.5 bg-[var(--bg-hover)] rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-indigo-400 transition-all duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-[var(--brand)] to-[var(--brand)] transition-all duration-700"
                 style={{ width: `${workDaysPct}%` }}
               />
             </div>
             <div className="flex justify-between text-[10px] text-[var(--text-muted)] mt-1.5">
               <span>{stats.totalDays} ta kun qayd etilgan</span>
               {(stats.totalOvertimeMin ?? 0) > 0 && (
-                <span className="text-emerald-400">
+                <span className="text-[var(--success-strong)]">
                   +{formatMinutes(stats.totalOvertimeMin)} ortiqcha
                 </span>
               )}
@@ -473,12 +473,12 @@ function SelectedDayCard({
 
   // Gradient
   const gradient = isRestDay
-    ? "from-slate-600 to-slate-800"
+    ? "from-[var(--text-muted)] to-[var(--text-muted)]"
     : isFuture
-      ? "from-indigo-700 to-slate-800"
+      ? "from-[var(--brand)] to-[var(--brand)]"
       : st
         ? st.gradientCls
-        : "from-slate-700 to-slate-800";
+        : "from-[var(--text-muted)] to-[var(--text-muted)]";
 
   // Ishlamaydigan kunning sababi — grafikdan
   const restLabel = isRestDay
@@ -511,7 +511,7 @@ function SelectedDayCard({
 
   return (
     <div className={cn(
-      "rounded-3xl text-white shadow-xl overflow-hidden transition-all duration-300",
+      "rounded-[22px] text-white overflow-hidden transition-all duration-300",
       "bg-gradient-to-br", gradient,
     )}>
       {/* Header */}
@@ -556,9 +556,9 @@ function SelectedDayCard({
               ? `Reja: ${dayjs(record.expectedCheckIn).format("HH:mm")}`
               : undefined}
             highlight={record.lateMinutes > 0
-              ? { text: `+${record.lateMinutes} daq kechikdi`, cls: "text-amber-300" }
+              ? { text: `+${record.lateMinutes} daq kechikdi`, cls: "text-[var(--warning-strong)]" }
               : record.checkIn
-                ? { text: "O'z vaqtida", cls: "text-emerald-300" }
+                ? { text: "O'z vaqtida", cls: "text-[var(--success-strong)]" }
                 : undefined}
           />
 
@@ -575,9 +575,9 @@ function SelectedDayCard({
               ? `Reja: ${dayjs(record.expectedCheckOut).format("HH:mm")}`
               : undefined}
             highlight={record.earlyLeaveMin > 0
-              ? { text: `${record.earlyLeaveMin} daq erta ketdi`, cls: "text-rose-300" }
+              ? { text: `${record.earlyLeaveMin} daq erta ketdi`, cls: "text-[var(--danger-strong)]" }
               : record.overtimeMinutes > 0
-                ? { text: `+${formatMinutes(record.overtimeMinutes)} ortiqcha`, cls: "text-emerald-300" }
+                ? { text: `+${formatMinutes(record.overtimeMinutes)} ortiqcha`, cls: "text-[var(--success-strong)]" }
                 : undefined}
           />
 
@@ -588,8 +588,8 @@ function SelectedDayCard({
               label="Tushlik"
               value={`${dayjs(record.lunchOut).format("HH:mm")} – ${record.lunchIn ? dayjs(record.lunchIn).format("HH:mm") : "…"}`}
               highlight={record.lunchLateMin > 0
-                ? { text: `+${record.lunchLateMin} daq kechikdi`, cls: "text-amber-300" }
-                : { text: "O'z vaqtida", cls: "text-emerald-300" }}
+                ? { text: `+${record.lunchLateMin} daq kechikdi`, cls: "text-[var(--warning-strong)]" }
+                : { text: "O'z vaqtida", cls: "text-[var(--success-strong)]" }}
             />
           )}
 

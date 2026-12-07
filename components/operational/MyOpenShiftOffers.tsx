@@ -59,9 +59,9 @@ export function MyOpenShiftOffers() {
   if (!visible.length) return null;
 
   return (
-    <Surface className="space-y-3 border-amber-500/30 p-5">
+    <Surface className="space-y-3 border-[var(--warning-soft)] p-5">
       <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-        <Megaphone className="h-4 w-4 text-amber-500" /> Bo‘sh smena takliflari
+        <Megaphone className="h-4 w-4 text-[var(--warning-strong)]" /> Bo‘sh smena takliflari
       </h2>
       {visible.map((offer) => (
         <div key={offer.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-3">
@@ -76,7 +76,7 @@ export function MyOpenShiftOffers() {
             </p>
           </div>
           {offer.claimedByMe ? (
-            <span className="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">Siz oldingiz — tasdiq kutilmoqda</span>
+            <span className="rounded-full bg-[var(--warning-soft)] px-3 py-1 text-xs font-bold text-[var(--warning-strong)] ">Siz oldingiz — tasdiq kutilmoqda</span>
           ) : (
             <>
               <Button size="sm" loading={claim.isPending && claim.variables === offer.id} onClick={() => claim.mutate(offer.id)}>
