@@ -33,9 +33,9 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  ACTIVE: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
-  INACTIVE: "bg-slate-500/10 text-slate-400 border-slate-500/20",
-  SUSPENDED: "bg-red-500/10 text-red-500 border-red-500/20",
+  ACTIVE: "bg-[var(--success-soft)] text-[var(--success-strong)] border-[var(--success-soft)]",
+  INACTIVE: "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]",
+  SUSPENDED: "bg-[var(--danger-soft)] text-[var(--danger-strong)] border-[var(--danger-soft)]",
 };
 
 function lastLoginText(v: string | null) {
@@ -190,7 +190,7 @@ export default function AdminUsersPage() {
         {isLoading ? (
           <div className="p-10 text-center text-sm text-[var(--text-muted)]">Yuklanmoqda...</div>
         ) : isError ? (
-          <div className="p-10 text-center text-sm text-red-400">Ma&apos;lumotlarni yuklashda xatolik yuz berdi</div>
+          <div className="p-10 text-center text-sm text-[var(--danger-strong)]">Ma&apos;lumotlarni yuklashda xatolik yuz berdi</div>
         ) : users.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-10 text-center">
             <UsersIcon className="h-8 w-8 text-[var(--text-muted)]" />
@@ -228,7 +228,7 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="px-5 py-3">
                         {isPlatform ? (
-                          <span className="rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-1 text-xs font-medium text-indigo-500">
+                          <span className="rounded-full border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-2.5 py-1 text-xs font-medium text-[var(--brand-strong)]">
                             {ROLE_LABELS[u.role] || u.role}
                           </span>
                         ) : (

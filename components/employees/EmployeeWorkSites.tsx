@@ -43,17 +43,17 @@ export function WorkSiteChips({
       title={active.length ? `Ish joylari: ${active.map((s) => s.name).join(", ")}` : "Xodimning eski shaxsiy GPS markazi — ko'rib chiqing"}
       className={cn(
         variant === "tag"
-          ? "flex max-w-[280px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 hover:border-sky-400/60 dark:border-slate-700/50 dark:bg-slate-800/60"
+          ? "flex max-w-[280px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] px-2.5 py-1 hover:border-[var(--brand)]"
           : "mt-1 inline-flex max-w-[260px] items-center gap-1 text-[11px] font-semibold hover:underline",
         variant === "line" &&
-          (active.length ? "text-sky-600 dark:text-sky-400" : "text-amber-600 dark:text-amber-400"),
+          (active.length ? "text-[var(--brand-strong)]" : "text-[var(--warning-strong)]"),
       )}
     >
       <MapPin
         className={cn(
           "flex-shrink-0",
           variant === "tag" ? "h-3.5 w-3.5" : "h-3 w-3",
-          variant === "tag" && (active.length ? "text-sky-600 dark:text-sky-400" : "text-amber-600"),
+          variant === "tag" && (active.length ? "text-[var(--brand-strong)]" : "text-[var(--warning-strong)]"),
         )}
       />
       <span className="truncate">{label}</span>
@@ -156,7 +156,7 @@ export function EmployeeWorkSitesPanel({
   }
   if (isError || !data) {
     return (
-      <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-5 text-sm text-red-400" role="alert">
+      <div className="rounded-2xl border border-[var(--danger-soft)] bg-[var(--danger-soft)] p-5 text-sm text-[var(--danger-strong)]" role="alert">
         Ish joylarini yuklab bo&apos;lmadi.
       </div>
     );
@@ -185,7 +185,7 @@ export function EmployeeWorkSitesPanel({
           <span
             className={cn(
               "flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl",
-              data.hospitalCenter ? "bg-indigo-500/10 text-indigo-500" : "bg-amber-500/10 text-amber-600",
+              data.hospitalCenter ? "bg-[var(--brand-soft)] text-[var(--brand-strong)]" : "bg-[var(--warning-soft)] text-[var(--warning-strong)]",
             )}
           >
             <Building2 className="h-5 w-5" />
@@ -203,7 +203,7 @@ export function EmployeeWorkSitesPanel({
               href={mapLink(data.hospitalCenter.lat, data.hospitalCenter.lng)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-indigo-500 hover:bg-indigo-500/10"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--brand-strong)] hover:bg-[var(--brand-soft)]"
             >
               <ExternalLink className="h-3.5 w-3.5" /> Xarita
             </a>
@@ -228,7 +228,7 @@ export function EmployeeWorkSitesPanel({
 
         {/* Biriktirilgan ish joylari */}
         <div className="pt-5">
-          <div className="mb-4 rounded-xl border border-sky-500/20 bg-sky-500/[0.06] px-3.5 py-3 text-xs leading-relaxed text-[var(--text-muted)]">
+          <div className="mb-4 rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-3.5 py-3 text-xs leading-relaxed text-[var(--text-muted)]">
             Asosiy bino barcha xodimlarga avtomatik amal qiladi. Xodim maktab, filial yoki boshqa hududda ham
             ishlasa, muassasada avval yaratilgan GPS joyini quyidan tanlang.
           </div>
@@ -244,7 +244,7 @@ export function EmployeeWorkSitesPanel({
                 type="button"
                 onClick={() => setPickerOpen(true)}
                 disabled={available.length === 0}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-40"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--brand)] px-3.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-40"
               >
                 <Plus className="h-4 w-4" /> Mavjud GPSdan tanlash
               </button>
@@ -255,7 +255,7 @@ export function EmployeeWorkSitesPanel({
             <div className="rounded-2xl border border-dashed border-[var(--border)] px-4 py-8 text-center">
               <MapPinned className="mx-auto mb-2 h-7 w-7 text-[var(--text-muted)] opacity-40" />
               <p className="text-sm text-[var(--text-muted)]">Muassasada hali qo&apos;shimcha ish joyi yo&apos;q</p>
-              <Link href="/dashboard/settings?tab=location" className="mt-2 inline-block text-xs font-semibold text-indigo-500 hover:underline">
+              <Link href="/dashboard/settings?tab=location" className="mt-2 inline-block text-xs font-semibold text-[var(--brand-strong)] hover:underline">
                 Ish joyi qo&apos;shish
               </Link>
             </div>
@@ -263,9 +263,9 @@ export function EmployeeWorkSitesPanel({
             <button
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="w-full rounded-2xl border border-dashed border-[var(--border)] px-4 py-8 text-center transition hover:border-indigo-400/60 hover:bg-indigo-500/5"
+              className="w-full rounded-2xl border border-dashed border-[var(--border)] px-4 py-8 text-center transition hover:border-[var(--brand)] hover:bg-[var(--brand-soft)]"
             >
-              <MapPinned className="mx-auto mb-2 h-7 w-7 text-indigo-400 opacity-60" />
+              <MapPinned className="mx-auto mb-2 h-7 w-7 text-[var(--brand-strong)] opacity-60" />
               <p className="text-sm font-medium text-[var(--text-primary)]">Ish joyi biriktirilmagan</p>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Mavjud maktab, bog&apos;cha yoki filial GPSini tanlash uchun bosing
@@ -277,11 +277,11 @@ export function EmployeeWorkSitesPanel({
                 <div
                   key={s.id}
                   className={cn(
-                    "group flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5 transition hover:border-indigo-400/40 hover:shadow-sm",
+                    "group flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-3.5 transition hover:border-[var(--brand-soft)] hover:shadow-sm",
                     !s.isActive && "opacity-60",
                   )}
                 >
-                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                  <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--brand-soft)] text-[var(--brand-strong)]">
                     <MapPinned className="h-[18px] w-[18px]" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -289,7 +289,7 @@ export function EmployeeWorkSitesPanel({
                       {s.name}
                     </p>
                     <p className="truncate text-xs text-[var(--text-muted)]">
-                      {!s.isActive && <span className="font-semibold text-amber-500">nofaol · </span>}
+                      {!s.isActive && <span className="font-semibold text-[var(--warning-strong)]">nofaol · </span>}
                       radius {s.gpsRadius} m{s.address ? ` · ${s.address}` : ""}
                     </p>
                   </div>
@@ -299,7 +299,7 @@ export function EmployeeWorkSitesPanel({
                     rel="noreferrer"
                     title="Xaritada ko'rish"
                     aria-label={`${s.name} — xaritada`}
-                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-indigo-500/10 hover:text-indigo-500"
+                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-strong)]"
                   >
                     <ExternalLink className="h-4 w-4" />
                   </a>
@@ -309,7 +309,7 @@ export function EmployeeWorkSitesPanel({
                     disabled={save.isPending}
                     title="Olib tashlash"
                     aria-label={`${s.name} — olib tashlash`}
-                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-red-500/10 hover:text-red-500"
+                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -321,9 +321,9 @@ export function EmployeeWorkSitesPanel({
       </div>
 
       {data.legacyCenter && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 space-y-3">
+        <div className="rounded-2xl border border-[var(--warning-soft)] bg-[var(--warning-soft)] p-5 space-y-3">
           <div className="flex items-start gap-3">
-            <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
+            <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--warning-strong)]" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-[var(--text-primary)]">Eski shaxsiy markaz</p>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
@@ -348,7 +348,7 @@ export function EmployeeWorkSitesPanel({
                   tone: "warning",
                 }).then((ok) => ok && resetLegacy.mutate())
               }
-              className="btn-secondary py-1.5 px-3 text-xs gap-1.5 text-amber-600"
+              className="btn-secondary py-1.5 px-3 text-xs gap-1.5 text-[var(--warning-strong)]"
             >
               <Trash2 className="h-3.5 w-3.5" /> Tozalash
             </button>
@@ -460,14 +460,14 @@ function SitePicker({
                   aria-pressed={on}
                   className={cn(
                     "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors",
-                    on ? "bg-indigo-500/[0.07]" : "hover:bg-[var(--bg-hover)]",
+                    on ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--bg-hover)]",
                     !s.isActive && "opacity-60",
                   )}
                 >
                   <span
                     className={cn(
                       "flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border transition-colors",
-                      on ? "border-indigo-600 bg-indigo-600 text-white" : "border-[var(--border)]",
+                      on ? "border-[var(--brand)] bg-[var(--brand)] text-white" : "border-[var(--border)]",
                     )}
                   >
                     {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}

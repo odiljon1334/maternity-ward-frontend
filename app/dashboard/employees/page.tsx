@@ -15,7 +15,7 @@ import { useAuthStore } from "@/stores/auth";
 import {
   Plus, Search, Download, Upload, Camera, ImageIcon,
   Trash2, X, FileSpreadsheet, Coffee, Building2, 
-  CheckSquare, Square, Eye, EyeOff, KeyRound, Palmtree, ChevronRight, UserX, AlertTriangle
+  CheckSquare, Square, Eye, EyeOff, KeyRound, Palmtree, ChevronRight, ChevronDown, FolderInput, UserX, AlertTriangle
 } from "lucide-react";
 import dayjs from "dayjs";
 import { useForm } from "react-hook-form";
@@ -228,7 +228,7 @@ function EmployeeModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center sheet-safe justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={onClose} />
+      <div className="absolute inset-0 bg-[rgba(23,32,40,.45)] backdrop-blur-[6px] dark:bg-[rgba(4,7,12,.7)]" onClick={onClose} />
       <div className="relative card w-full sm:max-w-lg max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[var(--border)] shadow-2xl bg-[var(--bg-card)] text-[var(--text-primary)]">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--bg-card)]/90 backdrop-blur-md z-10">
           <h2 className="font-bold text-lg text-[var(--text-primary)]">
@@ -243,14 +243,14 @@ function EmployeeModal({
           <div className="flex items-center gap-4 p-3 rounded-xl bg-[var(--bg-hover)]/40 border border-[var(--border)]/50">
             <div
               onClick={() => setShowPhotoMenu(true)}
-              className="relative group w-16 h-16 rounded-full flex-shrink-0 overflow-hidden border-2 border-dashed border-[var(--border)] hover:border-indigo-500 cursor-pointer transition-all flex items-center justify-center bg-[var(--bg-hover)]"
+              className="relative group w-16 h-16 rounded-full flex-shrink-0 overflow-hidden border-2 border-dashed border-[var(--border)] hover:border-[var(--brand)] cursor-pointer transition-all flex items-center justify-center bg-[var(--bg-hover)]"
             >
               {photoPreview ? (
                 <img src={photoPreview} alt="preview" className="w-full h-full object-cover" loading="lazy" decoding="async" />
               ) : employee?.photoUrl ? (
                 <img src={buildPhotoUrl(employee.photoUrl)} alt="photo" className="w-full h-full object-cover" loading="lazy" decoding="async" />
               ) : (
-                <Camera className="w-6 h-6 text-[var(--text-muted)] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" />
+                <Camera className="w-6 h-6 text-[var(--text-muted)] group-hover:text-[var(--brand-strong)] transition-colors" />
               )}
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                 <Camera className="w-5 h-5 text-white" />
@@ -283,28 +283,28 @@ function EmployeeModal({
                 className="input-field w-full text-[var(--text-primary)] font-medium"
                 placeholder="Masalan: Aziza Karimova"
               />
-              {errors.fullName && <p className="text-xs text-red-600 dark:text-red-400 mt-1 font-semibold">{errors.fullName.message}</p>}
+              {errors.fullName && <p className="text-xs text-[var(--danger-strong)] mt-1 font-semibold">{errors.fullName.message}</p>}
             </div>
 
             {!employee && (
               <div className="col-span-2">
                 {lookupLoading && (
                   <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--bg-hover)] text-xs text-[var(--text-muted)]">
-                    <div className="w-3 h-3 border border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-3 h-3 border border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
                     Arxivdan mos keluvchi xodimlar qidirilmoqda...
                   </div>
                 )}
 
                 {showLookup && lookupResults.length > 0 && (
-                  <div className="space-y-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/5">
-                    <p className="text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                  <div className="space-y-2.5 p-3 rounded-xl border border-[var(--warning-soft)] bg-[var(--warning-soft)]">
+                    <p className="text-xs font-bold text-[var(--warning-strong)] flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4" /> Mos keluvchi arxiv yozuvlari topildi:
                     </p>
                     {lookupResults.map((r) => {
                       const confidenceColor =
-                        r.confidence === 'HIGH'   ? 'border-red-500/30 bg-red-500/10'    :
-                        r.confidence === 'MEDIUM' ? 'border-amber-500/30 bg-amber-500/10' :
-                                          'border-slate-500/20 bg-slate-500/5';
+                        r.confidence === 'HIGH'   ? 'border-[var(--danger-soft)] bg-[var(--danger-soft)]'    :
+                        r.confidence === 'MEDIUM' ? 'border-[var(--warning-soft)] bg-[var(--warning-soft)]' :
+                                          'border-[var(--border)] bg-[var(--bg-soft)]';
                       const confidenceLabel =
                         r.confidence === 'HIGH'   ? '🔴 Yuqori moslik' :
                         r.confidence === 'MEDIUM' ? '🟡 O\'rta moslik'  :
@@ -351,7 +351,7 @@ function EmployeeModal({
                         <button 
                           type="button" 
                           onClick={() => setBioEmpId(r.id)} 
-                          className="w-full mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-bold py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 transition-colors flex items-center justify-center gap-1"
+                          className="w-full mt-2 text-xs text-[var(--brand-strong)] hover:underline font-bold py-1.5 rounded-lg bg-[var(--brand-soft)] hover:bg-[var(--brand-soft)] transition-colors flex items-center justify-center gap-1"
                         >
                           Batafsil bio ko&apos;rish <ChevronRight className="w-3.5 h-3.5" />
                         </button>
@@ -397,7 +397,7 @@ function EmployeeModal({
                   className="input-field w-full font-mono font-medium"
                   placeholder="14 ta raqam"
                 />
-                {errors.pinfl && <p className="mt-1 text-xs text-red-500">{errors.pinfl.message}</p>}
+                {errors.pinfl && <p className="mt-1 text-xs text-[var(--danger-strong)]">{errors.pinfl.message}</p>}
               </div>
             )}
 
@@ -427,7 +427,7 @@ function EmployeeModal({
                 <option value="">Tanlang</option>
                 {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
-              {errors.departmentId && <p className="text-xs text-red-600 dark:text-red-400 mt-1 font-semibold">{errors.departmentId.message}</p>}
+              {errors.departmentId && <p className="text-xs text-[var(--danger-strong)] mt-1 font-semibold">{errors.departmentId.message}</p>}
             </div>
 
             <div className="col-span-2 sm:col-span-1">
@@ -436,18 +436,18 @@ function EmployeeModal({
                 <option value="">Tanlang</option>
                 {positions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
-              {errors.positionId && <p className="text-xs text-red-600 dark:text-red-400 mt-1 font-semibold">{errors.positionId.message}</p>}
+              {errors.positionId && <p className="text-xs text-[var(--danger-strong)] mt-1 font-semibold">{errors.positionId.message}</p>}
             </div>
           </div>
 
           <div className="border border-[var(--border)] rounded-2xl p-4 space-y-3 bg-[var(--bg-hover)]/30">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <KeyRound className="w-4 h-4 text-[var(--brand-strong)]" />
                 <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">Mobil Kirish (Login)</span>
               </div>
               {hasAccount && (
-                <span className="text-[10px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[10px] bg-[var(--success-soft)] text-[var(--success-strong)] px-2 py-0.5 rounded-full font-bold">
                   Mavjud: {employee?.user?.username}
                 </span>
               )}
@@ -505,13 +505,13 @@ function EmployeeModal({
             <button type="button"
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-bold transition-colors"
               onClick={() => { setShowPhotoMenu(false); photoRefCamera.current?.click(); }}>
-              <Camera className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <Camera className="w-5 h-5 text-[var(--brand-strong)]" />
               <span>Kameradan rasmga olish</span>
             </button>
             <button type="button"
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-bold transition-colors"
               onClick={() => { setShowPhotoMenu(false); photoRef.current?.click(); }}>
-              <ImageIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <ImageIcon className="w-5 h-5 text-[var(--brand-strong)]" />
               <span>Galereyadan tanlash</span>
             </button>
           </div>
@@ -578,12 +578,12 @@ function FireModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center sheet-safe justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={onClose} />
+      <div className="absolute inset-0 bg-[rgba(23,32,40,.45)] backdrop-blur-[6px] dark:bg-[rgba(4,7,12,.7)]" onClick={onClose} />
       <div className="relative card w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[var(--border)] shadow-2xl bg-[var(--bg-card)] text-[var(--text-primary)]">
         
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-600 dark:text-orange-400">
+            <div className="w-10 h-10 rounded-full bg-[var(--warning-soft)] border border-[var(--warning-soft)] flex items-center justify-center text-[var(--warning-strong)]">
               <UserX className="w-5 h-5" />
             </div>
             <div>
@@ -660,8 +660,8 @@ function FireModal({
             />
           </div>
 
-          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-orange-500/10 border border-orange-500/20 text-orange-800 dark:text-orange-300 font-medium">
-            <AlertTriangle className="w-4 h-4 text-orange-600 dark:text-orange-400 flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-soft)] text-[var(--warning-strong)] font-medium">
+            <AlertTriangle className="w-4 h-4 text-[var(--warning-strong)] flex-shrink-0 mt-0.5" />
             <p className="text-xs leading-relaxed">
               Xodim ishdan bo&apos;shatilgach arxivga o&apos;tkaziladi. 
               Barcha tarixi (davomat, maosh) saqlanadi.
@@ -679,7 +679,7 @@ function FireModal({
           <button
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold transition-colors disabled:opacity-50 shadow-lg shadow-orange-500/20"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--warning-strong)] hover:opacity-90 text-[var(--bg-card)] text-sm font-bold transition-colors disabled:opacity-50"
           >
             {mutation.isPending ? "Saqlanmoqda..." : "Bo'shatishni tasdiqlash"}
           </button>
@@ -708,17 +708,17 @@ const EmpRow = memo(function EmpRow({
 }) {
   return (
     <tr className={cn(
-      "border-b border-[var(--border)] transition-colors hover:bg-[var(--bg-hover)]/60",
-      selected && "bg-indigo-500/10 hover:bg-indigo-500/15"
+      "border-b border-[var(--border)] transition-colors hover:bg-[var(--bg-soft)]",
+      selected && "bg-[var(--brand-soft)] hover:bg-[var(--brand-soft)]"
     )}>
       <td className="pl-5 pr-2 py-3.5 w-10">
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onSelect(emp.id, !selected); }}
-          className="text-[var(--text-muted)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+          className="text-[var(--text-muted)] hover:text-[var(--brand-strong)] transition-colors"
         >
           {selected
-            ? <CheckSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            ? <CheckSquare className="w-4 h-4 text-[var(--brand-strong)]" />
             : <Square className="w-4 h-4" />}
         </button>
       </td>
@@ -748,14 +748,14 @@ const EmpRow = memo(function EmpRow({
             <div className="flex items-center gap-2 flex-wrap">
               <p className="font-bold text-sm text-[var(--text-primary)] group-hover/name:text-indigo-600 dark:group-hover/name:text-indigo-400 transition-colors">{emp.fullName}</p>
               {lunchLate && lunchLate > 0 ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-700 dark:text-orange-400 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--warning-soft)] border border-[var(--warning-soft)] text-[var(--warning-strong)] whitespace-nowrap">
                   <Coffee className="w-3 h-3" />+{lunchLate}m
                 </span>
               ) : null}
               {onLeave && (
                 <span
                   title={`${LEAVE_LABELS[onLeave.type]?.label ?? onLeave.type} · ${onLeave.startDate?.slice(0,10)} – ${onLeave.endDate?.slice(0,10)}`}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 whitespace-nowrap cursor-help"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--success-soft)] text-[var(--success-strong)] whitespace-nowrap cursor-help"
                 >
                   <Palmtree className="w-3 h-3" />
                   {LEAVE_LABELS[onLeave.type]?.emoji} Ta&apos;tilda
@@ -775,32 +775,32 @@ const EmpRow = memo(function EmpRow({
       <td className="px-5 py-3.5 font-bold text-[var(--text-primary)]">{emp.department?.name || "—"}</td>
       <td className="px-5 py-3.5 text-[var(--text-muted)] font-semibold">{emp.position?.name || "—"}</td>
       <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[var(--text-muted)]">{emp.employeeNo || <span className="opacity-30">—</span>}</td>
-      <td className="px-5 py-3.5 font-extrabold text-[var(--text-primary)]">{emp.baseSalary == null ? "—" : formatMoney(emp.baseSalary)}</td>
+      <td className="px-5 py-3.5 font-semibold text-[var(--text-primary)]">{emp.baseSalary == null ? "—" : formatMoney(emp.baseSalary)}</td>
       <td className="px-5 py-3.5">
       {emp.firedAt || emp.status === 'FIRED'
-        ? <span className="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-400">Ketgan</span>
+        ? <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--danger-soft)] text-[var(--danger-strong)]">Ketgan</span>
         : emp.status === 'ON_LEAVE'
-        ? <span className="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400">Ta&apos;tilda</span>
-        : <span className="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full bg-green-500/15 border border-green-500/30 text-green-700 dark:text-green-400">Faol</span>
+        ? <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)]">Ta&apos;tilda</span>
+        : <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--success-soft)] text-[var(--success-strong)]">Faol</span>
       }
       </td>
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-1 justify-end">
           <button onClick={() => onEdit(emp)} 
-            className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 hover:bg-indigo-500/10 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors">
+            className="text-[var(--brand-strong)] hover:text-[var(--brand-strong)] hover:bg-[var(--brand-soft)] px-2.5 py-1 rounded-lg text-xs font-bold transition-colors">
             Tahrirlash
           </button>
           {!emp.firedAt && (
             <button
               onClick={() => onFire(emp)}
-              className="px-2.5 py-1 rounded-lg text-xs font-bold text-orange-600 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300 hover:bg-orange-500/10 transition-colors"
+              className="px-2.5 py-1 rounded-lg text-xs font-bold text-[var(--warning-strong)] hover:text-[var(--warning-strong)] hover:bg-[var(--warning-soft)] transition-colors"
               title="Ishdan bo'shatish">
               Bo&apos;shatish
             </button>
           )}
           <button
             onClick={() => onDelete(emp.id)}
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors">
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--danger-strong)] hover:bg-[var(--danger-soft)] transition-colors">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -808,6 +808,72 @@ const EmpRow = memo(function EmpRow({
     </tr>
   );
 });
+
+// ── Import menyusi (dizayn: CSV import, shablon va ID tuzatish bitta menyuda) ──
+function ImportMenu({ importing, fixing, onImport, onTemplate, onFixNumbers }: {
+  importing: boolean; fixing: boolean; onImport: () => void; onTemplate: () => void; onFixNumbers: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const items = [
+    { icon: <Upload className="h-4 w-4" />, title: importing ? "Import..." : "CSV import", hint: "Ko'p xodimni bir vaqtda qo'shish", run: onImport, disabled: importing },
+    { icon: <Download className="h-4 w-4" />, title: "CSV shablon", hint: "Import uchun namuna fayl", run: onTemplate, disabled: false },
+    { icon: <b className="w-4 text-center font-mono text-sm">#</b>, title: fixing ? "Tuzatilmoqda..." : "Terminal ID tuzatish", hint: "Eski EMP-XXXXXX ID'larni raqamli formatga o'tkazish", run: onFixNumbers, disabled: fixing },
+  ];
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} className="btn-secondary min-h-10 px-3 text-[13px]">
+        <FolderInput className="h-4 w-4" aria-hidden />
+        <span className="hidden sm:inline">Import</span>
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] p-1.5 shadow-dialog">
+          {items.map((it) => (
+            <button
+              key={it.hint}
+              type="button"
+              role="menuitem"
+              disabled={it.disabled}
+              onClick={() => { setOpen(false); it.run(); }}
+              className="flex w-full items-start gap-2.5 rounded-[10px] px-2.5 py-2 text-left hover:bg-[var(--bg-soft)] disabled:opacity-50"
+            >
+              <span className="mt-0.5 text-[var(--text-muted)]">{it.icon}</span>
+              <span className="min-w-0">
+                <b className="block text-[13px] font-semibold">{it.title}</b>
+                <small className="block text-xs text-[var(--text-muted)]">{it.hint}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Rasmli xodimlar foizi — aylana ko'rinishida */
+function PhotoRing({ pct, loading }: { pct: number; loading: boolean }) {
+  const C = 2 * Math.PI * 22;
+  return (
+    <svg viewBox="0 0 54 54" className={cn("h-[54px] w-[54px] flex-shrink-0", loading && "animate-pulse")} role="img" aria-label={`${pct}% xodimning rasmi bor`}>
+      <circle cx="27" cy="27" r="22" fill="none" stroke="var(--bg-soft)" strokeWidth="6" />
+      <circle
+        cx="27" cy="27" r="22" fill="none" stroke="var(--success)" strokeWidth="6" strokeLinecap="round"
+        strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 27 27)"
+        className="transition-[stroke-dashoffset] duration-700"
+      />
+      <text x="27" y="31" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--text-primary)">{pct}%</text>
+    </svg>
+  );
+}
 
 // ── Main Page ────────────────────────────────────
 
@@ -1206,7 +1272,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)]">
+    <div className="min-h-screen">
       <Topbar title="Xodimlar" subtitle={`Jami ${total} nafar xodim`} />
 
       <input ref={csvInputRef}         type="file" accept=".csv"    className="hidden" onChange={handleCsvChange} />
@@ -1215,151 +1281,110 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
       <div className="p-4 lg:p-6 space-y-5 max-w-[1600px] mx-auto">
         {isSuperLike(user?.role) && !selectedHospital && (
-          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-sm font-semibold shadow-sm">
-            <AlertTriangle className="w-5 h-5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
-            <span>Kasalxona tanlanmagan. <a href="/dashboard/hospitals" className="underline font-bold hover:text-amber-800 dark:hover:text-amber-300">Tanlash →</a></span>
+          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-soft)] text-[var(--warning-strong)] text-sm font-semibold shadow-sm">
+            <AlertTriangle className="w-5 h-5 flex-shrink-0 text-[var(--warning-strong)]" />
+            <span>Kasalxona tanlanmagan. <a href="/dashboard/hospitals" className="underline font-bold hover:text-[var(--warning-strong)]">Tanlash →</a></span>
           </div>
         )}
 
-        {/* ── Filter & Search Toolbar ── */}
-        <div className="card p-4 space-y-3 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4 border border-[var(--border)] shadow-sm bg-[var(--bg-card)]">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
-            <div className="relative flex-1 min-w-[220px]">
-              <Search className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
-              <input
-                value={searchInput}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="Ism, familiya, ID..."
-                className="input-field w-full pl-10 pr-9 text-sm font-medium"
-              />
-              {searchInput && (
-                <button
-                  onClick={() => handleSearchChange("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-
-            <select
-              value={deptFilter}
-              onChange={(e) => setDeptFilter(e.target.value)}
-              className="input-field text-sm sm:w-48 font-medium"
-            >
-              <option value="">Barcha bo&apos;limlar</option>
-              {(departments as any[]).map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="input-field text-sm sm:w-40 font-medium"
-            >
-              <option value="">Barcha holat</option>
-              <option value="ACTIVE">✅ Faol</option>
-              <option value="ON_LEAVE">🏖 Ta&apos;tilda</option>
-              <option value="FIRED">❌ Ketgan</option>
-            </select>
+        {/* ── Qidiruv, filtrlar va amallar ── */}
+        <section className="card flex flex-wrap items-center gap-2.5 p-3">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden />
+            <input
+              value={searchInput}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Ism, familiya, ID..."
+              aria-label="Xodim qidirish"
+              className="input-field w-full !pl-10 !pr-9"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange("")}
+                aria-label="Qidiruvni tozalash"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border)]">
-            <button
-              onClick={async () => {
+          <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} aria-label="Bo'lim" className="input-field w-full sm:w-48">
+            <option value="">Barcha bo&apos;limlar</option>
+            {(departments as any[]).map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Holat" className="input-field w-full sm:w-40">
+            <option value="">Barcha holat</option>
+            <option value="ACTIVE">Faol</option>
+            <option value="ON_LEAVE">Ta&apos;tilda</option>
+            <option value="FIRED">Ketgan</option>
+          </select>
+
+          <span className="hidden h-7 w-px bg-[var(--border)] lg:block" aria-hidden />
+
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={handleExcel} className="btn-secondary min-h-10 px-3 text-[13px]">
+              <FileSpreadsheet className="h-4 w-4 text-[var(--success-strong)]" aria-hidden />
+              <span className="hidden sm:inline">Excel</span>
+            </button>
+
+            <ImportMenu
+              importing={importing}
+              fixing={fixing}
+              onImport={() => csvInputRef.current?.click()}
+              onTemplate={async () => {
                 try {
                   const res = await employeesApi.csvTemplate();
                   downloadBlob(res.data, "hodimlar_shablon.csv");
                 } catch { toast.error("Shablon yuklab bo'lmadi"); }
               }}
-              className="btn-ghost gap-1.5 text-xs px-3 py-2 font-bold"
-              title="CSV shablon"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Shablon</span>
-            </button>
+              onFixNumbers={handleFixNumbers}
+            />
 
-            <button
-              onClick={() => csvInputRef.current?.click()}
-              disabled={importing}
-              className="btn-secondary gap-1.5 text-xs sm:text-sm px-3 py-2 font-bold"
-            >
-              <Upload className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              {importing ? "Import..." : <><span className="hidden sm:inline">Import </span>CSV</>}
-            </button>
-
-            <button
-              onClick={handleFixNumbers}
-              disabled={fixing}
-              className="btn-secondary gap-1.5 text-xs sm:text-sm px-3 py-2 font-bold"
-              title="Terminal IDlarni tuzatish"
-            >
-              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">#</span>
-              <span className="hidden sm:inline">{fixing ? "..." : "ID tuzatish"}</span>
-            </button>
-
-            <button onClick={handleExcel} className="btn-secondary gap-1.5 text-xs sm:text-sm px-3 py-2 font-bold">
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span className="hidden sm:inline">Excel</span>
-            </button>
-
-            <button onClick={() => { setEditEmp(null); setModalOpen(true); }} className="btn-primary gap-1.5 text-xs sm:text-sm px-3.5 py-2 font-bold whitespace-nowrap">
-              <Plus className="w-4 h-4" />
+            <button type="button" onClick={() => { setEditEmp(null); setModalOpen(true); }} className="btn-primary min-h-10 whitespace-nowrap px-3.5 text-[13px]">
+              <Plus className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">Xodim</span> qo&apos;shish
             </button>
           </div>
-        </div>
+        </section>
 
-        {/* ── Photo stats progress card ── */}
+        {/* ── Profil rasmi holati ── */}
         {(statsLoading || photoStats.total > 0) && (
-          <div className="card p-4 border border-[var(--border)] shadow-sm space-y-3 bg-[var(--bg-card)]">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-extrabold text-[var(--text-primary)] uppercase tracking-wider">Profil rasmi holati</span>
-                {statsLoading && (
-                  <span className="text-[10px] text-indigo-600 dark:text-indigo-400 animate-pulse font-bold">yuklanmoqda...</span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 bg-[var(--bg-hover)]/60 p-1 rounded-xl border border-[var(--border)]">
-                {([
-                  { v: "all",     l: "Barchasi",  count: photoStats.total,        color: "text-[var(--text-muted)]" },
-                  { v: "with",    l: "✓ Rasmli",  count: photoStats.withPhoto,    color: "text-green-700 dark:text-green-400" },
-                  { v: "without", l: "✕ Rasmsiz", count: photoStats.withoutPhoto, color: "text-amber-700 dark:text-amber-400" },
-                ] as const).map((f) => (
-                  <button
-                    key={f.v}
-                    onClick={() => setPhotoFilter(f.v)}
-                    className={cn(
-                      "flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all",
-                      photoFilter === f.v
-                        ? f.v === "without"
-                          ? "bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 shadow-sm"
-                          : f.v === "with"
-                          ? "bg-green-500/20 border border-green-500/40 text-green-800 dark:text-green-300 shadow-sm"
-                          : "bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] shadow-sm"
-                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                    )}
-                  >
-                    <span className={photoFilter !== f.v ? f.color : ""}>{f.l}</span>
-                    <span className="bg-slate-200 dark:bg-black/20 px-1.5 py-0.5 rounded-full text-[10px] text-[var(--text-primary)]">{f.count}</span>
-                  </button>
-                ))}
-              </div>
+          <section className="card flex flex-wrap items-center gap-4 px-[18px] py-3.5">
+            <PhotoRing pct={statsLoading ? 0 : photoStats.pct} loading={statsLoading} />
+            <div className="min-w-0 flex-1">
+              <b className="block text-sm font-semibold">Profil rasmi holati</b>
+              <span className="text-[12.5px] text-[var(--text-muted)] tabular-nums">
+                {statsLoading
+                  ? "yuklanmoqda..."
+                  : `${photoStats.withPhoto} ta rasmli (${photoStats.pct}%) · ${photoStats.withoutPhoto} ta rasmsiz`}
+              </span>
             </div>
-
-            <div className="h-2 bg-[var(--bg-hover)] rounded-full overflow-hidden p-0.5">
-              <div
-                className={cn(
-                  "h-full rounded-full transition-all duration-700",
-                  statsLoading ? "animate-pulse bg-indigo-500/40 w-full" : "bg-gradient-to-r from-emerald-500 to-green-500"
-                )}
-                style={statsLoading ? {} : { width: `${photoStats.pct}%` }}
-              />
+            <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label="Rasm bo'yicha filtr">
+              {([
+                { v: "all", l: "Barchasi", count: photoStats.total },
+                { v: "with", l: "Rasmli", count: photoStats.withPhoto },
+                { v: "without", l: "Rasmsiz", count: photoStats.withoutPhoto },
+              ] as const).map((pf) => (
+                <button
+                  key={pf.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={photoFilter === pf.v}
+                  onClick={() => setPhotoFilter(pf.v)}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-colors",
+                    photoFilter === pf.v ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
+                  )}
+                >
+                  {pf.l}
+                  <em className="not-italic rounded-full bg-[var(--bg-soft)] px-1.5 text-[11px] tabular-nums">{pf.count}</em>
+                </button>
+              ))}
             </div>
-            <div className="flex justify-between text-[11px] font-bold text-[var(--text-muted)]">
-              <span className="text-green-700 dark:text-green-400 font-bold">{photoStats.withPhoto} ta rasmli ({photoStats.pct}%)</span>
-              <span className="text-amber-700 dark:text-amber-400 font-bold">{photoStats.withoutPhoto} ta rasmsiz</span>
-            </div>
-          </div>
+          </section>
         )}
 
         {/* ── Mobile cards ── */}
@@ -1379,15 +1404,15 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             <div className="card p-8 text-center text-[var(--text-muted)] font-medium text-sm border border-[var(--border)]">Xodimlar topilmadi</div>
           )}
           {employees.map((emp: any) => (
-            <div key={emp.id} className={cn("card p-4 border border-[var(--border)] transition-all bg-[var(--bg-card)]", selectedIds.includes(emp.id) && "ring-2 ring-indigo-500 bg-indigo-500/5")}>
+            <div key={emp.id} className={cn("card p-4 transition-all", selectedIds.includes(emp.id) && "ring-2 ring-[var(--brand)]")}>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => toggleSelect(emp.id, !selectedIds.includes(emp.id))}
-                  className="text-[var(--text-muted)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-shrink-0"
+                  className="text-[var(--text-muted)] hover:text-[var(--brand-strong)] transition-colors flex-shrink-0"
                 >
                   {selectedIds.includes(emp.id)
-                    ? <CheckSquare className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                    ? <CheckSquare className="w-5 h-5 text-[var(--brand-strong)]" />
                     : <Square className="w-5 h-5" />}
                 </button>
 
@@ -1409,13 +1434,13 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <p className="font-bold text-sm text-[var(--text-primary)]">{emp.fullName}</p>
                     {lunchLateMap.has(emp.id) && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-orange-500/15 text-orange-700 dark:text-orange-400">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning-strong)]">
                         <Coffee className="w-2.5 h-2.5" />+{lunchLateMap.get(emp.id)}m
                       </span>
                     )}
                     {onLeaveMap.has(emp.id) && (
                       <span
-                        className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                        className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--success-soft)] text-[var(--success-strong)]"
                       >
                         <Palmtree className="w-2.5 h-2.5" />
                         {LEAVE_LABELS[onLeaveMap.get(emp.id)?.type]?.emoji} Ta&apos;tilda
@@ -1426,10 +1451,10 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 </button>
 
                 {emp.firedAt || emp.status === 'FIRED'
-                  ? <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/30 flex-shrink-0">Ketgan</span>
+                  ? <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--danger-soft)] text-[var(--danger-strong)] flex-shrink-0">Ketgan</span>
                   : emp.status === 'ON_LEAVE'
-                  ? <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex-shrink-0">Ta&apos;tilda</span>
-                  : <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/30 flex-shrink-0">Faol</span>
+                  ? <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)] flex-shrink-0">Ta&apos;tilda</span>
+                  : <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--success-soft)] text-[var(--success-strong)] flex-shrink-0">Faol</span>
                 }
               </div>
 
@@ -1448,21 +1473,21 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 <div className="ml-auto flex items-center gap-1">
                   <button
                     onClick={() => { setEditEmp(emp); setModalOpen(true); }}
-                    className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 px-2 py-1 rounded text-xs font-bold"
+                    className="text-[var(--brand-strong)] hover:text-[var(--brand-strong)] px-2 py-1 rounded text-xs font-bold"
                   >
                     Tahrirlash
                   </button>
                   {!emp.firedAt && emp.status !== 'FIRED' && (
                     <button
                       onClick={() => { setFireEmp(emp); setFireModalOpen(true); }}
-                      className="text-orange-600 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300 px-2 py-1 rounded text-xs font-bold"
+                      className="text-[var(--warning-strong)] hover:text-[var(--warning-strong)] px-2 py-1 rounded text-xs font-bold"
                     >
                       Bo&apos;shatish
                     </button>
                   )}
                   <button
                     onClick={() => void handleDeleteEmployee(emp.id)}
-                    className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10"
+                    className="p-1.5 rounded text-[var(--text-muted)] hover:text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1475,27 +1500,27 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         <div ref={mobileSentinelRef} className="h-4 sm:hidden" />
         {isFetchingNextPage && (
           <div className="flex justify-center py-3 sm:hidden">
-            <div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-5 h-5 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
           </div>
         )}
 
         {/* ── Desktop Table ── */}
-        <div className="hidden sm:block card overflow-hidden border border-[var(--border)] shadow-md bg-[var(--bg-card)]">
+        <div className="hidden sm:block card overflow-hidden">
           <div ref={tableContainerRef} className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-250px)]">
             <table className="w-full text-sm">
               <thead className="sticky top-0 z-20">
-                <tr className="border-b border-[var(--border)] bg-[var(--bg-card)]/90 backdrop-blur-md">
+                <tr className="bg-[var(--bg-soft)]">
                   <th className="pl-5 pr-2 py-3.5 w-10">
-                    <button type="button" onClick={toggleSelectAll} className="text-[var(--text-muted)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                    <button type="button" onClick={toggleSelectAll} className="text-[var(--text-muted)] hover:text-[var(--brand-strong)] transition-colors">
                       {isAllSelected
-                        ? <CheckSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                        ? <CheckSquare className="w-4 h-4 text-[var(--brand-strong)]" />
                         : selectedIds.length > 0
-                        ? <Square className="w-4 h-4 text-indigo-600/60 dark:text-indigo-400/60" />
+                        ? <Square className="w-4 h-4 text-[var(--brand-strong)]" />
                         : <Square className="w-4 h-4" />}
                     </button>
                   </th>
                   {["Xodim", "Bo'lim", "Lavozim", "Terminal ID", "Asosiy maosh", "Holat", ""].map((h) => (
-                    <th key={h} className="text-left px-5 py-3.5 text-xs font-extrabold text-[var(--text-muted)] uppercase tracking-wider whitespace-nowrap">
+                    <th key={h} className="text-left px-5 py-[11px] text-[11.5px] font-semibold text-[var(--text-muted)] whitespace-nowrap">
                       {h}
                     </th>
                   ))}
@@ -1542,7 +1567,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             <div ref={sentinelRef} className="h-4" />
             {isFetchingNextPage && (
               <div className="flex justify-center py-4">
-                <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-6 h-6 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
               </div>
             )}
             {!hasNextPage && employees.length > 0 && !isLoading && (
@@ -1603,31 +1628,36 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
               </div>
             </div>
           )}
-          <div className="bg-indigo-600 rounded-2xl px-5 py-3 shadow-2xl flex items-center justify-between gap-3 border border-indigo-400/30">
-            <span className="text-white font-extrabold text-sm">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--text-primary)] px-4 py-2.5 text-[var(--bg-card)] shadow-dialog">
+            <span className="text-sm font-semibold tabular-nums">
               {selectedIds.length} ta xodim tanlandi
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
+                type="button"
                 onClick={() => { setShowBulkDept(v => !v); setBulkDeptId(""); }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors"
+                aria-expanded={showBulkDept}
+                className="flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-semibold hover:bg-white/10 dark:hover:bg-black/10"
               >
-                <Building2 className="w-4 h-4" />
+                <Building2 className="h-4 w-4" aria-hidden />
                 <span>Bo&apos;lim</span>
               </button>
               <button
+                type="button"
                 onClick={() => void handleBulkDelete()}
                 disabled={bulkDeleteMutation.isPending}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/80 hover:bg-red-500 text-white text-xs font-bold transition-colors"
+                className="flex items-center gap-1.5 rounded-[10px] bg-[var(--danger)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="h-4 w-4" aria-hidden />
                 {bulkDeleteMutation.isPending ? "..." : <span>O&apos;chirish</span>}
               </button>
               <button
+                type="button"
                 onClick={() => { setSelectedIds([]); setShowBulkDept(false); }}
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                aria-label="Tanlovni bekor qilish"
+                className="rounded-[10px] p-1.5 hover:bg-white/10 dark:hover:bg-black/10"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -1641,13 +1671,13 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             <button type="button"
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-bold transition-colors"
               onClick={() => { setShowPhotoMenuMain(false); photoInputCameraRef.current?.click(); }}>
-              <Camera className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <Camera className="w-5 h-5 text-[var(--brand-strong)]" />
               <span>Kameradan rasmga olish</span>
             </button>
             <button type="button"
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-bold transition-colors"
               onClick={() => { setShowPhotoMenuMain(false); photoInputRef.current?.click(); }}>
-              <ImageIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <ImageIcon className="w-5 h-5 text-[var(--brand-strong)]" />
               <span>Galereyadan tanlash</span>
             </button>
           </div>

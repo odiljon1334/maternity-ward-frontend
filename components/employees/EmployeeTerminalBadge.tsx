@@ -134,7 +134,7 @@ export function EmployeeTerminalBadgeIcon({
             : label
         }
         title={label}
-        className={`inline-flex ${clickable ? "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400" : ""} rounded-full ${compact ? "p-0.5" : "p-1"} bg-[var(--bg-card)] ring-2 ring-[var(--bg-card)] shadow ${uploaded ? "text-emerald-500" : failed ? "text-red-400" : waiting ? "text-amber-400" : "text-[var(--text-muted)]"}`}
+        className={`inline-flex ${clickable ? "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--danger)]" : ""} rounded-full ${compact ? "p-0.5" : "p-1"} bg-[var(--bg-card)] ring-2 ring-[var(--bg-card)] shadow ${uploaded ?"text-[var(--success-strong)]" : failed ? "text-[var(--danger-strong)]" : waiting ? "text-[var(--warning-strong)]" : "text-[var(--text-muted)]"}`}
       >
         <Icon
           aria-hidden="true"
@@ -249,7 +249,7 @@ function TerminalErrorDetails({
       >
         <div className="max-h-[60vh] overflow-y-auto space-y-3 text-sm">
           {(replacePhoto.isPaused || retry.isPaused) && (
-            <p role="status" className="text-amber-400">
+            <p role="status" className="text-[var(--warning-strong)]">
               Internet uzilgan. So‘rov hali serverga yuborilmadi; sahifa ochiq
               tursa, aloqa tiklanganda davom etadi.
             </p>
@@ -258,14 +258,14 @@ function TerminalErrorDetails({
             !details.isPending &&
             !replacePhoto.isPaused &&
             !retry.isPaused && (
-              <p role="status" className="text-amber-400">
+              <p role="status" className="text-[var(--warning-strong)]">
                 Internet uzilgan. Hozir oldingi holat ko‘rsatilmoqda; aloqa
                 tiklanganda yangilanadi.
               </p>
             )}
 
           {replacePhoto.isSuccess && (
-            <p role="status" className="text-emerald-500">
+            <p role="status" className="text-[var(--success-strong)]">
               Yangi surat yuz tekshiruvidan o‘tdi va saqlandi. Terminal
               tasdig‘ini quyida kuzating.
             </p>
@@ -294,7 +294,7 @@ function TerminalErrorDetails({
             failedTasks.map((d) => (
               <div
                 key={d.id}
-                className="rounded-xl border border-red-400/30 p-3 space-y-2"
+                className="rounded-xl border border-[var(--danger-soft)] p-3 space-y-2"
               >
                 <p className="font-semibold">{d.terminalName}</p>
                 {d.photoUrl && (
@@ -304,10 +304,10 @@ function TerminalErrorDetails({
                   className={
                     d.state === "DELIVERED" &&
                     d.revision === d.deliveredRevision
-                      ? "text-emerald-500"
+                      ? "text-[var(--success-strong)]"
                       : d.state === "ERROR"
-                        ? "text-red-400"
-                        : "text-amber-400"
+                        ? "text-[var(--danger-strong)]"
+                        : "text-[var(--warning-strong)]"
                   }
                   role="status"
                 >
@@ -330,7 +330,7 @@ function TerminalErrorDetails({
                             hozir saqlangan surati ishlatiladi.
                           </p>
                           {d.currentPhotoUrl !== d.photoUrl && (
-                            <p className="text-xs text-amber-400">
+                            <p className="text-xs text-[var(--warning-strong)]">
                               Profil surati o‘zgargan. Yuqorida navbatda
                               saqlangan surat ko‘rsatilgan.
                             </p>
@@ -374,7 +374,7 @@ function TerminalErrorDetails({
                         }
                       />
                       {retry.isError && retry.variables === d.id && (
-                        <p role="alert" className="text-red-400 text-xs">
+                        <p role="alert" className="text-[var(--danger-strong)] text-xs">
                           Qayta yuborishni navbatga qo‘shib bo‘lmadi. Ulanish va
                           joriy holatni tekshirib, qayta urinib ko‘ring.
                         </p>
@@ -519,18 +519,18 @@ function PhotoReplacementForm({
         </figure>
       )}
       {check.pending && (
-        <p role="status" className="text-amber-400 text-xs">
+        <p role="status" className="text-[var(--warning-strong)] text-xs">
           Yuz borligi tekshirilmoqda…
         </p>
       )}
       {check.valid && (
-        <p role="status" className="text-emerald-500 text-xs">
+        <p role="status" className="text-[var(--success-strong)] text-xs">
           Bitta yuz aniqlandi. Suratni saqlash mumkin.
         </p>
       )}
       {check.error && (
         <div className="space-y-2">
-          <p role="alert" className="text-red-400 text-xs">
+          <p role="alert" className="text-[var(--danger-strong)] text-xs">
             {check.error}
           </p>
           {file && (
@@ -563,7 +563,7 @@ function PhotoReplacementForm({
           : "Saqlash va terminalga yuborish"}
       </button>
       {error && (
-        <p role="alert" className="text-red-400 text-xs">
+        <p role="alert" className="text-[var(--danger-strong)] text-xs">
           {error}
         </p>
       )}

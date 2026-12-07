@@ -13,11 +13,11 @@ import {
 import dayjs from "dayjs";
 
 const FIRE_REASON_LABELS: Record<string, { label: string; color: string; bg: string; border: string; icon: string }> = {
-  RESIGNED:    { label: "O'z xohishi bilan ketgan", color: "text-sky-700 dark:text-sky-400",    bg: "bg-sky-50 dark:bg-sky-500/10",    border: "border-sky-200 dark:border-sky-500/20",    icon: "🚶" },
-  FIRED:       { label: "Ishdan bo'shatilgan",       color: "text-rose-700 dark:text-rose-400",   bg: "bg-rose-50 dark:bg-rose-500/10",   border: "border-rose-200 dark:border-rose-500/20",   icon: "❌" },
-  RETIRED:     { label: "Pensiyaga chiqqan",         color: "text-purple-700 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-500/10", border: "border-purple-200 dark:border-purple-500/20", icon: "🎖" },
-  TRANSFERRED: { label: "Boshqa joyga o'tkazilgan",  color: "text-amber-700 dark:text-amber-400",  bg: "bg-amber-50 dark:bg-amber-500/10",  border: "border-amber-200 dark:border-amber-500/20",  icon: "🔄" },
-  OTHER:       { label: "Boshqa sabab",             color: "text-slate-700 dark:text-slate-400", bg: "bg-slate-100 dark:bg-slate-500/10", border: "border-slate-200 dark:border-slate-500/20", icon: "📋" },
+  RESIGNED:    { label: "O'z xohishi bilan ketgan", color: "text-[var(--brand-strong)]",    bg: "bg-[var(--brand-soft)]",    border: "border-[var(--brand)]",    icon: "🚶" },
+  FIRED:       { label: "Ishdan bo'shatilgan",       color: "text-[var(--danger-strong)]",   bg: "bg-[var(--danger-soft)]",   border: "border-[var(--danger)]",   icon: "❌" },
+  RETIRED:     { label: "Pensiyaga chiqqan",         color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]", icon: "🎖" },
+  TRANSFERRED: { label: "Boshqa joyga o'tkazilgan",  color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]",  icon: "🔄" },
+  OTHER:       { label: "Boshqa sabab",             color: "text-[var(--text-primary)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]", icon: "📋" },
 };
 
 function calcDuration(hiredAt: string, firedAt: string): string {
@@ -69,10 +69,10 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
   // ── Loading ──
   if (isLoading) return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/80 backdrop-blur-md animate-in fade-in" onClick={onClose} />
-      <div className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-10 flex flex-col items-center justify-center gap-3 shadow-2xl z-10">
-        <div className="w-10 h-10 border-3 border-indigo-600 dark:border-indigo-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">Arxiv ma&apos;lumotlari yuklanmoqda...</p>
+      <div className="absolute inset-0 bg-[var(--bg-soft)] backdrop-blur-md animate-in fade-in" onClick={onClose} />
+      <div className="relative bg-[var(--bg-card)] border border-[var(--border)] rounded-3xl p-10 flex flex-col items-center justify-center gap-3 shadow-2xl z-10">
+        <div className="w-10 h-10 border-3 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs font-medium text-[var(--text-muted)]">Arxiv ma&apos;lumotlari yuklanmoqda...</p>
       </div>
     </div>
   );
@@ -90,26 +90,26 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center sheet-safe justify-center p-0 sm:p-4 sm:py-6 font-sans">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/80 backdrop-blur-md transition-opacity duration-200" onClick={onClose} />
+      <div className="absolute inset-0 bg-[var(--bg-soft)] backdrop-blur-md transition-opacity duration-200" onClick={onClose} />
 
       {/* Modal Card Container */}
-      <div className="relative w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[88vh] bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800/90 rounded-t-3xl sm:rounded-3xl shadow-2xl shadow-indigo-500/10 flex flex-col overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-5 duration-200">
+      <div className="relative w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[88vh] bg-[var(--bg-card)] border border-[var(--border)] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-5 duration-200">
         
         {/* Sticky Header */}
-        <div className="sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl z-20 px-6 py-4 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
+        <div className="sticky top-0 bg-white/95 backdrop-blur-xl z-20 px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="w-8 h-8 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand)] flex items-center justify-center text-[var(--brand-strong)]">
               <Archive className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Arxiv xodim fayli</h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Tafsilotlar va faoliyat tarixi</p>
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">Arxiv xodim fayli</h3>
+              <p className="text-[11px] text-[var(--text-muted)]">Tafsilotlar va faoliyat tarixi</p>
             </div>
           </div>
           
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-all"
+            className="w-8 h-8 rounded-xl bg-[var(--bg-soft)] border border-[var(--border)] hover:bg-[var(--bg-soft)] text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:hover:text-white flex items-center justify-center transition-all"
           >
             <X className="w-4 h-4" />
           </button>
@@ -119,8 +119,8 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
         <div className="p-5 sm:p-6 space-y-6 overflow-y-auto custom-scrollbar">
 
           {/* Bio Main Card */}
-          <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-5 p-5 rounded-2xl bg-slate-50 dark:bg-gradient-to-r dark:from-slate-900 dark:via-slate-800/50 dark:to-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm dark:shadow-lg">
-            <div className="absolute top-0 right-0 w-40 h-40 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+          <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-5 p-5 rounded-2xl bg-[var(--bg-soft)] dark: border border-[var(--border)] overflow-hidden shadow-sm dark:shadow-lg">
+            <div className="absolute top-0 right-0 w-40 h-40 bg-[var(--brand-soft)] rounded-full blur-3xl pointer-events-none" />
 
             {/* Avatar */}
             <div className="relative flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24">
@@ -128,10 +128,10 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
                 <img
                   src={buildPhotoUrl(emp.photoUrl)}
                   alt={emp.fullName}
-                  className="w-full h-full rounded-2xl object-cover ring-2 ring-indigo-500/30 shadow-md" loading="lazy" decoding="async" />
+                  className="w-full h-full rounded-2xl object-cover ring-2 ring-[var(--brand)] shadow-md" loading="lazy" decoding="async" />
               ) : (
                 <div className={cn(
-                  "w-full h-full rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-md ring-2 ring-indigo-500/30",
+                  "w-full h-full rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-md ring-2 ring-[var(--brand)]",
                   getAvatarColor(emp.fullName)
                 )}>
                   {getInitials(emp.fullName)}
@@ -141,29 +141,29 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
 
             {/* Employee Details */}
             <div className="flex-1 min-w-0 space-y-1.5 z-10">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate">{emp.fullName}</h2>
+              <h2 className="text-xl font-bold text-[var(--text-primary)] tracking-tight truncate">{emp.fullName}</h2>
               
               <div className="flex items-center gap-2 flex-wrap text-xs font-medium">
-                <span className="bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-500/20">
+                <span className="bg-[var(--brand-soft)] text-[var(--brand-strong)] px-2.5 py-0.5 rounded-md border border-[var(--brand)]">
                   {emp.position?.name || "Lavozim yo'q"}
                 </span>
-                <span className="text-slate-300 dark:text-slate-600">•</span>
-                <span className="text-slate-600 dark:text-slate-400">{emp.department?.name || "Bo'lim ko'rsatilmadi"}</span>
+                <span className="text-[var(--text-muted)]">•</span>
+                <span className="text-[var(--text-muted)]">{emp.department?.name || "Bo'lim ko'rsatilmadi"}</span>
               </div>
 
               <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs">
                 {emp.phone && (
-                  <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700/50 shadow-sm">
-                    <Phone className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> {emp.phone}
+                  <span className="flex items-center gap-1.5 text-[var(--text-primary)] bg-[var(--bg-card)] px-2.5 py-1 rounded-lg border border-[var(--border)] shadow-sm">
+                    <Phone className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> {emp.phone}
                   </span>
                 )}
                 {emp.employeeNo && (
-                  <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-mono bg-white dark:bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700/50 shadow-sm">
-                    <Hash className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" /> ID: {emp.employeeNo}
+                  <span className="flex items-center gap-1.5 text-[var(--text-primary)] font-mono bg-[var(--bg-card)] px-2.5 py-1 rounded-lg border border-[var(--border)] shadow-sm">
+                    <Hash className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> ID: {emp.employeeNo}
                   </span>
                 )}
                 {emp.birthDate && (
-                  <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 px-1 py-1">
+                  <span className="flex items-center gap-1.5 text-[var(--text-muted)] px-1 py-1">
                     🎂 {dayjs(emp.birthDate).format("DD.MM.YYYY")}
                   </span>
                 )}
@@ -172,41 +172,41 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
           </div>
 
           {/* Oldingi Ish Joyi (Hospital Info) */}
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-            <p className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+          <div className="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1.5">
+            <p className="text-[11px] font-bold text-[var(--brand-strong)] uppercase tracking-wider flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5" /> Ishlagan kasalxonasi
             </p>
-            <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{emp.hospital?.name || "—"}</p>
+            <p className="font-semibold text-[var(--text-primary)] text-sm">{emp.hospital?.name || "—"}</p>
             {emp.hospital?.address && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 flex-shrink-0" /> {emp.hospital.address}
+              <p className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0" /> {emp.hospital.address}
               </p>
             )}
           </div>
 
           {/* Ishlash Muddati Info Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1">
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Ishga kirgan
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1">
+              <p className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> Ishga kirgan
               </p>
-              <p className="font-bold text-slate-800 dark:text-slate-200 font-mono text-sm">
+              <p className="font-bold text-[var(--text-primary)] font-mono text-sm">
                 {dayjs(emp.hiredAt).format("DD.MM.YYYY")}
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1">
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <UserX className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" /> Ketgan sana
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1">
+              <p className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1.5">
+                <UserX className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> Ketgan sana
               </p>
-              <p className="font-bold text-slate-800 dark:text-slate-200 font-mono text-sm">
+              <p className="font-bold text-[var(--text-primary)] font-mono text-sm">
                 {dayjs(emp.firedAt).format("DD.MM.YYYY")}
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 flex flex-col justify-center space-y-0.5">
-              <span className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">Ishlagan muddati</span>
-              <span className="font-extrabold text-indigo-600 dark:text-indigo-400 text-base">{duration}</span>
+            <div className="p-3.5 rounded-2xl bg-[var(--brand-soft)] border border-[var(--brand)] flex flex-col justify-center space-y-0.5">
+              <span className="text-[11px] text-[var(--brand-strong)] font-medium">Ishlagan muddati</span>
+              <span className="font-semibold text-[var(--brand-strong)] text-base">{duration}</span>
             </div>
           </div>
 
@@ -216,54 +216,54 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
             <div className="space-y-0.5">
               <p className={cn("font-bold text-sm", reason.color)}>{reason.label}</p>
               {emp.fireNote ? (
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed pt-0.5">{emp.fireNote}</p>
+                <p className="text-xs text-[var(--text-primary)] leading-relaxed pt-0.5">{emp.fireNote}</p>
               ) : (
-                <p className="text-[11px] text-slate-400 dark:text-slate-500 italic">Qo&apos;shimcha izoh kiritilmagan</p>
+                <p className="text-[11px] text-[var(--text-muted)] italic">Qo&apos;shimcha izoh kiritilmagan</p>
               )}
             </div>
           </div>
 
           {/* Oxirgi Maosh */}
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <div className="w-8 h-8 rounded-xl bg-[var(--success-soft)] border border-[var(--success)] flex items-center justify-center text-[var(--success-strong)]">
                 <DollarSign className="w-4 h-4" />
               </div>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Oxirgi tayinlangan maoshi</span>
+              <span className="text-xs font-semibold text-[var(--text-primary)]">Oxirgi tayinlangan maoshi</span>
             </div>
-            <span className="font-extrabold text-emerald-600 dark:text-emerald-400 text-lg font-mono">{formatMoney(emp.baseSalary)}</span>
+            <span className="font-semibold text-[var(--success-strong)] text-lg font-mono">{formatMoney(emp.baseSalary)}</span>
           </div>
 
           {/* Davomat Statistikasi */}
           <div className="space-y-3">
-            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Davomat statistikasi (Umumiy)
+            <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> Davomat statistikasi (Umumiy)
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { label: "Keldi",      value: att.present    ?? 0, icon: <CheckCircle2 className="w-4 h-4" />, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-500/10", border: "border-emerald-200 dark:border-emerald-500/20" },
-                { label: "Kech keldi", value: att.late       ?? 0, icon: <Clock className="w-4 h-4" />,        color: "text-amber-600 dark:text-amber-400",   bg: "bg-amber-50 dark:bg-amber-500/10",   border: "border-amber-200 dark:border-amber-500/20" },
-                { label: "Kelmadi",    value: att.absent     ?? 0, icon: <XCircle className="w-4 h-4" />,      color: "text-rose-600 dark:text-rose-400",    bg: "bg-rose-50 dark:bg-rose-500/10",    border: "border-rose-200 dark:border-rose-500/20" },
-                { label: "Erta ketdi", value: att.earlyLeave ?? 0, icon: <AlertTriangle className="w-4 h-4" />,color: "text-orange-600 dark:text-orange-400",  bg: "bg-orange-50 dark:bg-orange-500/10",  border: "border-orange-200 dark:border-orange-500/20" },
+                { label: "Keldi",      value: att.present    ?? 0, icon: <CheckCircle2 className="w-4 h-4" />, color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]", border: "border-[var(--success)]" },
+                { label: "Kech keldi", value: att.late       ?? 0, icon: <Clock className="w-4 h-4" />,        color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]",   border: "border-[var(--warning)]" },
+                { label: "Kelmadi",    value: att.absent     ?? 0, icon: <XCircle className="w-4 h-4" />,      color: "text-[var(--danger-strong)]",    bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
+                { label: "Erta ketdi", value: att.earlyLeave ?? 0, icon: <AlertTriangle className="w-4 h-4" />,color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]" },
               ].map((s) => (
                 <div key={s.label} className={cn("p-3 rounded-2xl border text-center backdrop-blur-md shadow-sm", s.bg, s.border)}>
                   <div className={cn("flex justify-center mb-1", s.color)}>{s.icon}</div>
-                  <p className={cn("text-lg font-extrabold font-mono", s.color)}>{s.value}</p>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">{s.label}</p>
+                  <p className={cn("text-lg font-semibold font-mono", s.color)}>{s.value}</p>
+                  <p className="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">{s.label}</p>
                 </div>
               ))}
             </div>
 
             {totalAtt > 0 && (
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Umumiy davomat intizomi</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">{attendancePct}%</span>
+                  <span className="text-[var(--text-muted)] font-medium">Umumiy davomat intizomi</span>
+                  <span className="font-bold text-[var(--text-primary)] font-mono">{attendancePct}%</span>
                 </div>
-                <div className="h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+                <div className="h-2 bg-[var(--bg-soft)] rounded-full overflow-hidden p-0.5">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-500 transition-all duration-700"
+                    className="h-full rounded-full transition-all duration-700"
                     style={{ width: `${attendancePct}%` }}
                   />
                 </div>
@@ -274,27 +274,27 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
           {/* Maosh Tarixi (So'nggi 6 oy) */}
           {(payrollHistory as any[]).length > 0 && (
             <div className="space-y-3">
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Maosh tarixi (so&apos;nggi 6 oy)
+              <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                <DollarSign className="w-3.5 h-3.5 text-[var(--success-strong)]" /> Maosh tarixi (so&apos;nggi 6 oy)
               </p>
               
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-sm">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] divide-y divide-[var(--border)] overflow-hidden shadow-sm">
                 {(payrollHistory as any[]).map((h: any, i: number) => {
                   const totalDed = Number(h.lateDeduction ?? 0) + Number(h.absenceDeduction ?? 0) + Number(h.earlyLeaveDeduction ?? 0);
                   return (
-                    <div key={i} className="flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                    <div key={i} className="flex items-center justify-between p-3.5 hover:bg-[var(--bg-soft)] transition-colors">
                       <div>
-                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                        <p className="text-xs font-semibold text-[var(--text-primary)]">
                           {UZ_MONTHS[h.month]} {h.year}
                         </p>
                         {totalDed > 0 && (
-                          <p className="text-[11px] text-rose-600 dark:text-rose-400/90 font-mono mt-0.5">−{formatMoney(totalDed)} jarima</p>
+                          <p className="text-[11px] text-[var(--danger-strong)] font-mono mt-0.5">−{formatMoney(totalDed)} jarima</p>
                         )}
                       </div>
                       <div className="text-right">
-                        <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">{formatMoney(h.netSalary)}</p>
+                        <p className="text-xs font-bold text-[var(--success-strong)] font-mono">{formatMoney(h.netSalary)}</p>
                         {h.status === "APPROVED" && (
-                          <p className="text-[10px] text-emerald-600/80 dark:text-emerald-500/80 font-medium">✓ Tasdiqlangan</p>
+                          <p className="text-[10px] text-[var(--success-strong)] font-medium">✓ Tasdiqlangan</p>
                         )}
                       </div>
                     </div>
@@ -307,25 +307,25 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
           {/* Ta'til Tarixi */}
           {(emp.leaveRequests ?? []).length > 0 && (
             <div className="space-y-3">
-              <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> Ta&apos;til va mehnat ta&apos;tillari
+              <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> Ta&apos;til va mehnat ta&apos;tillari
               </p>
               
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-sm">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] divide-y divide-[var(--border)] overflow-hidden shadow-sm">
                 {(emp.leaveRequests as any[]).slice(0, 5).map((l: any) => (
-                  <div key={l.id} className="flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                  <div key={l.id} className="flex items-center justify-between p-3.5 hover:bg-[var(--bg-soft)] transition-colors">
                     <div>
-                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{l.type}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+                      <p className="text-xs font-semibold text-[var(--text-primary)]">{l.type}</p>
+                      <p className="text-[11px] text-[var(--text-muted)] font-mono mt-0.5">
                         {dayjs(l.startDate).format("DD.MM.YYYY")} – {dayjs(l.endDate).format("DD.MM.YYYY")}
                       </p>
                     </div>
                     <span className={cn(
                       "text-[10px] font-bold px-2.5 py-1 rounded-lg border",
-                      l.status === "APPROVED"  ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20" :
-                      l.status === "COMPLETED" ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-500/20"   :
-                      l.status === "REJECTED"  ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/20"         :
-                      "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700"
+                      l.status === "APPROVED"  ? "bg-[var(--success-soft)] text-[var(--success-strong)] border-[var(--success)]" :
+                      l.status === "COMPLETED" ? "bg-[var(--brand-soft)] text-[var(--brand-strong)] border-[var(--brand)]"   :
+                      l.status === "REJECTED"  ? "bg-[var(--danger-soft)] text-[var(--danger-strong)] border-[var(--danger)]"         :
+                      "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]"
                     )}>
                       {l.daysCount} kun
                     </span>
