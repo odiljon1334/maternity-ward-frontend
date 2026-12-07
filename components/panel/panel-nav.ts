@@ -1,43 +1,24 @@
 import type { LucideIcon } from "lucide-react";
-import {
-  LayoutDashboard,
-  Building2,
-  Users,
-  CreditCard,
-  ShieldCheck,
-  BarChart3,
-  History,
-  Inbox,
-} from "lucide-react";
+import { BarChart3, Building2, CreditCard, History, Inbox, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
 
 export interface PanelNavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  badge?: "soon";
+  /** Topbar sarlavhasi (berilmasa — label) va izohi */
+  title?: string;
+  sub?: string;
+  badge?: "leads" | "overdue";
 }
 
-/**
- * Superadmin boshqaruv paneli navigatsiyasi.
- * Reja.md — FAZA 5 bandlariga mos: har bir link o'sha bandning
- * frontend sahifasiga to'g'ri keladi. Tugallanmagan sahifalargina
- * "tez orada" belgisi bilan ComingSoon skeletiga ega.
- */
+/** Superadmin boshqaruv paneli navigatsiyasi (dizayn: spp-panel.js PANEL_NAV) */
 export const PANEL_NAV: PanelNavItem[] = [
   { href: "/panel", label: "Umumiy ko'rinish", icon: LayoutDashboard },
-  { href: "/panel/hospitals", label: "Muassasalar", icon: Building2 },
-  { href: "/panel/users", label: "Foydalanuvchilar", icon: Users },
-  { href: "/panel/leads", label: "Yangi so'rovlar", icon: Inbox },
-  { href: "/panel/payments", label: "To'lovlar", icon: CreditCard },
-  {
-    href: "/panel/subscriptions",
-    label: "Daromad tahlili",
-    icon: BarChart3,
-  },
-  {
-    href: "/panel/permissions",
-    label: "Ruxsatlar",
-    icon: ShieldCheck,
-  },
-  { href: "/panel/audit", label: "Audit log", icon: History },
+  { href: "/panel/hospitals", label: "Muassasalar", icon: Building2, sub: "Bloklash, Assistant Admin biriktirish va terminallar" },
+  { href: "/panel/users", label: "Foydalanuvchilar", icon: Users, sub: "Barcha muassasalar bo'yicha tizim hisoblari" },
+  { href: "/panel/leads", label: "Yangi so'rovlar", icon: Inbox, sub: "Veb-sayt va Telegram bot orqali kelgan sinov (trial) arizalari", badge: "leads" },
+  { href: "/panel/payments", label: "To'lovlar", icon: CreditCard, title: "To'lovlar va qarzdorlik", badge: "overdue" },
+  { href: "/panel/subscriptions", label: "Daromad tahlili", icon: BarChart3, sub: "MRR, ARR va churn — to'lovlar asosida" },
+  { href: "/panel/permissions", label: "Ruxsatlar", icon: ShieldCheck, sub: "Rol ichida qo'shimcha, granular ruxsatlar" },
+  { href: "/panel/audit", label: "Audit log", icon: History, sub: "Platformadagi barcha muhim amallar tarixi · Asia/Tashkent vaqti" },
 ];

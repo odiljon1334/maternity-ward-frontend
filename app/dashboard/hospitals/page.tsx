@@ -12,11 +12,10 @@ import { useForm } from "react-hook-form";
 import {
   Building2, Plus, Edit2, X, MapPin, Phone,
   UserPlus, Trash2, Archive, Send, ShieldOff, ShieldCheck,
-  Cpu, Wifi, WifiOff, RefreshCw,
+  Cpu, Wifi, WifiOff,
 } from "lucide-react";
-import { formatTerminalConnectivity } from "@/lib/utils";
 import { useConfirmation } from "@/components/ui";
-import { TerminalSyncStatus, useTerminalSync } from "@/components/settings/TerminalSync";
+import { TerminalModal } from "@/components/hospitals/TerminalModal";
 
 // ── Hospital Form Modal ─────────────────────────
 type HospForm = { name: string; code: string; address?: string; phone?: string };
@@ -242,160 +241,6 @@ function DirectorModal({ open, onClose, hospitalId, hospitalName, director }: {
             </div>
           </form>
         )}
-      </div>
-    </div>
-  );
-}
-
-// ── Terminal Modal ──────────────────────────────
-function TerminalModal({ open, onClose, hospital }: {
-  open: boolean; onClose: () => void; hospital: any;
-}) {
-  const qc = useQueryClient();
-  const { confirm } = useConfirmation();
-  const [addMode, setAddMode] = useState(false);
-  const [name, setName] = useState("");
-  const [devIndex, setDevIndex] = useState("");
-  const [password, setPassword] = useState("");
-  const sync = useTerminalSync(hospital?.id);
-  const syncing = sync.running;
-
-  const { data: terminals = [], isLoading } = useQuery({
-    queryKey: ["terminals", hospital?.id],
-    queryFn: () => hikvisionApi.getTerminals(hospital.id).then((r: any) => {
-      const data = r.data;
-      if (Array.isArray(data)) return data;
-      if (Array.isArray(data?.data)) return data.data;
-      return [];
-    }),
-    enabled: open && !!hospital?.id,
-    staleTime: 30_000,
-    refetchInterval: open ? 60_000 : false,
-  });
-
-  const addMut = useMutation({
-    mutationFn: () => hikvisionApi.addTerminal({
-      hospitalId: hospital.id, name,
-      devIndex: devIndex.trim(),
-      password: password.trim() || undefined,
-    }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["terminals", hospital.id] });
-      qc.invalidateQueries({ queryKey: ["all-terminals"] });
-      toast.success("Terminal qo'shildi");
-      setName(""); setDevIndex(""); setPassword(""); setAddMode(false);
-    },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
-  });
-
-  const deleteMut = useMutation({
-    mutationFn: (id: string) => hikvisionApi.deleteTerminal(id, hospital.id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["terminals", hospital?.id] });
-      qc.invalidateQueries({ queryKey: ["all-terminals"] });
-      toast.success("Terminal o'chirildi");
-    },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
-  });
-
-  const handleSync = async () => {
-    const approved = await confirm({
-      title: "Terminal sinxronizatsiyasi boshlansinmi?",
-      description: `“${hospital?.name}” muassasasidagi barcha faol xodimlar terminallarga yuboriladi. Jarayon serverda davom etadi — oynani yopsangiz ham bo‘ladi.`,
-      confirmLabel: "Sinxronlash",
-      tone: "warning",
-    });
-    if (!approved) return;
-    sync.start();
-  };
-
-  const handleDeleteTerminal = async (terminal: any) => {
-    const approved = await confirm({
-      title: "Terminal o‘chirilsinmi?",
-      description: `“${terminal.name}” terminali muassasadan uziladi. Terminal qurilmasidagi mavjud ma’lumotlar avtomatik o‘chirilmaydi.`,
-      confirmLabel: "O‘chirish",
-      tone: "danger",
-    });
-    if (approved) deleteMut.mutate(terminal.id);
-  };
-
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative card w-full sm:max-w-lg rounded-2xl max-h-[85vh] flex flex-col overflow-hidden z-10 shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)] bg-[var(--bg-card)] shrink-0">
-          <div>
-            <h2 className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-indigo-400" /> Terminallar
-            </h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">{hospital?.name}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button onClick={handleSync} disabled={syncing || (terminals as any[]).length === 0} className="btn-secondary text-xs gap-1.5">
-              <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
-              {syncing ? "Sinxronlanmoqda…" : "Sync"}
-            </button>
-            <button onClick={onClose} className="btn-ghost p-1.5"><X className="w-4 h-4" /></button>
-          </div>
-        </div>
-
-        <div className="p-5 space-y-4 overflow-y-auto flex-1">
-          {isLoading ? (
-            <div className="space-y-2">
-              {[1, 2].map(i => <div key={i} className="h-14 rounded-xl bg-[var(--bg-hover)] animate-pulse" />)}
-            </div>
-          ) : (terminals as any[]).length === 0 ? (
-            <div className="text-center py-8 text-sm text-[var(--text-muted)]">
-              <Cpu className="w-8 h-8 mx-auto mb-2 opacity-30" />
-              Hali terminal qo&apos;shilmagan
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {(terminals as any[]).map((t: any) => (
-                <div key={t.id} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--bg-hover)] border border-[var(--border)]">
-                  <div className={`p-1.5 rounded-lg ${t.isActive ? "bg-emerald-500/15" : "bg-[var(--bg-card)]"}`}>
-                    {t.onlineStatus === 'online'
-                      ? <Wifi className="w-4 h-4 text-emerald-400" />
-                      : <WifiOff className="w-4 h-4 text-[var(--text-muted)]" />}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[var(--text-primary)]">{t.name}</p>
-                    <p className="text-xs font-mono text-[var(--text-muted)] truncate">{t.devIndex}</p>
-                    <p className={`text-[11px] mt-0.5 ${t.onlineStatus === 'online' ? 'text-emerald-400' : 'text-amber-400'}`}>
-                      {formatTerminalConnectivity(t)}
-                    </p>
-                  </div>
-                  <button onClick={() => void handleDeleteTerminal(t)} disabled={deleteMut.isPending} className="btn-ghost p-1.5 text-red-400 hover:bg-red-500/10">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <TerminalSyncStatus job={sync.job} hospitalId={hospital?.id} />
-
-          {addMode ? (
-            <div className="space-y-3 pt-2 border-t border-[var(--border)]">
-              <p className="text-xs font-medium text-[var(--text-muted)]">Yangi terminal</p>
-              <input value={name} onChange={e => setName(e.target.value)} className="input-field" placeholder="Terminal nomi" />
-              <input value={devIndex} onChange={e => setDevIndex(e.target.value)} className="input-field font-mono text-sm" placeholder="devIndex (Gateway UUID)" />
-              <input value={password} onChange={e => setPassword(e.target.value)} className="input-field" placeholder="Terminal paroli (ixtiyoriy)" type="password" />
-              <p className="text-xs text-[var(--text-muted)]">devIndex — Gateway Web UI → Device Management da ko&apos;rinadi</p>
-              <div className="flex gap-2 pt-1">
-                <button onClick={() => { setAddMode(false); setPassword(""); }} className="btn-secondary flex-1">Bekor</button>
-                <button onClick={() => addMut.mutate()} disabled={!name || !devIndex || addMut.isPending} className="btn-primary flex-1">
-                  {addMut.isPending ? "Qo'shilmoqda..." : "Qo'shish"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button onClick={() => setAddMode(true)} className="btn-secondary w-full gap-2">
-              <Plus className="w-4 h-4" /> Terminal qo&apos;shish
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

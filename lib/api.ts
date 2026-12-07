@@ -544,6 +544,8 @@ export const hikvisionApi = {
   getTerminalsWithStatus: (hospitalId: string) =>
     api.get(`/hikvision/terminals?hospitalId=${hospitalId}`),
   
+  // Qayta yoqish — faqat SUPER_ADMIN (backend: POST /hikvision/devices/:devIndex/reboot)
+  rebootTerminal: (devIndex: string) => api.post(`/hikvision/devices/${encodeURIComponent(devIndex)}/reboot`).then((r) => r.data),
   // Sync — fon vazifasi: POST darhol qaytadi, holat GET bilan kuzatiladi
   syncHospital: (hospitalId: string) =>
     api.post(`/hikvision/sync/${hospitalId}`).then((r) => r.data.data as TerminalSyncJob),

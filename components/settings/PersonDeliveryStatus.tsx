@@ -23,10 +23,10 @@ const actions: Record<string, string> = {
   DELETE: "O‘chirish",
 };
 const filters: { key: PersonDeliveryFilter; label: string; color: string }[] = [
-  { key: "DELIVERED", label: "Yuklangan", color: "text-emerald-400" },
-  { key: "WAITING", label: "Kutmoqda", color: "text-sky-400" },
-  { key: "ERROR", label: "Xatolik", color: "text-red-400" },
-  { key: "NO_PHOTO", label: "Rasmsiz", color: "text-amber-400" },
+  { key: "DELIVERED", label: "Yuklangan", color: "bg-[var(--success)]" },
+  { key: "WAITING", label: "Kutmoqda", color: "bg-[var(--warning)]" },
+  { key: "ERROR", label: "Xatolik", color: "bg-[var(--danger)]" },
+  { key: "NO_PHOTO", label: "Rasmsiz", color: "bg-[var(--border-strong)]" },
 ];
 
 function DeliveryPhoto({
@@ -107,65 +107,28 @@ export function PersonDeliveryStatus({
     setOpened(null);
   };
   return (
-    <section
-      className="rounded-xl border border-[var(--border)] bg-[var(--bg-hover)] p-4 space-y-3"
-      aria-label="Terminalga yuklash holati"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold">Terminalga yuklash natijasi</p>
-        <button
-          type="button"
-          className="text-xs underline text-[var(--text-muted)]"
-          aria-pressed={filter === "ALL"}
-          onClick={() => select("ALL")}
-        >
-          Barchasi
-        </button>
-      </div>
+    <section className="flex flex-col gap-3" aria-label="Terminalga yuklash holati">
       {job?.state === "RUNNING" && (
-        <p role="status" className="text-xs text-[var(--text-muted)]">
-          Vazifalar tayyorlanmoqda. Oynani yopish mumkin.
-        </p>
+        <p role="status" className="text-xs text-[var(--text-muted)]">Vazifalar tayyorlanmoqda. Oynani yopish mumkin.</p>
       )}
       {job?.state === "FAILED" && (
-        <p role="alert" className="text-xs text-red-400">
-          {job.message || "Sinxronlashni boshlab bo‘lmadi."}
-        </p>
+        <p role="alert" className="text-xs text-[var(--danger-strong)]">{job.message || "Sinxronlashni boshlab bo‘lmadi."}</p>
       )}
-      {query.isLoading && (
-        <p role="status" className="text-xs">
-          Yuklanmoqda…
-        </p>
-      )}
+      {query.isLoading && <div className="h-8 w-2/3 animate-pulse rounded-full bg-[var(--bg-soft)]" />}
       {query.isError && (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className="text-xs text-[var(--danger-strong)]">
           Natijani olib bo‘lmadi.{" "}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => void query.refetch()}
-          >
-            Qayta tekshirish
-          </button>
+          <button type="button" className="underline" onClick={() => void query.refetch()}>Qayta tekshirish</button>
         </p>
       )}
       {data && (
         <>
-          <div className="grid grid-cols-4 gap-2">
-            {filters.map((f) => (
-              <button
-                type="button"
-                key={f.key}
-                aria-pressed={filter === f.key}
-                onClick={() => select(f.key)}
-                className={`rounded-lg border py-2 text-center ${filter === f.key ? "border-indigo-400 bg-indigo-500/10" : "border-transparent bg-[var(--bg-card)]"}`}
-              >
-                <span className={`block text-lg font-bold ${f.color}`}>
-                  {data.counts[f.key]}
-                </span>
-                <span className="block text-[10px] text-[var(--text-muted)]">
-                  {f.label}
-                </span>
+          <div className="flex flex-wrap gap-1.5">
+            {([{ key: "ALL" as PersonDeliveryFilter, label: "Hammasi", color: "" }, ...filters]).map((f) => (
+              <button type="button" key={f.key} aria-pressed={filter === f.key} onClick={() => select(f.key)}
+                className={`flex h-8 items-center gap-1.5 rounded-full border px-[11px] text-[12.5px] font-semibold transition-colors ${filter === f.key ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-card)]" : "border-[var(--border)] bg-[var(--bg-card)] hover:bg-[var(--bg-soft)]"}`}>
+                {f.color && <i className={`h-2 w-2 rounded-full ${f.color}`} />}{f.label}
+                <em className="not-italic tabular-nums opacity-75">{f.key === "ALL" ? data.total : data.counts[f.key]}</em>
               </button>
             ))}
           </div>
@@ -174,7 +137,7 @@ export function PersonDeliveryStatus({
             {data.counts.NO_PHOTO} ta xodim rasmsiz.
           </p>
           {filter === "NO_PHOTO" && (
-            <p className="text-xs text-amber-400">
+            <p className="text-xs text-[var(--warning-strong)]">
               Rasmsizlar yuborilmaydi. Surat qo‘shilgach avtomatik navbatga
               tushadi.
             </p>
@@ -210,7 +173,7 @@ export function PersonDeliveryStatus({
                     </span>
                     {filter !== "NO_PHOTO" && (
                       <span
-                        className={`block mt-1 ${failed ? "text-red-400" : "text-[var(--text-muted)]"}`}
+                        className={`block mt-1 ${failed ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]"}`}
                       >
                         {!employee.photoUrl && !employee.deliveries.length
                           ? "Rasmsiz"
@@ -246,7 +209,7 @@ export function PersonDeliveryStatus({
                               · {states[d.state] ?? d.state}
                             </p>
                             {d.lastError && (
-                              <p className="text-red-400 break-words">
+                              <p className="text-[var(--danger-strong)] break-words">
                                 {d.lastError.replace(/^(ERROR|WAIT):/, "")}
                               </p>
                             )}

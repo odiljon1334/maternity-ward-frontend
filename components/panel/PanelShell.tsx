@@ -1,119 +1,117 @@
 "use client";
-import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, Search, Bell, ChevronRight, LogOut, ShieldCheck } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { useTheme } from "next-themes";
+import { ArrowLeftRight, LogOut, Menu, Moon, Sun, X } from "lucide-react";
 import { PANEL_NAV } from "./panel-nav";
 import { useAuthStore } from "@/stores/auth";
+import { paymentsApi, trialLeadsApi } from "@/lib/api";
+import { cn, getInitials } from "@/lib/utils";
 import { EmailVerificationReminder } from "@/components/dashboard/EmailVerificationReminder";
 
+function Clock() {
+  const [t, setT] = useState("");
+  useEffect(() => {
+    const tick = () => setT(new Date().toTimeString().slice(0, 8));
+    tick();
+    const i = setInterval(tick, 1000);
+    return () => clearInterval(i);
+  }, []);
+  return <span className="hidden rounded-[12px] bg-[var(--bg-soft)] px-3 py-[9px] text-[13px] font-semibold tabular-nums text-[var(--text-muted)] md:inline">{t}</span>;
+}
+
+// Platforma paneli: qorong'i sidebar platforma darajasini tashkilot panelidan ajratadi (dizayn .pnl)
 export function PanelShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
+  const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
 
-  const current = PANEL_NAV.find((n) => n.href === pathname)?.label ?? "Boshqaruv paneli";
+  const leadsQ = useQuery({ queryKey: ["trial-leads-stats"], queryFn: () => trialLeadsApi.stats(), staleTime: 60_000 });
+  const statsQ = useQuery({ queryKey: ["panel-platform-stats", 8], queryFn: () => paymentsApi.platformStats(8), staleTime: 60_000 });
+  const badges = {
+    leads: Number(leadsQ.data?.byStatus?.NEW ?? 0),
+    overdue: Number(statsQ.data?.paymentStatusCounts?.OVERDUE ?? 0),
+  };
 
-  function handleLogout() {
-    logout();
-    router.replace("/login");
-  }
+  const item = [...PANEL_NAV].sort((a, b) => b.href.length - a.href.length).find((n) => pathname === n.href || pathname.startsWith(`${n.href}/`));
+  const name: string = user?.employee?.fullName ?? user?.username ?? "Superadmin";
+
+  const nav = (
+    <>
+      <div className="flex items-center gap-2.5 px-2.5 pb-1.5 text-[17px] font-bold text-white">
+        <span className="grid h-[34px] w-[34px] place-items-center rounded-[11px] bg-[var(--brand)] text-sm font-bold">S+</span>
+        <div className="leading-tight">StaffPlusPRO<small className="block text-[10.5px] font-semibold uppercase tracking-[.08em] text-[oklch(78%_.07_200)]">Platforma</small></div>
+      </div>
+      <p className="px-2.5 pb-[18px] text-[11.5px] text-[oklch(66%_.012_240)]">Superadmin boshqaruv paneli</p>
+      <nav aria-label="Panel bo‘limlari" className="flex flex-col gap-0.5 overflow-y-auto">
+        {PANEL_NAV.map((n) => {
+          const on = n === item;
+          const b = n.badge ? badges[n.badge] : 0;
+          return (
+            <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
+              className={cn("flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm font-medium transition-colors",
+                on ? "bg-[oklch(55%_.085_200/.2)] font-semibold text-[oklch(88%_.06_200)]" : "text-[oklch(76%_.01_240)] hover:bg-white/[.06] hover:text-white")}>
+              <n.icon className="h-[18px] w-[18px]" />{n.label}
+              {b > 0 && <span className={cn("ml-auto rounded-full px-2 py-px text-[11px] font-bold tabular-nums text-white", n.badge === "overdue" ? "bg-[oklch(66%_.11_25)]" : "bg-white/[.08]")}>{b}</span>}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-auto flex flex-col gap-2 border-t border-white/[.08] pt-3.5">
+        <Link href="/dashboard" className="flex items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-[13px] font-medium text-[oklch(76%_.01_240)] hover:bg-white/[.06] hover:text-white">
+          <ArrowLeftRight className="h-[18px] w-[18px]" />Tashkilot paneliga o‘tish
+        </Link>
+        <span className="px-3 text-[11px] text-[oklch(58%_.012_240)]">clinicuk24.com</span>
+      </div>
+    </>
+  );
 
   return (
-    <div className="min-h-screen bg-[#f4f6fb] dark:bg-[#0b0e1a]">
-      {/* Sidebar — atayin doim qorong'i (mavzudan qat'iy nazar), "real admin panel"
-          taassurotini beruvchi barqaror vizual identifikatsiya sifatida */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col -translate-x-full bg-gradient-to-b from-[#151b2e] to-[#0b0e1a] px-4 py-6 transition-transform duration-200 lg:translate-x-0 ${
-          open ? "translate-x-0" : ""
-        }`}
-      >
-        <Link href="/panel" onClick={() => setOpen(false)} className="mb-8 flex items-center gap-2.5 px-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand)]">
-            <ShieldCheck className="h-5 w-5 text-white" />
-          </span>
-          <span className="leading-tight">
-            <div className="text-[15px] font-semibold text-white">StaffPlusPRO</div>
-            <div className="text-[9px] font-medium tracking-wider text-white/40">BOSHQARUV PANELI</div>
-          </span>
-        </Link>
-
-        <div className="flex-1 overflow-y-auto">
-          <div className="mb-2 px-3 text-[10px] font-semibold tracking-wider text-white/30">ASOSIY</div>
-          <nav className="space-y-1">
-            {PANEL_NAV.map((item) => {
-              const active = pathname === item.href;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition ${
-                    active
-                      ? "bg-white/10 text-white shadow-[inset_3px_0_0_0_#818cf8]"
-                      : "text-white/60 hover:bg-white/5 hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-[18px] w-[18px]" />
-                  {item.label}
-                  {item.badge === "soon" && (
-                    <span className="ml-auto rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-medium text-white/50">
-                      tez orada
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="mt-4 flex items-center gap-2.5 border-t border-white/10 pt-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[11px] font-medium text-white">
-            {(user?.username ?? "SA").slice(0, 2).toUpperCase()}
-          </span>
-          <div className="min-w-0 leading-tight">
-            <div className="truncate text-[12px] font-medium text-white">{user?.username ?? "Superadmin"}</div>
-            <div className="text-[10px] text-white/40">{user?.role ?? "SUPER_ADMIN"}</div>
-          </div>
-          <button onClick={handleLogout} aria-label="Chiqish" className="ml-auto text-white/40 hover:text-white">
-            <LogOut className="h-4 w-4" />
-          </button>
-        </div>
-      </aside>
-
+    <div className="min-h-screen bg-[var(--bg-primary)] font-ui lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-screen flex-col gap-0.5 bg-[oklch(20%_.018_245)] px-3.5 py-[22px] lg:flex">{nav}</aside>
       {open && (
-        <button
-          aria-label="Menyuni yopish"
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-20 bg-black/40 lg:hidden"
-        />
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button type="button" aria-label="Menyuni yopish" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/50" />
+          <aside className="relative flex h-full w-[270px] flex-col gap-0.5 bg-[oklch(20%_.018_245)] px-3.5 py-[22px] shadow-2xl animate-[slide-in-left_.25s_ease-out]">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Yopish" className="absolute right-3 top-4 grid h-9 w-9 place-items-center rounded-[10px] text-white/70 hover:bg-white/10"><X className="h-4 w-4" /></button>
+            {nav}
+          </aside>
+        </div>
       )}
-
-      {/* Workspace */}
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-[var(--border)] bg-[var(--bg-secondary)]/90 px-5 backdrop-blur">
-          <button className="text-[var(--text-muted)] lg:hidden" aria-label="Menyuni ochish" onClick={() => setOpen(true)}>
-            <Menu className="h-5 w-5" />
-          </button>
-          <div className="hidden items-center gap-1.5 text-xs text-[var(--text-muted)] sm:flex">
-            Panel <ChevronRight className="h-3 w-3" /> <span className="font-medium text-[var(--text-primary)]">{current}</span>
-          </div>
-          <div className="ml-auto flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs text-[var(--text-muted)] md:flex">
-              <Search className="h-3.5 w-3.5" />
-              <span>Qidirish...</span>
+      <div className="min-w-0">
+        <EmailVerificationReminder />
+        <header className="flex items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--bg-card)] px-4 py-[18px] lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={() => setOpen(true)} aria-label="Menyuni ochish" className="grid h-10 w-10 place-items-center rounded-[12px] bg-[var(--bg-soft)] lg:hidden"><Menu className="h-5 w-5" /></button>
+            <div className="min-w-0">
+              <span className="mb-0.5 block text-[10.5px] font-bold uppercase tracking-[.09em] text-[var(--brand-strong)]">Platforma boshqaruvi</span>
+              <h1 className="truncate text-[19px] font-semibold">{item?.title ?? item?.label ?? "Boshqaruv paneli"}</h1>
+              {item?.sub && <p className="mt-0.5 truncate text-[12.5px] text-[var(--text-muted)]">{item.sub}</p>}
             </div>
-            <button className="relative text-[var(--text-muted)] hover:text-[var(--text-primary)]" aria-label="Bildirishnomalar">
-              <Bell className="h-[18px] w-[18px]" />
-              <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-red-500" />
+          </div>
+          <div className="flex items-center gap-2.5">
+            <Clock />
+            <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Kun / tun rejimi"
+              className="grid h-10 w-10 place-items-center rounded-[12px] bg-[var(--bg-soft)] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+              {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            </button>
+            <div className="flex items-center gap-2.5 text-[13px]">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--text-primary)] text-xs font-semibold text-[var(--bg-card)]">{getInitials(name)}</span>
+              <div className="hidden leading-tight sm:block"><b className="block font-semibold">{name}</b><span className="text-[var(--text-muted)]">Super Admin</span></div>
+            </div>
+            <button type="button" aria-label="Chiqish" title="Chiqish" onClick={() => { logout(); router.replace("/login"); }}
+              className="grid h-10 w-10 place-items-center rounded-[12px] text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]">
+              <LogOut className="h-[18px] w-[18px]" />
             </button>
           </div>
         </header>
-        <EmailVerificationReminder />
-        <main className="mx-auto max-w-[1600px] p-5 sm:p-7">{children}</main>
+        <main className="mx-auto flex max-w-[1600px] flex-col gap-[18px] px-4 pb-10 pt-[26px] lg:px-8">{children}</main>
       </div>
     </div>
   );
