@@ -14,26 +14,27 @@ import { AlertTriangle, ArrowRight } from "lucide-react";
  */
 export default function TopLateCard({ topLate }: { topLate?: any[] }) {
   const list = topLate ?? [];
+  const maxMin = Math.max(1, ...list.map((e: any) => e.totalLateMin ?? 0));
 
   return (
-    <div className="card bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+    <section className="card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-[22px] py-[18px]">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-          </div>
+          <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-[var(--warning-soft)] text-[var(--warning-strong)]">
+            <AlertTriangle className="h-[18px] w-[18px]" aria-hidden />
+          </span>
           <div>
-            <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-base">
+            <h3 className="text-base font-semibold">
               Ko&apos;p kechikkanlar
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">
               Shu oy bo&apos;yicha eng ko&apos;p kechikkan xodimlar
             </p>
           </div>
         </div>
         <Link
           href="/dashboard/attendance"
-          className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 font-semibold"
+          className="flex items-center gap-1 text-[13px] font-semibold text-[var(--brand-strong)] hover:text-[var(--text-primary)]"
         >
           <span>Davomatga o&apos;tish</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -42,39 +43,39 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
 
       {list.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 gap-2 text-center">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-            Kechikish qayd etilmagan 🎉
+          <p className="text-sm font-medium">
+            Kechikish qayd etilmagan
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-muted)]">
             Bu oyda hech kim kechikmagan
           </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left min-w-[560px]">
+          <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                <th className="px-5 py-3.5 w-12">#</th>
-                <th className="px-5 py-3.5">Xodim</th>
-                <th className="px-5 py-3.5">Bo&apos;lim</th>
-                <th className="px-5 py-3.5">Necha marta</th>
-                <th className="px-5 py-3.5 text-right">Jami kechikish</th>
+              <tr className="bg-[var(--bg-soft)] text-[11.5px] font-semibold text-[var(--text-muted)]">
+                <th className="px-5 py-[11px] w-12">#</th>
+                <th className="px-5 py-[11px]">Xodim</th>
+                <th className="px-5 py-[11px]">Bo&apos;lim</th>
+                <th className="px-5 py-[11px]">Necha marta</th>
+                <th className="px-5 py-[11px] text-right">Jami kechikish</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody>
               {list.map((emp: any, i: number) => {
                 const thumb = photoThumbUrl(emp.photoUrl);
                 return (
                   <tr
                     key={emp.employeeId ?? i}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                    className="border-t border-[var(--border)] transition-colors hover:bg-[var(--bg-soft)]"
                   >
-                    <td className="px-5 py-3.5 text-xs font-bold text-slate-400 dark:text-slate-500">
+                    <td className="px-5 py-3 font-bold text-[var(--text-muted)]">
                       {i + 1}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 ring-1 ring-slate-200 dark:ring-slate-700">
+                        <div className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full">
                           {thumb ? (
                             <img
                               src={thumb}
@@ -94,21 +95,26 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
                             </div>
                           )}
                         </div>
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="font-semibold">
                           {emp.name}
                         </p>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-5 py-3 text-[var(--text-muted)]">
                       {emp.department || "—"}
                     </td>
-                    <td className="px-5 py-3.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                    <td className="whitespace-nowrap px-5 py-3">
                       {emp.lateCount} marta
                     </td>
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      <span className="inline-block px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                        {formatMinutes(emp.totalLateMin)}
-                      </span>
+                    <td className="whitespace-nowrap px-5 py-3">
+                      <div className="flex items-center justify-end gap-2.5">
+                        <span className="h-1.5 w-[90px] overflow-hidden rounded-full bg-[var(--bg-soft)]" aria-hidden>
+                          <i className="block h-full rounded-full bg-[var(--warning)]" style={{ width: `${((emp.totalLateMin ?? 0) / maxMin) * 100}%` }} />
+                        </span>
+                        <span className="rounded-full bg-[var(--warning-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold tabular-nums text-[var(--warning-strong)]">
+                          {formatMinutes(emp.totalLateMin)}
+                        </span>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -117,6 +123,6 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
           </table>
         </div>
       )}
-    </div>
+    </section>
   );
 }

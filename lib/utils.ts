@@ -26,7 +26,7 @@ export function formatNumber(amount: number | string | null | undefined): string
  * ("Text content does not match server-rendered HTML"). Qo'lda regex
  * har doim, har qanday muhitda bir xil natija beradi.
  */
-function groupThousands(n: number): string {
+export function groupThousands(n: number): string {
   const sign = n < 0 ? "-" : "";
   const abs = Math.round(Math.abs(n)).toString();
   return sign + abs.replace(/\B(?=(\d{3})+(?!\d))/g, " ");

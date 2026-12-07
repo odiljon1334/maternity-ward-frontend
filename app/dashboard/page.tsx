@@ -1,47 +1,93 @@
-/* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { dashboardApi, photoThumbUrl} from "@/lib/api";
-import { Topbar } from "@/components/layout/Topbar";
-import { formatMoney, formatMinutes, isSuperLike, getInitials, getAvatarColor, cn } from "@/lib/utils";
-import {
-  Users, Clock, DollarSign, CheckCircle2,
-  Sparkles, Monitor, ArrowRight, RefreshCw, Coffee
-} from "lucide-react";
 import dynamic from "next/dynamic";
 import dayjs from "dayjs";
+import { Users, Clock, DollarSign, CheckCircle2, Sparkles, Monitor, ArrowRight, RefreshCw } from "lucide-react";
+import { dashboardApi } from "@/lib/api";
+import { Topbar } from "@/components/layout/Topbar";
+import { groupThousands, isSuperLike, cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
-
 import TopLateCard from "@/components/dashboard/TopLateCard";
+import { AttendanceDots } from "@/components/dashboard/AttendanceDots";
+import { Sparkline } from "@/components/dashboard/Sparkline";
+import { WeatherCard } from "@/components/dashboard/WeatherCard";
 
-// Lazy-loaded chartlar
-const DashboardCharts = dynamic(
-  () => import("@/components/dashboard/DashboardCharts"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 card p-6 h-72 animate-pulse bg-slate-100 dark:bg-slate-800/50 rounded-2xl" />
-        <div className="card p-6 h-72 animate-pulse bg-slate-100 dark:bg-slate-800/50 rounded-2xl" />
-      </div>
-    ),
-  }
+const OY = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+
+const Skeleton = ({ className }: { className: string }) => (
+  <div className={cn("card animate-pulse bg-[var(--bg-soft)]", className)} />
 );
 
-const DashboardDeptChart = dynamic(
-  () => import("@/components/dashboard/DashboardDeptChart"),
-  { 
-    ssr: false, 
-    loading: () => <div className="card p-6 h-80 animate-pulse bg-slate-100 dark:bg-slate-800/50 rounded-2xl" /> 
-  }
+// Lazy-loaded chartlar
+const DashboardCharts = dynamic(() => import("@/components/dashboard/DashboardCharts"), {
+  ssr: false,
+  loading: () => (
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+      <Skeleton className="h-72" /><Skeleton className="h-72" />
+    </div>
+  ),
+});
+const DashboardDeptChart = dynamic(() => import("@/components/dashboard/DashboardDeptChart"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-80" />,
+});
+
+const fmtShort = (n: number) =>
+  n >= 1e9 ? `${(n / 1e9).toFixed(2).replace(".", ",")} mlrd` : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".", ",")} mln` : groupThousands(n);
+
+// Tailwind dinamik klass nomlarini ko'rmaydi — to'liq nomlar shu yerda
+const TONE = {
+  brand: "bg-[var(--brand-soft)] text-[var(--brand-strong)]",
+  warning: "bg-[var(--warning-soft)] text-[var(--warning-strong)]",
+  success: "bg-[var(--success-soft)] text-[var(--success-strong)]",
+  danger: "bg-[var(--danger-soft)] text-[var(--danger-strong)]",
+} as const;
+
+function StatCard({
+  label, icon: Icon, tone, children, footer, spark,
+}: {
+  label: string; icon: React.ElementType; tone: "brand" | "warning" | "success" | "danger";
+  children: React.ReactNode; footer?: React.ReactNode; spark?: React.ReactNode;
+}) {
+  return (
+    <article className="card flex min-w-0 flex-col gap-2.5 px-5 py-[18px] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-dialog motion-reduce:hover:translate-y-0">
+      <div className="flex items-center justify-between text-[13px] font-medium text-[var(--text-muted)]">
+        {label}
+        <span className={cn("grid h-9 w-9 place-items-center rounded-[11px]", TONE[tone])}>
+          <Icon className="h-[18px] w-[18px]" aria-hidden />
+        </span>
+      </div>
+      {children}
+      {footer}
+      {spark}
+    </article>
+  );
+}
+
+const Big = ({ value, unit }: { value: React.ReactNode; unit?: React.ReactNode }) => (
+  <div className="text-[30px] font-semibold leading-none tracking-tight tabular-nums">
+    {value}
+    {unit ? <small className="ml-1.5 text-[13px] font-medium tracking-normal text-[var(--text-muted)]">{unit}</small> : null}
+  </div>
+);
+
+const Foot = ({ text, href, link }: { text?: React.ReactNode; href: string; link: string }) => (
+  <div className="flex items-center justify-between gap-2 text-[12.5px] text-[var(--text-muted)]">
+    <span className="min-w-0">{text}</span>
+    <Link href={href} className="inline-flex shrink-0 items-center gap-[3px] font-semibold text-[var(--brand-strong)] hover:text-[var(--text-primary)]">
+      {link}<ArrowRight className="h-3.5 w-3.5" aria-hidden />
+    </Link>
+  </div>
 );
 
 export default function DashboardPage() {
   const today = dayjs().format("YYYY-MM-DD");
+  const now = dayjs();
   const { user, selectedHospital } = useAuthStore();
   const router = useRouter();
   const targetHospitalId = isSuperLike(user?.role) ? (selectedHospital?.id || undefined) : undefined;
@@ -54,7 +100,7 @@ export default function DashboardPage() {
   const FAST_REFRESH = 2 * 60 * 1000;
   const SLOW_REFRESH = 10 * 60 * 1000;
 
-  const { data: overview, isLoading } = useQuery({
+  const { data: overview, isLoading, dataUpdatedAt } = useQuery({
     queryKey: ["dashboard-overview", today, targetHospitalId],
     queryFn: () => dashboardApi.overview({ date: today, targetHospitalId }),
     refetchInterval: FAST_REFRESH,
@@ -72,216 +118,142 @@ export default function DashboardPage() {
     refetchInterval: SLOW_REFRESH,
   });
 
-  const { data: departments, dataUpdatedAt } = useQuery({
+  const { data: departments } = useQuery({
     queryKey: ["dashboard-departments", targetHospitalId],
     queryFn: () => dashboardApi.departments({ targetHospitalId }),
     refetchInterval: SLOW_REFRESH,
   });
 
+  const payroll = Number(overview?.monthlyPayrollTotal ?? 0);
+  // Joriy oy hali hisoblanmagan bo'lsa — o'tgan oy fondini ko'rsatish uchun
+  const { data: payrollTrend } = useQuery({
+    queryKey: ["dashboard-payroll-prev", targetHospitalId],
+    queryFn: () => dashboardApi.analyticsPayrollTrend({ months: 2, targetHospitalId }),
+    enabled: !!overview && payroll === 0,
+    staleTime: SLOW_REFRESH,
+  });
+
   if (isLoading) {
     return (
-      <div className="p-4 sm:p-6 space-y-4">
-        <div className="card p-8 h-40 animate-pulse bg-slate-100 dark:bg-slate-800/50 rounded-2xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="card p-6 h-36 animate-pulse bg-slate-100 dark:bg-slate-800/50 rounded-2xl" />
-          ))}
+      <div className="space-y-4 p-4 sm:p-6 lg:px-8">
+        <Skeleton className="h-48" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-40" />)}
         </div>
       </div>
     );
   }
 
-  const attendanceRate = overview?.attendanceRate ?? 0;
+  const present = overview?.todayPresent ?? 0;
+  const late = overview?.todayLate ?? 0;
+  const absent = overview?.todayAbsent ?? 0;
+  const upcoming = overview?.todayUpcoming ?? 0;
+  const incomplete = overview?.todayIncomplete ?? 0;
+  const scheduled = present + absent + incomplete + upcoming;
+  const attendanceRate = Math.min(overview?.attendanceRate ?? 0, 100);
+  const trendRows: any[] = Array.isArray(trend) ? trend : [];
+  const series = (k: "present" | "late" | "absent") => trendRows.map((d) => Number(d[k] ?? 0));
+  const prevPay = Array.isArray(payrollTrend) && payrollTrend.length > 1 ? Number(payrollTrend[0]?.netSalary ?? 0) : 0;
+  const prevMonth = OY[(now.month() + 11) % 12];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0d17] text-slate-900 dark:text-slate-100 font-sans">
+    <div className="min-h-screen">
       <Topbar
         title="Boshqaruv Paneli"
-        subtitle={
-          dataUpdatedAt
-            ? `${dayjs().format("DD MMMM YYYY")} · yangilandi: ${dayjs(dataUpdatedAt).format("HH:mm:ss")}`
-            : dayjs().format("DD MMMM YYYY, dddd")
-        }
+        subtitle={`${now.date()} ${OY[now.month()]} ${now.year()}${dataUpdatedAt ? ` · yangilandi: ${dayjs(dataUpdatedAt).format("HH:mm:ss")}` : ""}`}
       />
 
-      <div className="p-4 sm:p-6 space-y-6 max-w-[1600px] mx-auto">
-        
-        {/* ── 1. Header Banner ── */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-50 via-slate-50 to-purple-50 dark:from-slate-900 dark:via-indigo-950/80 dark:to-slate-900 border border-indigo-200 dark:border-indigo-500/20 p-6 sm:p-8 shadow-sm dark:shadow-xl backdrop-blur-2xl">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 text-xs font-semibold">
-                <Monitor className="w-3.5 h-3.5" />
-                <span>Korxona Boshqaruv Markazi</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                Xayrli kun! Korxona holati
-              </h1>
-              <p className="text-slate-600 dark:text-slate-300 text-sm max-w-xl">
-                Bugun <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{overview?.todayPresent ?? 0} nafar xodim</span> ish joyida. Intizom va oylik maoshlar hisobi nazorat ostida.
-              </p>
-            </div>
-
-            {/* Quick Actions / Stats */}
-            <div className="flex flex-wrap items-center gap-3">
-              <button 
-                onClick={() => router.push("/dashboard/attendance")}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-50 dark:bg-teal-500/10 hover:bg-teal-100 dark:hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-500/30 text-xs font-semibold transition-all shadow-sm"
-              >
-                <Monitor className="w-4 h-4" />
-                <span>PIN Kiosk Terminali</span>
-              </button>
-              <button 
-                onClick={() => router.push("/agent")}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-md hover:shadow-lg shadow-purple-600/20 transition-all"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>AI Yordamchiga o&apos;tish</span>
-              </button>
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-[18px] p-4 sm:p-6 lg:px-8 lg:pb-10">
+        {/* ── 1. Hero ── */}
+        <section className="card relative grid grid-cols-1 items-center gap-5 overflow-hidden px-5 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+          <span aria-hidden className="pointer-events-none absolute -right-[60px] -top-[90px] h-[300px] w-[300px] rounded-full bg-[radial-gradient(circle,var(--brand-soft),transparent_70%)]" />
+          <div className="relative min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-strong)]">
+              <Monitor className="h-3.5 w-3.5" aria-hidden />Korxona Boshqaruv Markazi
+            </span>
+            <h2 className="mb-1.5 mt-2.5 text-2xl font-semibold tracking-tight sm:text-[28px]">Xayrli kun! Korxona holati</h2>
+            <p className="max-w-[560px] text-[var(--text-muted)]">
+              Bugun <b className="font-semibold text-[var(--success)]">{present} nafar xodim</b> ish joyida. Intizom va oylik maoshlar hisobi nazorat ostida.
+            </p>
+            <div className="mt-[18px] flex flex-wrap gap-2.5">
+              <Link href="/dashboard/attendance" className="btn-secondary inline-flex items-center gap-2">
+                <Monitor className="h-[18px] w-[18px]" aria-hidden />PIN Kiosk Terminali
+              </Link>
+              <Link href="/agent" className="btn-primary inline-flex items-center gap-2">
+                <Sparkles className="h-[18px] w-[18px]" aria-hidden />AI Yordamchiga o&apos;tish
+              </Link>
             </div>
           </div>
-        </div>
+          <AttendanceDots total={overview?.totalEmployees ?? 0} present={present} late={late} absent={absent} upcoming={upcoming} />
+        </section>
 
-        {/* ── 2. Stat Cards ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          
-          {/* Card 1: Bugungi Davomat */}
-          <div className="card p-5 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col justify-between hover:border-indigo-500/40 transition-all shadow-sm">
-            <div className="flex items-start justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Bugungi Davomat</span>
-              <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                <Users className="w-5 h-5" />
+        {/* ── 2. KPI kartalar ── */}
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Bugungi Davomat" icon={Users} tone="brand" spark={<Sparkline values={series("present")} color="var(--brand)" />}>
+            <Big value={present} unit={`/ ${scheduled} rejada`} />
+            <div className="flex items-center gap-2.5">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-soft)]">
+                <i className="block h-full rounded-full bg-[var(--success)] transition-[width] duration-1000" style={{ width: `${attendanceRate}%` }} />
               </div>
+              <b className="text-[12.5px] font-semibold text-[var(--success-strong)] tabular-nums">{attendanceRate}%</b>
             </div>
-            <div className="mt-4 space-y-3">
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                  {overview?.todayPresent ?? 0}
-                </span>
-                <span className="text-sm text-slate-500 dark:text-slate-400">
-                  / {overview?.totalEmployees ?? 0} nafar
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" 
-                    style={{ width: `${Math.min(attendanceRate, 100)}%` }}
-                  />
-                </div>
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{attendanceRate}%</span>
-              </div>
-            </div>
-          </div>
+          </StatCard>
 
-          {/* Card 2: Kechikkanlar */}
-          <div className="card p-5 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col justify-between hover:border-amber-500/40 transition-all shadow-sm">
-            <div className="flex items-start justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Kechikkanlar (Bugun)</span>
-              <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                <Clock className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="mt-4 space-y-1">
-              <div className="flex items-baseline justify-between">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                    {overview?.todayLate ?? 0}
-                  </span>
-                  <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold">nafar</span>
-                </div>
-                <a href="/dashboard/attendance" className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5 font-medium">
-                  Ko&apos;rish <ArrowRight className="w-3 h-3" />
-                </a>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {overview?.todayLunchLate ? `${overview.todayLunchLate} kishi tushlikdan kech` : "Intizom nazoratda"}
+          <StatCard
+            label="Kechikkanlar (Bugun)" icon={Clock} tone="warning"
+            footer={<Foot text={overview?.todayLunchLate ? `${overview.todayLunchLate} kishi tushlikdan kech` : "Intizom nazoratda"} href="/dashboard/attendance" link="Ko'rish" />}
+            spark={<Sparkline values={series("late")} color="var(--warning)" />}
+          >
+            <Big value={late} unit="nafar" />
+          </StatCard>
+
+          <StatCard
+            label={`${OY[now.month()]} Oylik Fondi`} icon={DollarSign} tone="success"
+            footer={payroll > 0
+              ? <Foot text="Sof hisoblangan" href="/dashboard/payroll" link="Vedomost" />
+              : <Foot text={prevPay > 0 ? `Hali hisoblanmagan · ${prevMonth}: ${fmtShort(prevPay)}` : "Hali hisoblanmagan"} href="/dashboard/payroll" link="Hisoblash" />}
+          >
+            <Big value={payroll > 0 ? groupThousands(payroll) : "—"} unit={payroll > 0 ? "so'm" : undefined} />
+          </StatCard>
+
+          <StatCard
+            label="Kelmaganlar" icon={CheckCircle2} tone="danger"
+            footer={<Foot text={upcoming > 0 ? `smenasi boshlangan · ${upcoming} nafar hali rejada` : "smenasi boshlanganlar"} href="/dashboard/attendance" link="Ro'yxat" />}
+            spark={<Sparkline values={series("absent")} color="var(--danger)" />}
+          >
+            <Big value={absent} unit="nafar" />
+          </StatCard>
+        </section>
+
+        {/* ── 3. AI ── */}
+        <section className="card flex flex-wrap items-center justify-between gap-4 px-[22px] py-[18px]">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[13px] bg-[var(--brand-soft)] text-[var(--brand-strong)]">
+              <Sparkles className="h-[18px] w-[18px]" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-[15px] font-semibold">AI - Korxona Boshqaruv Xulosasi</h3>
+              <p className="mt-0.5 max-w-[640px] text-[13px] text-[var(--text-muted)]">
+                Tugmani bosing — AI avtotahlili xodimlarning davomat intizomi, maosh xarajatlari hamda kechikish sabablarini tezda jamlab beradi.
               </p>
             </div>
           </div>
+          <Link href="/agent" className="btn-secondary inline-flex items-center gap-2">
+            <RefreshCw className="h-[18px] w-[18px]" aria-hidden />Hozir tahlil qilish
+          </Link>
+        </section>
 
-          {/* Card 3: Oy Oylik Fondi */}
-          <div className="card p-5 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col justify-between hover:border-emerald-500/40 transition-all shadow-sm">
-            <div className="flex items-start justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                {dayjs().format("MMMM")} Oylik Fondi
-              </span>
-              <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <DollarSign className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="mt-4 space-y-1">
-              <div className="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                {overview?.monthlyPayrollTotal ? formatMoney(overview.monthlyPayrollTotal) : "—"}
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Sof hisoblangan</span>
-                <a href="/dashboard/payroll" className="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5 font-medium">
-                  Vedomost <ArrowRight className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-          </div>
+        {/* ── 4. Ob-havo ── */}
+        <WeatherCard />
 
-          {/* Card 4: Intizom / Status */}
-          <div className="card p-5 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col justify-between hover:border-purple-500/40 transition-all shadow-sm">
-            <div className="flex items-start justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Kelmaganlar</span>
-              <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="mt-4 space-y-1">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                  {overview?.todayAbsent ?? 0}
-                </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400">/ {overview?.totalEmployees ?? 0} kishi</span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Sababli va sababsiz kelmaganlar</p>
-            </div>
-          </div>
+        {/* ── 5. Trend + real-time ── */}
+        <DashboardCharts trend={trendRows} initialEvents={overview?.todayAttendances} hospitalId={targetHospitalId} />
 
-        </div>
+        {/* ── 6. Bo'limlar ── */}
+        {Array.isArray(departments) && departments.length > 0 && <DashboardDeptChart departments={departments} />}
 
-        {/* ── 3. AI Banner Card ── */}
-        <div className="card p-5 sm:p-6 bg-gradient-to-r from-purple-50 via-indigo-50/50 to-purple-50 dark:from-purple-950/40 dark:via-slate-900/60 dark:to-indigo-950/40 border border-purple-200 dark:border-purple-500/30 rounded-2xl relative overflow-hidden shadow-sm">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 mt-0.5 sm:mt-0">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
-                  AI - Korxona Boshqaruv Xulosasi
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
-                  Tugmani bosing — AI avtotahlili xodimlarning davomat intizomi, maosh xarajatlari hamda kechikish sabablarini tezda jamlab beradi.
-                </p>
-              </div>
-            </div>
-            <button 
-              onClick={() => router.push("/agent")}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-purple-600 dark:bg-purple-600/30 hover:bg-purple-700 dark:hover:bg-purple-600/50 text-white dark:text-purple-200 border border-purple-600 dark:border-purple-500/40 text-xs font-semibold whitespace-nowrap transition-all flex items-center justify-center gap-2 shadow-sm"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Hozir tahlil qilish</span>
-            </button>
-          </div>
-        </div>
-
-        {/* ── 4. Dynamic Charts Row ── */}
-        <DashboardCharts trend={trend} initialEvents={overview?.todayAttendances} hospitalId={targetHospitalId} />
-
-        {/* ── 5. Department Bar Chart ── */}
-        {departments && departments.length > 0 && (
-          <DashboardDeptChart departments={departments} />
-        )}
-
-        {/* ── 6. Ko'p kechikkanlar (ilgari bu yerda bugungi keldi-ketdi jadvali edi —
-               u yuqoridagi real-time tasmaga ko'chirildi) ── */}
+        {/* ── 7. Ko'p kechikkanlar ── */}
         <TopLateCard topLate={topLate} />
-
       </div>
     </div>
   );

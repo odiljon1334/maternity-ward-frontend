@@ -1,74 +1,52 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import {
-  BarChart, Bar,
-  XAxis, YAxis,
-  CartesianGrid, Tooltip,
-  ResponsiveContainer, Legend,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LabelList } from "recharts";
+import { ChartLegend, ChartTooltip } from "./DashboardCharts";
 
-function CustomTooltip({ active, payload, label }: any) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="bg-[var(--bg-card,#1e2638)] border border-[var(--border,#2d3748)] rounded-xl px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md z-50">
-      <p className="text-[var(--text-muted,#94a3b8)] mb-1.5 font-semibold text-[11px] tracking-wider uppercase">
-        {label}
-      </p>
-      {payload.map((p: any) => (
-        <p key={p.name} style={{ color: p.color }} className="font-medium flex justify-between gap-4 py-0.5">
-          <span className="opacity-80">{p.name}:</span>
-          <span className="font-semibold">{p.value} ta</span>
-        </p>
-      ))}
-    </div>
-  );
-}
+// Dizayn: gorizontal ustma-ust chiziqlar (Keldi → Kechikdi → Kelmadi)
+const ORDER = [
+  { key: "present", name: "Keldi", color: "var(--brand)" },
+  { key: "late", name: "Kechikdi", color: "var(--warning)" },
+  { key: "absent", name: "Kelmadi", color: "var(--danger)" },
+] as const;
+
+const ROW_H = 34;
 
 interface Props {
   departments: any[];
 }
 
 export default function DashboardDeptChart({ departments }: Props) {
-  const deptData = departments.map((d: any) => ({
-    name:    d.department?.name ?? d.name ?? "—",
-    present: d.present ?? 0,
-    late:    d.late    ?? 0,
-    absent:  d.absent  ?? 0,
-  }));
+  const deptData = departments.map((d: any) => {
+    const present = d.present ?? 0, late = d.late ?? 0, absent = d.absent ?? 0;
+    return { name: d.department?.name ?? d.name ?? "—", present, late, absent, total: present + late + absent };
+  });
 
   return (
-    <div className="card p-5 hover:border-indigo-500/20 transition-all duration-300">
-      <div className="flex items-center justify-between mb-4">
+    <section className="card flex min-w-0 flex-col gap-3.5 px-[22px] py-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-[var(--text-primary)] text-base">Bo'limlar bo'yicha davomat</h3>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">Joriy oy ko'rsatkichlari bo'limlar kesimida</p>
+          <h3 className="text-base font-semibold">Bo&apos;limlar bo&apos;yicha davomat</h3>
+          <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">Joriy oy ko&apos;rsatkichlari bo&apos;limlar kesimida</p>
         </div>
+        <ChartLegend items={ORDER} />
       </div>
-      <div className="overflow-x-auto">
-        <div style={{ minWidth: Math.max(560, deptData.length * 32) }}>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={deptData} barCategoryGap="30%" margin={{ bottom: 8, top: 4, right: 8, left: -16 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis
-                dataKey="name"
-                tick={{ fill: "var(--text-muted)", fontSize: 10 }}
-                tickLine={false}
-                axisLine={false}
-                interval={0}
-                angle={-40}
-                textAnchor="end"
-                height={90}
-                tickFormatter={(v: string) => v.length > 16 ? v.slice(0, 16) + "…" : v}
-              />
-              <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} width={32} />
-              <Tooltip content={<CustomTooltip />} />
-              <Legend wrapperStyle={{ fontSize: 11, color: "var(--text-muted)" }} />
-              <Bar dataKey="present" name="Keldi"    fill="#6366f1" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="late"    name="Kechikdi" fill="#fbbf24" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="absent"  name="Kelmadi"  fill="#f87171" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-    </div>
+      <ResponsiveContainer width="100%" height={deptData.length * ROW_H + 8}>
+        <BarChart data={deptData} layout="vertical" barSize={14} margin={{ top: 0, right: 44, left: 0, bottom: 0 }}>
+          <XAxis type="number" hide />
+          <YAxis
+            type="category" dataKey="name" width={150} tickLine={false} axisLine={false}
+            tick={{ fill: "var(--text-primary)", fontSize: 12.5 }}
+            tickFormatter={(v: string) => (v.length > 20 ? v.slice(0, 20) + "…" : v)}
+          />
+          <Tooltip cursor={{ fill: "var(--bg-soft)" }} content={<ChartTooltip suffix=" ta" />} />
+          {ORDER.map((s, i) => (
+            <Bar key={s.key} dataKey={s.key} name={s.name} stackId="d" fill={s.color} stroke="var(--bg-card)" strokeWidth={2} radius={i === ORDER.length - 1 ? [0, 4, 4, 0] : 0}>
+              {i === ORDER.length - 1 && <LabelList dataKey="total" position="right" fill="var(--text-muted)" fontSize={11} />}
+            </Bar>
+          ))}
+        </BarChart>
+      </ResponsiveContainer>
+    </section>
   );
 }

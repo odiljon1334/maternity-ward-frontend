@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { API_ORIGIN, photoThumbUrl } from "@/lib/api";
 import { cn, getInitials, getAvatarColor } from "@/lib/utils";
-import { LogIn, LogOut, Wifi, WifiOff } from "lucide-react";
+import { LogIn, LogOut, WifiOff } from "lucide-react";
 import dayjs from "dayjs";
 
 /** Kartochkada saqlanadigan hodisalar soni */
@@ -179,47 +179,36 @@ export default function RealtimeAttendanceFeed({
   }, [events]);
 
   return (
-    <div className="card p-5 hover:border-indigo-500/20 transition-all duration-300 flex flex-col">
+    <div className="card flex min-w-0 flex-col gap-3.5 px-[22px] py-5">
       {/* Sarlavha + ulanish holati */}
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-[var(--text-primary)] text-base flex items-center gap-2">
-            Keldi / Ketdi
-            <span className="relative flex h-2 w-2">
-              {connected && (
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              )}
-              <span
-                className={cn(
-                  "relative inline-flex rounded-full h-2 w-2",
-                  connected ? "bg-emerald-500" : "bg-slate-400"
-                )}
-              />
-            </span>
-          </h3>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5 flex items-center gap-1">
-            {connected ? (
-              <><Wifi className="w-3 h-3" /> Jonli — real vaqtda</>
-            ) : (
-              <><WifiOff className="w-3 h-3" /> Ulanish kutilmoqda...</>
-            )}
+          <h3 className="text-base font-semibold">Real-time keldi/ketdi</h3>
+          <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)] tabular-nums">
+            Bugungi hodisalar · keldi {summary.in} · ketdi {summary.out}
           </p>
         </div>
-        <div className="flex gap-1.5 text-[11px] font-semibold">
-          <span className="px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            ↓ {summary.in}
-          </span>
-          <span className="px-2 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-            ↑ {summary.out}
-          </span>
-        </div>
+        <span
+          role="status"
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold",
+            connected ? "text-[var(--success)]" : "text-[var(--text-muted)]",
+          )}
+        >
+          {connected ? (
+            <span className="h-[7px] w-[7px] rounded-full bg-[var(--success)] motion-safe:animate-pulse" />
+          ) : (
+            <WifiOff className="h-3.5 w-3.5" aria-hidden />
+          )}
+          {connected ? "Jonli" : "Ulanish kutilmoqda"}
+        </span>
       </div>
 
       {/* Hodisalar tasmasi */}
-      <div className="space-y-2 overflow-y-auto max-h-[230px] pr-1">
+      <div className="flex max-h-[262px] flex-col gap-0.5 overflow-y-auto pr-1">
         {events.length === 0 && (
           <div className="flex flex-col items-center justify-center py-12 text-center gap-2">
-            <div className="w-9 h-9 rounded-full bg-[var(--bg-hover)] flex items-center justify-center">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-soft)]">
               <LogIn className="w-4 h-4 text-[var(--text-muted)]" />
             </div>
             <p className="text-xs text-[var(--text-muted)]">
@@ -240,9 +229,9 @@ export default function RealtimeAttendanceFeed({
           return (
             <div
               key={ev.id}
-              className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--bg-hover)] transition-colors"
+              className="flex items-center gap-2.5 rounded-xl px-1.5 py-2 transition-colors hover:bg-[var(--bg-soft)]"
             >
-              <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 border border-[var(--border)]">
+              <div className="h-[34px] w-[34px] flex-shrink-0 overflow-hidden rounded-full">
                 {thumb ? (
                   <img
                     src={thumb}
@@ -254,7 +243,7 @@ export default function RealtimeAttendanceFeed({
                 ) : (
                   <div
                     className={cn(
-                      "w-full h-full flex items-center justify-center text-[10px] font-bold text-white",
+                      "w-full h-full flex items-center justify-center text-xs font-semibold text-white",
                       getAvatarColor(ev.employee.fullName)
                     )}
                   >
@@ -264,29 +253,31 @@ export default function RealtimeAttendanceFeed({
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium text-[var(--text-primary)] truncate">
+                <p className="truncate font-semibold">
                   {ev.employee.fullName}
                 </p>
-                <p className="text-[11px] text-[var(--text-muted)] truncate">
+                <p className="truncate text-xs text-[var(--text-muted)]">
                   {ev.employee.department ?? "—"}
-                  {late && <span className="ml-1 text-amber-500">· {ev.lateMinutes} daq kech</span>}
-                  {early && <span className="ml-1 text-rose-500">· {ev.earlyLeaveMin} daq erta</span>}
+                  {late && <span className="ml-1 text-[var(--warning-strong)]">· {ev.lateMinutes} daq kech</span>}
+                  {early && <span className="ml-1 text-[var(--danger-strong)]">· {ev.earlyLeaveMin} daq erta</span>}
                 </p>
               </div>
 
               <div className="flex flex-col items-end gap-0.5 flex-shrink-0">
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md border",
-                    isIn
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                      : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                    "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold",
+                    !isIn
+                      ? "bg-[var(--bg-soft)] text-[var(--text-muted)]"
+                      : late
+                      ? "bg-[var(--warning-soft)] text-[var(--warning-strong)]"
+                      : "bg-[var(--success-soft)] text-[var(--success-strong)]"
                   )}
                 >
-                  {isIn ? <LogIn className="w-2.5 h-2.5" /> : <LogOut className="w-2.5 h-2.5" />}
-                  {isIn ? "Keldi" : "Ketdi"}
+                  {isIn ? <LogIn className="h-3 w-3" aria-hidden /> : <LogOut className="h-3 w-3" aria-hidden />}
+                  {isIn ? (late ? "Kechikdi" : "Keldi") : "Ketdi"}
                 </span>
-                <span className="text-[10px] text-[var(--text-muted)] font-mono">
+                <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
                   {ev.at ? dayjs(ev.at).format("HH:mm") : ""}
                   {relTime(ev.at) && (
                     <span className="ml-1 opacity-60">{relTime(ev.at)}</span>

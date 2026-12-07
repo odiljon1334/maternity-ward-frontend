@@ -1,25 +1,40 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import dayjs from "dayjs";
 import RealtimeAttendanceFeed from "./RealtimeAttendanceFeed";
-import {
-  AreaChart, Area,
-  XAxis, YAxis,
-  CartesianGrid, Tooltip,
-  ResponsiveContainer, Legend,
-} from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
-function CustomTooltip({ active, payload, label }: any) {
+const OY = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+
+// Dizayn ranglari: Keldi — brand, Kelmadi — danger, Kechikdi — warning
+export const SERIES = [
+  { key: "present", name: "Keldi", color: "var(--brand)" },
+  { key: "absent", name: "Kelmadi", color: "var(--danger)" },
+  { key: "late", name: "Kechikdi", color: "var(--warning)" },
+] as const;
+
+export function ChartTooltip({ active, payload, label, suffix = "", labelFmt }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[var(--bg-card,#1e2638)] border border-[var(--border,#2d3748)] rounded-xl px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md z-50">
-      <p className="text-[var(--text-muted,#94a3b8)] mb-1.5 font-semibold text-[11px]">
-        {dayjs(label).isValid() ? dayjs(label).format("DD-MMMM, YYYY") : label}
-      </p>
+    <div className="rounded-[10px] bg-[var(--text-primary)] px-[11px] py-2 text-xs leading-relaxed text-[var(--bg-card)] shadow-dialog">
+      <b className="font-semibold">{labelFmt ? labelFmt(label) : label}</b>
       {payload.map((p: any) => (
-        <p key={p.name} style={{ color: p.color }} className="font-medium flex justify-between gap-4 py-0.5">
-          <span className="opacity-80">{p.name}:</span>
-          <span className="font-semibold">{p.value}</span>
-        </p>
+        <div key={p.dataKey} className="flex items-center gap-1.5">
+          <i className="inline-block h-2 w-2 rounded-sm" style={{ background: p.color }} />
+          {p.name}: {p.value}{suffix}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ChartLegend({ items }: { items: readonly { name: string; color: string }[] }) {
+  return (
+    <div className="flex flex-wrap gap-3.5 text-xs text-[var(--text-muted)]">
+      {items.map((i) => (
+        <span key={i.name} className="flex items-center gap-1.5">
+          <i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: i.color }} />{i.name}
+        </span>
       ))}
     </div>
   );
@@ -35,46 +50,39 @@ interface Props {
 
 export default function DashboardCharts({ trend, initialEvents, hospitalId }: Props) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      {/* Attendance trend (2/3 width) */}
-      <div className="lg:col-span-2 card p-5 hover:border-indigo-500/20 transition-all duration-300">
-        <div className="flex items-center justify-between mb-4">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+      <div className="card flex min-w-0 flex-col gap-3.5 px-[22px] py-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="font-semibold text-[var(--text-primary)] text-base">Davomat trendi</h3>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">So'nggi 14 kunlik dinamika</p>
+            <h3 className="text-base font-semibold">Davomat trendi</h3>
+            <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">So&apos;nggi 14 kunlik dinamika</p>
           </div>
+          <ChartLegend items={SERIES} />
         </div>
-        <ResponsiveContainer width="100%" height={220}>
-          <AreaChart data={trend || []} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+        <ResponsiveContainer width="100%" height={240}>
+          <AreaChart data={trend || []} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
             <defs>
-              <linearGradient id="presentGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="absentGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f87171" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#f87171" stopOpacity={0} />
-              </linearGradient>
+              {SERIES.slice(0, 2).map((s) => (
+                <linearGradient key={s.key} id={`tg-${s.key}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor={s.color} stopOpacity={0.2} />
+                  <stop offset="1" stopColor={s.color} stopOpacity={0} />
+                </linearGradient>
+              ))}
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-            <XAxis
-              dataKey="date"
-              tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={(v) => dayjs(v).format("DD/MM")}
+            <CartesianGrid strokeDasharray="3 4" stroke="var(--border)" vertical={false} />
+            <XAxis dataKey="date" tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(v) => dayjs(v).format("DD/MM")} />
+            <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
+            <Tooltip
+              cursor={{ stroke: "var(--text-muted)", strokeWidth: 1.5 }}
+              content={<ChartTooltip labelFmt={(v: string) => (dayjs(v).isValid() ? `${dayjs(v).date()}-${OY[dayjs(v).month()]}` : v)} />}
             />
-            <YAxis tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} />
-            <Tooltip content={<CustomTooltip />} />
-            <Legend wrapperStyle={{ fontSize: 11, color: "var(--text-muted)" }} />
-            <Area type="monotone" dataKey="present" name="Keldi"   stroke="#6366f1" fill="url(#presentGrad)" strokeWidth={2} />
-            <Area type="monotone" dataKey="absent"  name="Kelmadi" stroke="#f87171" fill="url(#absentGrad)"  strokeWidth={2} />
-            <Area type="monotone" dataKey="late"    name="Kechikdi" stroke="#fbbf24" strokeWidth={2} fill="none" strokeDasharray="4 2" />
+            <Area type="monotone" dataKey="present" name="Keldi" stroke="var(--brand)" fill="url(#tg-present)" strokeWidth={2.4} />
+            <Area type="monotone" dataKey="absent" name="Kelmadi" stroke="var(--danger)" fill="url(#tg-absent)" strokeWidth={2.4} />
+            <Area type="monotone" dataKey="late" name="Kechikdi" stroke="var(--warning)" fill="none" strokeWidth={2} strokeDasharray="5 4" />
           </AreaChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Real-time keldi/ketdi (1/3) — ilgari bu yerda "Ko'p kechikkanlar" edi */}
       <RealtimeAttendanceFeed initialEvents={initialEvents} hospitalId={hospitalId} />
     </div>
   );
