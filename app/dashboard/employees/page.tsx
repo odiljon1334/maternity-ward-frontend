@@ -675,9 +675,7 @@ function FireModal({
           <button
             onClick={onClose}
             className="btn-secondary flex-1 py-2.5 font-bold"
-          >
-            Bekor
-          </button>
+          >{t("m.f8.1")}</button>
           <button
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending}
@@ -708,6 +706,7 @@ const EmpRow = memo(function EmpRow({
   onSelect: (id: string, checked: boolean) => void;
   // EmpRow ichida vaqtinchalik
 }) {
+  useT();
   return (
     <tr className={cn(
       "border-b border-[var(--border)] transition-colors hover:bg-[var(--bg-soft)]",
@@ -789,9 +788,7 @@ const EmpRow = memo(function EmpRow({
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-1 justify-end">
           <button onClick={() => onEdit(emp)} 
-            className="text-[var(--brand-strong)] hover:text-[var(--brand-strong)] hover:bg-[var(--brand-soft)] px-2.5 py-1 rounded-lg text-xs font-bold transition-colors">
-            Tahrirlash
-          </button>
+            className="text-[var(--brand-strong)] hover:text-[var(--brand-strong)] hover:bg-[var(--brand-soft)] px-2.5 py-1 rounded-lg text-xs font-bold transition-colors">{t("m.f8.2")}</button>
           {!emp.firedAt && (
             <button
               onClick={() => onFire(emp)}
@@ -1478,9 +1475,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                   <button
                     onClick={() => { setEditEmp(emp); setModalOpen(true); }}
                     className="text-[var(--brand-strong)] hover:text-[var(--brand-strong)] px-2 py-1 rounded text-xs font-bold"
-                  >
-                    Tahrirlash
-                  </button>
+                  >{t("m.f8.2")}</button>
                   {!emp.firedAt && emp.status !== 'FIRED' && (
                     <button
                       onClick={() => { setFireEmp(emp); setFireModalOpen(true); }}

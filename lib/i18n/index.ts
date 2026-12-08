@@ -12,15 +12,15 @@ export { getLocale, hasSavedLocale, initI18n, setLocale } from "./store";
 type Messages = typeof uz & typeof webUz & typeof mgrUz;
 export type MsgKey = keyof Messages;
 type Vars<S extends string> = S extends `${string}{${infer K}}${infer Rest}` ? K | Vars<Rest> : never;
-type Args<K extends MsgKey> = [Vars<Messages[K]>] extends [never] ? [] : [vars: Record<Vars<Messages[K]>, string | number>];
+type Args<K extends MsgKey> = [Vars<Messages[K]>] extends [never] ? [] : [vars: Record<Vars<Messages[K]>, string | number | null | undefined>];
 /** `{param}` siz kalitlar — ish vaqtida hisoblanadigan kalitlar uchun */
 export type PlainKey = { [K in MsgKey]: [Vars<Messages[K]>] extends [never] ? K : never }[MsgKey];
 
-const fill = (s: string, v?: Record<string, string | number>) => (v ? s.replace(/\{([A-Za-z0-9_]+)\}/g, (w, n: string) => (v[n] === undefined ? w : String(v[n]))) : s);
+const fill = (s: string, v?: Record<string, string | number | null | undefined>) => (v ? s.replace(/\{([A-Za-z0-9_]+)\}/g, (w, n: string) => (v[n] == null ? w : String(v[n]))) : s);
 
 /** Matn joriy tilda (komponentlarda `useT()`) */
 export function t<K extends MsgKey>(key: K, ...args: Args<K>): string {
-  return fill(getCatalog()[key] ?? String(key), args[0] as Record<string, string | number> | undefined);
+  return fill(getCatalog()[key] ?? String(key), args[0] as Record<string, string | number | null | undefined> | undefined);
 }
 
 type PluralBase = { [K in MsgKey]: K extends `${infer B}.one` ? B : never }[MsgKey];

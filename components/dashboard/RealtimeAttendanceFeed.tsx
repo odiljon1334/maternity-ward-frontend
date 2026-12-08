@@ -41,7 +41,7 @@ function relTime(iso?: string): string {
   const diffSec = Math.max(0, dayjs().diff(dayjs(iso), "second"));
   if (diffSec < 45) return "hozirgina";
   const min = Math.round(diffSec / 60);
-  if (min < 60) return `${min} daq oldin`;
+  if (min < 60) return t("m.f3.1", { min });
   return "";
 }
 
@@ -261,8 +261,8 @@ export default function RealtimeAttendanceFeed({
                 </p>
                 <p className="truncate text-xs text-[var(--text-muted)]">
                   {ev.employee.department ?? "—"}
-                  {late && <span className="ml-1 text-[var(--warning-strong)]">· {ev.lateMinutes} daq kech</span>}
-                  {early && <span className="ml-1 text-[var(--danger-strong)]">· {ev.earlyLeaveMin} daq erta</span>}
+                  {late && <span className="ml-1 text-[var(--warning-strong)]">{t("m.f3.2", { lateMinutes: ev.lateMinutes })}</span>}
+                  {early && <span className="ml-1 text-[var(--danger-strong)]">{t("m.f3.3", { earlyLeaveMin: ev.earlyLeaveMin })}</span>}
                 </p>
               </div>
 

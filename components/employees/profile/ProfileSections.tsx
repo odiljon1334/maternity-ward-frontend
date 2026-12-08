@@ -87,7 +87,7 @@ export function YearCalendar({ employeeId, year }: { employeeId: string; year: n
             ))}
           </div>
           <div className="grid grid-rows-7 gap-[3px] text-[10.5px] text-[var(--text-muted)]">
-            {["Du", "", "Ch", "", "Ju", "", ""].map((l, i) => <span key={i} className="flex items-center leading-none">{l}</span>)}
+            {[t("m.f12.1"), "", t("m.f12.2"), "", t("m.f12.3"), "", ""].map((l, i) => <span key={i} className="flex items-center leading-none">{l}</span>)}
           </div>
           <div className="grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
             {weeks.flat().map((d) => {

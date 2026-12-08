@@ -302,9 +302,8 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
                 <div className="flex items-baseline gap-2 text-[26px] font-semibold tabular-nums tracking-tight">
                   {s.startTime?.slice(0, 5)}<span className="text-base text-[var(--text-muted)]">—</span>{s.endTime?.slice(0, 5)}
                   {s.isOvernight ? <sup className="text-xs text-[var(--text-muted)]">+1</sup> : null}
-                  <em className="ml-auto text-[12.5px] font-medium not-italic text-[var(--text-muted)]" title={`Umumiy ${s.durationH} soat`}>
-                    {String(+net.toFixed(1)).replace(".", ",")} soat sof
-                  </em>
+                  <em className="ml-auto text-[12.5px] font-medium not-italic text-[var(--text-muted)]" title={t("m.f5.2", { durationH: s.durationH })}>
+                    {t("m.f5.1", { v1: String(+net.toFixed(1)).replace(".", ",") })}</em>
                 </div>
 
                 <div>
@@ -533,9 +532,7 @@ function CellEditModal({
               loading={mutation.isPending}
               className="flex-1 text-xs"
             >
-              <Check className="w-3.5 h-3.5" />
-              Saqlash
-            </Button>
+              <Check className="w-3.5 h-3.5" />{t("m.f5.3")}</Button>
           </div>
         </div>
       </div>
@@ -1325,12 +1322,8 @@ export default function SchedulesPage() {
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)] border border-[var(--shift-day-soft)]">
-                          Ish {ish}
-                        </span>
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--bg-soft)] text-[var(--text-muted)] border border-[var(--border)]">
-                          Dam {dam}
-                        </span>
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)] border border-[var(--shift-day-soft)]">{t("m.f5.4", { ish })}</span>
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--bg-soft)] text-[var(--text-muted)] border border-[var(--border)]">{t("m.f5.5", { dam })}</span>
                         <Edit3 className="w-3.5 h-3.5 text-[var(--brand-strong)] flex-shrink-0" />
                       </div>
                     </div>

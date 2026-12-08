@@ -812,8 +812,7 @@ export function PostSchedulePlanner({
 
         {postCoverageRequired && norm.fullPostCount > 0 && norm.remainderMinutes > 0 && (
           <div role="status" className="flex gap-2.5 rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--warning-strong)]">
-            <TriangleAlert className="mt-0.5 h-4 w-4 flex-none" /><span><span className="font-semibold">{norm.fullPostCount} ta post to‘liq ({formatMinutes(norm.fullPostCount * postNormMinutes)}), {formatMinutes(norm.remainderMinutes)} ortib qoldi.</span>{" "}
-            Oxirgi postni {formatMinutes(postNormMinutes)}ga to‘ldiring (yana {formatMinutes(norm.missingMinutes)}) yoki ortiqcha xodimni «Postdan tashqari» deb belgilang. Dastur hech kimni o‘zi postdan tashqari qilmaydi.</span>
+            <TriangleAlert className="mt-0.5 h-4 w-4 flex-none" /><span><span className="font-semibold">{t("m.f7.2", { fullPostCount: norm.fullPostCount, v1: formatMinutes(norm.fullPostCount * postNormMinutes), v2: formatMinutes(norm.remainderMinutes) })}</span>{" "}{t("m.f7.1", { v1: formatMinutes(postNormMinutes), v2: formatMinutes(norm.missingMinutes) })}</span>
           </div>
         )}
 
@@ -885,9 +884,7 @@ export function PostSchedulePlanner({
                   ["outside", employeeSections.outside],
                 ] as const).map(([section, list]) => <Fragment key={section}>
                   {section === "outside" && list.length > 0 && <tr>
-                    <td colSpan={days.length + 4} className="sticky left-0 border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2 text-left text-[11px] font-bold text-[var(--text-primary)]">
-                      Postdan tashqari xodimlar ({list.length}) — post normasiga kirmaydi
-                    </td>
+                    <td colSpan={days.length + 4} className="sticky left-0 border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2 text-left text-[11px] font-bold text-[var(--text-primary)]">{t("m.f7.3", { length: list.length })}</td>
                   </tr>}
                   {list.map((employee) => {
                     const rowSignature = days
@@ -1061,7 +1058,7 @@ const PlanEmployeeRow = memo(function PlanEmployeeRow({
         const sourcePart = liveCoverage.sourceParts[key];
         const isCanonicalCarryIn = canonicalCarryInKeys.has(key);
         return <td key={day.date} className={cn("border border-[var(--border)] p-1 align-top", day.carryIn ? "bg-[var(--warning-soft)]" : day.isWeekend && "bg-[var(--danger-soft)]")}>
-          <select aria-label={`${employee.fullName}, ${day.label}-kun`} value={selectedValue} disabled={!editable || isCanonicalCarryIn} onChange={(event) => onCellChange(key, event.target.value)} className="h-8 w-full rounded-lg border border-transparent bg-transparent px-1 text-[10px] text-[var(--text-primary)] hover:border-[var(--border)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)] disabled:opacity-70">
+          <select aria-label={t("m.f7.4", { fullName: employee.fullName, label: day.label })} value={selectedValue} disabled={!editable || isCanonicalCarryIn} onChange={(event) => onCellChange(key, event.target.value)} className="h-8 w-full rounded-lg border border-transparent bg-transparent px-1 text-[10px] text-[var(--text-primary)] hover:border-[var(--border)] focus:border-[var(--brand)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)] disabled:opacity-70">
             <option value="">—</option>
             {shifts.map((shift) => <option key={shift.id} value={shift.id}>{shift.name} {shift.startTime}-{shift.endTime}</option>)}
             {STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -1075,7 +1072,7 @@ const PlanEmployeeRow = memo(function PlanEmployeeRow({
               {sourcePart && <span className="ml-1 text-[8px] text-[var(--text-muted)]">({formatCompactMinutes(sourcePart.sameDay)}{sourcePart.nextDays ? ` + ${formatCompactMinutes(sourcePart.nextDays)}→` : ""})</span>}
             </div>
           )}
-          {!!incomingMinutes && <div className="mt-1 rounded bg-[var(--brand-soft)] px-1 py-0.5 text-center font-mono text-[8px] font-semibold text-[var(--brand-strong)]">← {formatCompactMinutes(incomingMinutes)} oldingi smenadan</div>}
+          {!!incomingMinutes && <div className="mt-1 rounded bg-[var(--brand-soft)] px-1 py-0.5 text-center font-mono text-[8px] font-semibold text-[var(--brand-strong)]">{t("m.f7.5", { v1: formatCompactMinutes(incomingMinutes) })}</div>}
           {isCanonicalCarryIn && <div className="mt-1 text-center text-[8px] font-medium text-[var(--warning-strong)]">{t("m.ps.115")}</div>}
         </td>;
       })}

@@ -507,7 +507,7 @@ function PhotoReplacementForm({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={preview}
-            alt="Tanlangan yangi surat — hali saqlanmagan"
+            alt={t("m.f10.1")}
             className="h-36 w-28 rounded-lg object-contain bg-[var(--bg-hover)]"
           />
           <figcaption className="text-xs text-[var(--text-muted)]">
@@ -556,7 +556,7 @@ function PhotoReplacementForm({
         {saving
           ? waitingNetwork
             ? t("m.tb.19")
-            : "Saqlanmoqda…"
+            : t("m.f10.2")
           : t("m.tb.23")}
       </button>
       {error && (
@@ -584,7 +584,7 @@ function RejectedDeliveryPhoto({ src }: { src: string }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={buildPhotoUrl(src)}
-          alt="Terminalga yuborish uchun saqlangan yuz rasmi"
+          alt={t("m.f10.3")}
           className="h-36 w-28 rounded-lg object-contain bg-[var(--bg-hover)]"
           loading="lazy"
           referrerPolicy="no-referrer"

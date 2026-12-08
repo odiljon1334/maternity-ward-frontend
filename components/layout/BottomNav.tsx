@@ -9,21 +9,21 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
-import { useT, type PlainKey } from "@/lib/i18n";
+import { useT, type PlainKey, t } from "@/lib/i18n";
 import { useEmployeeToday, type TodayState } from "@/hooks/useEmployeeToday";
 
 // Rolga qarab ko'rsatiladigan bottom nav itemlari
 const NAV_ITEMS_DEFAULT = [
-  { href: "/dashboard",            label: "Bosh",     icon: LayoutDashboard },
-  { href: "/dashboard/employees",  label: "Xodimlar", icon: Users },
-  { href: "/dashboard/attendance", label: "Davomat",  icon: ClipboardList },
-  { href: "/dashboard/schedules",  label: "Grafik",   icon: CalendarDays },
-  { href: "/dashboard/payroll",    label: "Maosh",    icon: DollarSign },
+  { href: "/dashboard",            get label() { return t("m.f1.1"); },     icon: LayoutDashboard },
+  { href: "/dashboard/employees",  get label() { return t("m.f1.2"); }, icon: Users },
+  { href: "/dashboard/attendance", get label() { return t("m.f1.3"); },  icon: ClipboardList },
+  { href: "/dashboard/schedules",  get label() { return t("m.f1.4"); },   icon: CalendarDays },
+  { href: "/dashboard/payroll",    get label() { return t("m.f1.5"); },    icon: DollarSign },
 ];
 
 const NAV_ITEMS_MINISTRY = [
-  { href: "/dashboard/ministry", label: "Panel",     icon: Eye },
-  { href: "/dashboard/cameras",  label: "Kameralar", icon: Eye },
+  { href: "/dashboard/ministry", get label() { return t("m.f1.6"); },     icon: Eye },
+  { href: "/dashboard/cameras",  get label() { return t("m.f1.7"); }, icon: Eye },
 ];
 
 export function BottomNav() {

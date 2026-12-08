@@ -281,7 +281,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
       <div className="flex flex-wrap gap-2 px-[22px] pb-4">
         <span className={chip}>Keldi: <b className="font-semibold text-[var(--text-primary)]">{present + late} kun</b></span>
         <span className={chip}>{t("m.ep.10")} <b className="font-semibold text-[var(--text-primary)]">{Math.floor(totalNetWorkMin / 60)} soat</b></span>
-        <span className={chip}>Kechikish: <b className="font-semibold text-[var(--text-primary)]">{late} marta · {totalLateMin} daq</b></span>
+        <span className={chip}>Kechikish: <b className="font-semibold text-[var(--text-primary)]">{t("m.f9.1", { late, totalLateMin })}</b></span>
         <span className={chip}>Kelmadi: <b className="font-semibold text-[var(--text-primary)]">{absent} kun</b></span>
         {totalLunchLate > 0 && (
           <span className={cn(chip, "flex items-center gap-1.5 bg-[var(--warning-soft)] text-[var(--warning-strong)]")}>
@@ -364,7 +364,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
                       {isLate ? (
                         <div>
                           <p className="text-[var(--warning-strong)] font-mono text-xs font-semibold">{shiftStart} → {fmt(r.checkIn)}</p>
-                          <p className="text-[var(--warning-strong)] text-[10px]">{r.lateMinutes} daqiqa kech</p>
+                          <p className="text-[var(--warning-strong)] text-[10px]">{t("m.f9.2", { lateMinutes: r.lateMinutes })}</p>
                         </div>
                       ) : <span className="text-[var(--text-muted)]">—</span>}
                     </td>
@@ -382,9 +382,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
                 <tr ref={sentinelRef}>
                   <td colSpan={9} className="px-4 py-4 text-center text-[11px] text-[var(--text-muted)]">
                     <span className="inline-flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />
-                      Yana {arr.length - visibleCount} kun yuklanmoqda...
-                    </span>
+                      <span className="w-3 h-3 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />{t("m.f9.3", { v1: arr.length - visibleCount })}</span>
                   </td>
                 </tr>
               )}
@@ -452,14 +450,10 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
                 {(isLate || (r.netWorkMin ?? 0) > 0) && (
                   <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
                     {isLate && (
-                      <span className="text-[var(--warning-strong)] font-medium">
-                        ⏱ {r.lateMinutes} daqiqa kech
-                      </span>
+                      <span className="text-[var(--warning-strong)] font-medium">{t("m.f9.4", { lateMinutes: r.lateMinutes })}</span>
                     )}
                     {(r.netWorkMin ?? 0) > 0 && (
-                      <span className="text-[var(--brand-strong)] font-medium">
-                        ⚡ {formatMinutes(r.netWorkMin!)} sof ish
-                      </span>
+                      <span className="text-[var(--brand-strong)] font-medium">{t("m.f9.5", { v1: formatMinutes(r.netWorkMin!) })}</span>
                     )}
                   </div>
                 )}
@@ -477,9 +471,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
           {!isLoading && hasMore && (
             <div ref={mobileSentinelRef} className="py-3 text-center text-[11px] text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />
-                Yana {arr.length - visibleCount} kun yuklanmoqda...
-              </span>
+                <span className="w-3 h-3 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />{t("m.f9.3", { v1: arr.length - visibleCount })}</span>
             </div>
           )}
         </div>
@@ -572,9 +564,7 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
                   {data.status === "APPROVED" ? t("m.ep.22") : t("m.ep.23")}
                 </span>
               ) : (
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand)]">
-                  ⚡ Oldindan hisob
-                </span>
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand)]">{t("m.f9.6")}</span>
               )}
             </div>
 
@@ -856,7 +846,7 @@ export default function EmployeeProfilePage() {
                     <span className={tag}><Phone className="h-3.5 w-3.5 text-[var(--brand-strong)]" aria-hidden /> {employee.phone}</span>
                   )}
                   {employee.employeeNo && (
-                    <span className={cn(tag, "font-mono")}><Hash className="h-3.5 w-3.5 text-[var(--brand-strong)]" aria-hidden /> Terminal ID: {employee.employeeNo}</span>
+                    <span className={cn(tag, "font-mono")}><Hash className="h-3.5 w-3.5 text-[var(--brand-strong)]" aria-hidden /> {t("m.f9.7", { employeeNo: employee.employeeNo })}</span>
                   )}
                   <WorkSiteChips
                     sites={employee.workSites}
@@ -878,8 +868,7 @@ export default function EmployeeProfilePage() {
 
           <section className="card flex flex-col gap-3 px-[22px] py-5">
             <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--text-muted)]">
-              <TrendingUp className="h-3.5 w-3.5 text-[var(--warning-strong)]" aria-hidden /> 3 oylik kechikish trendi
-            </h3>
+              <TrendingUp className="h-3.5 w-3.5 text-[var(--warning-strong)]" aria-hidden /> {t("m.f9.8")}</h3>
             <div className="flex flex-1 items-end justify-around gap-3">
               {trendData.map((d, i) => (
                 <div key={i} className="flex flex-1 flex-col items-center gap-2">

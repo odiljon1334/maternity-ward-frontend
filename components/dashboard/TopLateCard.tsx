@@ -27,9 +27,7 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
             <AlertTriangle className="h-[18px] w-[18px]" aria-hidden />
           </span>
           <div>
-            <h3 className="text-base font-semibold">
-              Ko&apos;p kechikkanlar
-            </h3>
+            <h3 className="text-base font-semibold">{t("m.f2.1")}</h3>
             <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">
               {t("m.tl.x.sub")}
             </p>

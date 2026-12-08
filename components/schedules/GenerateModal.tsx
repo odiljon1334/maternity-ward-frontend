@@ -393,6 +393,7 @@ const EmployeeSelect = memo(function EmployeeSelect({
   onToggle: (id: string) => void;
   onToggleAll: (ids: string[]) => void;
 }) {
+  useT();
   const [dept, setDept]   = useState("");
   const [search, setSearch] = useState("");
 
@@ -457,9 +458,7 @@ const EmployeeSelect = memo(function EmployeeSelect({
       <div className="max-h-[220px] overflow-y-auto overflow-hidden rounded-[14px] border border-[var(--border-hover)]">
         {filtered.length === 0 && (
           <div className="py-8 text-center text-xs text-[var(--text-muted)]">
-            <Search className="w-5 h-5 mx-auto mb-1.5 opacity-30" />
-            Topilmadi
-          </div>
+            <Search className="w-5 h-5 mx-auto mb-1.5 opacity-30" />{t("m.f6.1")}</div>
         )}
         {filtered.map((emp) => {
           const isSel = selected.has(emp.id);

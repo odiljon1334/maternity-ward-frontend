@@ -79,8 +79,7 @@ function NotificationDropdown({ onClose }: { onClose: () => void }) {
         })}
       </div>
       <footer className="border-t border-[var(--border)]">
-        <Link href="/dashboard/notifications" onClick={onClose} className="flex items-center justify-center gap-1.5 p-3 text-[13px] font-semibold text-[var(--brand-strong)] hover:bg-[var(--bg-soft)]">
-          Barchasi<ArrowRight className="h-3.5 w-3.5" />
+        <Link href="/dashboard/notifications" onClick={onClose} className="flex items-center justify-center gap-1.5 p-3 text-[13px] font-semibold text-[var(--brand-strong)] hover:bg-[var(--bg-soft)]">{t("m.f13.1")}<ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </footer>
     </div>
@@ -164,17 +163,15 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
           <Building2 className="w-4 h-4 flex-shrink-0" aria-hidden />
           <span className="font-bold uppercase tracking-[.02em]">{selectedHospital.name}</span>
           <span className="font-mono text-xs opacity-75">({selectedHospital.code})</span>
-          <span className="opacity-80 hidden sm:inline">— shu muassasa ma&apos;lumotlari ko&apos;rsatilmoqda</span>
+          <span className="opacity-80 hidden sm:inline">{t("m.f13.2")}</span>
           <div className="flex items-center gap-3 ml-auto">
             <Link
               href="/dashboard/hospitals"
               className="font-semibold underline underline-offset-[3px] hover:opacity-80"
-            >
-              O&apos;zgartirish
-            </Link>
+            >{t("m.f13.3")}</Link>
             <button
               onClick={() => setSelectedHospital(null)}
-              aria-label="Muassasa tanlovini bekor qilish"
+              aria-label={t("m.f13.4")}
               className="grid h-7 w-7 place-items-center rounded-lg hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -203,7 +200,7 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
           {/* TG status — only DIRECTOR */}
           {isDirector && tgStatus !== undefined && (
             <div
-              title={tgStatus.active ? `Telegram bot ulangan (${tgStatus.count} ta)` : "Telegram bot ulanmagan"}
+              title={tgStatus.active ? t("m.f13.5", { count: tgStatus.count }) : t("m.f13.6")}
               className={cn(
                 "hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold",
                 tgStatus.active
@@ -212,7 +209,7 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
               )}
             >
               <span className={cn("w-2 h-2 rounded-full", tgStatus.active ? "bg-[var(--success)] motion-safe:animate-pulse" : "bg-[var(--border-strong)]")} />
-              TG {tgStatus.active ? "Active" : "Inactive"}
+              TG {tgStatus.active ? t("m.f13.7") : t("m.f13.8")}
             </div>
           )}
 

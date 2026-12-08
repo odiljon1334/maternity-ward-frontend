@@ -424,8 +424,7 @@ export default function AttendancePage() {
 
       {summary.incomplete > 0 && (
         <div role="status" className="rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[13px] text-[var(--warning-strong)]">
-          {summary.incomplete} ta davomatni tekshirish kerak: chiqish qaydi bor, kirish vaqti noma’lum. Ishlangan vaqt hisoblanmagan. Xodim kartasida asl hodisalarni tekshiring.
-        </div>
+          {t("m.f4.1", { incomplete: summary.incomplete })}</div>
       )}
 
       {/* Main Table */}
@@ -719,9 +718,7 @@ export default function AttendancePage() {
                 </div>
 
                 {(r.lateMinutes ?? 0) > 0 && (
-                  <p className="mt-2 text-[11px] text-[var(--warning-strong)] font-medium">
-                    ⏱ {r.lateMinutes} daqiqa kechikdi
-                  </p>
+                  <p className="mt-2 text-[11px] text-[var(--warning-strong)] font-medium">{t("m.f4.2", { lateMinutes: r.lateMinutes })}</p>
                 )}
               </div>
             );

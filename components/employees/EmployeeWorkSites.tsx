@@ -36,13 +36,13 @@ export function WorkSiteChips({
   const label = active.length
     ? active.length === 1
       ? active[0].name
-      : `${active.length} ta ish joyi`
+      : t("m.f11.1", { length: active.length })
     : t("m.ws.1");
   return (
     <Link
       href={href}
       onClick={(e) => e.stopPropagation()}
-      title={active.length ? `Ish joylari: ${active.map((s) => s.name).join(", ")}` : t("m.ws.2")}
+      title={active.length ? t("m.f11.2", { v1: active.map((s) => s.name).join(", ") }) : t("m.ws.2")}
       className={cn(
         variant === "tag"
           ? "flex max-w-[280px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] px-2.5 py-1 hover:border-[var(--brand)]"
@@ -197,7 +197,7 @@ export function EmployeeWorkSitesPanel({
             <p className="text-sm font-semibold text-[var(--text-primary)]">{t("m.ws.11")}</p>
             <p className="text-xs text-[var(--text-muted)]">
               {data.hospitalCenter
-                ? `Xodimga avtomatik biriktirilgan · radius ${data.hospitalCenter.radius ?? "—"} m`
+                ? t("m.f11.3", { v1: data.hospitalCenter.radius ?? "—" })
                 : t("m.ws.12")}
             </p>
           </div>
@@ -223,9 +223,7 @@ export function EmployeeWorkSitesPanel({
             <Link
               href="/dashboard/settings?tab=location"
               className="inline-flex h-9 items-center rounded-xl border border-[var(--border)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
-            >
-              Sozlamalar
-            </Link>
+            >{t("m.f11.4")}</Link>
           )}
         </div>
 
@@ -300,7 +298,7 @@ export function EmployeeWorkSitesPanel({
                     target="_blank"
                     rel="noreferrer"
                     title={t("m.ws.17")}
-                    aria-label={`${s.name} — xaritada`}
+                    aria-label={t("m.f11.5", { name: s.name })}
                     className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-strong)]"
                   >
                     <ExternalLink className="h-4 w-4" />
@@ -310,7 +308,7 @@ export function EmployeeWorkSitesPanel({
                     onClick={() => remove(s.id)}
                     disabled={save.isPending}
                     title={t("m.ws.18")}
-                    aria-label={`${s.name} — olib tashlash`}
+                    aria-label={t("m.f11.6", { name: s.name })}
                     className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]"
                   >
                     <X className="h-4 w-4" />
@@ -430,8 +428,7 @@ function SitePicker({
             onClick={() => onAdd(Array.from(picked))}
             className="btn-primary gap-1.5 px-4 py-2 text-sm disabled:opacity-40"
           >
-            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-            Biriktirish{picked.size ? ` (${picked.size})` : ""}
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}{t("m.f11.7")}{picked.size ? ` (${picked.size})` : ""}
           </button>
         </>
       }
@@ -476,7 +473,7 @@ function SitePicker({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-[var(--text-primary)]">{s.name}</span>
                     <span className="block truncate text-xs text-[var(--text-muted)]">
-                      {!s.isActive && "nofaol · "}{t("m.ws.x.radius", { r: s.gpsRadius })}{s.address ? ` · ${s.address}` : ""}
+                      {!s.isActive && t("m.f11.8")}{t("m.ws.x.radius", { r: s.gpsRadius })}{s.address ? ` · ${s.address}` : ""}
                     </span>
                   </span>
                 </button>
