@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { GenerateModal } from "@/components/schedules/GenerateModal";
 import { useState, useMemo, useEffect, useRef } from "react";
@@ -63,6 +64,7 @@ type ShiftForm = {
 function ShiftModal({ open, onClose, shift, targetHospitalId }: {
   open: boolean; onClose: () => void; shift?: any; targetHospitalId?: string;
 }) {
+  useT();
   const qc = useQueryClient();
   const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<ShiftForm>();
   const params = targetHospitalId ? { targetHospitalId } : undefined;
@@ -106,10 +108,10 @@ function ShiftModal({ open, onClose, shift, targetHospitalId }: {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["shifts"] });
-      toast.success(shift ? "Smen yangilandi" : "Smen qo'shildi");
+      toast.success(t(shift ? "m.sh.updated" : "m.sh.added"));
       onClose();
     },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik yuz berdi"),
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.err")),
   });
 
   if (!open) return null;
@@ -124,79 +126,79 @@ function ShiftModal({ open, onClose, shift, targetHospitalId }: {
             </div>
             <div>
               <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                {shift ? "Smenni tahrirlash" : "Yangi smen yaratish"}
+                {t(shift ? "m.sh.edit" : "m.sh.new")}
               </h2>
-              <p className="text-xs text-[var(--text-muted)]">Ish vaqti parametrlarini kiriting</p>
+              <p className="text-xs text-[var(--text-muted)]">{t("m.sh.params")}</p>
             </div>
           </div>
-          <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label="Oynani yopish">
+          <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label={t("m.closeWin")}>
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Smen nomi *</label>
-            <input {...register("name", { required: "Nomini kiritish majburiy" })} className="input-field text-xs" placeholder="Masalan: Kunduzgi 12 soat" />
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.sh.name")}</label>
+            <input {...register("name", { required: t("m.sh.nameReq") })} className="input-field text-xs" placeholder={t("m.sh.namePh")} />
             {errors.name && <p className="text-xs text-[var(--danger-strong)] mt-1">{errors.name.message}</p>}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Smen turi *</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.sh.type")}</label>
             <select {...register("type", { required: true })} className="input-field text-xs">
-              <option value="DAYTIME">☀️ Kunduzgi</option>
-              <option value="NIGHTTIME">🌙 Tungi</option>
-              <option value="CUSTOM">⚙️ Maxsus (Moslashuvchan)</option>
+              <option value="DAYTIME">{t("m.sh.tDay")}</option>
+              <option value="NIGHTTIME">{t("m.sh.tNight")}</option>
+              <option value="CUSTOM">{t("m.sh.tCustom")}</option>
             </select>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Boshlanish vaqti</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.sh.start")}</label>
               <input {...register("startTime", { required: true })} type="time" className="input-field text-xs" />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Tugash vaqti</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.sh.end")}</label>
               <input {...register("endTime", { required: true })} type="time" className="input-field text-xs" />
             </div>
           </div>
 
           <div className="flex items-center justify-between p-3.5 rounded-xl bg-[var(--bg-soft)] dark:bg-white/[0.02] border border-[var(--border)] dark:border-white/5 text-xs text-[var(--text-primary)]">
             <span className="flex items-center gap-1.5 font-medium">
-              ⏱ Davomiyligi: <b className="text-[var(--text-primary)] text-sm ml-1">{durationH} soat</b>
+              {t("m.sh.duration")} <b className="text-[var(--text-primary)] text-sm ml-1">{t("m.sh.hours", { n: durationH })}</b>
             </span>
             {isOvernight && (
               <span className="px-2.5 py-1 rounded-full bg-[var(--warning-soft)] text-[var(--warning-strong)] font-semibold text-[11px] flex items-center gap-1">
-                🌙 Tungi smen
+                {t("m.sh.nightBadge")}
               </span>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Kechikish uchun ruxsat (daqiqa)</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.sh.grace")}</label>
             <input {...register("graceMinutes", { min: 0, max: 60 })} type="number" min={0} max={60} className="input-field text-xs" placeholder="15" />
           </div>
 
           <div className="rounded-xl border border-[var(--border)] dark:border-white/5 p-4 space-y-3 bg-[var(--bg-soft)] dark:bg-white/[0.01]">
             <p className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              🍽️ Tushlik vaqti <span className="text-[var(--text-muted)] font-normal">(ixtiyoriy)</span>
+              {t("m.sh.lunch")} <span className="text-[var(--text-muted)] font-normal">{t("m.optional")}</span>
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-[var(--text-muted)] mb-1">Boshlanishi</label>
+                <label className="block text-[11px] text-[var(--text-muted)] mb-1">{t("m.sh.lunchStart")}</label>
                 <input {...register("lunchStart")} type="time" className="input-field text-xs" />
               </div>
               <div>
-                <label className="block text-[11px] text-[var(--text-muted)] mb-1">Tugashi</label>
+                <label className="block text-[11px] text-[var(--text-muted)] mb-1">{t("m.sh.lunchEnd")}</label>
                 <input {...register("lunchEnd")} type="time" className="input-field text-xs" />
               </div>
             </div>
           </div>
 
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="btn-secondary flex-1 text-xs">Bekor qilish</button>
+            <button type="button" onClick={onClose} className="btn-secondary flex-1 text-xs">{t("common.cancel")}</button>
             <button type="submit" disabled={mutation.isPending} className="btn-primary flex-1 text-xs">
-              {mutation.isPending ? "Saqlanmoqda..." : (shift ? "Yangilash" : "Qo'shish")}
+              {mutation.isPending ? t("m.saving") : t(shift ? "m.update" : "m.add")}
             </button>
           </div>
         </form>
@@ -207,6 +209,7 @@ function ShiftModal({ open, onClose, shift, targetHospitalId }: {
 
 // ─── Shifts List View ────────────────────────────────────────────────────────
 function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
+  useT();
   const qc = useQueryClient();
   const [shiftModal, setShiftModal] = useState<{ open: boolean; shift?: any }>({ open: false });
   const [deleteShift, setDeleteShift] = useState<any>(null);
@@ -219,14 +222,14 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
 
   const deleteMut = useMutation({
     mutationFn: (id: string) => shiftsApi.delete(id, params),
-    onSuccess: () => { setDeleteShift(null); qc.invalidateQueries({ queryKey: ["shifts"] }); toast.success("O'chirildi"); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "O'chirishda xatolik"),
+    onSuccess: () => { setDeleteShift(null); qc.invalidateQueries({ queryKey: ["shifts"] }); toast.success(t("m.deleted")); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.delFail")),
   });
 
   const seedMut = useMutation({
     mutationFn: () => shiftsApi.seed(params),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["shifts"] }); toast.success("Standart smenlar yaratildi"); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["shifts"] }); toast.success(t("m.sh.defaultsMade")); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.err")),
   });
 
   return (
@@ -234,7 +237,7 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
       {/* Dizayn: sarlavha kartasi + smena kartalari to'ri (24 soatlik chiziq bilan) */}
       <div className="card mb-3.5 flex flex-wrap items-center justify-between gap-3 px-[18px] py-4">
         <div className="flex items-center gap-2.5">
-          <h3 className="text-base font-semibold">Mavjud smenalar</h3>
+          <h3 className="text-base font-semibold">{t("m.sh.list")}</h3>
           <span className="rounded-full bg-[var(--bg-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold tabular-nums text-[var(--text-muted)]">{(shifts as any[]).length}</span>
         </div>
         <Button onClick={() => setShiftModal({ open: true })} size="sm">
@@ -242,14 +245,14 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
         </Button>
       </div>
 
-      {isLoading && <StatePanel kind="loading" title="Smenalar yuklanmoqda" />}
+      {isLoading && <StatePanel kind="loading" title={t("m.sh.loading")} />}
 
       {isError && !isLoading && (
         <StatePanel
           kind="error"
-          title="Smenalarni yuklab bo‘lmadi"
-          description="Internet aloqasini tekshirib, qayta urinib ko‘ring."
-          actionLabel="Qayta urinish"
+          title={t("m.sh.loadFail")}
+          description={t("m.sh.netRetry")}
+          actionLabel={t("common.retry")}
           onAction={() => void refetch()}
           actionLoading={isFetching}
         />
@@ -257,10 +260,10 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
 
       {!isLoading && !isError && (shifts as any[]).length === 0 && (
         <StatePanel
-          title="Hozircha hech qanday smena yo‘q"
-          description="Ish grafiklarini boshlash uchun standart smenalarni yarating."
+          title={t("m.sh.none")}
+          description={t("m.sh.noneSub")}
           icon={Clock}
-          actionLabel="Standart smenalarni yaratish"
+          actionLabel={t("m.sh.makeDefaults")}
           onAction={() => seedMut.mutate()}
           actionLoading={seedMut.isPending}
         />
@@ -286,12 +289,12 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <b className="block truncate font-semibold">{s.name}</b>
-                    <span className="text-[12.5px] text-[var(--text-muted)]">{day ? "Kunduzgi" : night ? "Tungi" : "Maxsus"} smena</span>
+                    <span className="text-[12.5px] text-[var(--text-muted)]">{t(day ? "m.sh.kindDay" : night ? "m.sh.kindNight" : "m.sh.kindCustom")}</span>
                   </div>
-                  <button type="button" onClick={() => setShiftModal({ open: true, shift: s })} aria-label={`${s.name} smenasini tahrirlash`} className="grid h-[34px] w-[34px] place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]">
+                  <button type="button" onClick={() => setShiftModal({ open: true, shift: s })} aria-label={t("m.sh.editA11y", { name: s.name })} className="grid h-[34px] w-[34px] place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]">
                     <Edit2 className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => setDeleteShift(s)} aria-label={`${s.name} smenasini o‘chirish`} className="grid h-[34px] w-[34px] place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]">
+                  <button type="button" onClick={() => setDeleteShift(s)} aria-label={t("m.sh.delA11y", { name: s.name })} className="grid h-[34px] w-[34px] place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
@@ -319,8 +322,8 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
                 </div>
 
                 <div className="flex flex-col gap-1.5 border-t border-[var(--border)] pt-3 text-[12.5px] text-[var(--text-muted)]">
-                  <span className="flex items-center gap-2"><Timer className="h-3.5 w-3.5" aria-hidden />Kechikish ruxsati: <b className="font-semibold text-[var(--text-primary)]">{s.graceMinutes ?? 0} daq</b></span>
-                  <span className="flex items-center gap-2"><Utensils className="h-3.5 w-3.5" aria-hidden />Tushlik: <b className="font-semibold text-[var(--text-primary)]">{s.lunchStart ? `${s.lunchStart.slice(0, 5)}–${s.lunchEnd?.slice(0, 5)}` : "belgilanmagan"}</b></span>
+                  <span className="flex items-center gap-2"><Timer className="h-3.5 w-3.5" aria-hidden />{t("m.sh.graceLabel")} <b className="font-semibold text-[var(--text-primary)]">{t("m.sh.minutes", { n: s.graceMinutes ?? 0 })}</b></span>
+                  <span className="flex items-center gap-2"><Utensils className="h-3.5 w-3.5" aria-hidden />{t("m.sh.lunchLabel")} <b className="font-semibold text-[var(--text-primary)]">{s.lunchStart ? `${s.lunchStart.slice(0, 5)}–${s.lunchEnd?.slice(0, 5)}` : t("m.sh.notSet")}</b></span>
                 </div>
               </div>
             );
@@ -345,9 +348,9 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
         open={Boolean(deleteShift)}
         onClose={() => setDeleteShift(null)}
         onConfirm={() => deleteShift && deleteMut.mutate(deleteShift.id)}
-        title="Smena o‘chirilsinmi?"
-        description={`${deleteShift?.name ?? "Tanlangan smena"} boshqa grafiklarda ishlatilgan bo‘lsa, tizim o‘chirishni rad etadi.`}
-        confirmLabel="O‘chirish"
+        title={t("m.sh.delQ")}
+        description={t("m.sh.delBody", { name: deleteShift?.name ?? t("m.sh.selected") })}
+        confirmLabel={t("m.delete")}
         tone="danger"
         loading={deleteMut.isPending}
       />
@@ -358,20 +361,20 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
 // ─── Cell Badge Component ────────────────────────────────────────────────     
 // Ishlamaydigan kunlar uchun qisqa belgilar
 const NON_WORKING_BADGE: Record<string, { mark: string; title: string; cls: string }> = {
-  DAY_OFF:  { mark: "○",  title: "Dam olish kuni", cls: "text-[var(--text-muted)]" },
-  VACATION: { mark: "Ta", title: "Ta'til",         cls: "text-[var(--success-strong)]" },
-  SICK:     { mark: "Ka", title: "Kasallik",       cls: "text-[var(--danger-strong)]" },
-  HOLIDAY:  { mark: "B",  title: "Bayram",         cls: "text-[var(--brand-strong)]" },
-  MATERNITY_LEAVE: { mark: "TT", title: "Tug‘ruq ta’tili", cls: "text-[var(--accent-strong)]" },
-  TRAINING: { mark: "MO", title: "Malaka oshirish", cls: "text-[var(--brand-strong)]" },
-  OTHER_ABSENCE: { mark: "B", title: "Boshqa yo‘qlik", cls: "text-[var(--warning-strong)]" },
+  DAY_OFF:  { mark: "○", get title() { return t("m.sc.dayOff"); }, cls: "text-[var(--text-muted)]" },
+  VACATION: { get mark() { return t("m.sc.markVac"); }, get title() { return t("attendance.vacation"); }, cls: "text-[var(--success-strong)]" },
+  SICK:     { get mark() { return t("m.sc.markSick"); }, get title() { return t("leave.sick"); }, cls: "text-[var(--danger-strong)]" },
+  HOLIDAY:  { get mark() { return t("m.sc.markHoliday"); }, get title() { return t("schedule.holiday"); }, cls: "text-[var(--brand-strong)]" },
+  MATERNITY_LEAVE: { get mark() { return t("m.sc.markMat"); }, get title() { return t("leave.maternity"); }, cls: "text-[var(--accent-strong)]" },
+  TRAINING: { get mark() { return t("m.sc.markTrain"); }, get title() { return t("attendance.training"); }, cls: "text-[var(--brand-strong)]" },
+  OTHER_ABSENCE: { get mark() { return t("m.sc.markOther"); }, get title() { return t("w.att.other"); }, cls: "text-[var(--warning-strong)]" },
 };
 
 function CellBadge({ sch }: { sch?: any }) {
   if (!sch) return <span className="text-[var(--text-muted)] text-xs font-light">—</span>;
 
   const sourceLock = sch.sourcePlanId ? (
-    <span title="Tasdiqlangan post rejasidan" className="absolute -right-1 -top-1 rounded-full bg-[var(--brand)] p-0.5 text-white shadow-sm">
+    <span title={t("m.sc.fromPlan")} className="absolute -right-1 -top-1 rounded-full bg-[var(--brand)] p-0.5 text-white shadow-sm">
       <Lock className="h-2 w-2" />
     </span>
   ) : null;
@@ -401,9 +404,9 @@ function CellBadge({ sch }: { sch?: any }) {
   // Tungi smen ertangi kunga o'tadimi
   const overnight = sch.shift?.isOvernight === true;
 
-  const label = type === "DAYTIME" ? "K" : type === "NIGHTTIME" ? "Tu" : "✓";
+  const label = type === "DAYTIME" ? t("m.sc.markDay") : type === "NIGHTTIME" ? t("m.sc.markNight") : "✓";
   const shiftName =
-    type === "DAYTIME" ? "Kunduzgi smen" : type === "NIGHTTIME" ? "Tungi smen" : "Ish kuni";
+    t(type === "DAYTIME" ? "m.sc.dayShift" : type === "NIGHTTIME" ? "m.sc.nightShift" : "m.sc.workDay");
 
   const cls =
     type === "DAYTIME"
@@ -418,7 +421,7 @@ function CellBadge({ sch }: { sch?: any }) {
         "relative inline-flex flex-col items-center justify-center w-full py-1 px-0.5 rounded-[9px] group-hover:scale-105 transition-transform",
         cls
       )}
-      title={`${shiftName} — ${startTime ?? "?"} dan ${endTime ?? "?"} gacha${overnight ? " (ertangi kun)" : ""}`}
+      title={`${t("m.sc.cellTip", { name: shiftName, from: startTime ?? "?", to: endTime ?? "?" })}${overnight ? t("m.sc.nextDay") : ""}`}
     >
       {sourceLock}
       {/* 1-qator: smen turi */}
@@ -445,6 +448,7 @@ function CellEditModal({
   shifts: any[];
   onClose: () => void;
 }) {
+  useT();
   const qc = useQueryClient();
   const [status, setStatus] = useState<string>(entry?.status ?? "WORKING");
   const [shiftId, setShiftId] = useState<string>(entry?.shiftId ?? "");
@@ -460,10 +464,10 @@ function CellEditModal({
     mutationFn: () => schedulesApi.update(entry!.id, { status, shiftId }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["staff-schedule-paginated"] });
-      toast.success("Grafik yangilandi");
+      toast.success(t("m.sc.updated"));
       onClose();
     },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.err")),
   });
 
   if (!entry) return null;
@@ -473,19 +477,19 @@ function CellEditModal({
       <div className="ui-dialog-panel max-w-sm space-y-5">
         <div className="flex items-center justify-between border-b border-[var(--border)] dark:border-white/5 pb-4">
           <div>
-            <h2 className="font-semibold text-[var(--text-primary)] text-sm">Grafikni tahrirlash</h2>
+            <h2 className="font-semibold text-[var(--text-primary)] text-sm">{t("m.sc.editTitle")}</h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">{entry.employeeName} • {dayjs(entry.date).format("DD.MM.YYYY")}</p>
           </div>
-          <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label="Oynani yopish"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label={t("m.closeWin")}><X className="w-4 h-4" /></button>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-2">Kunlik holat</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-2">{t("m.sc.dayStatus")}</label>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { v: "WORKING", l: "Ish kuni", icon: "💼" },
-                { v: "DAY_OFF", l: "Dam olish", icon: "🌴" },
+                { v: "WORKING", l: t("m.sc.workDay"), icon: "💼" },
+                { v: "DAY_OFF", l: t("attendance.dayOff"), icon: "🌴" },
               ].map((s) => (
                 <button
                   key={s.v}
@@ -506,16 +510,16 @@ function CellEditModal({
 
           {status === "WORKING" && (
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Smenni tanlang</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.sc.pickShift")}</label>
               <Select
                 value={shiftId}
                 onChange={(e) => setShiftId(e.target.value)}
                 className="text-xs"
               >
-                <option value="">Smen tanlanmagan</option>
+                <option value="">{t("m.sc.noShift")}</option>
                 {shifts.map((s: any) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} ({s.type === "DAYTIME" ? "Kunduzgi" : "Tungi"})
+                    {s.name} ({t(s.type === "DAYTIME" ? "m.att.day" : "shift.nightShort")})
                   </option>
                 ))}
               </Select>
@@ -523,7 +527,7 @@ function CellEditModal({
           )}
 
           <div className="flex gap-3 pt-2">
-            <Button onClick={onClose} variant="secondary" className="flex-1 text-xs">Bekor qilish</Button>
+            <Button onClick={onClose} variant="secondary" className="flex-1 text-xs">{t("common.cancel")}</Button>
             <Button
               onClick={() => mutation.mutate()}
               loading={mutation.isPending}
@@ -546,6 +550,7 @@ function ImportModal({
   open: boolean; onClose: () => void; month: number; year: number;
   targetHospitalId?: string; onSuccess?: () => void;
 }) {
+  useT();
   const [file, setFile] = useState<File | null>(null);
   const [importMonth, setImportMonth] = useState(month);
   const [importYear, setImportYear] = useState(year);
@@ -563,9 +568,9 @@ function ImportModal({
       const res = await schedulesApi.importXlsx(fd, targetHospitalId ? { targetHospitalId } : undefined);
       setResult(res);
       onSuccess?.();
-      toast.success(res?.message || "Import muvaffaqiyatli yakunlandi");
+      toast.success(res?.message || t("m.sc.importOk"));
     } catch (e: any) {
-      toast.error(e?.response?.data?.message || "Importda xatolik yuz berdi");
+      toast.error(e?.response?.data?.message || t("m.sc.importFail"));
     } finally {
       setLoading(false);
     }
@@ -580,23 +585,23 @@ function ImportModal({
             <div className="p-2.5 rounded-xl bg-[var(--success-soft)] text-[var(--success-strong)]">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <h2 className="font-semibold text-[var(--text-primary)] text-base">XLSX Import</h2>
+            <h2 className="font-semibold text-[var(--text-primary)] text-base">{t("m.sc.importTitle")}</h2>
           </div>
-          <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label="Oynani yopish"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="btn-ghost min-h-9 p-2" aria-label={t("m.closeWin")}><X className="w-4 h-4" /></button>
         </div>
 
         <div className="space-y-4">
           <div className="rounded-xl bg-[var(--bg-soft)] dark:bg-white/[0.02] p-4 text-xs text-[var(--text-primary)] space-y-1.5 border border-[var(--border)] dark:border-white/5">
             <p className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 mb-1">
-              <AlertCircle className="w-4 h-4 text-[var(--warning-strong)]" /> Qoidalar:
+              <AlertCircle className="w-4 h-4 text-[var(--warning-strong)]" /> {t("m.sc.rules")}
             </p>
-            <p>• <b>A ustun:</b> Xodim F.I.Sh</p>
-            <p>• <b>F–J ustunlar:</b> Dushanba–Juma ish soatlari (Masalan: <code className="text-[var(--success-strong)] font-bold bg-[var(--bg-soft)] dark:bg-white/5 px-1.5 py-0.5 rounded">08:00 16:30</code>)</p>
+            <p>• <b>{t("m.sc.ruleA")}</b> {t("m.sc.ruleAText")}</p>
+            <p>• <b>{t("m.sc.ruleF")}</b> {t("m.sc.ruleFText")} <code className="text-[var(--success-strong)] font-bold bg-[var(--bg-soft)] dark:bg-white/5 px-1.5 py-0.5 rounded">08:00 16:30</code>)</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Oy</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.month")}</label>
               <Select value={importMonth} onChange={(e) => setImportMonth(+e.target.value)} className="text-xs">
                 {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                   <option key={m} value={m}>{dayjs().month(m - 1).format("MMMM")}</option>
@@ -604,7 +609,7 @@ function ImportModal({
               </Select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Yil</label>
+              <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("w.year")}</label>
               <Select value={importYear} onChange={(e) => setImportYear(+e.target.value)} className="text-xs">
                 {[2025, 2026, 2027].map((y) => <option key={y} value={y}>{y}</option>)}
               </Select>
@@ -612,14 +617,14 @@ function ImportModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Fayl (.xlsx)</label>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.sc.file")}</label>
             <label className={cn(
               "flex flex-col items-center justify-center gap-2.5 p-6 rounded-2xl border-2 border-dashed cursor-pointer transition-all",
               file ? "border-[var(--success-soft)] bg-[var(--success-soft)]" : "border-[var(--border)] dark:border-white/10 hover:border-[var(--brand-soft)] hover:bg-[var(--bg-soft)] dark:hover:bg-white/[0.02]"
             )}>
               <Upload className={cn("w-6 h-6", file ? "text-[var(--success-strong)]" : "text-[var(--text-muted)]")} />
               <span className="text-xs text-center font-medium text-[var(--text-primary)]">
-                {file ? file.name : "Excel faylini tanlang"}
+                {file ? file.name : t("m.sc.pickFile")}
               </span>
               <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
                 onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null); }} />
@@ -635,7 +640,7 @@ function ImportModal({
           )}
 
           <div className="flex gap-3 pt-2">
-            <Button onClick={onClose} variant="secondary" className="flex-1 text-xs">Bekor qilish</Button>
+            <Button onClick={onClose} variant="secondary" className="flex-1 text-xs">{t("common.cancel")}</Button>
             <Button
               onClick={handleSubmit}
               disabled={!file}
@@ -643,7 +648,7 @@ function ImportModal({
               className="flex-1 text-xs"
             >
               <Upload className="w-4 h-4" />
-              Import qilish
+              {t("m.sc.doImport")}
             </Button>
           </div>
         </div>
@@ -654,6 +659,7 @@ function ImportModal({
 
 // ─── Main Page Component ──────────────────────────────────────────────────
 export default function SchedulesPage() {
+  useT();
   const [month, setMonth] = useState(dayjs().month() + 1);
   const [year, setYear] = useState(dayjs().year());
   const [deptFilter, setDeptFilter] = useState("");
@@ -934,16 +940,16 @@ export default function SchedulesPage() {
     const prev = cur.subtract(1, "month");
 
     setRollingOver(true);
-    const tid = toast.loading("Grafiklar ko'chirilmoqda...");
+    const tid = toast.loading(t("m.sc.copying"));
     try {
       const params = targetHospitalId ? { targetHospitalId } : undefined;
       const res = await schedulesApi.rollover({ fromMonth: prev.month() + 1, fromYear: prev.year(), toMonth: month, toYear: year }, params);
-      toast.success(res?.message || "Grafiklar muvaffaqiyatli ko'chirildi", { id: tid });
+      toast.success(res?.message || t("m.sc.copied"), { id: tid });
       qc.invalidateQueries({ queryKey: ["staff-schedule-paginated"] });
       qc.invalidateQueries({ queryKey: ["schedule-statistics"] });
       setRolloverConfirmOpen(false);
     } catch (e: any) {
-      toast.error(e?.response?.data?.message || "Ko'chirishda xatolik", { id: tid });
+      toast.error(e?.response?.data?.message || t("m.sc.copyFail"), { id: tid });
     } finally {
       setRollingOver(false);
     }
@@ -951,36 +957,36 @@ export default function SchedulesPage() {
 
   return (
     <div className="min-h-screen pb-12">
-      <Topbar title="Ish Grafigi" subtitle="Xodimlarning oylik smena jadvallarini boshqarish" clock />
+      <Topbar title={t("m.sc.title")} subtitle={t("m.sc.subtitle")} clock />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-5 max-w-[1700px] mx-auto">
         
         {/* Navigation & Controls Header */}
         <Surface className="flex flex-col justify-between gap-4 p-4 xl:flex-row xl:items-center">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center rounded-[12px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label="Ko'rinish">
+            <div className="flex items-center rounded-[12px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label={t("m.sc.view")}>
               <button type="button" role="tab" aria-selected={view === "grafik"} onClick={() => setView("grafik")} className={cn("inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors", view === "grafik" ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
-                <Calendar className="w-3.5 h-3.5" /> Asosiy grafik
+                <Calendar className="w-3.5 h-3.5" /> {t("m.sc.tabMain")}
               </button>
               <button type="button" role="tab" aria-selected={view === "smenlar"} onClick={() => setView("smenlar")} className={cn("inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors", view === "smenlar" ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
-                <Clock className="w-3.5 h-3.5" /> Smenlar
+                <Clock className="w-3.5 h-3.5" /> {t("m.sc.tabShifts")}
               </button>
               {postCoverageEnabled && (
                 <button type="button" role="tab" aria-selected={view === "postlar"} onClick={() => setView("postlar")} className={cn("inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors", view === "postlar" ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
-                <FileSpreadsheet className="w-3.5 h-3.5" /> Post reja
+                <FileSpreadsheet className="w-3.5 h-3.5" /> {t("m.sc.tabPosts")}
               </button>
               )}
             </div>
 
             {(view === "grafik" || view === "postlar") && (
               <div className="flex items-center gap-1 rounded-[12px] border border-[var(--border)] bg-[var(--bg-card)] p-1">
-                <Button onClick={() => navMonth(-1)} variant="ghost" size="icon" className="h-8 w-8" aria-label="Oldingi oy">
+                <Button onClick={() => navMonth(-1)} variant="ghost" size="icon" className="h-8 w-8" aria-label={t("common.prevMonth")}>
                   <ChevronLeft className="w-4 h-4" />
                 </Button>
                 <span className="min-w-[120px] px-3 text-center text-[13px] font-semibold capitalize">
                   {dayjs(`${year}-${String(month).padStart(2, "0")}-01`).format("MMMM YYYY")}
                 </span>
-                <Button onClick={() => navMonth(1)} variant="ghost" size="icon" className="h-8 w-8" aria-label="Keyingi oy">
+                <Button onClick={() => navMonth(1)} variant="ghost" size="icon" className="h-8 w-8" aria-label={t("common.nextMonth")}>
                   <ChevronRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -988,7 +994,7 @@ export default function SchedulesPage() {
 
             {(month !== dayjs().month() + 1 || year !== dayjs().year()) && (view === "grafik" || view === "postlar") && (
               <Button onClick={() => { setMonth(dayjs().month() + 1); setYear(dayjs().year()); }} variant="secondary" size="sm">
-                Joriy oy
+                {t("m.sc.thisMonth")}
               </Button>
             )}
           </div>
@@ -1000,7 +1006,7 @@ export default function SchedulesPage() {
                 onChange={(e) => setDeptFilter(e.target.value)}
                 className="h-9 min-w-[160px] w-auto text-xs"
               >
-                <option value="">Barcha bo&apos;limlar</option>
+                <option value="">{t("m.att.allDepts")}</option>
                 {(departments as any[]).map((d: any) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
@@ -1008,16 +1014,16 @@ export default function SchedulesPage() {
 
               <Button onClick={() => setRolloverConfirmOpen(true)} loading={rollingOver} variant="secondary" size="sm">
                 <Copy className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                <span className="hidden sm:inline">Nusxa olish</span>
+                <span className="hidden sm:inline">{t("m.sc.copy")}</span>
               </Button>
 
               <Button onClick={() => setImportOpen(true)} variant="secondary" size="sm">
                 <Upload className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                <span className="hidden sm:inline">Import</span>
+                <span className="hidden sm:inline">{t("m.sc.import")}</span>
               </Button>
 
               <Button onClick={() => { setGenerateEmpId(undefined); setModalOpen(true); }} size="sm">
-                <Sparkles className="w-3.5 h-3.5" /> Grafik yaratish
+                <Sparkles className="w-3.5 h-3.5" /> {t("m.sc.generate")}
               </Button>
             </div>
           )}
@@ -1027,9 +1033,9 @@ export default function SchedulesPage() {
         {view === "grafik" && (
           <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             {[
-              { l: "Jami Xodimlar", v: statsData?.totalEmployees ?? 0, Icon: Users, tone: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
-              { l: "Grafikli", v: statsData?.withSchedule ?? 0, Icon: UserCheck, tone: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
-              { l: "Grafiksiz", v: statsData?.withoutSchedule ?? 0, Icon: UserX, tone: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+              { l: t("m.sc.totalEmp"), v: statsData?.totalEmployees ?? 0, Icon: Users, tone: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+              { l: t("m.sc.with"), v: statsData?.withSchedule ?? 0, Icon: UserCheck, tone: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
+              { l: t("m.sc.without"), v: statsData?.withoutSchedule ?? 0, Icon: UserX, tone: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
             ].map(({ l, v, Icon, tone }) => (
               <div key={l} className="card flex items-center gap-3 px-4 py-3.5">
                 <span className={cn("grid h-10 w-10 flex-shrink-0 place-items-center rounded-[13px]", tone)}><Icon className="h-[19px] w-[19px]" aria-hidden /></span>
@@ -1040,16 +1046,16 @@ export default function SchedulesPage() {
               </div>
             ))}
             {(() => {
-              const d = statsData?.daytime ?? 0, n = statsData?.nighttime ?? 0, t = d + n || 1;
+              const d = statsData?.daytime ?? 0, n = statsData?.nighttime ?? 0, sum = d + n || 1;
               return (
                 <div className="card flex items-center gap-3 px-4 py-3.5">
                   <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-[13px] bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]"><SunMoon className="h-[19px] w-[19px]" aria-hidden /></span>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-[12.5px] text-[var(--text-muted)]">Kunduzgi / Tungi</span>
+                    <span className="block text-[12.5px] text-[var(--text-muted)]">{t("m.sc.dayNight")}</span>
                     <b className="text-2xl font-semibold leading-tight tabular-nums tracking-tight">{statsLoading ? "…" : `${d} / ${n}`}</b>
                     <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-[var(--bg-soft)]" aria-hidden>
-                      <i className="bg-[var(--shift-day)] transition-[width] duration-700" style={{ width: `${(d / t) * 100}%` }} />
-                      <i className="bg-[var(--shift-night)] transition-[width] duration-700" style={{ width: `${(n / t) * 100}%` }} />
+                      <i className="bg-[var(--shift-day)] transition-[width] duration-700" style={{ width: `${(d / sum) * 100}%` }} />
+                      <i className="bg-[var(--shift-night)] transition-[width] duration-700" style={{ width: `${(n / sum) * 100}%` }} />
                     </div>
                   </div>
                 </div>
@@ -1066,15 +1072,15 @@ export default function SchedulesPage() {
               <Input
                 value={empSearch}
                 onChange={(e) => setEmpSearch(e.target.value)}
-                placeholder="Xodim ismini izlash..."
-                aria-label="Xodim qidirish"
+                placeholder={t("m.sc.searchPh")}
+                aria-label={t("m.lv.searchA11y")}
                 className="h-9 !pl-10 !pr-9 text-[13px]"
               />
               {empSearch && (
                 <button
                   type="button"
                   onClick={() => setEmpSearch("")}
-                  aria-label="Qidiruvni tozalash"
+                  aria-label={t("m.sc.clearSearch")}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -1082,11 +1088,11 @@ export default function SchedulesPage() {
               )}
             </div>
 
-            <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label="Grafik bo'yicha filtr">
+            <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label={t("m.sc.filter")}>
               {([
-                { v: "all", l: "Barchasi" },
-                { v: "with", l: "Grafikli" },
-                { v: "without", l: "Grafiksiz" },
+                { v: "all", l: t("m.all") },
+                { v: "with", l: t("m.sc.with") },
+                { v: "without", l: t("m.sc.without") },
               ] as const).map((f) => (
                 <button
                   key={f.v}
@@ -1121,9 +1127,9 @@ export default function SchedulesPage() {
         {view === "grafik" && schedError && (
           <StatePanel
             kind="error"
-            title="Oylik grafikni yuklab bo‘lmadi"
-            description="Saqlangan ma’lumot o‘zgarmadi. Aloqani tekshirib, qayta urinib ko‘ring."
-            actionLabel="Qayta urinish"
+            title={t("m.sc.loadFail")}
+            description={t("m.sc.loadFailSub")}
+            actionLabel={t("common.retry")}
             onAction={() => void refetchSchedules()}
             actionLoading={schedFetching}
           />
@@ -1143,7 +1149,7 @@ export default function SchedulesPage() {
                 <thead className="ui-table-head sticky top-0 z-30 border-b border-[var(--border)] shadow-lg">
                   <tr>
                     <th className="ui-table-head sticky left-0 z-40 w-[220px] min-w-[220px] border-r border-[var(--border)] px-4 py-3.5 text-left text-[10px] font-bold uppercase tracking-wider shadow-[4px_0_12px_-2px_rgba(0,0,0,0.18)]">
-                      Xodimlarning F.I.Sh
+                      {t("m.sc.fio")}
                     </th>
                     {dayCells.map((c) => (
                       <th
@@ -1180,7 +1186,7 @@ export default function SchedulesPage() {
                       <td colSpan={daysInMonth + 1} className="text-center py-16 text-[var(--text-muted)]">
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Users className="w-8 h-8 opacity-30" />
-                          <p className="text-sm font-medium">Xodimlar topilmadi</p>
+                          <p className="text-sm font-medium">{t("m.sc.notFound")}</p>
                         </div>
                       </td>
                     </tr>
@@ -1200,7 +1206,7 @@ export default function SchedulesPage() {
                               className="cursor-pointer group/item"
                               onClick={() => {
                                 if (hasProtectedPostSchedules) {
-                                  toast.info("Bu xodimda tasdiqlangan post rejasi mavjud. O‘zgarishni Post reja orqali kiriting.");
+                                  toast.info(t("m.sc.lockedEmp"));
                                   return;
                                 }
                                 setGenerateEmpId(emp.id);
@@ -1210,7 +1216,7 @@ export default function SchedulesPage() {
                               <p className="font-semibold text-[var(--text-primary)] truncate max-w-[190px] group-hover/item:text-[var(--brand-strong)] dark:group-hover/item:text-[var(--brand-strong)] transition-colors">
                                 {emp.fullName}
                               </p>
-                              <p className="text-[10px] text-[var(--text-muted)] truncate">{emp.department?.name || "Bo'limsiz"}</p>
+                              <p className="text-[10px] text-[var(--text-muted)] truncate">{emp.department?.name || t("m.sc.noDept")}</p>
                             </div>
                           </td>
 
@@ -1232,7 +1238,7 @@ export default function SchedulesPage() {
                                 onClick={() => {
                                   if (!sch) return;
                                   if (sch.sourcePlanId) {
-                                    toast.info("Bu kun tasdiqlangan post rejasidan kelgan. O‘zgarishni Post reja orqali kiriting.");
+                                    toast.info(t("m.sc.lockedDay"));
                                     return;
                                   }
                                   setEditEntry({
@@ -1258,7 +1264,7 @@ export default function SchedulesPage() {
               {isFetchingNextPage && (
                 <div className="py-4 text-center text-xs text-[var(--text-muted)] flex items-center justify-center gap-2 bg-[var(--bg-soft)] dark:bg-white/[0.01]">
                   <div className="w-4 h-4 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />
-                  Keyingi xodimlar yuklanmoqda...
+                  {t("m.sc.loadingMore")}
                 </div>
               )}
             </div>
@@ -1277,7 +1283,7 @@ export default function SchedulesPage() {
 
               {!isLoading && employees.length === 0 && (
                 <div className="py-12 text-center text-sm text-[var(--text-muted)]">
-                  Xodimlar topilmadi
+                  {t("m.sc.notFound")}
                 </div>
               )}
 
@@ -1303,7 +1309,7 @@ export default function SchedulesPage() {
                       className="flex items-center justify-between gap-2 px-4 mb-2 cursor-pointer"
                       onClick={() => {
                         if (hasProtectedPostSchedules) {
-                          toast.info("Bu xodimda tasdiqlangan post rejasi mavjud. O‘zgarishni Post reja orqali kiriting.");
+                          toast.info(t("m.sc.lockedEmp"));
                           return;
                         }
                         setGenerateEmpId(emp.id);
@@ -1315,7 +1321,7 @@ export default function SchedulesPage() {
                           {emp.fullName}
                         </p>
                         <p className="text-[11px] text-[var(--text-muted)] truncate">
-                          {emp.department?.name || "Bo'limsiz"}
+                          {emp.department?.name || t("m.sc.noDept")}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -1340,7 +1346,7 @@ export default function SchedulesPage() {
                             onClick={() => {
                               if (!sch) return;
                               if (sch.sourcePlanId) {
-                                toast.info("Bu kun tasdiqlangan post rejasidan kelgan. O‘zgarishni Post reja orqali kiriting.");
+                                toast.info(t("m.sc.lockedDay"));
                                 return;
                               }
                               setEditEntry({
@@ -1386,7 +1392,7 @@ export default function SchedulesPage() {
                 <div ref={mobileLoadRef} className="py-4 text-center text-xs text-[var(--text-muted)]">
                   <span className="inline-flex items-center gap-2">
                     <span className="w-4 h-4 rounded-full border-2 border-[var(--brand)] border-t-transparent animate-spin" />
-                    Keyingi xodimlar yuklanmoqda...
+                    {t("m.sc.loadingMore")}
                   </span>
                 </div>
               )}
@@ -1396,35 +1402,35 @@ export default function SchedulesPage() {
             {/* Table Footer / Legend */}
             <div className="flex flex-wrap items-center gap-6 border-t border-[var(--border)] bg-[var(--bg-secondary)] px-6 py-3.5 text-xs text-[var(--text-muted)]">
               <span className="flex items-center gap-2 font-medium">
-                <span className="bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)] font-bold px-2 py-0.5 rounded-lg border border-[var(--shift-day-soft)] text-[10px]">K</span> Kunduzgi smen
+                <span className="bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)] font-bold px-2 py-0.5 rounded-lg border border-[var(--shift-day-soft)] text-[10px]">{t("m.sc.markDay")}</span> {t("m.sc.lgDay")}
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)] font-bold px-2 py-0.5 rounded-lg border border-[var(--shift-night-soft)] text-[10px]">Tu</span> Tungi smen
+                <span className="bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)] font-bold px-2 py-0.5 rounded-lg border border-[var(--shift-night-soft)] text-[10px]">{t("m.sc.markNight")}</span> {t("m.sc.lgNight")}
               </span>
               <span className="flex items-center gap-2 font-medium">
                 <span className="inline-flex flex-col items-center leading-none font-mono text-[9px] text-[var(--text-muted)]">
                   <span className="font-semibold">08:00</span>
                   <span className="opacity-70">20:00</span>
                 </span>
-                Kelish / ketish vaqti
+                {t("m.sc.lgTimes")}
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="font-mono text-[10px] text-[var(--text-muted)]">+1</span> Ertangi kunga o&apos;tadi
+                <span className="font-mono text-[10px] text-[var(--text-muted)]">+1</span> {t("m.sc.lgNext")}
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="font-bold text-[var(--text-muted)]">○</span> Dam olish
+                <span className="font-bold text-[var(--text-muted)]">○</span> {t("attendance.dayOff")}
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="font-bold text-[var(--success-strong)] text-[10px]">Ta</span> Ta&apos;til
+                <span className="font-bold text-[var(--success-strong)] text-[10px]">{t("m.sc.markVac")}</span> {t("attendance.vacation")}
               </span>
               <span className="flex items-center gap-2 font-medium">
-                <span className="font-bold text-[var(--danger-strong)] text-[10px]">Ka</span> Kasallik
+                <span className="font-bold text-[var(--danger-strong)] text-[10px]">{t("m.sc.markSick")}</span> {t("leave.sick")}
               </span>
               <span className="flex items-center gap-2 font-medium text-[var(--brand-strong)]">
-                <span className="rounded-full bg-[var(--brand)] p-1 text-white"><Lock className="h-2.5 w-2.5" /></span> Post rejasidan — shu yerda tahrirlanmaydi
+                <span className="rounded-full bg-[var(--brand)] p-1 text-white"><Lock className="h-2.5 w-2.5" /></span> {t("m.sc.lgPlan")}
               </span>
               <span className="flex items-center gap-1.5 ml-auto text-[11px] font-medium text-[var(--brand-strong)]">
-                <Edit3 className="w-3.5 h-3.5" /> Oddiy katak ustiga bosib grafikni o&apos;zgartiring
+                <Edit3 className="w-3.5 h-3.5" /> {t("m.sc.lgHint")}
               </span>
             </div>
           </div>
@@ -1469,9 +1475,9 @@ export default function SchedulesPage() {
         open={rolloverConfirmOpen}
         onClose={() => setRolloverConfirmOpen(false)}
         onConfirm={handleRollover}
-        title="Oldingi oy grafigi nusxalansinmi?"
-        description={`${dayjs(`${year}-${String(month).padStart(2, "0")}-01`).subtract(1, "month").format("MMMM YYYY")} grafigi ${dayjs(`${year}-${String(month).padStart(2, "0")}-01`).format("MMMM YYYY")} oyiga ko‘chiriladi. Faqat ish va dam olish kunlari ko‘chadi — ta’til, kasallik va boshqa yo‘qliklar ko‘chirilmaydi (ular faqat tasdiqlangan ta’til so‘rovidan yoziladi). Grafigi allaqachon kiritilgan xodimlar o‘zgarmaydi.`}
-        confirmLabel="Nusxa olish"
+        title={t("m.sc.copyQ")}
+        description={t("m.sc.copyBody", { from: dayjs(`${year}-${String(month).padStart(2, "0")}-01`).subtract(1, "month").format("MMMM YYYY"), to: dayjs(`${year}-${String(month).padStart(2, "0")}-01`).format("MMMM YYYY") })}
+        confirmLabel={t("m.sc.copy")}
         loading={rollingOver}
       />
     </div>

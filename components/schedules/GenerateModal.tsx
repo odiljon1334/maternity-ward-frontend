@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
+import { monthYear } from "@/lib/i18n/format";
 import React, { useState, useMemo, useEffect, useCallback, useRef, memo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -44,14 +46,14 @@ type DayEntry = ShiftPreset;
 const ABSENCE_TYPES = ["vacation", "sick", "maternity", "unpaid", "other"] as const;
 
 const ENTRY_META: Record<ShiftType, { label: string; short: string; color: string; cell: string }> = {
-  day:       { label: "Kunduzgi",        short: "K",   color: "text-[var(--shift-day-strong)]",    cell: "bg-[var(--shift-day-soft)] border-[var(--shift-day)]" },
-  night:     { label: "Tungi",           short: "Tu",  color: "text-[var(--shift-night-strong)]",  cell: "bg-[var(--shift-night-soft)] border-[var(--shift-night)]" },
-  off:       { label: "Dam olish",       short: "Dam", color: "text-[var(--text-muted)]",   cell: "bg-[var(--bg-hover)] border-[var(--border)]" },
-  vacation:  { label: "Mehnat ta’tili", short: "MT",  color: "text-[var(--success-strong)]",    cell: "bg-[var(--success-soft)] border-[var(--success-soft)]" },
-  sick:      { label: "Kasallik",        short: "Ka",  color: "text-[var(--danger-strong)]",    cell: "bg-[var(--danger-soft)] border-[var(--danger-soft)]" },
-  maternity: { label: "Tug‘ruq ta’tili",short: "TT",  color: "text-[var(--accent-strong)]", cell: "bg-[var(--accent-soft)] border-[var(--accent-strong)]" },
-  unpaid:    { label: "Haqsiz ta’til",   short: "HT",  color: "text-[var(--warning-strong)]",   cell: "bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
-  other:     { label: "Boshqa yo‘qlik", short: "B",   color: "text-[var(--warning-strong)]",  cell: "bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
+  day:       { get label() { return t("m.att.day"); }, get short() { return t("m.gm.sDay"); },   color: "text-[var(--shift-day-strong)]",    cell: "bg-[var(--shift-day-soft)] border-[var(--shift-day)]" },
+  night:     { get label() { return t("shift.nightShort"); }, get short() { return t("m.gm.sNight"); },  color: "text-[var(--shift-night-strong)]",  cell: "bg-[var(--shift-night-soft)] border-[var(--shift-night)]" },
+  off:       { get label() { return t("attendance.dayOff"); }, get short() { return t("m.gm.sOff"); }, color: "text-[var(--text-muted)]",   cell: "bg-[var(--bg-hover)] border-[var(--border)]" },
+  vacation:  { get label() { return t("m.gm.vacation"); }, get short() { return t("m.gm.sVac"); },  color: "text-[var(--success-strong)]",    cell: "bg-[var(--success-soft)] border-[var(--success-soft)]" },
+  sick:      { get label() { return t("leave.sick"); }, get short() { return t("m.gm.sSick"); },  color: "text-[var(--danger-strong)]",    cell: "bg-[var(--danger-soft)] border-[var(--danger-soft)]" },
+  maternity: { get label() { return t("leave.maternity"); }, get short() { return t("m.gm.sMat"); },  color: "text-[var(--accent-strong)]", cell: "bg-[var(--accent-soft)] border-[var(--accent-strong)]" },
+  unpaid:    { get label() { return t("leave.unpaid"); }, get short() { return t("m.gm.sUnpaid"); },  color: "text-[var(--warning-strong)]",   cell: "bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
+  other:     { get label() { return t("w.att.other"); }, get short() { return t("m.gm.sOther"); },   color: "text-[var(--warning-strong)]",  cell: "bg-[var(--warning-soft)] border-[var(--warning-soft)]" },
 };
 
 function isWorkingType(type: ShiftType) {
@@ -76,10 +78,10 @@ function toMin(t: string) {
 }
 
 function fmtDur(min: number) {
-  if (min <= 0) return "0 soat";
+  if (min <= 0) return t("m.gm.durH", { h: 0 });
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return m > 0 ? `${h}s ${m}d` : `${h} soat`;
+  return m > 0 ? t("m.gm.durHM", { h, m }) : t("m.gm.durH", { h });
 }
 
 function calcGross(start: string, end: string) {
@@ -100,17 +102,13 @@ function isOvernightFn(start: string, end: string) {
   return toMin(end) < toMin(start);
 }
 
-const MONTH_NAMES = [
-  "Yanvar","Fevral","Mart","Aprel","May","Iyun",
-  "Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr",
-];
 
 // ─── ShiftCard ────────────────────────────────────────────────────────────────
 // Dizayn (spp-grafik-plus.css g2*): kartalar 1.5px chegara, faol — brand chegara + brand-soft fon
 const SHIFT_ICON: Record<"day" | "night" | "off", { Icon: React.ElementType; tone: string; title: string }> = {
-  day:   { Icon: Sun,    tone: "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]",     title: "Kunduzgi" },
-  night: { Icon: Moon,   tone: "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]", title: "Tungi" },
-  off:   { Icon: Coffee, tone: "bg-[var(--bg-soft)] text-[var(--text-muted)]",                   title: "Dam olish" },
+  day:   { Icon: Sun,    tone: "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]",     get title() { return t("m.att.day"); } },
+  night: { Icon: Moon,   tone: "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]", get title() { return t("shift.nightShort"); } },
+  off:   { Icon: Coffee, tone: "bg-[var(--bg-soft)] text-[var(--text-muted)]",                   get title() { return t("attendance.dayOff"); } },
 };
 const timeInput = "input-field !min-h-9 !w-[112px] !px-2.5 !py-1 text-[13px] tabular-nums";
 
@@ -154,10 +152,10 @@ const ShiftCard = memo(function ShiftCard({
         <b className="block font-semibold">{title}</b>
         <span className="text-[12.5px] text-[var(--text-muted)]">
           {isOff
-            ? (active ? "Kunlarga bosing" : "Ishlamaydigan kun")
+            ? t(active ? "m.gm.clickDays" : "m.gm.nonWork")
             : preset.lunchEnabled
-              ? <>{fmtDur(gross)} → <span className="font-semibold text-[var(--success-strong)]">{fmtDur(net)} sof</span></>
-              : <>{fmtDur(gross)} ish</>}
+              ? <>{fmtDur(gross)} → <span className="font-semibold text-[var(--success-strong)]">{t("m.gm.net", { d: fmtDur(net) })}</span></>
+              : <>{t("m.gm.work", { d: fmtDur(gross) })}</>}
         </span>
       </div>
 
@@ -174,13 +172,13 @@ const ShiftCard = memo(function ShiftCard({
               onChange={() => onChange({ lunchEnabled: !preset.lunchEnabled })}
               className="h-4 w-4 accent-[var(--brand)]"
             />
-            Tushlik
+            {t("m.gm.lunch")}
           </label>
           {preset.lunchEnabled && (
             <>
-              <input type="time" aria-label="Tushlik boshlanishi" value={safeLs} onChange={(e) => onChange({ lunchStart: e.target.value })} className={timeInput} />
+              <input type="time" aria-label={t("m.gm.lunchStart")} value={safeLs} onChange={(e) => onChange({ lunchStart: e.target.value })} className={timeInput} />
               <span className="text-[var(--text-muted)]">–</span>
-              <input type="time" aria-label="Tushlik tugashi" value={safeLe} onChange={(e) => onChange({ lunchEnd: e.target.value })} className={timeInput} />
+              <input type="time" aria-label={t("m.gm.lunchEnd")} value={safeLe} onChange={(e) => onChange({ lunchEnd: e.target.value })} className={timeInput} />
             </>
           )}
         </div>
@@ -218,10 +216,10 @@ const ActiveShiftBar = memo(function ActiveShiftBar({ activeShift, presets, eras
       <Icon className="h-[15px] w-[15px] flex-shrink-0" aria-hidden />
       <span>
         {erasing
-          ? "Tozalash rejimi — o'chiriladigan kunlarga bosing yoki sudrang"
+          ? t("m.gm.erasing")
           : !working
-          ? `${meta.label} tanlangan — tegishli kunlarga bosing`
-          : `${meta.label} ${safeStart}–${safeEnd}${preset.lunchEnabled ? ` · ${fmtDur(net)} sof` : ` · ${fmtDur(gross)}`} tanlangan — kunlarga bosing`}
+          ? t("m.gm.absenceSel", { label: meta.label })
+          : t("m.gm.workSel", { label: meta.label, range: `${safeStart}–${safeEnd}`, dur: preset.lunchEnabled ? ` · ${t("m.gm.net", { d: fmtDur(net) })}` : ` · ${fmtDur(gross)}` })}
       </span>
     </div>
   );
@@ -289,22 +287,22 @@ const ScheduleCalendar = memo(function ScheduleCalendar({
   return (
     <div className="rounded-[18px] border border-[var(--border-hover)] p-3.5">
       <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        <button type="button" onClick={() => onQuick("weekdays")} className={quickBtn}><Briefcase className="h-3.5 w-3.5" aria-hidden />Du–Ju kunduzgi</button>
-        <button type="button" onClick={() => onQuick("sutka")} className={quickBtn}><MoonStar className="h-3.5 w-3.5" aria-hidden />Sutka: K–Tu–Dam–Dam</button>
-        <button type="button" onClick={() => onQuick("empty")} className={quickBtn}><Copy className="h-3.5 w-3.5" aria-hidden />Bo&apos;sh kunlarni to&apos;ldirish</button>
+        <button type="button" onClick={() => onQuick("weekdays")} className={quickBtn}><Briefcase className="h-3.5 w-3.5" aria-hidden />{t("m.gm.qWeekdays")}</button>
+        <button type="button" onClick={() => onQuick("sutka")} className={quickBtn}><MoonStar className="h-3.5 w-3.5" aria-hidden />{t("m.gm.qSutka")}</button>
+        <button type="button" onClick={() => onQuick("empty")} className={quickBtn}><Copy className="h-3.5 w-3.5" aria-hidden />{t("m.gm.qEmpty")}</button>
         <button
           type="button"
           onClick={onToggleErase}
           aria-pressed={erasing}
           className={cn(quickBtn, erasing && "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]")}
         >
-          <Eraser className="h-3.5 w-3.5" aria-hidden />Tozalash
+          <Eraser className="h-3.5 w-3.5" aria-hidden />{t("m.gm.erase")}
         </button>
-        <span className="ml-auto text-xs text-[var(--text-muted)]">Bosing yoki sudrab bo&apos;yang</span>
+        <span className="ml-auto text-xs text-[var(--text-muted)]">{t("m.gm.paintHint")}</span>
       </div>
 
       <div className="mb-1.5 grid grid-cols-7 gap-[5px]">
-        {["Du","Se","Ch","Pa","Ju","Sh","Ya"].map((d, i) => (
+        {[1, 2, 3, 4, 5, 6, 0].map((n) => t(`weekdayShort.${n}` as "weekdayShort.0")).map((d, i) => (
           <div key={d} className={cn("text-center text-[11px] font-semibold uppercase", i >= 5 ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>{d}</div>
         ))}
       </div>
@@ -344,7 +342,7 @@ const ScheduleCalendar = memo(function ScheduleCalendar({
                 )}>
                   {isWorkingType(type)
                     ? `${entry?.startTime?.slice(0,5)}–${entry?.endTime?.slice(0,5)}`
-                    : type === "off" ? "Dam" : ENTRY_META[type].short}
+                    : ENTRY_META[type].short}
                 </div>
               )}
               {hasLunch && (
@@ -359,10 +357,10 @@ const ScheduleCalendar = memo(function ScheduleCalendar({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-[var(--border)] pt-3 text-[12.5px]">
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--shift-day)]" />Ish: <b className="font-semibold">{workedDays}</b></span>
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--border-strong)]" />Dam: <b className="font-semibold">{offDays}</b></span>
-        {absenceDays > 0 && <span>Ta&apos;til/yo&apos;qlik: <b className="font-semibold text-[var(--warning-strong)]">{absenceDays}</b></span>}
-        {emptyDays > 0 && <span className="text-[var(--text-muted)]">Bo&apos;sh: <b className="font-semibold text-[var(--warning-strong)]">{emptyDays}</b></span>}
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--shift-day)]" />{t("m.gm.work2")} <b className="font-semibold">{workedDays}</b></span>
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--border-strong)]" />{t("m.gm.off2")} <b className="font-semibold">{offDays}</b></span>
+        {absenceDays > 0 && <span>{t("m.gm.abs2")} <b className="font-semibold text-[var(--warning-strong)]">{absenceDays}</b></span>}
+        {emptyDays > 0 && <span className="text-[var(--text-muted)]">{t("m.gm.empty2")} <b className="font-semibold text-[var(--warning-strong)]">{emptyDays}</b></span>}
       </div>
 
       {/* Ishlatilgan vaqtlar xulosasi — har xil vaqtlar aniq ko'rinishi uchun */}
@@ -376,7 +374,7 @@ const ScheduleCalendar = memo(function ScheduleCalendar({
                 g.type === "day" ? "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]" : "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]",
               )}
             >
-              {g.label} · {g.count} kun
+              {t("m.gm.groupDays", { range: g.label, n: g.count })}
             </span>
           ))}
         </div>
@@ -420,7 +418,7 @@ const EmployeeSelect = memo(function EmployeeSelect({
           onChange={(e) => setDept(e.target.value)}
           className="input-field text-sm h-9"
         >
-          <option value="">Barcha bo&apos;limlar</option>
+          <option value="">{t("m.att.allDepts")}</option>
           {departments.map((d: any) => (
             <option key={d.id} value={d.id}>{d.name}</option>
           ))}
@@ -429,7 +427,7 @@ const EmployeeSelect = memo(function EmployeeSelect({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-muted)] pointer-events-none" />
           <input
             type="text"
-            placeholder="Ism qidirish..."
+            placeholder={t("m.gm.namePh")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="input-field !min-h-9 w-full !pl-8 text-sm"
@@ -440,8 +438,8 @@ const EmployeeSelect = memo(function EmployeeSelect({
       <div className="flex items-center justify-between">
         <span className="text-xs text-[var(--text-muted)]">
           {selected.size > 0
-            ? <><span className="font-semibold text-[var(--brand-strong)]">{selected.size}</span> ta tanlangan</>
-            : "Hech kim tanlanmagan"
+            ? t("m.gm.selectedN", { n: selected.size })
+            : t("m.gm.noneSel")
           }
         </span>
         <button
@@ -450,8 +448,8 @@ const EmployeeSelect = memo(function EmployeeSelect({
           className="text-xs font-medium text-[var(--brand-strong)] hover:text-[var(--brand-strong)] transition-colors flex items-center gap-1"
         >
           {allSelected
-            ? <><X className="w-3 h-3" /> Barchasini olib tashlash</>
-            : <><Check className="w-3 h-3" /> Barchasini tanlash</>
+            ? <><X className="w-3 h-3" /> {t("m.gm.unselectAll")}</>
+            : <><Check className="w-3 h-3" /> {t("m.gm.selectAll")}</>
           }
         </button>
       </div>
@@ -509,6 +507,7 @@ export function GenerateModal({
   preEmployeeId?: string;
   onMonthChange?: (m: number, y: number) => void;
 }) {
+  useT();
   const qc       = useQueryClient();
   const apiParams = useMemo(() => targetHospitalId ? { targetHospitalId } : undefined, [targetHospitalId]);
 
@@ -631,8 +630,8 @@ export function GenerateModal({
       ? singleEmpId ? [singleEmpId] : []
       : Array.from(multiSelected);
 
-    if (empIds.length === 0) { toast.error("Kamida bitta hodim tanlang"); return; }
-    if (Object.keys(dayMap).length === 0) { toast.error("Kamida bitta kun belgilang"); return; }
+    if (empIds.length === 0) { toast.error(t("m.gm.needEmp")); return; }
+    if (Object.keys(dayMap).length === 0) { toast.error(t("m.gm.needDay")); return; }
 
     setSubmitting(true);
     try {
@@ -690,12 +689,12 @@ export function GenerateModal({
       onMonthChange?.(calMonth, calYear);
       toast.success(
         empIds.length > 1
-          ? `${empIds.length} hodim uchun grafik yaratildi`
-          : `Grafik yaratildi: ${total} ta kun`
+          ? t("m.gm.doneMany", { n: empIds.length })
+          : t("m.gm.doneOne", { n: total })
       );
       onClose();
     } catch (e: any) {
-      toast.error(e?.response?.data?.message || "Xatolik yuz berdi");
+      toast.error(e?.response?.data?.message || t("m.err"));
     } finally {
       setSubmitting(false);
     }
@@ -728,27 +727,27 @@ export function GenerateModal({
         {/* Header */}
         <div className="flex flex-shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4">
           <div>
-            <h2 id="gen-title" className="text-lg font-semibold">Grafik yaratish</h2>
+            <h2 id="gen-title" className="text-lg font-semibold">{t("m.gm.title")}</h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              {MONTH_NAMES[calMonth - 1]} {calYear}
+              {monthYear(calMonth, calYear)}
               {mode === "single" && singleEmpId && (
                 <> · {employees.find((e) => e.id === singleEmpId)?.fullName}</>
               )}
               {mode === "multi" && multiSelected.size > 0 && (
-                <> · <span className="text-[var(--brand-strong)]">{multiSelected.size} hodim</span></>
+                <> · <span className="text-[var(--brand-strong)]">{t("m.gm.nEmp", { n: multiSelected.size })}</span></>
               )}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Yopish" className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><X className="h-4 w-4" /></button>
         </div>
 
         <div className="flex-1 space-y-[18px] overflow-y-auto p-5">
 
           {/* Mode tabs */}
-          <div className="flex gap-1 rounded-[12px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label="Rejim">
+          <div className="flex gap-1 rounded-[12px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label={t("m.gm.mode")}>
             {([
-              { v: "single", l: "Bitta hodim", icon: User },
-              { v: "multi",  l: "Ko'p hodim",  icon: Users },
+              { v: "single", l: t("m.gm.single"), icon: User },
+              { v: "multi",  l: t("m.gm.multi"),  icon: Users },
             ] as const).map(({ v, l, icon: Icon }) => (
               <button
                 key={v}
@@ -770,14 +769,14 @@ export function GenerateModal({
           {mode === "single" && (
             <div>
               <label className="mb-2 block text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
-                Hodim
+                {t("m.gm.pickEmp")}
               </label>
               <select
                 value={singleEmpId}
                 onChange={(e) => setSingleEmpId(e.target.value)}
                 className="input-field"
               >
-                <option value="">Tanlang</option>
+                <option value="">{t("m.gm.pick")}</option>
                 {employees.map((e: any) => (
                   <option key={e.id} value={e.id}>{e.fullName}</option>
                 ))}
@@ -789,7 +788,7 @@ export function GenerateModal({
           {mode === "multi" && (
             <div>
               <label className="mb-2 block text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
-                Hodimlarni tanlang
+                {t("m.gm.pickEmps")}
               </label>
               <EmployeeSelect
                 employees={employees}
@@ -805,16 +804,16 @@ export function GenerateModal({
           {/* Month nav */}
           <div className="flex items-center justify-between">
             <label className="text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
-              Oy tanlang
+              {t("m.gm.pickMonth")}
             </label>
             <div className="flex items-center gap-1 rounded-[12px] border border-[var(--border-hover)] bg-[var(--bg-card)] p-1">
-              <button type="button" onClick={() => navMonth(-1)} aria-label="Oldingi oy" className="grid h-8 w-8 place-items-center rounded-[9px] hover:bg-[var(--bg-soft)]">
+              <button type="button" onClick={() => navMonth(-1)} aria-label={t("common.prevMonth")} className="grid h-8 w-8 place-items-center rounded-[9px] hover:bg-[var(--bg-soft)]">
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <span className="text-sm font-semibold text-[var(--text-primary)] min-w-28 text-center">
-                {MONTH_NAMES[calMonth - 1]} {calYear}
+                {monthYear(calMonth, calYear)}
               </span>
-              <button type="button" onClick={() => navMonth(1)} aria-label="Keyingi oy" className="grid h-8 w-8 place-items-center rounded-[9px] hover:bg-[var(--bg-soft)]">
+              <button type="button" onClick={() => navMonth(1)} aria-label={t("common.nextMonth")} className="grid h-8 w-8 place-items-center rounded-[9px] hover:bg-[var(--bg-soft)]">
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -824,9 +823,9 @@ export function GenerateModal({
           {/* Shift presets */}
           <div>
             <label className="mb-2 block text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
-              Smena turi tanlang
+              {t("m.gm.pickShift")}
             </label>
-            <div className="flex flex-col gap-2" role="radiogroup" aria-label="Smena turi">
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("m.gm.shiftType")}>
               {(["day", "night", "off"] as ShiftType[]).map((type) => (
                 <ShiftCard
                   key={type}
@@ -838,7 +837,7 @@ export function GenerateModal({
               ))}
             </div>
             <p className="mb-2 mt-4 text-[11.5px] font-semibold uppercase tracking-[.04em] text-[var(--text-muted)]">
-              Ta’til va yo‘qlik
+              {t("m.gm.absences")}
             </p>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
               {ABSENCE_TYPES.map((type) => {
@@ -887,10 +886,10 @@ export function GenerateModal({
 
         {/* Footer */}
         <div className="flex flex-shrink-0 justify-end gap-2 border-t border-[var(--border)] px-5 py-3.5">
-          <button type="button" onClick={onClose} className="btn-secondary">Bekor</button>
+          <button type="button" onClick={onClose} className="btn-secondary">{t("m.cancel")}</button>
           <button type="button" onClick={handleSubmit} disabled={submitting} className="btn-primary">
             <Zap className="h-4 w-4" aria-hidden />
-            {submitting ? "Saqlanmoqda..." : "Grafik saqlash"}
+            {t(submitting ? "m.saving" : "m.gm.save")}
           </button>
         </div>
       </div>

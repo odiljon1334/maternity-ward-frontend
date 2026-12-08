@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT, type PlainKey } from "@/lib/i18n";
 
 import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -44,40 +45,40 @@ type Props = {
 };
 
 const STATUS_OPTIONS = [
-  { value: "STATUS:DAY_OFF", label: "D — Dam" },
-  { value: "STATUS:SICK", label: "K — Kasallik" },
-  { value: "STATUS:VACATION", label: "MT — Mehnat ta’tili" },
-  { value: "STATUS:MATERNITY_LEAVE", label: "TT — Tug‘ruq ta’tili" },
-  { value: "STATUS:TRAINING", label: "MO — Malaka oshirish" },
-  { value: "STATUS:OTHER_ABSENCE", label: "B — Boshqa" },
+  { value: "STATUS:DAY_OFF", get label() { return t("m.ps.stDay"); } },
+  { value: "STATUS:SICK", get label() { return t("m.ps.stSick"); } },
+  { value: "STATUS:VACATION", get label() { return t("m.ps.stVac"); } },
+  { value: "STATUS:MATERNITY_LEAVE", get label() { return t("m.ps.stMat"); } },
+  { value: "STATUS:TRAINING", get label() { return t("m.ps.stTrain"); } },
+  { value: "STATUS:OTHER_ABSENCE", get label() { return t("m.ps.stOther"); } },
 ];
 
 // Reja holati: nom va rang (dizayn .pill)
-const PLAN_STATUS: Record<string, [string, string]> = {
-  DRAFT: ["Qoralama", "bg-[var(--bg-soft)] text-[var(--text-muted)]"],
-  SUBMITTED: ["Tasdiqlashda", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
-  APPROVED: ["Tasdiqlangan", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
-  REJECTED: ["Rad etilgan", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"],
+const PLAN_STATUS: Record<string, [PlainKey, string]> = {
+  DRAFT: ["m.ps.draft", "bg-[var(--bg-soft)] text-[var(--text-muted)]"],
+  SUBMITTED: ["m.ps.submitted", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
+  APPROVED: ["m.ps.approved", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
+  REJECTED: ["m.ps.rejected", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"],
 };
-const planStatus = (st: string) => PLAN_STATUS[st] ?? [st, "bg-[var(--bg-soft)] text-[var(--text-muted)]"];
+const planStatus = (st: string): [string, string] => PLAN_STATUS[st] ? [t(PLAN_STATUS[st][0]), PLAN_STATUS[st][1]] : [st, "bg-[var(--bg-soft)] text-[var(--text-muted)]"];
 
 const PLAN_APPROVER_ROLES = ["SUPER_ADMIN", "DIRECTOR"];
 const PLAN_EDITOR_ROLES = ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"];
-const WEEKDAY_LABELS = ["Ya", "Du", "Se", "Cho", "Pa", "Ju", "Sha"];
+const weekdayLabel = (d: number) => t(`weekdayShort.${d}` as PlainKey);
 const COVERAGE_MODES = [
-  { value: "CONTINUOUS_24_7", label: "24 soat × kalendar kuni" },
-  { value: "DAILY", label: "N soat × kalendar kuni" },
-  { value: "WEEKDAYS", label: "N soat × Dushanba–Juma" },
-  { value: "CUSTOM_WEEKLY", label: "Hafta kunlari bo‘yicha oy normasi" },
+  { value: "CONTINUOUS_24_7", get label() { return t("m.ps.cm24"); } },
+  { value: "DAILY", get label() { return t("m.ps.cmDaily"); } },
+  { value: "WEEKDAYS", get label() { return t("m.ps.cmWeekdays"); } },
+  { value: "CUSTOM_WEEKLY", get label() { return t("m.ps.cmCustom"); } },
 ] as const;
 const COVERAGE_WEEKDAYS = [
-  { index: 1, label: "Du" },
-  { index: 2, label: "Se" },
-  { index: 3, label: "Cho" },
-  { index: 4, label: "Pa" },
-  { index: 5, label: "Ju" },
-  { index: 6, label: "Sha" },
-  { index: 0, label: "Ya" },
+  { index: 1, get label() { return weekdayLabel(1); } },
+  { index: 2, get label() { return weekdayLabel(2); } },
+  { index: 3, get label() { return weekdayLabel(3); } },
+  { index: 4, get label() { return weekdayLabel(4); } },
+  { index: 5, get label() { return weekdayLabel(5); } },
+  { index: 6, get label() { return weekdayLabel(6); } },
+  { index: 0, get label() { return weekdayLabel(0); } },
 ];
 type CoverageMode = typeof COVERAGE_MODES[number]["value"];
 
@@ -109,20 +110,20 @@ function calculateShiftHours(startTime: string, endTime: string) {
 
 function formatMinutes(minutes: number) {
   const hours = minutes / 60;
-  return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} soat`;
+  return t("m.ps.hours", { n: Number.isInteger(hours) ? hours : hours.toFixed(1) });
 }
 
 function formatCompactMinutes(minutes: number) {
   const hours = minutes / 60;
-  return `${Number.isInteger(hours) ? hours : hours.toFixed(1)}s`;
+  return t("m.ps.hShort", { n: Number.isInteger(hours) ? hours : hours.toFixed(1) });
 }
 
 function coverageModeLabel(post: any) {
   const mode: CoverageMode = post?.coverageMode ?? "CONTINUOUS_24_7";
-  if (mode === "CONTINUOUS_24_7") return "Oy normasi 24s/kun";
-  if (mode === "DAILY") return `Oy normasi ${formatCompactMinutes(post.dailyCoverageMinutes)}/kun`;
-  if (mode === "WEEKDAYS") return `Oy normasi Du–Ju ${formatCompactMinutes(post.dailyCoverageMinutes)}`;
-  return "Haftalik norma bo‘yicha";
+  if (mode === "CONTINUOUS_24_7") return t("m.ps.norm24");
+  if (mode === "DAILY") return t("m.ps.normDaily", { h: formatCompactMinutes(post.dailyCoverageMinutes) });
+  if (mode === "WEEKDAYS") return t("m.ps.normWeekdays", { h: formatCompactMinutes(post.dailyCoverageMinutes) });
+  return t("m.ps.normWeekly");
 }
 
 export function PostSchedulePlanner({
@@ -133,6 +134,7 @@ export function PostSchedulePlanner({
   shifts,
   userRole,
 }: Props) {
+  useT();
   const qc = useQueryClient();
   const params = requestParams(targetHospitalId);
   const requestedSelectionRef = useRef({
@@ -355,7 +357,7 @@ export function PostSchedulePlanner({
       return {
         date: date.format("YYYY-MM-DD"),
         label: String(index + 1),
-        weekday: WEEKDAY_LABELS[date.day()],
+        weekday: weekdayLabel(date.day()),
         isWeekend: [0, 6].includes(date.day()),
         carryIn: false,
       };
@@ -365,7 +367,7 @@ export function PostSchedulePlanner({
       {
         date: carryDate.format("YYYY-MM-DD"),
         label: `←${carryDate.date()}`,
-        weekday: WEEKDAY_LABELS[carryDate.day()],
+        weekday: weekdayLabel(carryDate.day()),
         isWeekend: [0, 6].includes(carryDate.day()),
         carryIn: true,
       },
@@ -482,14 +484,14 @@ export function PostSchedulePlanner({
       ...postCoveragePayload(),
     }, params),
     onSuccess: (post) => {
-      toast.success("Post yaratildi");
+      toast.success(t("m.ps.2"));
       setPostId(post.id);
       setPostName("");
       setPostCode("");
       closePostForm();
       qc.invalidateQueries({ queryKey: ["schedule-posts"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "Post yaratilmadi")),
+    onError: (error) => toast.error(getErrorMessage(error, t("m.ps.3"))),
   });
 
   const updatePost = useMutation({
@@ -499,36 +501,36 @@ export function PostSchedulePlanner({
       ...postCoveragePayload(),
     }, params),
     onSuccess: () => {
-      toast.success("Post sozlamasi yangilandi. Qoralama rejalar yangi norma bilan qayta hisoblanadi.");
+      toast.success(t("m.ps.4"));
       closePostForm();
       qc.invalidateQueries({ queryKey: ["schedule-posts"] });
       qc.invalidateQueries({ queryKey: ["post-schedule-plan"] });
       qc.invalidateQueries({ queryKey: ["post-schedule-plans"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "Post sozlamasi yangilanmadi")),
+    onError: (error) => toast.error(getErrorMessage(error, t("m.ps.5"))),
   });
 
   const postStatus = useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       schedulePlanningApi.setPostStatus(id, isActive, params),
     onSuccess: (_, variables) => {
-      toast.success(variables.isActive ? "Post qayta faollashtirildi" : "Post arxivlandi");
+      toast.success(variables.isActive ? t("m.ps.6") : t("m.ps.7"));
       setPostConfirmation(null);
       qc.invalidateQueries({ queryKey: ["schedule-posts"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "Post holati o‘zgarmadi")),
+    onError: (error) => toast.error(getErrorMessage(error, t("m.ps.8"))),
   });
 
   const deletePost = useMutation({
     mutationFn: (id: string) => schedulePlanningApi.deletePost(id, params),
     onSuccess: () => {
-      toast.success("Post o‘chirildi");
+      toast.success(t("m.ps.9"));
       setPostConfirmation(null);
       setPostId("");
       setPlanId("");
       qc.invalidateQueries({ queryKey: ["schedule-posts"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "Post o‘chirilmadi")),
+    onError: (error) => toast.error(getErrorMessage(error, t("m.ps.10"))),
   });
 
   const createShift = useMutation({
@@ -545,22 +547,22 @@ export function PostSchedulePlanner({
       }, params);
     },
     onSuccess: () => {
-      toast.success("Yangi smena yaratildi");
+      toast.success(t("m.ps.11"));
       setShiftName("");
       setShiftFormOpen(false);
       qc.invalidateQueries({ queryKey: ["shifts"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "Smena yaratilmadi")),
+    onError: (error) => toast.error(getErrorMessage(error, t("m.ps.12"))),
   });
 
   const createPlan = useMutation({
     mutationFn: () => schedulePlanningApi.createPlan({ postId, year, month }, params),
     onSuccess: (plan) => {
-      toast.success("Oylik qoralama yaratildi");
+      toast.success(t("m.ps.13"));
       setPlanId(plan.id);
       qc.invalidateQueries({ queryKey: ["post-schedule-plans"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "Grafik yaratilmadi")),
+    onError: (error) => toast.error(getErrorMessage(error, t("m.ps.14"))),
   });
 
   const savePlan = useMutation({
@@ -580,7 +582,7 @@ export function PostSchedulePlanner({
             };
           }
           const shift = shifts.find((item) => item.id === value);
-          if (!shift) throw new Error("Smena topilmadi");
+          if (!shift) throw new Error(t("m.ps.15"));
           return {
             employeeId,
             shiftId: shift.id,
@@ -594,12 +596,12 @@ export function PostSchedulePlanner({
       return schedulePlanningApi.saveEntries(planId, entries, params, detail?.updatedAt);
     },
     onSuccess: () => {
-      toast.success("Post grafigi saqlandi");
+      toast.success(t("m.ps.16"));
       qc.invalidateQueries({ queryKey: ["post-schedule-plan"] });
       qc.invalidateQueries({ queryKey: ["post-schedule-plans"] });
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error, error?.message || "Grafik saqlanmadi"), { duration: 8000 });
+      toast.error(getErrorMessage(error, error?.message || t("m.ps.17")), { duration: 8000 });
       if ((error as { response?: { status?: number } })?.response?.status === 409) {
         qc.invalidateQueries({ queryKey: ["post-schedule-plan"] });
         qc.invalidateQueries({ queryKey: ["post-schedule-plans"] });
@@ -611,11 +613,11 @@ export function PostSchedulePlanner({
     mutationFn: async ({ action, reason }: { action: "submit" | "approve" | "reject"; reason?: string }) => {
       if (action === "submit") return schedulePlanningApi.submitPlan(planId, params);
       if (action === "approve") return schedulePlanningApi.approvePlan(planId, params);
-      if (!reason?.trim()) throw new Error("Rad etish sababi kiritilmadi");
+      if (!reason?.trim()) throw new Error(t("m.ps.18"));
       return schedulePlanningApi.rejectPlan(planId, reason.trim(), params);
     },
     onSuccess: (result: { leaveConflicts?: { employeeId: string; date: string }[] } | undefined) => {
-      toast.success("Grafik holati yangilandi");
+      toast.success(t("m.ps.19"));
       // Tasdiqlashda ta'tildagi xodim kunlari ish kuniga aylantirilmaydi —
       // post qamrovidagi bo'shliqni rahbar ko'rishi kerak.
       const conflicts = result?.leaveConflicts ?? [];
@@ -623,15 +625,15 @@ export function PostSchedulePlanner({
         const names = new Map<string, string>(
           (detail?.entries ?? []).map((entry: { employeeId: string; employee?: { fullName?: string } }) => [
             entry.employeeId,
-            entry.employee?.fullName ?? "Xodim",
+            entry.employee?.fullName ?? t("m.ps.20"),
           ]),
         );
         const lines = conflicts
           .slice(0, 5)
-          .map((item) => `${names.get(item.employeeId) ?? "Xodim"} — ${dayjs(item.date).format("DD.MM")}`)
+          .map((item) => `${names.get(item.employeeId) ?? t("m.ps.20")} — ${dayjs(item.date).format("DD.MM")}`)
           .join(", ");
         toast.error(
-          `${conflicts.length} ta ish kunida xodim tasdiqlangan ta'tilda: ${lines}${conflicts.length > 5 ? "…" : ""}. Ta'til saqlandi — bu kunlarga o'rinbosar tayinlang.`,
+          t("m.ps.x.conflict", { n: conflicts.length, lines, more: conflicts.length > 5 ? "…" : "" }),
           { duration: 15000 },
         );
       }
@@ -640,19 +642,19 @@ export function PostSchedulePlanner({
       qc.invalidateQueries({ queryKey: ["post-schedule-plan"] });
       qc.invalidateQueries({ queryKey: ["post-schedule-plans"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, error?.message || "Amal bajarilmadi")),
+    onError: (error) => toast.error(getErrorMessage(error, error?.message || t("m.ps.21"))),
   });
 
   const reopenPlan = useMutation({
     mutationFn: (reason: string) => schedulePlanningApi.reopenPlan(planId, reason.trim(), params),
     onSuccess: () => {
-      toast.success("Grafik qayta tahrirlashga ochildi");
+      toast.success(t("m.ps.22"));
       setReopenPlanOpen(false);
       setReopenPlanReason("");
       qc.invalidateQueries({ queryKey: ["post-schedule-plan"] });
       qc.invalidateQueries({ queryKey: ["post-schedule-plans"] });
     },
-    onError: (error) => toast.error(getErrorMessage(error, "Grafik qayta ochilmadi")),
+    onError: (error) => toast.error(getErrorMessage(error, t("m.ps.23"))),
   });
 
   const downloadExcel = async () => {
@@ -660,7 +662,7 @@ export function PostSchedulePlanner({
       const response = await schedulePlanningApi.exportPlan(planId, params);
       downloadBlob(response.data, `post-grafik-${year}-${month}.xlsx`);
     } catch (error) {
-      toast.error(getErrorMessage(error, "Excel yuklanmadi"));
+      toast.error(getErrorMessage(error, t("m.ps.24")));
     }
   };
 
@@ -706,13 +708,13 @@ export function PostSchedulePlanner({
   const isDraft = detail?.status === "DRAFT";
   const workflowMessage = isDraft
     ? canWrite
-      ? "Kadr inspektori sifatida rejani tayyorlang, saqlang va «Tasdiqlashga yuborish»ni bosing. Yuborilgandan keyin rahbar qarorini kutadi."
-      : "Reja hali Kadr inspektorida qoralama holatida. U tasdiqlashga yuborgach, bu yerda rahbar uchun «Tasdiqlash» va «Rad etish» amallari ochiladi."
+      ? t("m.ps.25")
+      : t("m.ps.26")
     : detail?.status === "SUBMITTED"
       ? canApprove
-        ? "Reja Kadr inspektori tomonidan yuborilgan. Quyida «Tasdiqlash» yoki «Rad etish» orqali rahbar qarorini kiriting."
-        : "Reja rahbar tasdig‘iga yuborildi. Qaror chiqmaguncha uni tahrirlab bo‘lmaydi va amaldagi grafik o‘zgarmaydi."
-      : "Tasdiqlangan reja amaldagi grafik sifatida qo‘llanadi. Keyingi o‘zgarishlar alohida so‘rov va rahbar tasdig‘i orqali bajariladi.";
+        ? t("m.ps.27")
+        : t("m.ps.28")
+      : t("m.ps.29");
   const canCreatePlan = !!postId && selectedPost?.isActive && canWrite && !plans.some((plan: any) =>
     ["DRAFT", "SUBMITTED", "APPROVED"].includes(plan.status),
   );
@@ -721,90 +723,90 @@ export function PostSchedulePlanner({
     <div className="space-y-4">
       <Surface className="p-4">
         <div className="flex flex-wrap items-end gap-2.5">
-          <Field label="Bo‘lim" className="min-w-52 flex-1 sm:flex-none">
+          <Field label={t("m.ps.30")} className="min-w-52 flex-1 sm:flex-none">
             <Select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className="min-w-52">
               {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
             </Select>
           </Field>
-          <Field label="Post" className="min-w-52 flex-1 sm:flex-none">
+          <Field label={t("m.ps.31")} className="min-w-52 flex-1 sm:flex-none">
             <Select value={postId} onChange={(event) => setPostId(event.target.value)} className="min-w-52">
-              <option value="">Postni tanlang</option>
-              {posts.map((post: any) => <option key={post.id} value={post.id}>{post.name} — {coverageModeLabel(post)}{post.isActive ? "" : " — arxiv"}</option>)}
+              <option value="">{t("m.ps.32")}</option>
+              {posts.map((post: any) => <option key={post.id} value={post.id}>{post.name} — {coverageModeLabel(post)}{post.isActive ? "" : t("m.ps.33")}</option>)}
             </Select>
           </Field>
           {!!plans.length && (
-            <Field label="Versiya" className="min-w-40">
-              <Select aria-label="Grafik versiyasi" value={planId} onChange={(event) => setPlanId(event.target.value)}>
+            <Field label={t("m.ps.34")} className="min-w-40">
+              <Select aria-label={t("m.ps.35")} value={planId} onChange={(event) => setPlanId(event.target.value)}>
                 {plans.map((plan: any) => <option key={plan.id} value={plan.id}>v{plan.version} — {planStatus(plan.status)[0]}</option>)}
               </Select>
             </Field>
           )}
-          {canCreatePlan && <Button onClick={() => createPlan.mutate()} loading={createPlan.isPending}><Plus className="h-4 w-4" />{plans.length ? "Yangi versiya" : "Oylik reja yaratish"}</Button>}
+          {canCreatePlan && <Button onClick={() => createPlan.mutate()} loading={createPlan.isPending}><Plus className="h-4 w-4" />{plans.length ? t("m.ps.36") : t("m.ps.37")}</Button>}
           <div className="ml-auto flex flex-wrap items-center gap-1">
-            {canWrite && <Button onClick={openCreatePost} variant="ghost" size="sm"><Plus className="h-3.5 w-3.5" />Yangi post</Button>}
-            {selectedPost && canWrite && <Button onClick={openEditPost} variant="ghost" size="sm"><Pencil className="h-3.5 w-3.5" />Postni sozlash</Button>}
-            {canWrite && <Button onClick={() => setShiftFormOpen((value) => !value)} variant="ghost" size="sm"><Clock className="h-3.5 w-3.5" />Yangi smena</Button>}
-            <Button onClick={() => setShowArchivedPosts((value) => !value)} variant="ghost" size="sm"><Archive className="h-3.5 w-3.5" />{showArchivedPosts ? "Arxivni yashirish" : "Arxivlanganlar"}</Button>
+            {canWrite && <Button onClick={openCreatePost} variant="ghost" size="sm"><Plus className="h-3.5 w-3.5" />{t("m.ps.38")}</Button>}
+            {selectedPost && canWrite && <Button onClick={openEditPost} variant="ghost" size="sm"><Pencil className="h-3.5 w-3.5" />{t("m.ps.39")}</Button>}
+            {canWrite && <Button onClick={() => setShiftFormOpen((value) => !value)} variant="ghost" size="sm"><Clock className="h-3.5 w-3.5" />{t("m.ps.40")}</Button>}
+            <Button onClick={() => setShowArchivedPosts((value) => !value)} variant="ghost" size="sm"><Archive className="h-3.5 w-3.5" />{showArchivedPosts ? t("m.ps.41") : t("m.ps.42")}</Button>
             {selectedPost && canWrite && (selectedPost.isActive ? (
-              <Button onClick={() => setPostConfirmation("archive")} variant="ghost" size="icon" aria-label="Postni arxivlash" title="Postni arxivlash"><Archive className="h-4 w-4 text-[var(--warning-strong)]" /></Button>
+              <Button onClick={() => setPostConfirmation("archive")} variant="ghost" size="icon" aria-label={t("m.ps.43")} title={t("m.ps.43")}><Archive className="h-4 w-4 text-[var(--warning-strong)]" /></Button>
             ) : (
-              <Button onClick={() => postStatus.mutate({ id: selectedPost.id, isActive: true })} loading={postStatus.isPending} variant="success" size="sm"><RotateCcw className="h-3.5 w-3.5" />Faollashtirish</Button>
+              <Button onClick={() => postStatus.mutate({ id: selectedPost.id, isActive: true })} loading={postStatus.isPending} variant="success" size="sm"><RotateCcw className="h-3.5 w-3.5" />{t("m.ps.44")}</Button>
             ))}
-            {selectedPost && canWrite && <Button onClick={() => setPostConfirmation("delete")} variant="ghost" size="icon" aria-label="Postni o‘chirish" title="Postni o‘chirish"><Trash2 className="h-4 w-4 text-[var(--danger-strong)]" /></Button>}
+            {selectedPost && canWrite && <Button onClick={() => setPostConfirmation("delete")} variant="ghost" size="icon" aria-label={t("m.ps.45")} title={t("m.ps.45")}><Trash2 className="h-4 w-4 text-[var(--danger-strong)]" /></Button>}
           </div>
         </div>
 
         {postFormOpen && <div className="ui-surface-muted mt-3 space-y-3 p-3">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Field label="Post nomi"><Input value={postName} onChange={(event) => setPostName(event.target.value)} placeholder="Masalan: Ona va bola 1" className="text-xs" /></Field>
-            <Field label="Post kodi"><Input value={postCode} onChange={(event) => setPostCode(event.target.value)} placeholder="ONA_VA_BOLA_1" className="text-xs" /></Field>
-            <Field label="Ish rejimi"><Select value={coverageMode} onChange={(event) => {
+            <Field label={t("m.ps.46")}><Input value={postName} onChange={(event) => setPostName(event.target.value)} placeholder={t("m.ps.47")} className="text-xs" /></Field>
+            <Field label={t("m.ps.48")}><Input value={postCode} onChange={(event) => setPostCode(event.target.value)} placeholder="ONA_VA_BOLA_1" className="text-xs" /></Field>
+            <Field label={t("m.ps.49")}><Select value={coverageMode} onChange={(event) => {
               const nextMode = event.target.value as CoverageMode;
               if (coverageMode === "CONTINUOUS_24_7" && nextMode === "DAILY") setDailyCoverageHours("12");
               if (coverageMode === "CONTINUOUS_24_7" && nextMode === "WEEKDAYS") setDailyCoverageHours("8");
               setCoverageMode(nextMode);
             }} className="text-xs">{COVERAGE_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}</Select></Field>
-            {coverageMode !== "CONTINUOUS_24_7" && coverageMode !== "CUSTOM_WEEKLY" ? <Field label="Norma koeffitsiyenti (soat)"><Input type="number" min="0.5" max="24" step="0.5" value={dailyCoverageHours} onChange={(event) => setDailyCoverageHours(event.target.value)} className="text-xs" /></Field> : <div className="flex min-h-10 items-end"><div className="w-full rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-3 py-2.5 text-xs font-semibold text-[var(--brand-strong)]">{coverageMode === "CONTINUOUS_24_7" ? "Oy normasi: kalendar kunlari × 24 soat" : "Oy normasi hafta kunlari kesimida hisoblanadi"}</div></div>}
+            {coverageMode !== "CONTINUOUS_24_7" && coverageMode !== "CUSTOM_WEEKLY" ? <Field label={t("m.ps.50")}><Input type="number" min="0.5" max="24" step="0.5" value={dailyCoverageHours} onChange={(event) => setDailyCoverageHours(event.target.value)} className="text-xs" /></Field> : <div className="flex min-h-10 items-end"><div className="w-full rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-3 py-2.5 text-xs font-semibold text-[var(--brand-strong)]">{coverageMode === "CONTINUOUS_24_7" ? t("m.ps.51") : t("m.ps.52")}</div></div>}
           </div>
           {coverageMode === "CUSTOM_WEEKLY" && <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-            {COVERAGE_WEEKDAYS.map((weekday) => <Field key={weekday.index} label={`${weekday.label} (soat)`}><Input type="number" min="0" max="24" step="0.5" value={weeklyCoverageHours[weekday.index]} onChange={(event) => setWeeklyCoverageHours((current) => current.map((value, index) => index === weekday.index ? event.target.value : value))} className="text-xs" /></Field>)}
+            {COVERAGE_WEEKDAYS.map((weekday) => <Field key={weekday.index} label={t("m.ps.x.dayHours", { d: weekday.label })}><Input type="number" min="0" max="24" step="0.5" value={weeklyCoverageHours[weekday.index]} onChange={(event) => setWeeklyCoverageHours((current) => current.map((value, index) => index === weekday.index ? event.target.value : value))} className="text-xs" /></Field>)}
           </div>}
-          <p className="text-[11px] text-[var(--text-muted)]">Bu qiymat bir kunlik xodimlar limiti emas — undan faqat postning oylik jami normasi hisoblanadi. Bir kunda bir nechta xodim ishlashi mumkin. O‘zgarishlar qoralama va yangi rejalarga qo‘llanadi; yuborilgan hamda tasdiqlangan tarix o‘zgarmaydi.</p>
+          <p className="text-[11px] text-[var(--text-muted)]">{t("m.ps.x.normNote")}</p>
           <div className="flex justify-end gap-2">
-            <Button onClick={() => editingPostId ? updatePost.mutate() : createPost.mutate()} loading={createPost.isPending || updatePost.isPending} disabled={!postName.trim() || !postCode.trim() || !coverageFormValid} size="sm">{editingPostId ? "Saqlash" : "Yaratish"}</Button>
-            <Button onClick={closePostForm} variant="ghost" size="icon" aria-label="Post formasini yopish"><X className="h-4 w-4" /></Button>
+            <Button onClick={() => editingPostId ? updatePost.mutate() : createPost.mutate()} loading={createPost.isPending || updatePost.isPending} disabled={!postName.trim() || !postCode.trim() || !coverageFormValid} size="sm">{editingPostId ? t("m.ps.53") : t("m.ps.54")}</Button>
+            <Button onClick={closePostForm} variant="ghost" size="icon" aria-label={t("m.ps.55")}><X className="h-4 w-4" /></Button>
           </div>
         </div>}
 
         {shiftFormOpen && <div className="ui-surface-muted mt-3 grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-[minmax(12rem,1fr)_10rem_9rem_9rem_auto_auto_auto] xl:items-end">
-          <Field label="Smena nomi"><Input value={shiftName} onChange={(event) => setShiftName(event.target.value)} placeholder="Kunduzgi 12 soat" className="text-xs" /></Field>
-          <Field label="Turi"><Select value={shiftType} onChange={(event) => setShiftType(event.target.value)} className="text-xs"><option value="DAYTIME">Kunduzgi</option><option value="NIGHTTIME">Tungi</option><option value="CUSTOM">Maxsus</option></Select></Field>
-          <Field label="Boshlanishi"><Input type="time" value={shiftStartTime} onChange={(event) => setShiftStartTime(event.target.value)} className="text-xs" /></Field>
-          <Field label="Tugashi"><Input type="time" value={shiftEndTime} onChange={(event) => setShiftEndTime(event.target.value)} className="text-xs" /></Field>
-          <div className="flex min-h-10 items-center justify-center rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-3 text-xs font-semibold text-[var(--brand-strong)]">{calculateShiftHours(shiftStartTime, shiftEndTime)} soat</div>
-          <Button onClick={() => createShift.mutate()} loading={createShift.isPending} disabled={!shiftName.trim() || !shiftStartTime || !shiftEndTime} size="sm">Yaratish</Button>
-          <Button onClick={() => setShiftFormOpen(false)} variant="ghost" size="icon" aria-label="Smena formasini yopish"><X className="h-4 w-4" /></Button>
+          <Field label={t("m.ps.56")}><Input value={shiftName} onChange={(event) => setShiftName(event.target.value)} placeholder={t("m.ps.57")} className="text-xs" /></Field>
+          <Field label={t("m.ps.58")}><Select value={shiftType} onChange={(event) => setShiftType(event.target.value)} className="text-xs"><option value="DAYTIME">{t("m.ps.59")}</option><option value="NIGHTTIME">{t("m.ps.60")}</option><option value="CUSTOM">{t("m.ps.61")}</option></Select></Field>
+          <Field label={t("m.ps.62")}><Input type="time" value={shiftStartTime} onChange={(event) => setShiftStartTime(event.target.value)} className="text-xs" /></Field>
+          <Field label={t("m.ps.63")}><Input type="time" value={shiftEndTime} onChange={(event) => setShiftEndTime(event.target.value)} className="text-xs" /></Field>
+          <div className="flex min-h-10 items-center justify-center rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-3 text-xs font-semibold text-[var(--brand-strong)]">{t("m.ps.x.shiftHours", { n: calculateShiftHours(shiftStartTime, shiftEndTime) })}</div>
+          <Button onClick={() => createShift.mutate()} loading={createShift.isPending} disabled={!shiftName.trim() || !shiftStartTime || !shiftEndTime} size="sm">{t("m.ps.54")}</Button>
+          <Button onClick={() => setShiftFormOpen(false)} variant="ghost" size="icon" aria-label={t("m.ps.64")}><X className="h-4 w-4" /></Button>
         </div>}
       </Surface>
 
       {detail && <>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {[
-            ["Holat", <span key="st" className={cn("inline-flex rounded-full px-[9px] py-[3px] text-[12px] font-semibold", planStatus(detail.status)[1])}>{planStatus(detail.status)[0]}</span>],
+            [t("m.ps.65"), <span key="st" className={cn("inline-flex rounded-full px-[9px] py-[3px] text-[12px] font-semibold", planStatus(detail.status)[1])}>{planStatus(detail.status)[0]}</span>],
             [
-              `Post normasi · ${coverageModeLabel(detail)}`,
+              t("m.ps.x.normOf", { mode: coverageModeLabel(detail) }),
               norm.postSlots > 1
-                ? `${formatMinutes(postNormMinutes)} × ${norm.postSlots} post = ${formatMinutes(displayedTargetMinutes)}`
+                ? t("m.ps.x.slots", { a: formatMinutes(postNormMinutes), n: norm.postSlots, b: formatMinutes(displayedTargetMinutes) })
                 : formatMinutes(postNormMinutes),
             ],
             [
-              "Postga rejalashtirilgan",
-              `${formatMinutes(displayedPlannedMinutes)}${norm.fullPostCount ? ` · ${norm.fullPostCount} to‘liq post` : ""}`,
+              t("m.ps.66"),
+              `${formatMinutes(displayedPlannedMinutes)}${norm.fullPostCount ? t("m.ps.x.full", { n: norm.fullPostCount }) : ""}`,
             ],
             postCoverageRequired
-              ? ["Qolgan", displayedRemainingMinutes ? `${formatMinutes(displayedRemainingMinutes)} (${norm.postSlots}-postgacha)` : "Yo‘q — postlar to‘liq"]
-              : ["Qolgan", "Talab qilinmaydi — faqat postdan tashqari xodimlar"],
-            ["Postdan tashqari", `${formatMinutes(liveCoverage.outsidePlannedMinutes)} · ${outsideEmployeeCount} xodim`],
+              ? [t("m.ps.67"), displayedRemainingMinutes ? t("m.ps.x.untilPost", { h: formatMinutes(displayedRemainingMinutes), n: norm.postSlots }) : t("m.ps.68")]
+              : [t("m.ps.67"), t("m.ps.69")],
+            [t("m.ps.70"), t("m.ps.x.outside", { h: formatMinutes(liveCoverage.outsidePlannedMinutes), n: outsideEmployeeCount })],
           ].map(([label, value], k) => <Surface key={String(label)} className="oc-row flex flex-col gap-2 px-4 py-3.5" style={{ animationDelay: `${k * 40}ms` }}><p className="text-[12.5px] font-medium text-[var(--text-muted)]">{label}</p><div className="text-[15px] font-semibold leading-snug tabular-nums text-[var(--text-primary)]">{value}</div></Surface>)}
         </div>
 
@@ -818,18 +820,18 @@ export function PostSchedulePlanner({
         <div className="flex gap-2.5 rounded-[14px] bg-[var(--brand-soft)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--brand-strong)]">
           <Info className="mt-0.5 h-4 w-4 flex-none" />
           <div className="flex flex-col gap-1">
-            <p><span className="font-semibold">Amal tartibi:</span> {workflowMessage}</p>
-            <p className="opacity-90">Postdan tashqari xodim uchun alohida post ochish shart emas: jadvalda xodim nomi ostidan «Postdan tashqari»ni tanlang va saqlang. U alohida bo‘limda, Excelda ham alohida ko‘rinadi va post normasiga (720/744 soat) qo‘shilmaydi.</p>
+            <p><span className="font-semibold">{t("m.ps.71")}</span> {workflowMessage}</p>
+            <p className="opacity-90">{t("m.ps.72")}</p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {isDraft && canWrite && <Button onClick={() => savePlan.mutate()} loading={savePlan.isPending} size="sm"><Save className="h-4 w-4" />Saqlash</Button>}
-          {isDraft && canWrite && <Button onClick={() => statusMutation.mutate({ action: "submit" })} loading={statusMutation.isPending} variant="success" size="sm"><Send className="h-4 w-4" />Tasdiqlashga yuborish</Button>}
-          {detail.status === "SUBMITTED" && canApprove && <Button onClick={() => statusMutation.mutate({ action: "approve" })} loading={statusMutation.isPending} variant="success" size="sm"><Check className="h-4 w-4" />Tasdiqlash</Button>}
-          {detail.status === "SUBMITTED" && canApprove && <Button onClick={() => setRejectPlanOpen(true)} variant="danger" size="sm">Rad etish</Button>}
-          {detail.status === "APPROVED" && canApprove && <Button onClick={() => setReopenPlanOpen(true)} variant="warning" size="sm"><RotateCcw className="h-4 w-4" />Qayta tahrirlash</Button>}
-          <Button onClick={downloadExcel} variant="secondary" size="sm"><Download className="h-4 w-4" />Excel</Button>
+          {isDraft && canWrite && <Button onClick={() => savePlan.mutate()} loading={savePlan.isPending} size="sm"><Save className="h-4 w-4" />{t("m.ps.53")}</Button>}
+          {isDraft && canWrite && <Button onClick={() => statusMutation.mutate({ action: "submit" })} loading={statusMutation.isPending} variant="success" size="sm"><Send className="h-4 w-4" />{t("m.ps.73")}</Button>}
+          {detail.status === "SUBMITTED" && canApprove && <Button onClick={() => statusMutation.mutate({ action: "approve" })} loading={statusMutation.isPending} variant="success" size="sm"><Check className="h-4 w-4" />{t("m.ps.74")}</Button>}
+          {detail.status === "SUBMITTED" && canApprove && <Button onClick={() => setRejectPlanOpen(true)} variant="danger" size="sm">{t("m.ps.75")}</Button>}
+          {detail.status === "APPROVED" && canApprove && <Button onClick={() => setReopenPlanOpen(true)} variant="warning" size="sm"><RotateCcw className="h-4 w-4" />{t("m.ps.76")}</Button>}
+          <Button onClick={downloadExcel} variant="secondary" size="sm"><Download className="h-4 w-4" />{t("m.ps.77")}</Button>
         </div>
 
         <Surface className="flex flex-wrap items-center gap-3 px-3.5 py-3">
@@ -838,17 +840,17 @@ export function PostSchedulePlanner({
             <Input
               value={employeeSearch}
               onChange={(event) => setEmployeeSearch(event.target.value)}
-              placeholder="Xodim, lavozim yoki bo‘limni qidiring..."
+              placeholder={t("m.ps.78")}
               className="pl-9"
-              aria-label="Post rejasidagi xodimlarni qidirish"
+              aria-label={t("m.ps.79")}
             />
           </div>
           <div className="flex flex-wrap gap-1.5">
             {([
-              ["ALL", "Barchasi"],
-              ["PLANNED", "Grafik bor"],
-              ["UNPLANNED", "Grafiksiz"],
-              ["OUTSIDE", "Postdan tashqari"],
+              ["ALL", t("m.ps.80")],
+              ["PLANNED", t("m.ps.81")],
+              ["UNPLANNED", t("m.ps.82")],
+              ["OUTSIDE", t("m.ps.70")],
             ] as const).map(([value, label]) => (
               <button key={value} type="button" aria-pressed={employeeView === value} onClick={() => setEmployeeView(value)}
                 className={cn("h-[30px] rounded-full border px-[11px] text-xs font-semibold", employeeView === value ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-card)]" : "border-[var(--border)] bg-[var(--bg-card)] hover:bg-[var(--bg-soft)]")}>
@@ -856,13 +858,13 @@ export function PostSchedulePlanner({
               </button>
             ))}
           </div>
-          <span className="ml-auto text-[13px] text-[var(--text-muted)]"><b className="tabular-nums text-[var(--text-primary)]">{visibleEmployees.length}</b>/{employees.length} xodim</span>
+          <span className="ml-auto text-[13px] text-[var(--text-muted)]">{t("m.ps.x.ofEmp", { a: visibleEmployees.length, b: employees.length })}</span>
         </Surface>
 
         <TableShell>
             <table className="border-collapse text-[11px] min-w-max">
               <thead className="ui-table-head sticky top-0 z-20">
-                <tr><th className="ui-table-head sticky left-0 z-30 min-w-56 border border-[var(--border)] p-2 text-left">Xodim</th>{days.map((day) => {
+                <tr><th className="ui-table-head sticky left-0 z-30 min-w-56 border border-[var(--border)] p-2 text-left">{t("m.ps.20")}</th>{days.map((day) => {
                   const plannedMinutes = liveCoverage.byDate[day.date] ?? 0;
                   const outsideMinutes = liveCoverage.outsideByDate[day.date] ?? 0;
                   return <th key={day.date} title={`${day.date} — ${day.weekday}`} className={cn("w-20 min-w-20 border border-[var(--border)] p-1", day.carryIn ? "bg-[var(--warning-soft)]" : day.isWeekend && "bg-[var(--danger-soft)] text-[var(--danger-strong)]")}>
@@ -872,9 +874,9 @@ export function PostSchedulePlanner({
                     {!day.carryIn && !!outsideMinutes && <span className="mt-0.5 block font-mono text-[7px] text-[var(--text-muted)]">+{formatCompactMinutes(outsideMinutes)} tash.</span>}
                   </th>;
                 })}
-                  <th className="min-w-20 border border-[var(--border)] bg-[var(--warning-soft)] p-1 text-[var(--warning-strong)]">Kunduzgi<span className="block text-[8px] font-medium">kun · soat</span></th>
-                  <th className="min-w-20 border border-[var(--border)] bg-[var(--brand-soft)] p-1 text-[var(--brand-strong)]">Kechki<span className="block text-[8px] font-medium">kun · soat</span></th>
-                  <th className="min-w-16 border border-[var(--border)] p-1">Jami</th>
+                  <th className="min-w-20 border border-[var(--border)] bg-[var(--warning-soft)] p-1 text-[var(--warning-strong)]">{t("m.ps.59")}<span className="block text-[8px] font-medium">{t("m.ps.83")}</span></th>
+                  <th className="min-w-20 border border-[var(--border)] bg-[var(--brand-soft)] p-1 text-[var(--brand-strong)]">{t("m.ps.84")}<span className="block text-[8px] font-medium">{t("m.ps.83")}</span></th>
+                  <th className="min-w-16 border border-[var(--border)] p-1">{t("m.ps.85")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -912,32 +914,32 @@ export function PostSchedulePlanner({
                     />;
                   })}
                 </Fragment>)}
-                {!visibleEmployees.length && <tr><td colSpan={days.length + 4} className="p-8 text-center text-sm text-[var(--text-muted)]">Qidiruv bo‘yicha xodim topilmadi</td></tr>}
+                {!visibleEmployees.length && <tr><td colSpan={days.length + 4} className="p-8 text-center text-sm text-[var(--text-muted)]">{t("m.ps.86")}</td></tr>}
               </tbody>
               <tfoot>
-                <TotalsRow label="Post jami" days={days} byDate={liveCoverage.byDate} stats={postTotals} totalMinutes={liveCoverage.plannedMinutes} />
-                {liveCoverage.outsidePlannedMinutes > 0 && <TotalsRow label="Postdan tashqari jami" days={days} byDate={liveCoverage.outsideByDate} stats={outsideTotals} totalMinutes={liveCoverage.outsidePlannedMinutes} />}
+                <TotalsRow label={t("m.ps.87")} days={days} byDate={liveCoverage.byDate} stats={postTotals} totalMinutes={liveCoverage.plannedMinutes} />
+                {liveCoverage.outsidePlannedMinutes > 0 && <TotalsRow label={t("m.ps.88")} days={days} byDate={liveCoverage.outsideByDate} stats={outsideTotals} totalMinutes={liveCoverage.outsidePlannedMinutes} />}
               </tfoot>
             </table>
-          <div className="border-t border-[var(--border)] px-4 py-3 text-[11px] text-[var(--text-muted)]"><FileSpreadsheet className="inline h-4 w-4 mr-1" />← ustuni oldingi oyning eng so‘nggi faol rejasidagi tungi smenadan olinadi. Kun sarlavhasidagi asosiy soat post normasiga kiradigan vaqtni, “tash.” esa postdan tashqari xodimlar vaqtini ko‘rsatadi.</div>
+          <div className="border-t border-[var(--border)] px-4 py-3 text-[11px] text-[var(--text-muted)]"><FileSpreadsheet className="inline h-4 w-4 mr-1" />{t("m.ps.89")}</div>
         </TableShell>
 
         {detail.status === "APPROVED" && <ScheduleChangePanel detail={detail} employees={employees} targetHospitalId={targetHospitalId} userRole={userRole} />}
       </>}
 
-      {postsLoading && <StatePanel kind="loading" title="Postlar yuklanmoqda" description="Bo‘limning navbatchilik postlari olinmoqda." />}
-      {!postsLoading && departmentId && !posts.length && <StatePanel title="Bu bo‘limda hali post yaratilmagan" description="Avval navbatchilik posti yarating, keyin shu post uchun oylik reja tuzing." icon={FileSpreadsheet} actionLabel={canWrite ? "Birinchi postni yaratish" : undefined} onAction={canWrite ? () => setPostFormOpen(true) : undefined} />}
-      {selectedPost && !selectedPost.isActive && <div className="flex gap-2.5 rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[13px] text-[var(--warning-strong)]"><Archive className="mt-0.5 h-4 w-4 flex-none" />Bu post arxivlangan. Eski grafiklar ko‘rish uchun saqlanadi, yangi oylik reja yaratish uchun postni qayta faollashtiring.</div>}
-      {detailLoading && planId && <StatePanel kind="loading" title="Post grafigi yuklanmoqda" />}
-      {!detailLoading && postId && !plans.length && <StatePanel title="Oylik grafik hali yaratilmagan" description={`Bu post uchun ${month}/${year} grafigi mavjud emas.`} />}
+      {postsLoading && <StatePanel kind="loading" title={t("m.ps.90")} description={t("m.ps.91")} />}
+      {!postsLoading && departmentId && !posts.length && <StatePanel title={t("m.ps.92")} description={t("m.ps.93")} icon={FileSpreadsheet} actionLabel={canWrite ? t("m.ps.94") : undefined} onAction={canWrite ? () => setPostFormOpen(true) : undefined} />}
+      {selectedPost && !selectedPost.isActive && <div className="flex gap-2.5 rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[13px] text-[var(--warning-strong)]"><Archive className="mt-0.5 h-4 w-4 flex-none" />{t("m.ps.95")}</div>}
+      {detailLoading && planId && <StatePanel kind="loading" title={t("m.ps.96")} />}
+      {!detailLoading && postId && !plans.length && <StatePanel title={t("m.ps.97")} description={t("m.ps.x.noPlan", { m: month, y: year })} />}
 
       <ConfirmDialog
         open={postConfirmation === "archive"}
         onClose={() => setPostConfirmation(null)}
         onConfirm={() => selectedPost && postStatus.mutate({ id: selectedPost.id, isActive: false })}
-        title="Post arxivlansinmi?"
-        description="Post yangi rejalarda ko‘rinmaydi, ammo avvalgi grafik va tasdiq tarixi saqlanadi."
-        confirmLabel="Arxivlash"
+        title={t("m.ps.98")}
+        description={t("m.ps.99")}
+        confirmLabel={t("m.ps.100")}
         tone="warning"
         loading={postStatus.isPending}
       />
@@ -945,9 +947,9 @@ export function PostSchedulePlanner({
         open={postConfirmation === "delete"}
         onClose={() => setPostConfirmation(null)}
         onConfirm={() => selectedPost && deletePost.mutate(selectedPost.id)}
-        title="Post butunlay o‘chirilsinmi?"
-        description="Faqat grafik tarixi bo‘lmagan post o‘chiriladi. Tarix mavjud bo‘lsa tizim amalni rad etadi."
-        confirmLabel="O‘chirish"
+        title={t("m.ps.101")}
+        description={t("m.ps.102")}
+        confirmLabel={t("m.ps.103")}
         tone="danger"
         loading={deletePost.isPending}
       />
@@ -955,13 +957,13 @@ export function PostSchedulePlanner({
         open={rejectPlanOpen}
         onClose={() => { setRejectPlanOpen(false); setRejectPlanReason(""); }}
         onConfirm={(reason) => statusMutation.mutate({ action: "reject", reason })}
-        title="Grafikni rad etish"
-        description="Rad etish sababi audit tarixida va mas’ul xodimga ko‘rinadi."
-        label="Rad etish sababi"
+        title={t("m.ps.104")}
+        description={t("m.ps.105")}
+        label={t("m.ps.106")}
         value={rejectPlanReason}
         onValueChange={setRejectPlanReason}
-        placeholder="Aniq sababni kiriting"
-        confirmLabel="Rad etish"
+        placeholder={t("m.ps.107")}
+        confirmLabel={t("m.ps.75")}
         tone="danger"
         loading={statusMutation.isPending}
       />
@@ -969,13 +971,13 @@ export function PostSchedulePlanner({
         open={reopenPlanOpen}
         onClose={() => { setReopenPlanOpen(false); setReopenPlanReason(""); }}
         onConfirm={(reason) => reopenPlan.mutate(reason)}
-        title="Grafikni qayta tahrirlash"
-        description="Bu amal faqat hali boshlanmagan oy uchun ishlaydi. Nashr qilingan grafik vaqtincha olib tashlanadi; tuzatib, qayta tasdiqlashingiz kerak. Sabab audit tarixida saqlanadi."
-        label="Qayta ochish sababi"
+        title={t("m.ps.108")}
+        description={t("m.ps.109")}
+        label={t("m.ps.110")}
         value={reopenPlanReason}
         onValueChange={setReopenPlanReason}
-        placeholder="Masalan: xodim smenalari noto‘g‘ri qatorda saqlangan"
-        confirmLabel="Qayta tahrirlashga ochish"
+        placeholder={t("m.ps.111")}
+        confirmLabel={t("m.ps.112")}
         tone="warning"
         loading={reopenPlan.isPending}
       />
@@ -1010,7 +1012,7 @@ type PlanEmployeeRowProps = {
 function StatsCell({ shifts, minutes, tone }: { shifts: number; minutes: number; tone: "day" | "night" }) {
   return (
     <td className={cn("border border-[var(--border)] p-1 text-center align-middle", tone === "day" ? "bg-[var(--warning-soft)]" : "bg-[var(--brand-soft)]")}>
-      <span className="block font-bold text-[var(--text-primary)]">{shifts} kun</span>
+      <span className="block font-bold text-[var(--text-primary)]">{t("m.ps.x.days", { n: shifts })}</span>
       <span className="block font-mono text-[9px] text-[var(--text-muted)]">{formatCompactMinutes(minutes)}</span>
     </td>
   );
@@ -1034,20 +1036,21 @@ const PlanEmployeeRow = memo(function PlanEmployeeRow({
   onCellChange,
   onOutsideChange,
 }: PlanEmployeeRowProps) {
+  useT();
   return (
     <tr className="table-row-hover">
       <td className="sticky left-0 z-10 border border-[var(--border)] bg-[var(--bg-card)] p-2">
         <p className="font-semibold text-[var(--text-primary)]">{employee.fullName}</p>
         <p className="text-[9px] text-[var(--text-muted)]">{employee.position?.name}</p>
         <select
-          aria-label={`${employee.fullName} post guruhi`}
+          aria-label={t("m.ps.x.group", { name: employee.fullName })}
           value={outside ? "OUTSIDE" : "POST"}
           disabled={!editable}
           onChange={(event) => onOutsideChange(employee.id, event.target.value === "OUTSIDE")}
           className={cn("mt-1 h-6 w-full rounded-md border px-1 text-[9px] font-semibold", outside ? "border-[var(--border)] bg-[var(--bg-soft)] text-[var(--text-primary)]" : "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-strong)]")}
         >
-          <option value="POST">Post xodimi</option>
-          <option value="OUTSIDE">Postdan tashqari</option>
+          <option value="POST">{t("m.ps.113")}</option>
+          <option value="OUTSIDE">{t("m.ps.70")}</option>
         </select>
       </td>
       {days.map((day) => {
@@ -1066,14 +1069,14 @@ const PlanEmployeeRow = memo(function PlanEmployeeRow({
           {selectedShift && (
             <div
               className="mt-0.5 whitespace-nowrap text-center font-mono text-[9px] font-semibold leading-none text-[var(--brand-strong)]"
-              title={`${selectedShift.name}: ${selectedShift.startTime}–${selectedShift.endTime}${selectedShift.isOvernight ? " (ertangi kun)" : ""}`}
+              title={`${selectedShift.name}: ${selectedShift.startTime}–${selectedShift.endTime}${selectedShift.isOvernight ? t("m.ps.114") : ""}`}
             >
               {selectedShift.startTime}–{selectedShift.endTime}{selectedShift.isOvernight ? <sup className="ml-0.5 text-[7px]">+1</sup> : null}
               {sourcePart && <span className="ml-1 text-[8px] text-[var(--text-muted)]">({formatCompactMinutes(sourcePart.sameDay)}{sourcePart.nextDays ? ` + ${formatCompactMinutes(sourcePart.nextDays)}→` : ""})</span>}
             </div>
           )}
           {!!incomingMinutes && <div className="mt-1 rounded bg-[var(--brand-soft)] px-1 py-0.5 text-center font-mono text-[8px] font-semibold text-[var(--brand-strong)]">← {formatCompactMinutes(incomingMinutes)} oldingi smenadan</div>}
-          {isCanonicalCarryIn && <div className="mt-1 text-center text-[8px] font-medium text-[var(--warning-strong)]">Oldingi oy rejasidan</div>}
+          {isCanonicalCarryIn && <div className="mt-1 text-center text-[8px] font-medium text-[var(--warning-strong)]">{t("m.ps.115")}</div>}
         </td>;
       })}
       <StatsCell shifts={stats.dayShifts} minutes={stats.dayMinutes} tone="day" />
@@ -1094,6 +1097,7 @@ const PlanEmployeeRow = memo(function PlanEmployeeRow({
 );
 
 function TotalsRow({ label, days, byDate, stats, totalMinutes }: { label: string; days: PlanDay[]; byDate: Record<string, number>; stats: EmployeeShiftStats; totalMinutes: number }) {
+  useT();
   return (
     <tr className="bg-[var(--bg-card)] font-semibold">
       <td className="sticky left-0 z-10 border border-[var(--border)] bg-[var(--bg-card)] p-2 text-[var(--text-primary)]">{label}</td>
@@ -1106,6 +1110,7 @@ function TotalsRow({ label, days, byDate, stats, totalMinutes }: { label: string
 }
 
 function ScheduleChangePanel({ detail, employees, targetHospitalId, userRole }: { detail: any; employees: any[]; targetHospitalId?: string; userRole?: string }) {
+  useT();
   const qc = useQueryClient();
   const params = requestParams(targetHospitalId);
   const workingEntries = (detail.entries ?? []).filter((entry: any) => entry.entryType === "WORKING" && !entry.isCarryIn);
@@ -1128,8 +1133,8 @@ function ScheduleChangePanel({ detail, employees, targetHospitalId, userRole }: 
       ...(type !== "SWAP" && { absenceEntryType }),
       reason,
     }, params),
-    onSuccess: () => { toast.success("Smena o‘zgarishi yuborildi"); setReason(""); refresh(); },
-    onError: (error) => toast.error(getErrorMessage(error, "So‘rov yuborilmadi")),
+    onSuccess: () => { toast.success(t("m.ps.116")); setReason(""); refresh(); },
+    onError: (error) => toast.error(getErrorMessage(error, t("m.ps.117"))),
   });
   const act = async (action: "accept" | "approve" | "reject", id: string, note?: string) => {
     try {
@@ -1139,45 +1144,45 @@ function ScheduleChangePanel({ detail, employees, targetHospitalId, userRole }: 
         if (!note?.trim()) return;
         await schedulePlanningApi.rejectChange(id, note.trim(), params);
       }
-      toast.success("So‘rov holati yangilandi");
+      toast.success(t("m.ps.118"));
       setRejectRequestId(null);
       setRejectReason("");
       refresh();
     } catch (error) {
-      toast.error(getErrorMessage(error, "Amal bajarilmadi"));
+      toast.error(getErrorMessage(error, t("m.ps.21")));
     }
   };
 
   return <Surface className="space-y-4 p-4">
-    <div><h3 className="font-bold">Tasdiqlangan grafikdagi o‘zgarish</h3><p className="text-xs text-[var(--text-muted)]">Bazaviy grafik va tasdiq tarixi o‘zgarmaydi. Rahbar tasdiqlagan o‘zgarish amaldagi grafik va ish soatiga qo‘llanadi.</p></div>
+    <div><h3 className="font-bold">{t("m.ps.119")}</h3><p className="text-xs text-[var(--text-muted)]">{t("m.ps.120")}</p></div>
     <div className="grid gap-2 md:grid-cols-6">
-      <Select aria-label="O‘zgarish turi" value={type} onChange={(event) => setType(event.target.value)} className="text-xs"><option value="SUBSTITUTION">O‘rnini bosish</option><option value="SWAP">O‘zaro almashish</option><option value="ABSENCE">Ishga chiqmaslik</option></Select>
-      <Select aria-label="Asosiy smena" value={primaryEntryId} onChange={(event) => setPrimaryEntryId(event.target.value)} className="text-xs"><option value="">Asosiy smena</option>{workingEntries.map((entry: any) => <option key={entry.id} value={entry.id}>{entry.employee.fullName} — {dayjs(entry.workDate).format("DD.MM")}</option>)}</Select>
-      {type === "SUBSTITUTION" && <Select aria-label="O‘rnini bosuvchi" value={replacementEmployeeId} onChange={(event) => setReplacementEmployeeId(event.target.value)} className="text-xs"><option value="">O‘rnini bosuvchi</option>{employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.fullName}</option>)}</Select>}
-      {type === "SWAP" && <Select aria-label="Ikkinchi smena" value={counterpartEntryId} onChange={(event) => setCounterpartEntryId(event.target.value)} className="text-xs"><option value="">Ikkinchi smena</option>{workingEntries.filter((entry: any) => entry.id !== primaryEntryId).map((entry: any) => <option key={entry.id} value={entry.id}>{entry.employee.fullName} — {dayjs(entry.workDate).format("DD.MM")}</option>)}</Select>}
+      <Select aria-label={t("m.ps.121")} value={type} onChange={(event) => setType(event.target.value)} className="text-xs"><option value="SUBSTITUTION">{t("m.ps.122")}</option><option value="SWAP">{t("m.ps.123")}</option><option value="ABSENCE">{t("m.ps.124")}</option></Select>
+      <Select aria-label={t("m.ps.125")} value={primaryEntryId} onChange={(event) => setPrimaryEntryId(event.target.value)} className="text-xs"><option value="">{t("m.ps.125")}</option>{workingEntries.map((entry: any) => <option key={entry.id} value={entry.id}>{entry.employee.fullName} — {dayjs(entry.workDate).format("DD.MM")}</option>)}</Select>
+      {type === "SUBSTITUTION" && <Select aria-label={t("m.ps.126")} value={replacementEmployeeId} onChange={(event) => setReplacementEmployeeId(event.target.value)} className="text-xs"><option value="">{t("m.ps.126")}</option>{employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.fullName}</option>)}</Select>}
+      {type === "SWAP" && <Select aria-label={t("m.ps.127")} value={counterpartEntryId} onChange={(event) => setCounterpartEntryId(event.target.value)} className="text-xs"><option value="">{t("m.ps.127")}</option>{workingEntries.filter((entry: any) => entry.id !== primaryEntryId).map((entry: any) => <option key={entry.id} value={entry.id}>{entry.employee.fullName} — {dayjs(entry.workDate).format("DD.MM")}</option>)}</Select>}
       {type === "ABSENCE" && <div className="hidden md:block" />}
-      {type !== "SWAP" ? <Select aria-label="Yo‘qlik sababi" value={absenceEntryType} onChange={(event) => setAbsenceEntryType(event.target.value)} className="text-xs"><option value="SICK">Kasallik</option><option value="DAY_OFF">Dam / uzrli kun</option><option value="VACATION">Mehnat ta’tili</option><option value="MATERNITY_LEAVE">Tug‘ruq ta’tili</option><option value="TRAINING">Malaka oshirish</option><option value="OTHER_ABSENCE">Boshqa sabab</option></Select> : <div className="hidden md:block" />}
-      <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Sabab" className="text-xs" />
-      <Button onClick={() => create.mutate()} loading={create.isPending} disabled={!primaryEntryId || !reason.trim() || (type === "SUBSTITUTION" && !replacementEmployeeId) || (type === "SWAP" && !counterpartEntryId)} size="sm">So‘rov yuborish</Button>
+      {type !== "SWAP" ? <Select aria-label={t("m.ps.128")} value={absenceEntryType} onChange={(event) => setAbsenceEntryType(event.target.value)} className="text-xs"><option value="SICK">{t("m.ps.129")}</option><option value="DAY_OFF">{t("m.ps.130")}</option><option value="VACATION">{t("m.ps.131")}</option><option value="MATERNITY_LEAVE">{t("m.ps.132")}</option><option value="TRAINING">{t("m.ps.133")}</option><option value="OTHER_ABSENCE">{t("m.ps.134")}</option></Select> : <div className="hidden md:block" />}
+      <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t("m.ps.135")} className="text-xs" />
+      <Button onClick={() => create.mutate()} loading={create.isPending} disabled={!primaryEntryId || !reason.trim() || (type === "SUBSTITUTION" && !replacementEmployeeId) || (type === "SWAP" && !counterpartEntryId)} size="sm">{t("m.ps.136")}</Button>
     </div>
     <div className="space-y-2">
       {(detail.changeRequests ?? []).map((request: any) => <div key={request.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--bg-soft)] dark:bg-white/[0.03] p-3 text-xs">
         <span className="font-semibold">{request.type}</span><span>{request.primaryEntry.employee.fullName}</span><span className="text-[var(--text-muted)]">{request.reason}</span><span className="ml-auto rounded-full bg-[var(--bg-soft)] dark:bg-white/10 px-2 py-1 font-semibold">{request.status}</span>
-        {request.status === "REQUESTED" && <Button onClick={() => act("accept", request.id)} variant="secondary" size="sm">Qabul qilish</Button>}
-        {["REQUESTED", "ACCEPTED"].includes(request.status) && PLAN_APPROVER_ROLES.includes(userRole ?? "") && <><Button onClick={() => act("approve", request.id)} variant="success" size="sm">Tasdiqlash</Button><Button onClick={() => setRejectRequestId(request.id)} variant="danger" size="sm">Rad etish</Button></>}
+        {request.status === "REQUESTED" && <Button onClick={() => act("accept", request.id)} variant="secondary" size="sm">{t("m.ps.137")}</Button>}
+        {["REQUESTED", "ACCEPTED"].includes(request.status) && PLAN_APPROVER_ROLES.includes(userRole ?? "") && <><Button onClick={() => act("approve", request.id)} variant="success" size="sm">{t("m.ps.74")}</Button><Button onClick={() => setRejectRequestId(request.id)} variant="danger" size="sm">{t("m.ps.75")}</Button></>}
       </div>)}
     </div>
     <PromptDialog
       open={Boolean(rejectRequestId)}
       onClose={() => { setRejectRequestId(null); setRejectReason(""); }}
       onConfirm={(note) => rejectRequestId && act("reject", rejectRequestId, note)}
-      title="Smena o‘zgarishini rad etish"
-      description="Sabab so‘rov yuborgan xodimga ko‘rinadi va audit tarixida saqlanadi."
-      label="Rad etish sababi"
+      title={t("m.ps.138")}
+      description={t("m.ps.139")}
+      label={t("m.ps.106")}
       value={rejectReason}
       onValueChange={setRejectReason}
-      placeholder="Aniq sababni kiriting"
-      confirmLabel="Rad etish"
+      placeholder={t("m.ps.107")}
+      confirmLabel={t("m.ps.75")}
       tone="danger"
     />
   </Surface>;

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @next/next/no-img-element */
 "use client";
-import { t, tn, useT, type PlainKey } from "@/lib/i18n";
+import { t, tn, useT } from "@/lib/i18n";
 import { monthYear } from "@/lib/i18n/format";
 
 import { useEffect, useMemo, useRef, useState, useDeferredValue } from "react";
