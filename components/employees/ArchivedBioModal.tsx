@@ -1,344 +1,168 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @next/next/no-img-element */
 "use client";
-import { t, useT } from "@/lib/i18n";
-import { monthYear } from "@/lib/i18n/format";
 
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { employeesApi, payrollApi, photoUrl as buildPhotoUrl } from "@/lib/api";
-import { getInitials, getAvatarColor, formatMoney, cn } from "@/lib/utils";
-import {
-  X, Archive, Phone, Hash, Building2, Calendar, Clock,
-  DollarSign, TrendingUp, AlertTriangle, CheckCircle2,
-  XCircle, UserX, MapPin
-} from "lucide-react";
 import dayjs from "dayjs";
-
-const FIRE_REASON_LABELS: Record<string, { label: string; color: string; bg: string; border: string; icon: string }> = {
-  RESIGNED:    { get label() { return t("m.ar.resigned"); }, color: "text-[var(--brand-strong)]",    bg: "bg-[var(--brand-soft)]",    border: "border-[var(--brand)]",    icon: "🚶" },
-  FIRED:       { get label() { return t("m.ar.fired"); }, color: "text-[var(--danger-strong)]",   bg: "bg-[var(--danger-soft)]",   border: "border-[var(--danger)]",   icon: "❌" },
-  RETIRED:     { get label() { return t("m.ar.retired"); }, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]", icon: "🎖" },
-  TRANSFERRED: { get label() { return t("m.ar.transferred"); }, color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]",  icon: "🔄" },
-  OTHER:       { get label() { return t("m.em.fireOther"); },             color: "text-[var(--text-primary)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]", icon: "📋" },
-};
-
-function calcDuration(hiredAt: string, firedAt: string): string {
-  if (!hiredAt || !firedAt) return "—";
-  const start   = dayjs(hiredAt);
-  const end     = dayjs(firedAt);
-  const months  = end.diff(start, "month");
-  const years   = Math.floor(months / 12);
-  const rem     = months % 12;
-  if (years > 0 && rem > 0) return t("m.ar.ym", { y: years, m: rem });
-  if (years > 0) return t("m.ar.y", { y: years });
-  if (months > 0) return t("m.ar.m", { m: months });
-  return t("m.ar.d", { d: end.diff(start, "day") });
-}
-
+import { Briefcase, Building2, Cake, Palmtree, Phone } from "lucide-react";
+import { ArchiveAvatar, ReasonPill, calcDuration, fmtDate } from "@/components/employees/archive-meta";
+import { Dialog } from "@/components/ui/Dialog";
+import { employeesApi } from "@/lib/api";
+import { t, useT, type PlainKey } from "@/lib/i18n";
+import { monthName, monthYear } from "@/lib/i18n/format";
+import { cn, formatMoney } from "@/lib/utils";
 
 interface ArchivedBioModalProps {
-  empId:   string;
+  empId: string;
   onClose: () => void;
+}
+
+const ATT: [PlainKey, "present" | "late" | "absent" | "earlyLeave", string][] = [
+  ["attendance.present", "present", "var(--success)"],
+  ["attendance.late", "late", "var(--warning)"],
+  ["attendance.absent", "absent", "var(--danger)"],
+  ["attendance.earlyLeave", "earlyLeave", "oklch(62% .1 230)"],
+];
+const LEAVE_TYPE: Record<string, PlainKey> = { VACATION: "leave.vacation", SICK: "leave.sick", PERSONAL: "leave.personal", MATERNITY: "leave.maternity", UNPAID: "leave.unpaid" };
+const LEAVE_ST: Record<string, [PlainKey, string]> = {
+  APPROVED: ["m.arx.lvApproved", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
+  COMPLETED: ["m.arx.lvCompleted", "bg-[var(--brand-soft)] text-[var(--brand-strong)]"],
+  REJECTED: ["m.arx.lvRejected", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"],
+  PENDING: ["m.arx.lvPending", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
+  CANCELLED: ["m.arx.lvCancelled", "bg-[var(--bg-soft)] text-[var(--text-muted)]"],
+};
+
+function Sec({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h4 className="mb-2.5 flex justify-between text-xs font-bold uppercase tracking-[.06em] text-[var(--text-muted)]">
+        {title}{sub ? <small className="font-medium normal-case tracking-normal">{sub}</small> : null}
+      </h4>
+      {children}
+    </section>
+  );
 }
 
 export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
   useT();
-  const { data: emp, isLoading } = useQuery({
+  const { data: emp, isLoading, isError } = useQuery({
     queryKey: ["archived-employee", empId],
-    queryFn:  () => employeesApi.getArchived(empId),
-    enabled:  !!empId,
-  });
-
-  const { data: payrollHistory = [] } = useQuery({
-    queryKey: ["archived-payroll-history", empId],
-    queryFn: async () => {
-      const months = Array.from({ length: 6 }, (_, i) => {
-        const d = dayjs().subtract(i, "month");
-        return { month: d.month() + 1, year: d.year() };
-      });
-      const results = await Promise.all(
-        months.map(({ month, year }) =>
-          payrollApi.employee(empId, { month, year }).catch(() => null)
-        )
-      );
-      return results
-        .map((r, i) => r ? { ...r, month: months[i].month, year: months[i].year } : null)
-        .filter(Boolean);
-    },
+    queryFn: () => employeesApi.getArchived(empId),
     enabled: !!empId,
   });
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => { if (!emp) return; const id = requestAnimationFrame(() => requestAnimationFrame(() => setDrawn(true))); return () => cancelAnimationFrame(id); }, [emp]);
 
-  // ── Loading ──
-  if (isLoading) return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[var(--bg-soft)] backdrop-blur-md animate-in fade-in" onClick={onClose} />
-      <div className="relative bg-[var(--bg-card)] border border-[var(--border)] rounded-3xl p-10 flex flex-col items-center justify-center gap-3 shadow-2xl z-10">
-        <div className="w-10 h-10 border-3 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs font-medium text-[var(--text-muted)]">{t("m.bio.x.loading")}</p>
-      </div>
-    </div>
-  );
+  const at = emp?.attendanceStats ?? { present: 0, late: 0, absent: 0, earlyLeave: 0 };
+  const atN = (at.present ?? 0) + (at.late ?? 0) + (at.absent ?? 0) + (at.earlyLeave ?? 0);
 
-  if (!emp) return null;
-
-  const reason        = FIRE_REASON_LABELS[emp.fireReason] ?? FIRE_REASON_LABELS.OTHER;
-  const duration      = calcDuration(emp.hiredAt, emp.firedAt);
-  const att           = emp.attendanceStats ?? {};
-  const totalAtt      = (att.present ?? 0) + (att.late ?? 0) + (att.absent ?? 0) + (att.earlyLeave ?? 0);
-  const attendancePct = totalAtt > 0
-    ? Math.round(((att.present ?? 0) + (att.late ?? 0)) / totalAtt * 100)
-    : 0;
+  // So'nggi 12 oy — ketgan oydan orqaga; ishga kirishdan oldingi oylar bo'sh
+  const fired = dayjs(emp?.firedAt ?? undefined);
+  const hiredMonth = emp?.hiredAt ? dayjs(emp.hiredAt).startOf("month") : null;
+  const months = Array.from({ length: 12 }, (_, k) => {
+    const d = fired.startOf("month").subtract(11 - k, "month");
+    const p = (emp?.payrolls ?? []).find((x: any) => x.month === d.month() + 1 && x.year === d.year());
+    const inRange = !hiredMonth || !d.isBefore(hiredMonth);
+    return { d, v: inRange && p ? Number(p.netSalary) : null, draft: p?.status === "DRAFT" };
+  });
+  const max = Math.max(1, ...months.map((m) => m.v ?? 0));
+  const leaves = [...(emp?.leaveRequests ?? [])].sort((a: any, b: any) => +new Date(b.startDate) - +new Date(a.startDate)).slice(0, 5);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center sheet-safe justify-center p-0 sm:p-4 sm:py-6 font-sans">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-[var(--bg-soft)] backdrop-blur-md transition-opacity duration-200" onClick={onClose} />
-
-      {/* Modal Card Container */}
-      <div className="relative w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[88vh] bg-[var(--bg-card)] border border-[var(--border)] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10 animate-in fade-in slide-in-from-bottom-5 duration-200">
-        
-        {/* Sticky Header */}
-        <div className="sticky top-0 bg-white/95 backdrop-blur-xl z-20 px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--brand-soft)] border border-[var(--brand)] flex items-center justify-center text-[var(--brand-strong)]">
-              <Archive className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-[var(--text-primary)]">{t("m.bio.1")}</h3>
-              <p className="text-[11px] text-[var(--text-muted)]">{t("m.bio.2")}</p>
-            </div>
-          </div>
-          
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-[var(--bg-soft)] border border-[var(--border)] hover:bg-[var(--bg-soft)] text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:hover:text-white flex items-center justify-center transition-all"
-          >
-            <X className="w-4 h-4" />
-          </button>
+    <Dialog open onClose={onClose} title={t("m.bio.1")} description={t("m.arx.readOnly")} className="w-[min(100%,47.5rem)]">
+      {isLoading ? (
+        <div className="flex flex-col items-center gap-3 py-10 text-xs text-[var(--text-muted)]">
+          <span className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--brand)] border-t-transparent" />{t("m.bio.x.loading")}
         </div>
-
-        {/* Scrollable Content */}
-        <div className="p-5 sm:p-6 space-y-6 overflow-y-auto custom-scrollbar">
-
-          {/* Bio Main Card */}
-          <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-5 p-5 rounded-2xl bg-[var(--bg-soft)] dark: border border-[var(--border)] overflow-hidden shadow-sm dark:shadow-lg">
-            <div className="absolute top-0 right-0 w-40 h-40 bg-[var(--brand-soft)] rounded-full blur-3xl pointer-events-none" />
-
-            {/* Avatar */}
-            <div className="relative flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24">
-              {emp.photoUrl ? (
-                <img
-                  src={buildPhotoUrl(emp.photoUrl)}
-                  alt={emp.fullName}
-                  className="w-full h-full rounded-2xl object-cover ring-2 ring-[var(--brand)] shadow-md" loading="lazy" decoding="async" />
-              ) : (
-                <div className={cn(
-                  "w-full h-full rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-md ring-2 ring-[var(--brand)]",
-                  getAvatarColor(emp.fullName)
-                )}>
-                  {getInitials(emp.fullName)}
-                </div>
-              )}
+      ) : isError || !emp ? (
+        <p className="py-8 text-center text-sm text-[var(--danger-strong)]">{t("m.arx.loadFail")}</p>
+      ) : (
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center gap-4">
+            <ArchiveAvatar emp={emp} size={64} />
+            <div className="min-w-0">
+              <h2 className="text-[21px] font-semibold leading-tight">{emp.fullName}</h2>
+              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-[var(--text-muted)]">
+                <span className="inline-flex items-center gap-1.5"><Building2 className="h-[13px] w-[13px]" aria-hidden />{emp.department?.name || t("m.bio.4")}</span>
+                <span className="inline-flex items-center gap-1.5"><Briefcase className="h-[13px] w-[13px]" aria-hidden />{emp.position?.name || t("m.bio.3")}</span>
+                {emp.phone && <span className="inline-flex items-center gap-1.5"><Phone className="h-[13px] w-[13px]" aria-hidden />{emp.phone}</span>}
+                {emp.birthDate && <span className="inline-flex items-center gap-1.5"><Cake className="h-[13px] w-[13px]" aria-hidden />{fmtDate(emp.birthDate)}</span>}
+              </p>
+              <div className="mt-2"><ReasonPill reason={emp.fireReason} long /></div>
             </div>
+          </div>
 
-            {/* Employee Details */}
-            <div className="flex-1 min-w-0 space-y-1.5 z-10">
-              <h2 className="text-xl font-bold text-[var(--text-primary)] tracking-tight truncate">{emp.fullName}</h2>
-              
-              <div className="flex items-center gap-2 flex-wrap text-xs font-medium">
-                <span className="bg-[var(--brand-soft)] text-[var(--brand-strong)] px-2.5 py-0.5 rounded-md border border-[var(--brand)]">
-                  {emp.position?.name || t("m.bio.3")}
-                </span>
-                <span className="text-[var(--text-muted)]">•</span>
-                <span className="text-[var(--text-muted)]">{emp.department?.name || t("m.bio.4")}</span>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {[
+              [t("m.bio.5"), calcDuration(emp.hiredAt, emp.firedAt), ""],
+              [t("m.arx.hiredFired"), `${fmtDate(emp.hiredAt)} → ${fmtDate(emp.firedAt)}`, "text-[14.5px]"],
+              [t("m.bio.6"), formatMoney(emp.baseSalary), ""],
+            ].map(([l, v, c]) => (
+              <div key={l} className="rounded-2xl border border-[var(--border)] px-3.5 py-3">
+                <small className="block text-[11.5px] text-[var(--text-muted)]">{l}</small>
+                <b className={cn("mt-1 block text-[17px] font-bold tabular-nums", c)}>{v}</b>
               </div>
-
-              <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs">
-                {emp.phone && (
-                  <span className="flex items-center gap-1.5 text-[var(--text-primary)] bg-[var(--bg-card)] px-2.5 py-1 rounded-lg border border-[var(--border)] shadow-sm">
-                    <Phone className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> {emp.phone}
-                  </span>
-                )}
-                {emp.employeeNo && (
-                  <span className="flex items-center gap-1.5 text-[var(--text-primary)] font-mono bg-[var(--bg-card)] px-2.5 py-1 rounded-lg border border-[var(--border)] shadow-sm">
-                    <Hash className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> ID: {emp.employeeNo}
-                  </span>
-                )}
-                {emp.birthDate && (
-                  <span className="flex items-center gap-1.5 text-[var(--text-muted)] px-1 py-1">
-                    🎂 {dayjs(emp.birthDate).format("DD.MM.YYYY")}
-                  </span>
-                )}
-              </div>
-            </div>
+            ))}
           </div>
 
-          {/* Oldingi Ish Joyi (Hospital Info) */}
-          <div className="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1.5">
-            <p className="text-[11px] font-bold text-[var(--brand-strong)] uppercase tracking-wider flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5" /> {t("m.bio.x.hospital")}
-            </p>
-            <p className="font-semibold text-[var(--text-primary)] text-sm">{emp.hospital?.name || "—"}</p>
-            {emp.hospital?.address && (
-              <p className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0" /> {emp.hospital.address}
-              </p>
-            )}
-          </div>
-
-          {/* Ishlash Muddati Info Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1">
-              <p className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> {t("m.bio.x.hired")}
-              </p>
-              <p className="font-bold text-[var(--text-primary)] font-mono text-sm">
-                {dayjs(emp.hiredAt).format("DD.MM.YYYY")}
-              </p>
+          <Sec title={t("m.arx.fireNote")}>
+            <div className={cn("rounded-[14px] bg-[var(--bg-soft)] px-3.5 py-3 text-[13px] leading-relaxed", !emp.fireNote && "italic text-[var(--text-muted)]")}>
+              {emp.fireNote || t("m.bio.x.noNote")}
             </div>
+          </Sec>
 
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1">
-              <p className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1.5">
-                <UserX className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> {t("m.bio.x.left")}
-              </p>
-              <p className="font-bold text-[var(--text-primary)] font-mono text-sm">
-                {dayjs(emp.firedAt).format("DD.MM.YYYY")}
-              </p>
+          <Sec title={t("m.bio.11")} sub={t("m.arx.records", { n: atN })}>
+            <div className="flex h-2.5 overflow-hidden rounded-full bg-[var(--bg-soft)]">
+              {ATT.map(([l, k, c], i) => (
+                <i key={k} title={`${t(l)}: ${at[k] ?? 0}`}
+                  className={cn("block h-full transition-[width] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none", i > 0 && "border-l-2 border-[var(--bg-card)]")}
+                  style={{ width: drawn && atN ? `${((at[k] ?? 0) / atN) * 100}%` : 0, background: c }} />
+              ))}
             </div>
-
-            <div className="p-3.5 rounded-2xl bg-[var(--brand-soft)] border border-[var(--brand)] flex flex-col justify-center space-y-0.5">
-              <span className="text-[11px] text-[var(--brand-strong)] font-medium">{t("m.bio.5")}</span>
-              <span className="font-semibold text-[var(--brand-strong)] text-base">{duration}</span>
-            </div>
-          </div>
-
-          {/* Ketish Sababi Badge & Note */}
-          <div className={cn("p-4 rounded-2xl border flex items-start gap-3.5 backdrop-blur-md", reason.bg, reason.border)}>
-            <span className="text-2xl flex-shrink-0">{reason.icon}</span>
-            <div className="space-y-0.5">
-              <p className={cn("font-bold text-sm", reason.color)}>{reason.label}</p>
-              {emp.fireNote ? (
-                <p className="text-xs text-[var(--text-primary)] leading-relaxed pt-0.5">{emp.fireNote}</p>
-              ) : (
-                <p className="text-[11px] text-[var(--text-muted)] italic">{t("m.bio.x.noNote")}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Oxirgi Maosh */}
-          <div className="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[var(--success-soft)] border border-[var(--success)] flex items-center justify-center text-[var(--success-strong)]">
-                <DollarSign className="w-4 h-4" />
-              </div>
-              <span className="text-xs font-semibold text-[var(--text-primary)]">{t("m.bio.6")}</span>
-            </div>
-            <span className="font-semibold text-[var(--success-strong)] text-lg font-mono">{formatMoney(emp.baseSalary)}</span>
-          </div>
-
-          {/* Davomat Statistikasi */}
-          <div className="space-y-3">
-            <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> {t("m.bio.x.stats")}
-            </p>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[
-                { label: t("m.bio.7"),      value: att.present    ?? 0, icon: <CheckCircle2 className="w-4 h-4" />, color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]", border: "border-[var(--success)]" },
-                { label: t("m.bio.8"), value: att.late       ?? 0, icon: <Clock className="w-4 h-4" />,        color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]",   border: "border-[var(--warning)]" },
-                { label: t("m.bio.9"),    value: att.absent     ?? 0, icon: <XCircle className="w-4 h-4" />,      color: "text-[var(--danger-strong)]",    bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
-                { label: t("m.bio.10"), value: att.earlyLeave ?? 0, icon: <AlertTriangle className="w-4 h-4" />,color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]" },
-              ].map((s) => (
-                <div key={s.label} className={cn("p-3 rounded-2xl border text-center backdrop-blur-md shadow-sm", s.bg, s.border)}>
-                  <div className={cn("flex justify-center mb-1", s.color)}>{s.icon}</div>
-                  <p className={cn("text-lg font-semibold font-mono", s.color)}>{s.value}</p>
-                  <p className="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">{s.label}</p>
+            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {ATT.map(([l, k, c]) => (
+                <div key={k} className="flex items-center gap-2 text-[12.5px]">
+                  <i className="h-[9px] w-[9px] flex-shrink-0 rounded-[3px]" style={{ background: c }} />{t(l)}<b className="ml-auto tabular-nums">{at[k] ?? 0}</b>
                 </div>
               ))}
             </div>
+          </Sec>
 
-            {totalAtt > 0 && (
-              <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-2">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-[var(--text-muted)] font-medium">{t("m.bio.11")}</span>
-                  <span className="font-bold text-[var(--text-primary)] font-mono">{attendancePct}%</span>
+          <Sec title={t("m.arx.payHist")} sub={t("m.arx.payHistSub")}>
+            <div className="grid h-[92px] grid-cols-12 items-end gap-1">
+              {months.map((m) => (
+                <div key={m.d.format("YYYY-MM")} className="group flex h-full flex-col items-center justify-end gap-[5px]"
+                  title={m.v != null ? `${monthYear(m.d.month() + 1, m.d.year())} · ${formatMoney(m.v)} · ${m.draft ? t("m.py.1") : t("m.ep.22")}` : undefined}>
+                  <i className={cn("w-full max-w-[26px] rounded-t-md rounded-b-[3px] opacity-85 transition-[height] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:opacity-100 motion-reduce:transition-none",
+                    m.draft ? "bg-[var(--bg-soft)] outline-dashed outline-[1.5px] -outline-offset-[1.5px] outline-[var(--border)]" : "bg-[var(--brand)]")}
+                    style={{ height: drawn && m.v ? `${Math.max(6, (m.v / max) * 100)}%` : 0 }} />
+                  <small className="text-[10px] text-[var(--text-muted)]">{monthName(m.d.month() + 1).slice(0, 3)}</small>
                 </div>
-                <div className="h-2 bg-[var(--bg-soft)] rounded-full overflow-hidden p-0.5">
-                  <div
-                    className="h-full rounded-full transition-all duration-700"
-                    style={{ width: `${attendancePct}%` }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+              ))}
+            </div>
+          </Sec>
 
-          {/* Maosh Tarixi (So'nggi 6 oy) */}
-          {(payrollHistory as any[]).length > 0 && (
-            <div className="space-y-3">
-              <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
-                <DollarSign className="w-3.5 h-3.5 text-[var(--success-strong)]" /> {t("m.bio.x.salary")}
-              </p>
-              
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] divide-y divide-[var(--border)] overflow-hidden shadow-sm">
-                {(payrollHistory as any[]).map((h: any, i: number) => {
-                  const totalDed = Number(h.lateDeduction ?? 0) + Number(h.absenceDeduction ?? 0) + Number(h.earlyLeaveDeduction ?? 0);
+          <Sec title={t("m.arx.leaveHist")} sub={leaves.length ? t("m.arx.leaveLast", { n: leaves.length }) : undefined}>
+            {leaves.length ? (
+              <div className="flex flex-col gap-1.5">
+                {leaves.map((l: any) => {
+                  const st = LEAVE_ST[l.status] ?? LEAVE_ST.PENDING;
                   return (
-                    <div key={i} className="flex items-center justify-between p-3.5 hover:bg-[var(--bg-soft)] transition-colors">
-                      <div>
-                        <p className="text-xs font-semibold text-[var(--text-primary)]">
-                          {monthYear(h.month, h.year)}
-                        </p>
-                        {totalDed > 0 && (
-                          <p className="text-[11px] text-[var(--danger-strong)] font-mono mt-0.5">−{formatMoney(totalDed)} jarima</p>
-                        )}
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs font-bold text-[var(--success-strong)] font-mono">{formatMoney(h.netSalary)}</p>
-                        {h.status === "APPROVED" && (
-                          <p className="text-[10px] text-[var(--success-strong)] font-medium">{t("m.bio.12")}</p>
-                        )}
-                      </div>
+                    <div key={l.id} className="flex items-center gap-2.5 rounded-xl border border-[var(--border)] px-3 py-2 text-[13px]">
+                      <Palmtree className="h-4 w-4 text-[var(--text-muted)]" aria-hidden />
+                      {LEAVE_TYPE[l.type] ? t(LEAVE_TYPE[l.type]) : l.type}
+                      <span className="ml-auto whitespace-nowrap text-xs tabular-nums text-[var(--text-muted)]">{fmtDate(l.startDate)} — {fmtDate(l.endDate)}</span>
+                      <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", st[1])}>{t(st[0])}</span>
                     </div>
                   );
                 })}
               </div>
-            </div>
-          )}
-
-          {/* Ta'til Tarixi */}
-          {(emp.leaveRequests ?? []).length > 0 && (
-            <div className="space-y-3">
-              <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> {t("m.bio.x.leaves")}
-              </p>
-              
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] divide-y divide-[var(--border)] overflow-hidden shadow-sm">
-                {(emp.leaveRequests as any[]).slice(0, 5).map((l: any) => (
-                  <div key={l.id} className="flex items-center justify-between p-3.5 hover:bg-[var(--bg-soft)] transition-colors">
-                    <div>
-                      <p className="text-xs font-semibold text-[var(--text-primary)]">{l.type}</p>
-                      <p className="text-[11px] text-[var(--text-muted)] font-mono mt-0.5">
-                        {dayjs(l.startDate).format("DD.MM.YYYY")} – {dayjs(l.endDate).format("DD.MM.YYYY")}
-                      </p>
-                    </div>
-                    <span className={cn(
-                      "text-[10px] font-bold px-2.5 py-1 rounded-lg border",
-                      l.status === "APPROVED"  ? "bg-[var(--success-soft)] text-[var(--success-strong)] border-[var(--success)]" :
-                      l.status === "COMPLETED" ? "bg-[var(--brand-soft)] text-[var(--brand-strong)] border-[var(--brand)]"   :
-                      l.status === "REJECTED"  ? "bg-[var(--danger-soft)] text-[var(--danger-strong)] border-[var(--danger)]"         :
-                      "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]"
-                    )}>
-                      {t("m.pf.days", { n: l.daysCount })}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
+            ) : (
+              <div className="rounded-[14px] bg-[var(--bg-soft)] px-3.5 py-3 text-[13px] italic text-[var(--text-muted)]">{t("m.arx.noLeaves")}</div>
+            )}
+          </Sec>
         </div>
-      </div>
-    </div>
+      )}
+    </Dialog>
   );
 }

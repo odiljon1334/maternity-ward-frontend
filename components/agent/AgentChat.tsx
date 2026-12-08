@@ -1,5 +1,6 @@
 "use client";
 import { t, useT } from "@/lib/i18n";
+import { monthName } from "@/lib/i18n/format";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, BarChart3, Bot, CalendarDays, Check, Loader2, Sparkles, Trash2, Users, Wallet } from "lucide-react";
 import dayjs from "dayjs";
@@ -17,10 +18,9 @@ interface Message {
   time: string;
 }
 
-const OY = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 const QUICK = [
-  { icon: BarChart3, get label() { return t("m.h7.1"); }, query: () => t("m.h7.2", { v1: OY[dayjs().month()] }) },
-  { icon: Wallet, get label() { return t("m.h7.3"); }, query: () => t("m.h7.4", { v1: OY[dayjs().month()] }) },
+  { icon: BarChart3, get label() { return t("m.h7.1"); }, query: () => t("m.h7.2", { v1: monthName(dayjs().month() + 1).toLowerCase() }) },
+  { icon: Wallet, get label() { return t("m.h7.3"); }, query: () => t("m.h7.4", { v1: monthName(dayjs().month() + 1).toLowerCase() }) },
   { icon: CalendarDays, get label() { return t("m.h7.5"); }, query: () => t("m.h7.6") },
   { icon: Users, get label() { return t("m.h7.7"); }, query: () => t("m.h7.8") },
 ];

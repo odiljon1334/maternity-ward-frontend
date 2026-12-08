@@ -870,7 +870,7 @@ export function PostSchedulePlanner({
                     <span className={cn("block", day.isWeekend && !day.carryIn && "text-[var(--danger-strong)]")}>{day.label}</span>
                     <span className={cn("mt-0.5 block text-[8px] font-bold uppercase", day.isWeekend && !day.carryIn ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>{day.weekday}</span>
                     {!day.carryIn && <span className={cn("mt-0.5 block font-mono text-[8px]", plannedMinutes ? "text-[var(--brand-strong)]" : "text-[var(--text-muted)]")}>{formatCompactMinutes(plannedMinutes)}</span>}
-                    {!day.carryIn && !!outsideMinutes && <span className="mt-0.5 block font-mono text-[7px] text-[var(--text-muted)]">+{formatCompactMinutes(outsideMinutes)} tash.</span>}
+                    {!day.carryIn && !!outsideMinutes && <span className="mt-0.5 block font-mono text-[7px] text-[var(--text-muted)]">{t("m.lf20.1", { v1: formatCompactMinutes(outsideMinutes) })}</span>}
                   </th>;
                 })}
                   <th className="min-w-20 border border-[var(--border)] bg-[var(--warning-soft)] p-1 text-[var(--warning-strong)]">{t("m.ps.59")}<span className="block text-[8px] font-medium">{t("m.ps.83")}</span></th>

@@ -179,7 +179,7 @@ export default function ReportsPage() {
               <h3 className="text-[15px] font-semibold">{t("m.rp.54", { v1: REP[sel].t })}</h3>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">{period} · {deptName ?? t("m.rp.50")}</p>
             </div>
-            <span className="rounded-full bg-[var(--bg-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold text-[var(--text-secondary)]">{preview.count} qator</span>
+            <span className="rounded-full bg-[var(--bg-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold text-[var(--text-secondary)]">{t("m.lf12.1", { count: preview.count })}</span>
           </div>
           {pq.isError ? (
             <StatePanel kind="error" title={t("m.rp.55")} actionLabel={t("m.rp.52")} onAction={() => void pq.refetch()} />

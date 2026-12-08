@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { t, useT } from "@/lib/i18n";
+import { t, tn, useT } from "@/lib/i18n";
 import { monthName } from "@/lib/i18n/format";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -69,8 +69,8 @@ function Detail({ id, date, onClose }: { id: string; date: string; onClose: () =
               {d.topLate.slice(0, 5).map((x: any, k: number) => (
                 <div key={x.employeeId} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2.5 px-1 py-1.5 text-[12.5px]">
                   <span className="text-center font-bold text-[var(--text-muted)]">{k + 1}</span>
-                  <div className="min-w-0"><b className="block truncate font-semibold">{x.fullName}</b><small className="text-[var(--text-muted)]">{t("m.g10.14", { lateCount: x.lateCount, department: x.department })}</small></div>
-                  <span className="font-semibold tabular-nums">{x.totalLateMin} daq</span>
+                  <div className="min-w-0"><b className="block truncate font-semibold">{x.fullName}</b><small className="text-[var(--text-muted)]">{t("m.g10.x.lateDept", { times: tn("m.pl.times", x.lateCount), department: x.department })}</small></div>
+                  <span className="font-semibold tabular-nums">{t("m.lf3.1", { totalLateMin: x.totalLateMin })}</span>
                 </div>
               ))}
             </div>
@@ -161,7 +161,7 @@ export default function MinistryPage() {
               </div>
             </section>
 
-            <div className="mx-0.5 flex items-center justify-between"><h2 className="text-[15px] font-semibold">{t("m.g10.36")}</h2><span className="text-[13px] text-[var(--text-muted)]">{H.length} ta</span></div>
+            <div className="mx-0.5 flex items-center justify-between"><h2 className="text-[15px] font-semibold">{t("m.g10.36")}</h2><span className="text-[13px] text-[var(--text-muted)]">{t("m.lf3.2", { length: H.length })}</span></div>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3">
               {H.map((h, i) => {
                 const sch = h.todayPresent + h.todayAbsent + h.todayIncomplete, blk = h.isBlocked || !h.isActive;
@@ -170,7 +170,7 @@ export default function MinistryPage() {
                     className={cn("card oc-row flex flex-col gap-3 border border-[var(--border)] p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--brand)] hover:shadow-dialog", blk && "opacity-60")}>
                     <div className="flex items-center gap-[11px]">
                       <HospLogo code={h.code} />
-                      <div className="min-w-0 flex-1"><b className="line-clamp-2 text-[13.5px] font-semibold leading-tight">{h.name}</b><small className="text-[11.5px] text-[var(--text-muted)]">{h.code} · {h.totalEmployees} xodim</small></div>
+                      <div className="min-w-0 flex-1"><b className="line-clamp-2 text-[13.5px] font-semibold leading-tight">{h.name}</b><small className="text-[11.5px] text-[var(--text-muted)]">{t("m.lf3.3", { code: h.code, totalEmployees: h.totalEmployees })}</small></div>
                       {blk ? <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--danger-strong)]">{t("m.g10.37")}</span>
                         : sch ? <span className={cn("text-[20px] font-bold tabular-nums", rc(h.attendanceRate))}>{h.attendanceRate}%</span> : <span className="text-[13px] text-[var(--text-muted)]">—</span>}
                     </div>
@@ -250,7 +250,7 @@ export default function MinistryPage() {
                           <td className="whitespace-nowrap px-[18px] py-2.5 text-right font-semibold tabular-nums">{fmtN(x.totalNetSalary)}</td>
                           <td className="hidden whitespace-nowrap px-[18px] py-2.5 text-right tabular-nums md:table-cell">+{fmtN(x.totalBonuses)}</td>
                           <td className="hidden whitespace-nowrap px-[18px] py-2.5 text-right tabular-nums md:table-cell">−{fmtN(x.totalDeductions)}</td>
-                          <td className="whitespace-nowrap px-[18px] py-2.5 text-xs"><span title={t("m.g10.65")}>✓ {x.paidCount}</span> · <span className="text-[var(--brand-strong)]">{x.approvedCount} tasdiq</span> · <span className="text-[var(--text-muted)]">{x.draftCount} qoralama</span></td>
+                          <td className="whitespace-nowrap px-[18px] py-2.5 text-xs"><span title={t("m.g10.65")}>✓ {x.paidCount}</span> · <span className="text-[var(--brand-strong)]">{t("m.lf3.4", { approvedCount: x.approvedCount })}</span> · <span className="text-[var(--text-muted)]">{t("m.lf3.5", { draftCount: x.draftCount })}</span></td>
                         </tr>
                       ))}
                       {p.totals && (

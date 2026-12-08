@@ -1,5 +1,7 @@
 "use client";
 import { t, useT } from "@/lib/i18n";
+import dayjs from "dayjs";
+import { dayMonth } from "@/lib/i18n/format";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -121,12 +123,10 @@ const LEVEL_META: Record<RiskLevel, { label: string; group: string; icon: typeof
   },
 };
 
-const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 
 function formatDateRange(start: string, end: string) {
   const format = (value: string) => {
-    const d = new Date(`${value}T00:00:00`);
-    return `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}`;
+    return dayMonth(dayjs(value));
   };
   return `${format(start)} – ${format(end)}`;
 }
@@ -225,8 +225,8 @@ function ModeCard({
           <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[var(--text-muted)]">{t("m.g7.14")}</span>
         ) : (
           <>
-            {m?.critical ? <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[var(--danger-strong)]">{m.critical} kritik</span> : null}
-            {m?.warning ? <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-[var(--warning-strong)]">{m.warning} diqqat</span> : null}
+            {m?.critical ? <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[var(--danger-strong)]">{t("m.lf14.1", { critical: m.critical })}</span> : null}
+            {m?.warning ? <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-[var(--warning-strong)]">{t("m.lf14.2", { warning: m.warning })}</span> : null}
             {!m?.critical && !m?.warning ? <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[var(--success-strong)]">{t("m.g7.11")}</span> : null}
           </>
         )}
@@ -455,7 +455,7 @@ export default function OperationalCenterPage() {
                   <EmptyState
                     icon={ShieldOff}
                     title={t("m.g7.35")}
-                    description={modeData?.disabledReason || t("m.g7.36")}
+                    description={t("m.g7.36")}
                   />
                 </div>
                 <div className="card">

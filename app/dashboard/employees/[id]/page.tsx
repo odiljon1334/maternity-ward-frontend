@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import dayjs from "dayjs";
-import { t, useT } from "@/lib/i18n";
+import { t, tn, useT } from "@/lib/i18n";
 import { dayMonth, intlLocale, monthName, monthYear } from "@/lib/i18n/format";
 
 import { useState, useMemo, useEffect, useRef } from "react";
@@ -279,13 +279,13 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
       </div>
 
       <div className="flex flex-wrap gap-2 px-[22px] pb-4">
-        <span className={chip}>{t("m.f9b.1")} <b className="font-semibold text-[var(--text-primary)]">{present + late} kun</b></span>
-        <span className={chip}>{t("m.ep.10")} <b className="font-semibold text-[var(--text-primary)]">{Math.floor(totalNetWorkMin / 60)} soat</b></span>
-        <span className={chip}>{t("m.f9b.2")} <b className="font-semibold text-[var(--text-primary)]">{t("m.f9.1", { late, totalLateMin })}</b></span>
-        <span className={chip}>{t("m.f9b.3")} <b className="font-semibold text-[var(--text-primary)]">{absent} kun</b></span>
+        <span className={chip}>{t("m.f9b.1")} <b className="font-semibold text-[var(--text-primary)]">{t("m.lf2.1", { v1: present + late })}</b></span>
+        <span className={chip}>{t("m.ep.10")} <b className="font-semibold text-[var(--text-primary)]">{t("m.u.hours", { n: Math.floor(totalNetWorkMin / 60) })}</b></span>
+        <span className={chip}>{t("m.f9b.2")} <b className="font-semibold text-[var(--text-primary)]">{t("m.f9.x.lateSum", { times: tn("m.pl.times", late), totalLateMin })}</b></span>
+        <span className={chip}>{t("m.f9b.3")} <b className="font-semibold text-[var(--text-primary)]">{t("m.lf2.2", { absent })}</b></span>
         {totalLunchLate > 0 && (
           <span className={cn(chip, "flex items-center gap-1.5 bg-[var(--warning-soft)] text-[var(--warning-strong)]")}>
-            <Coffee className="h-3.5 w-3.5" aria-hidden /> {t("m.ep.11")} <b className="font-semibold">{totalLunchLate} daq</b>
+            <Coffee className="h-3.5 w-3.5" aria-hidden /> {t("m.ep.11")} <b className="font-semibold">{t("m.lf2.3", { totalLunchLate })}</b>
           </span>
         )}
       </div>
@@ -347,7 +347,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
                       {r.lunchOut ? (
                         <span className="text-[var(--warning-strong)] font-mono">
                           {fmt(r.lunchOut)}–{fmt(r.lunchIn)}
-                          {(r.lunchLateMin ?? 0) > 0 && <span className="ml-1 text-[var(--danger-strong)]">+{r.lunchLateMin}m</span>}
+                          {(r.lunchLateMin ?? 0) > 0 && <span className="ml-1 text-[var(--danger-strong)]">{t("m.lf2.4", { lunchLateMin: r.lunchLateMin })}</span>}
                         </span>
                       ) : r.checkIn && (r.schedule?.shift?.lunchStart ?? r.shift?.lunchStart) ? (
                         <span className="text-[var(--text-muted)] font-mono">
@@ -657,7 +657,7 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
                 <div key={`${h.year}-${h.month}`} className="flex items-center justify-between px-5 py-3.5 hover:bg-[var(--bg-soft)] transition-colors">
                   <div>
                     <p className="text-[var(--text-primary)] font-semibold">{monthYear(h.month, h.year)}</p>
-                    {totalDed > 0 && <p className="text-[11px] text-[var(--danger-strong)] mt-0.5">−{formatMoney(totalDed)} kesim</p>}
+                    {totalDed > 0 && <p className="text-[11px] text-[var(--danger-strong)] mt-0.5">{t("m.lf2.5", { v1: formatMoney(totalDed) })}</p>}
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-[var(--success-strong)] text-sm">{formatMoney(h.netSalary)}</p>

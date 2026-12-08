@@ -11,7 +11,7 @@ import { Users, Clock, DollarSign, CheckCircle2, Sparkles, Monitor, ArrowRight, 
 import { dashboardApi } from "@/lib/api";
 import { Topbar } from "@/components/layout/Topbar";
 import { groupThousands, isSuperLike, cn } from "@/lib/utils";
-import { t, useT } from "@/lib/i18n";
+import { rich, t, tn, useT } from "@/lib/i18n";
 import { monthName } from "@/lib/i18n/format";
 import { useAuthStore } from "@/stores/auth";
 import TopLateCard from "@/components/dashboard/TopLateCard";
@@ -182,7 +182,7 @@ export default function DashboardPage() {
             </span>
             <h2 className="mb-1.5 mt-2.5 text-2xl font-semibold tracking-tight sm:text-[28px]">{t("m.db.hello")}</h2>
             <p className="max-w-[560px] text-[var(--text-muted)]">
-              {t("m.db.heroText", { n: present })}
+              {rich(t("m.db.heroText", { emp: tn("m.pl.emp", present) }), (x, i) => <b key={i} className="font-semibold text-[var(--success)]">{x}</b>)}
             </p>
             <div className="mt-[18px] flex flex-wrap gap-2.5">
               <Link href="/dashboard/attendance" className="btn-secondary inline-flex items-center gap-2">

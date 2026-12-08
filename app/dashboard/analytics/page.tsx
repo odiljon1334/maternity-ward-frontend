@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @next/next/no-img-element */
 "use client";
-import { t, useT } from "@/lib/i18n";
+import { rich, t, useT } from "@/lib/i18n";
 import { monthName } from "@/lib/i18n/format";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -166,7 +166,7 @@ export default function AnalyticsPage() {
         <section className="card oc-row flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex gap-1 rounded-[14px] bg-[var(--bg-soft)] p-1" role="group" aria-label={t("m.an.14")}>
-              {[3, 6, 12].map((m) => <button key={m} type="button" aria-pressed={N === m} onClick={() => setN(m)} className={seg(N === m)}>{m} oy</button>)}
+              {[3, 6, 12].map((m) => <button key={m} type="button" aria-pressed={N === m} onClick={() => setN(m)} className={seg(N === m)}>{t("m.lf4.1", { m })}</button>)}
             </div>
             {superLike && (
               <select value={hid} onChange={(e) => setHid(e.target.value)} className="input-field !h-10 !w-auto min-w-[180px]" aria-label={t("m.an.15")}>
@@ -274,7 +274,7 @@ export default function AnalyticsPage() {
                       </ChartBox>
                       <div className="flex items-start gap-2.5 rounded-[12px] bg-[var(--bg-soft)] px-3 py-2.5 text-[12.5px] leading-normal">
                         <Sunrise className="mt-px h-4 w-4 flex-shrink-0 text-[var(--brand-strong)]" />
-                        <span>Check-in’larning <b className="font-semibold">{pct(n(pk.count))}%</b> — {p2(pk.hour)}:00–{p2(pk.hour)}:59 oralig‘ida.{ev > 0 && <> {t("m.an.43", { v1: pct(ev) })}</>}</span>
+                        <span>{rich(t("m.an.x.peak", { pct: pct(n(pk.count)), from: p2(pk.hour), to: p2(pk.hour) }), (x, i) => <b key={i} className="font-semibold">{x}</b>)}{ev > 0 && <> {t("m.an.43", { v1: pct(ev) })}</>}</span>
                       </div>
                     </>
                   );
@@ -308,7 +308,7 @@ export default function AnalyticsPage() {
                                 <text x={cx} y={H - 8} textAnchor="middle" className={AX}>{lbl}</text>
                                 {i === P.length - 2 && <text x={cx} y={y(Math.max(base, net)) - 7} textAnchor="middle" className="fill-[var(--text-primary)] text-[11px] font-semibold">{mln(net)}</text>}
                                 <rect x={cx - step / 2} y={0} width={step} height={H} fill="transparent" className="cursor-crosshair"
-                                  onMouseMove={(e) => tip(e, <><b>{monthName((mOf(d.month)) + 1)} {d.month.slice(0, 4)}</b><br />{t("m.an.49")} <b>{t("m.an.52", { v1: fmt(net) })}</b><br />{t("m.an.50", { v1: fmt(base) })}<br />{t("m.an.51", { v1: fmt(n(d.totalBonuses)), v2: fmt(n(d.totalDeductions)) })}<br />{n(d.employeeCount)} ta hisob-varaq</>)} />
+                                  onMouseMove={(e) => tip(e, <><b>{monthName((mOf(d.month)) + 1)} {d.month.slice(0, 4)}</b><br />{t("m.an.49")} <b>{t("m.an.52", { v1: fmt(net) })}</b><br />{t("m.an.50", { v1: fmt(base) })}<br />{t("m.an.51", { v1: fmt(n(d.totalBonuses)), v2: fmt(n(d.totalDeductions)) })}<br />{t("m.lf4.2", { v1: n(d.employeeCount) })}</>)} />
                               </g>
                             );
                           })}

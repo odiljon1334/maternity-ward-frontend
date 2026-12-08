@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -9,30 +10,30 @@ import { usersApi } from "@/lib/api";
 // saqlanadi — yangi ruxsat qo'shilsa, ikkalasi ham yangilanishi kerak).
 export const PERMISSION_GROUPS: { module: string; items: { key: string; label: string }[] }[] = [
   {
-    module: "Ish haqi (Payroll)",
+    get module() { return t("m.pv5.1"); },
     items: [
-      { key: "payroll.view", label: "Ish haqi ma'lumotlarini ko'rish" },
-      { key: "payroll.approve", label: "Ish haqini tasdiqlash" },
+      { key: "payroll.view", get label() { return t("m.pv5.2"); } },
+      { key: "payroll.approve", get label() { return t("m.pv5.3"); } },
     ],
   },
   {
-    module: "To'lovlar (Payments)",
+    get module() { return t("m.pv5.4"); },
     items: [
-      { key: "payments.view", label: "To'lovlarni ko'rish" },
-      { key: "payments.edit", label: "To'lov qo'shish/tahrirlash" },
+      { key: "payments.view", get label() { return t("m.pv5.5"); } },
+      { key: "payments.edit", get label() { return t("m.pv5.6"); } },
     ],
   },
   {
-    module: "Davomat",
-    items: [{ key: "attendance.view", label: "Davomatni ko'rish" }],
+    get module() { return t("m.pv5.7"); },
+    items: [{ key: "attendance.view", get label() { return t("m.pv5.8"); } }],
   },
   {
-    module: "Xodimlar",
-    items: [{ key: "employees.edit", label: "Xodimlarni tahrirlash" }],
+    get module() { return t("m.pv5.9"); },
+    items: [{ key: "employees.edit", get label() { return t("m.pv5.10"); } }],
   },
   {
-    module: "Hisobotlar",
-    items: [{ key: "reports.view", label: "Hisobotlarni ko'rish/yuklab olish" }],
+    get module() { return t("m.pv5.11"); },
+    items: [{ key: "reports.view", get label() { return t("m.pv5.12"); } }],
   },
 ];
 
@@ -53,6 +54,7 @@ export function UserPermissionsModal({
   userLabel: string;
   onClose: () => void;
 }) {
+  useT();
   const qc = useQueryClient();
 
   const { data, isLoading } = useQuery<PermissionsData>({
@@ -67,12 +69,12 @@ export function UserPermissionsModal({
       qc.setQueryData(["user-permissions", userId], result);
       qc.invalidateQueries({ queryKey: ["panel-users"] });
       qc.invalidateQueries({ queryKey: ["permissions-users"] });
-      toast.success("Ruxsat yangilandi");
+      toast.success(t("m.pv5.13"));
     },
     onError: (e: unknown) => {
       const msg =
         (e as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        "Xatolik yuz berdi";
+        t("m.pv5.14");
       toast.error(msg);
     },
   });
@@ -86,14 +88,14 @@ export function UserPermissionsModal({
         <DialogPrimitive.Overlay className="ui-dialog-backdrop" />
         <DialogPrimitive.Content className="ui-dialog-panel !flex !max-h-[90vh] !max-w-[560px] !flex-col !p-0">
           <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
-            <div><DialogPrimitive.Title className="text-[17px] font-semibold">Ruxsatlarni sozlash</DialogPrimitive.Title>
+            <div><DialogPrimitive.Title className="text-[17px] font-semibold">{t("m.pv5.15")}</DialogPrimitive.Title>
               <DialogPrimitive.Description className="text-[12.5px] text-[var(--text-muted)]">{userLabel}{data?.role ? ` · ${data.role}` : ""}</DialogPrimitive.Description></div>
-            <DialogPrimitive.Close aria-label="Yopish" className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]"><X className="h-4 w-4" /></DialogPrimitive.Close>
+            <DialogPrimitive.Close aria-label={t("m.pv5.16")} className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]"><X className="h-4 w-4" /></DialogPrimitive.Close>
           </div>
           <div className="flex flex-col gap-3.5 overflow-y-auto px-5 py-4">
             <div className="flex gap-2 rounded-[14px] bg-[var(--bg-soft)] px-3.5 py-3 text-[12.5px] leading-relaxed">
               <Info className="mt-0.5 h-4 w-4 flex-shrink-0" />
-              <span>Rolning asosiy huquqlari o‘zgarmaydi — bu yerda faqat shu foydalanuvchi uchun qo‘shimcha ruxsat beriladi yoki standart ruxsat olib tashlanadi. Sariq halqa — standartdan farqli.</span>
+              <span>{t("m.pv5.17")}</span>
             </div>
             {isLoading ? [0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-[14px] bg-[var(--bg-soft)]" />) : PERMISSION_GROUPS.map((group) => (
               <div key={group.module} className="flex flex-col gap-2.5 rounded-[14px] border border-[var(--border)] px-3.5 py-3">
@@ -106,11 +108,11 @@ export function UserPermissionsModal({
                       <div className="min-w-0">
                         <div className="text-[13.5px] font-medium">{item.label}</div>
                         <span className="font-mono text-[11px] text-[var(--text-muted)]">{item.key}</span>
-                        <span className="ml-2 text-[11px] text-[var(--text-muted)]">{hasOverride ? (isOn ? "· standartdan tashqari berilgan" : "· standartdan olib tashlangan") : isDefault ? "· standart" : ""}</span>
+                        <span className="ml-2 text-[11px] text-[var(--text-muted)]">{hasOverride ? (isOn ? t("m.pv5.18") : t("m.pv5.19")) : isDefault ? t("m.pv5.20") : ""}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         {hasOverride && (
-                          <button type="button" title="Standartga qaytarish" aria-label="Standartga qaytarish" disabled={mutation.isPending} onClick={() => mutation.mutate({ permission: item.key, granted: null })}
+                          <button type="button" title={t("m.pv5.21")} aria-label={t("m.pv5.21")} disabled={mutation.isPending} onClick={() => mutation.mutate({ permission: item.key, granted: null })}
                             className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><RotateCcw className="h-3.5 w-3.5" /></button>
                         )}
                         <button type="button" role="switch" aria-checked={isOn} aria-label={item.label} disabled={mutation.isPending} onClick={() => mutation.mutate({ permission: item.key, granted: !isOn })}
@@ -124,7 +126,7 @@ export function UserPermissionsModal({
               </div>
             ))}
           </div>
-          <div className="border-t border-[var(--border)] px-5 py-3.5"><DialogPrimitive.Close className="btn-secondary w-full">Yopish</DialogPrimitive.Close></div>
+          <div className="border-t border-[var(--border)] px-5 py-3.5"><DialogPrimitive.Close className="btn-secondary w-full">{t("m.pv5.16")}</DialogPrimitive.Close></div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

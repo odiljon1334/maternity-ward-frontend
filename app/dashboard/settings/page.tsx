@@ -202,7 +202,7 @@ function ListBox({ kind, targetHospitalId }: { kind: "dep" | "pos"; targetHospit
               ) : (
                 <>
                   <span className="min-w-0 flex-1 truncate font-medium">{x.name}</span>
-                  <span className="text-xs tabular-nums text-[var(--text-muted)]">{cnt(x)} xodim</span>
+                  <span className="text-xs tabular-nums text-[var(--text-muted)]">{t("m.lf22.1", { v1: cnt(x) })}</span>
                   <span className="flex gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 max-sm:opacity-100">
                     <button type="button" aria-label={t("m.s1.38")} onClick={() => setEdit({ id: x.id, v: x.name })} className="grid h-[30px] w-[30px] place-items-center rounded-[9px] text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]"><Pencil className="h-[15px] w-[15px]" /></button>
                     <button type="button" aria-label={t("m.s1.12")} className="grid h-[30px] w-[30px] place-items-center rounded-[9px] text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--danger-strong)]"

@@ -95,7 +95,7 @@ function SlipModal({ r, period, onClose, onPdf, pdfLoading }: { r: any; period: 
       </div>
       <div className="flex flex-col">
         <div className="flex justify-between py-[9px] text-[13.5px]"><span className="text-[var(--text-muted)]">{t("m.py.9")}</span><b className="font-semibold tabular-nums">{money(n(r.baseSalary))}</b></div>
-        <div className="flex justify-between border-t border-[var(--border)] py-[9px] text-[13.5px]"><span className="text-[var(--text-muted)]">{t("m.py.10")}</span><b className="font-semibold">{r.totalWorkDays ?? 0} kun</b></div>
+        <div className="flex justify-between border-t border-[var(--border)] py-[9px] text-[13.5px]"><span className="text-[var(--text-muted)]">{t("m.py.10")}</span><b className="font-semibold">{t("m.lf13.1", { v1: r.totalWorkDays ?? 0 })}</b></div>
         {row(t("m.py.11", { v1: r.totalAbsences ?? 0 }), n(r.absenceDeduction), "neg")}
         {row(t("m.py.12", { v1: r.totalEarlyMin ?? 0 }), n(r.earlyLeaveDeduction), "neg")}
         {row(t("m.py.13", { v1: r.unpaidLeaveDays ?? 0 }), n(r.unpaidLeaveDeduction), "neg")}
@@ -350,7 +350,7 @@ export default function PayrollPage() {
                         </td>
                         <td className="whitespace-nowrap px-3.5 py-3">
                           <b className="font-semibold">{r.totalWorkDays ?? 0}</b>{" "}
-                          <span className="text-[12.5px] text-[var(--text-muted)]">kun{r.totalAbsences ? t("m.py.62", { totalAbsences: r.totalAbsences }) : ""}{r.unpaidLeaveDays ? t("m.py.63", { unpaidLeaveDays: r.unpaidLeaveDays }) : ""}</span>
+                          <span className="text-[12.5px] text-[var(--text-muted)]">{t("m.py.x.days")}{r.totalAbsences ? t("m.py.62", { totalAbsences: r.totalAbsences }) : ""}{r.unpaidLeaveDays ? t("m.py.63", { unpaidLeaveDays: r.unpaidLeaveDays }) : ""}</span>
                         </td>
                         <td className="whitespace-nowrap px-3.5 py-3 text-right font-semibold tabular-nums">{nm(n(r.baseSalary))}</td>
                         <td className={cn("whitespace-nowrap px-3.5 py-3 text-right tabular-nums", ded ? "font-semibold text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>{ded ? `−${nm(ded)}` : "—"}</td>

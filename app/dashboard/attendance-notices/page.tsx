@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import { t, useT } from "@/lib/i18n";
+import { dayMonth } from "@/lib/i18n/format";
 
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,10 +36,9 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   CANCELLED: { get label() { return t("m.g2.9"); }, cls: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
 };
 
-const OY = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 const dayLabel = (d: string) => {
   const k = dayjs().startOf("day").diff(dayjs(d).startOf("day"), "day");
-  return k === 0 ? t("m.g2.10") : k === 1 ? t("m.g2.11") : `${dayjs(d).date()}-${OY[dayjs(d).month()]}`;
+  return k === 0 ? t("m.g2.10") : k === 1 ? t("m.g2.11") : dayMonth(dayjs(d));
 };
 const agoLabel = (d: string) => {
   const m = dayjs().diff(dayjs(d), "minute");
@@ -296,7 +296,7 @@ export default function AttendanceNoticesPage() {
                                     <span className="flex items-center gap-[7px] whitespace-nowrap"><RIcon className="h-4 w-4 text-[var(--text-muted)]" aria-hidden />{r.label}</span>
                                     {n.comment && <small className="block max-w-[240px] truncate text-xs text-[var(--text-muted)]" title={n.comment}>{n.comment}</small>}
                                   </td>
-                                  <td className="whitespace-nowrap px-[18px] py-3 text-right font-semibold tabular-nums">{n.delayMinutes} daq</td>
+                                  <td className="whitespace-nowrap px-[18px] py-3 text-right font-semibold tabular-nums">{t("m.lf25.1", { delayMinutes: n.delayMinutes })}</td>
                                   <td className="px-[18px] py-3">
                                     <span className={cn("whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold", st.cls)}>{st.label}</span>
                                     {n.reviewedAt && <small className="mt-[3px] block whitespace-nowrap text-xs text-[var(--text-muted)]">{dayjs(n.reviewedAt).format("HH:mm")}</small>}

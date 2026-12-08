@@ -66,7 +66,7 @@ export function YearCalendar({ employeeId, year }: { employeeId: string; year: n
           <h3 className="text-base font-semibold">{t("m.pf.yearTitle")}</h3>
           <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{t("m.pf.cellHint")}</p>
         </div>
-        <span className="text-[12.5px] text-[var(--text-muted)]">{year}-yil</span>
+        <span className="text-[12.5px] text-[var(--text-muted)]">{t("m.lf9.1", { year })}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">

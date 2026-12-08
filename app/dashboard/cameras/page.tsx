@@ -326,8 +326,8 @@ export default function CamerasPage() {
         {/* Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2 flex-wrap">
-            {activeCams.length > 0 && <span className="badge-green">{activeCams.length} faol</span>}
-            {camList.length - activeCams.length > 0 && <span className="badge-gray">{camList.length - activeCams.length} nofaol</span>}
+            {activeCams.length > 0 && <span className="badge-green">{t("m.lf6.1", { length: activeCams.length })}</span>}
+            {camList.length - activeCams.length > 0 && <span className="badge-gray">{t("m.lf6.2", { v1: camList.length - activeCams.length })}</span>}
             {isPlatformManager && (
               <select value={filterHospital} onChange={e => setFilterHospital(e.target.value)} className="input-field text-xs py-1.5 w-48">
                 <option value="">

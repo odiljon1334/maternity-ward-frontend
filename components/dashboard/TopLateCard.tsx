@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { t, useT } from "@/lib/i18n";
+import { t, tn, useT } from "@/lib/i18n";
 
 import Link from "next/link";
 import { cn, formatMinutes, getAvatarColor, getInitials } from "@/lib/utils";
@@ -105,8 +105,7 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
                       {emp.department || "—"}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">
-                      {emp.lateCount} marta
-                    </td>
+                      {tn("m.pl.times", emp.lateCount)}</td>
                     <td className="whitespace-nowrap px-5 py-3">
                       <div className="flex items-center justify-end gap-2.5">
                         <span className="h-1.5 w-[90px] overflow-hidden rounded-full bg-[var(--bg-soft)]" aria-hidden>

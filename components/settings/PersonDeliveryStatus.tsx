@@ -161,8 +161,7 @@ export function PersonDeliveryStatus({
                     <span className="block font-medium">
                       {employee.fullName}
                     </span>
-                    <span className="block text-[var(--text-muted)] mt-1">
-                      Bo‘lim: {employee.department || "—"} {t("m.s5.25")}{" "}
+                    <span className="block text-[var(--text-muted)] mt-1">{t("m.lf18.1")} {employee.department || "—"} {t("m.s5.25")}{" "}
                       {employee.position || "—"}
                     </span>
                     {filter !== "NO_PHOTO" && (

@@ -1,314 +1,250 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { t, useT } from "@/lib/i18n";
 
-import { useState, useRef, useCallback, useEffect } from "react";
-import { ArchivedBioModal } from "@/components/employees/ArchivedBioModal";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { employeesApi, photoThumbUrl } from "@/lib/api";
+import { Archive, ArchiveX, ArrowLeft, Info, Search, X } from "lucide-react";
+import { ArchivedBioModal } from "@/components/employees/ArchivedBioModal";
+import { ArchiveAvatar, REASONS, REASON_COLOR, ReasonPill, calcDuration, fmtDate, reasonLabel, reasonOf, type Reason } from "@/components/employees/archive-meta";
 import { Topbar } from "@/components/layout/Topbar";
-import { getInitials, getAvatarColor, formatMoney, cn, isSuperLike } from "@/lib/utils";
+import { employeesApi } from "@/lib/api";
+import { rich, t, useT } from "@/lib/i18n";
+import { cn, formatMoney, isSuperLike } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
-import {
-  Search, X, ArrowLeft, Building2,
-  Calendar, Clock, DollarSign,
-  UserX, Archive, ChevronRight
-} from "lucide-react";
-import dayjs from "dayjs";
 
 const LIMIT = 20;
+// Ishlagan davri chizig'i: 2015-yildan bugungacha bo'lgan o'q
+const AXIS_FROM = new Date(2015, 0, 1).getTime();
 
-const FIRE_REASON_LABELS: Record<string, { label: string; color: string; bg: string; border: string; icon: string }> = {
-  RESIGNED:    { get label() { return t("m.ar.resignedS"); }, color: "text-[var(--brand-strong)]",    bg: "bg-[var(--brand-soft)]",    border: "border-[var(--brand)]",    icon: "🚶" },
-  FIRED:       { get label() { return t("m.em.12"); }, color: "text-[var(--danger-strong)]",   bg: "bg-[var(--danger-soft)]",   border: "border-[var(--danger)]",   icon: "❌" },
-  RETIRED:     { get label() { return t("m.ar.retiredS"); }, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]", icon: "🎖" },
-  TRANSFERRED: { get label() { return t("m.em.14"); }, color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]",  icon: "🔄" },
-  OTHER:       { get label() { return t("m.em.fireOther"); },      color: "text-[var(--text-primary)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]", icon: "📋" },
-};
-
-function calcDuration(hiredAt: string, firedAt: string): string {
-  if (!hiredAt || !firedAt) return "—";
-  const start  = dayjs(hiredAt);
-  const end    = dayjs(firedAt);
-  const months = end.diff(start, "month");
-  const years  = Math.floor(months / 12);
-  const rem    = months % 12;
-  if (years > 0 && rem > 0) return t("m.ar.ym", { y: years, m: rem });
-  if (years > 0) return t("m.ar.y", { y: years });
-  if (months > 0) return t("m.ar.m", { m: months });
-  return t("m.ar.d", { d: end.diff(start, "day") });
-}
-
-// ── Improved Glassmorphic Archive Card ──────────────────────────────────
-function ArchiveCard({ emp, onClick }: { emp: any; onClick: () => void }) {
-  useT();
-  const reason = FIRE_REASON_LABELS[emp.fireReason] ?? FIRE_REASON_LABELS.OTHER;
-  const duration = emp.firedAt ? calcDuration(emp.hiredAt, emp.firedAt) : "—";
-  const lastSalary = emp.payrolls?.[0]?.netSalary ?? emp.baseSalary;
-
+function Row({ emp, onOpen }: { emp: any; onOpen: () => void }) {
+  const reason = reasonOf(emp.fireReason);
+  const now = Date.now(), span = now - AXIS_FROM;
+  const h = emp.hiredAt ? new Date(emp.hiredAt).getTime() : AXIS_FROM;
+  const f = emp.firedAt ? new Date(emp.firedAt).getTime() : now;
+  const left = Math.max(0, ((h - AXIS_FROM) / span) * 100);
+  const width = Math.max(1.5, ((f - Math.max(h, AXIS_FROM)) / span) * 100);
+  const last = emp.payrolls?.[0]?.netSalary ?? emp.baseSalary;
   return (
-    <div
-      onClick={onClick}
-      className="group bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--brand-soft)] p-4 sm:p-5 rounded-2xl cursor-pointer transition-all duration-200 hover:-translate-y-0.5 shadow-sm hover:shadow-xl backdrop-blur-md relative overflow-hidden"
+    <tr
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
+      aria-label={t("m.arx.openAria", { name: emp.fullName })}
+      className="table-row-hover cursor-pointer border-t border-[var(--border)] outline-none focus-visible:bg-[var(--bg-soft)]"
     >
-      <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--brand-soft)] rounded-full blur-2xl group-hover:bg-[var(--brand-soft)] transition-all pointer-events-none" />
-
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
-        <div className="flex items-center gap-4 min-w-0">
-          
-          {/* Avatar / Photo */}
-          <div className="relative flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14">
-            {emp.photoUrl ? (
-              <img
-                src={photoThumbUrl(emp.photoUrl)}
-                alt={emp.fullName}
-                className="w-full h-full rounded-2xl object-cover ring-2 ring-[var(--border)] group-hover:ring-[var(--brand)] transition-all shadow-md"
-          loading="lazy"
-          decoding="async"
-        />
-            ) : (
-              <div className={cn("w-full h-full rounded-2xl flex items-center justify-center text-base font-bold text-white shadow-md ring-2 ring-[var(--border)] group-hover:ring-[var(--brand)] transition-all", getAvatarColor(emp.fullName))}>
-                {getInitials(emp.fullName)}
-              </div>
-            )}
-          </div>
-
-          {/* Details */}
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h3 className="font-semibold text-[var(--text-primary)] text-sm sm:text-base group-hover:text-[var(--brand-strong)] transition-colors truncate">
-                {emp.fullName}
-              </h3>
-              <span className={cn("text-[11px] font-semibold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 whitespace-nowrap", reason.color, reason.bg, reason.border)}>
-                <span>{reason.icon}</span> {reason.label}
-              </span>
-            </div>
-
-            <p className="text-xs text-[var(--text-muted)] truncate">
-              {[emp.department?.name, emp.position?.name].filter(Boolean).join(" · ") || t("m.arc.1")}
-            </p>
-
-            {emp.hospital?.name && (
-              <p className="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5 pt-0.5">
-                <Building2 className="w-3.5 h-3.5 text-[var(--brand-strong)] flex-shrink-0" />
-                <span className="truncate">{emp.hospital.name}</span>
-              </p>
-            )}
+      <td className="px-[18px] py-3">
+        <div className="flex items-center gap-[11px]">
+          <ArchiveAvatar emp={emp} />
+          <div className="min-w-0">
+            <b className="block whitespace-nowrap font-semibold">{emp.fullName}</b>
+            <small className="text-xs tabular-nums text-[var(--text-muted)]">{emp.phone || "—"}</small>
           </div>
         </div>
-
-        {/* Right Info Badges */}
-        <div className="flex flex-wrap sm:flex-col items-start sm:items-end justify-between sm:justify-center gap-2.5 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--border)] text-xs">
-          <div className="flex items-center gap-2.5 text-[var(--text-muted)]">
-            <span className="flex items-center gap-1.5 font-mono text-xs bg-[var(--bg-soft)] px-2.5 py-1 rounded-lg border border-[var(--border)]">
-              <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" />
-              {dayjs(emp.hiredAt).format("DD.MM.YY")} — {dayjs(emp.firedAt).format("DD.MM.YY")}
-            </span>
-            <span className="flex items-center gap-1 text-xs bg-[var(--bg-soft)] px-2.5 py-1 rounded-lg border border-[var(--border)]">
-              <Clock className="w-3.5 h-3.5 text-[var(--warning-strong)]" />
-              {duration}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-semibold text-[var(--success-strong)] font-mono flex items-center gap-1 bg-[var(--success-soft)] px-3 py-1 rounded-lg border border-[var(--success)]">
-              <DollarSign className="w-3.5 h-3.5" />
-              {formatMoney(lastSalary)}
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-[var(--bg-soft)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] group-hover:text-white hover:opacity-90 group-hover:border-[var(--brand)] transition-all hidden sm:flex">
-              <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </div>
+      </td>
+      <td className="hidden px-[18px] py-3 md:table-cell">
+        <div className="whitespace-nowrap font-semibold">{emp.department?.name ?? "—"}</div>
+        <small className="text-xs text-[var(--text-muted)]">{emp.position?.name || t("m.arc.1")}</small>
+      </td>
+      <td className="px-[18px] py-3">
+        <div className="flex min-w-[170px] flex-col gap-1.5">
+          <span className="whitespace-nowrap text-[12.5px] tabular-nums">
+            {fmtDate(emp.hiredAt)}<em className="mx-1 not-italic text-[var(--text-muted)]">→</em>{fmtDate(emp.firedAt)}
+          </span>
+          <div className="relative h-1 rounded-full bg-[var(--bg-soft)]" title={t("m.arx.tlTitle")}>
+            <i className="absolute inset-y-0 rounded-full opacity-75" style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%`, background: REASON_COLOR[reason] }} />
           </div>
         </div>
-      </div>
-    </div>
+      </td>
+      <td className="whitespace-nowrap px-[18px] py-3 font-semibold">{calcDuration(emp.hiredAt, emp.firedAt)}</td>
+      <td className="px-[18px] py-3"><ReasonPill reason={emp.fireReason} /></td>
+      <td className="whitespace-nowrap px-[18px] py-3 text-right font-semibold tabular-nums">{formatMoney(last)}</td>
+    </tr>
   );
 }
 
-// ── Main Page ─────────────────────────────────────
 export default function ArchivePage() {
   useT();
-  const router = useRouter();
   const { user, selectedHospital } = useAuthStore();
-
-  const targetHospitalId = isSuperLike(user?.role)
-    ? (selectedHospital?.id || undefined)
-    : undefined;
+  const targetHospitalId = isSuperLike(user?.role) ? selectedHospital?.id || undefined : undefined;
 
   const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch]           = useState("");
-  const [selectedEmpId, setSelectedEmpId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [rf, setRf] = useState<Reason | "">("");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [drawn, setDrawn] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const debounceRef   = useRef<ReturnType<typeof setTimeout>>();
-  const sentinelRef   = useRef<HTMLDivElement>(null);
-
-  const handleSearchChange = (val: string) => {
-    setSearchInput(val);
+  const onSearch = (v: string) => {
+    setSearchInput(v);
     clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => setSearch(val.trim()), 350);
+    debounceRef.current = setTimeout(() => setSearch(v.trim()), 350);
   };
   useEffect(() => () => clearTimeout(debounceRef.current), []);
 
-  const {
-    data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading,
-  } = useInfiniteQuery({
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery({
     queryKey: ["employees-archive", search, targetHospitalId],
     queryFn: ({ pageParam = 1 }) =>
-      employeesApi.archive({
-        search: search || undefined,
-        page:   pageParam as number,
-        limit:  LIMIT,
-        ...(targetHospitalId ? { targetHospitalId } : {}),
-      }),
-    getNextPageParam: (lastPage: any) => {
-      const meta = lastPage?.meta;
-      if (!meta) return undefined;
-      return meta.page < meta.totalPages ? meta.page + 1 : undefined;
-    },
+      employeesApi.archive({ search: search || undefined, page: pageParam as number, limit: LIMIT, ...(targetHospitalId ? { targetHospitalId } : {}) }),
+    getNextPageParam: (last: any) => (last?.meta && last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined),
     initialPageParam: 1,
   });
 
-  const employees = data?.pages.flatMap((p: any) => p?.data ?? []) ?? [];
-  const total     = data?.pages[0]?.meta?.total ?? 0;
+  const loaded: any[] = useMemo(() => data?.pages.flatMap((p: any) => p?.data ?? []) ?? [], [data]);
+  const total: number = data?.pages[0]?.meta?.total ?? 0;
+  // shortcut: server sabab bo'yicha hisob bermaydi — faqat yuklangan yozuvlar bo'yicha; aniq son uchun backendga groupBy kerak
+  const counts = useMemo(() => {
+    const c = Object.fromEntries(REASONS.map((r) => [r, 0])) as Record<Reason, number>;
+    loaded.forEach((e) => { c[reasonOf(e.fireReason)] += 1; });
+    return c;
+  }, [loaded]);
+  const rows = rf ? loaded.filter((e) => reasonOf(e.fireReason) === rf) : loaded;
 
-  const handleObserver = useCallback(
-    (entries: IntersectionObserverEntry[]) => {
-      if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage();
-    },
-    [fetchNextPage, hasNextPage, isFetchingNextPage],
-  );
+  useEffect(() => { const id = requestAnimationFrame(() => setDrawn(loaded.length > 0)); return () => cancelAnimationFrame(id); }, [loaded.length]);
 
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
-    const observer = new IntersectionObserver(handleObserver, { threshold: 0.1 });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [handleObserver]);
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage(); }, { rootMargin: "120px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  const n = loaded.length || 1;
+  const present = REASONS.filter((r) => counts[r]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-soft)] dark:bg-[#0b0d17] text-[var(--text-primary)] p-4 lg:p-6 space-y-6 font-sans">
-      <Topbar
-        title={t("m.arc.2")}
-        subtitle={t("m.arc.x.sub", { n: total })}
-      />
-
-      {/* Top Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
-        <button
-          onClick={() => router.push("/dashboard/employees")}
-          className="flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:hover:text-white bg-[var(--bg-card)] hover:bg-[var(--bg-soft)] px-3.5 py-2 rounded-xl border border-[var(--border)] transition-all w-fit shadow-sm"
-        >
-          <ArrowLeft className="w-4 h-4 text-[var(--brand-strong)]" /> {t("m.arc.x.back")}
-        </button>
-
-        {/* Modern Search Field */}
-        <div className="relative w-full sm:w-80">
-          <input
-            value={searchInput}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder={t("m.arc.3")}
-            className="w-full bg-[var(--bg-card)] border border-[var(--border)] focus:border-[var(--brand)] rounded-xl py-2.5 pl-3.5 pr-9 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)] transition-all shadow-sm dark:shadow-inner"
-          />
-          {searchInput ? (
-            <button
-              onClick={() => handleSearchChange("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-muted)] transition-colors"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          ) : (
-            <Search className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-muted)]" />
-          )}
-        </div>
-      </div>
-
-      {/* Info Banner */}
-      <div className="flex items-start gap-3 p-4 rounded-2xl bg-[var(--brand-soft)] border border-[var(--brand)] backdrop-blur-md text-xs text-[var(--brand-strong)] shadow-sm dark:shadow-lg">
-        <Archive className="w-4 h-4 flex-shrink-0 mt-0.5 text-[var(--brand-strong)]" />
-        <p className="leading-relaxed">
-          {t("m.arc.x.info")}
-        </p>
-      </div>
-
-      {/* KPI Stats Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-        {Object.entries(FIRE_REASON_LABELS).map(([key, val]) => {
-          const count = employees.filter((e: any) => e.fireReason === key).length;
-          return (
-            <div
-              key={key}
-              className={cn(
-                "p-4 rounded-2xl border text-center backdrop-blur-md flex flex-col items-center justify-center transition-all hover:scale-[1.02] shadow-sm",
-                val.bg,
-                val.border
-              )}
-            >
-              <span className="text-2xl mb-1.5">{val.icon}</span>
-              <p className={cn("text-2xl font-semibold tracking-tight", val.color)}>{count}</p>
-              <p className="text-[11px] font-medium text-[var(--text-muted)] mt-1">{val.label}</p>
+    <div className="min-h-screen">
+      <Topbar title={t("m.arc.2")} subtitle={t("m.arx.sub")} />
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 lg:p-6">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+          <section className="card flex items-center gap-4 px-[22px] py-5">
+            <span className="grid h-[52px] w-[52px] flex-shrink-0 place-items-center rounded-2xl bg-[var(--bg-soft)] text-[var(--text-muted)]">
+              <Archive className="h-6 w-6" aria-hidden />
+            </span>
+            <div>
+              <b className="block text-[30px] font-bold leading-[1.1] tabular-nums">{isLoading ? "—" : total}</b>
+              <p className="mt-[3px] text-[12.5px] leading-[1.45] text-[var(--text-muted)]">{t("m.arx.totLabel")}<br />{t("m.arx.totNote")}</p>
             </div>
-          );
-        })}
-      </div>
+          </section>
 
-      {/* Employee List Section */}
-      <div className="space-y-3.5">
-        {isLoading && (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-4 animate-pulse">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-[var(--bg-soft)]" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 rounded bg-[var(--bg-soft)] w-1/3" />
-                    <div className="h-3 rounded bg-[var(--bg-soft)] w-1/4" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!isLoading && employees.length === 0 && (
-          <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-12 text-center backdrop-blur-md shadow-sm">
-            <UserX className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-3" />
-            <p className="text-xs font-medium text-[var(--text-muted)]">
-              {search ? t("m.arc.4") : t("m.arc.5")}
-            </p>
-          </div>
-        )}
-
-        {employees.map((emp: any) => (
-          <ArchiveCard
-            key={emp.id}
-            emp={emp}
-            onClick={() => setSelectedEmpId(emp.id)}
-          />
-        ))}
-      </div>
-
-      {/* Infinite Scroll Sentinel */}
-      <div ref={sentinelRef} className="h-4" />
-      {isFetchingNextPage && (
-        <div className="flex justify-center py-4">
-          <div className="w-6 h-6 border-2 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
+          <section className="card px-[22px] py-[18px]">
+            <h3 className="flex items-baseline justify-between gap-2.5 text-[13px] font-semibold">
+              {t("m.arx.reasons")}
+              <small className="text-[11.5px] font-medium text-[var(--text-muted)]">
+                {loaded.length ? (loaded.length < total ? t("m.arx.rsLoaded", { n: loaded.length }) : t("m.arx.rsAll", { n: loaded.length })) : ""}
+              </small>
+            </h3>
+            <div className="my-3 flex h-2.5 overflow-hidden rounded-full bg-[var(--bg-soft)]">
+              {present.map((r, i) => (
+                <i
+                  key={r}
+                  title={`${reasonLabel(r)}: ${counts[r]}`}
+                  className={cn("block h-full transition-[width] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none", i > 0 && "border-l-2 border-[var(--bg-card)]")}
+                  style={{ width: drawn ? `${(counts[r] / n) * 100}%` : 0, background: REASON_COLOR[r] }}
+                />
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("m.arx.byReason")}>
+              {REASONS.map((r) => {
+                const on = rf === r;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setRf(on ? "" : r)}
+                    className={cn(
+                      "flex h-[30px] items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors",
+                      on ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-card)]" : "border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-soft)]",
+                    )}
+                  >
+                    <i className="h-2 w-2 rounded-full" style={{ background: REASON_COLOR[r] }} />
+                    {reasonLabel(r)}
+                    <em className={cn("not-italic tabular-nums", on ? "opacity-70" : "text-[var(--text-muted)]")}>{counts[r]}</em>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         </div>
-      )}
-      {!hasNextPage && employees.length > 0 && !isLoading && (
-        <p className="text-center text-xs text-[var(--text-muted)] font-medium py-3">
-          {t("m.arc.x.all", { n: total })}
-        </p>
-      )}
 
-      {/* Detail Modal */}
-      {selectedEmpId && (
-        <ArchivedBioModal
-          empId={selectedEmpId}
-          onClose={() => setSelectedEmpId(null)}
-        />
-      )}
+        <section className="card flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3">
+          <Link href="/dashboard/employees" className="inline-flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-soft)]">
+            <ArrowLeft className="h-4 w-4" aria-hidden />{t("m.arx.back")}
+          </Link>
+          <div className="relative w-full sm:w-80">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden />
+            <input
+              value={searchInput}
+              onChange={(e) => onSearch(e.target.value)}
+              placeholder={t("m.arc.3")}
+              aria-label={t("m.arx.searchAria")}
+              autoComplete="off"
+              className="h-9 w-full rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] pl-9 pr-8 text-[13px] outline-none focus:border-[var(--brand)]"
+            />
+            {searchInput && (
+              <button type="button" onClick={() => onSearch("")} aria-label={t("m.em.75")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section className="card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-[13.5px]">
+              <thead>
+                <tr className="text-left text-[11.5px] font-semibold text-[var(--text-muted)]">
+                  <th className="px-[18px] py-[11px] font-semibold">{t("m.em.81")}</th>
+                  <th className="hidden px-[18px] py-[11px] font-semibold md:table-cell">{t("m.arx.thDepPos")}</th>
+                  <th className="px-[18px] py-[11px] font-semibold">{t("m.arx.thPeriod")}</th>
+                  <th className="px-[18px] py-[11px] font-semibold">{t("m.arx.thDur")}</th>
+                  <th className="px-[18px] py-[11px] font-semibold">{t("m.arx.thReason")}</th>
+                  <th className="px-[18px] py-[11px] text-right font-semibold">{t("m.arx.thLast")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading
+                  ? Array.from({ length: 5 }, (_, i) => (
+                      <tr key={i} className="border-t border-[var(--border)]">
+                        {Array.from({ length: 6 }, (_, j) => <td key={j} className="px-[18px] py-4"><i className="block h-3 animate-pulse rounded-md bg-[var(--bg-soft)]" /></td>)}
+                      </tr>
+                    ))
+                  : rows.map((e) => <Row key={e.id} emp={e} onOpen={() => setOpenId(e.id)} />)}
+              </tbody>
+            </table>
+          </div>
+
+          {!isLoading && rows.length === 0 && (
+            <div className="flex flex-col items-center px-5 py-12 text-center text-[var(--text-muted)]">
+              <ArchiveX className="h-[34px] w-[34px] opacity-50" aria-hidden />
+              <p className="mt-2.5 text-[13px]">{search ? t("m.arc.4") : rf ? t("m.arx.emptyFilter") : t("m.arc.5")}</p>
+            </div>
+          )}
+
+          {(loaded.length > 0 || isFetchingNextPage) && (
+            <div className="flex justify-center border-t border-[var(--border)] p-3.5 text-xs text-[var(--text-muted)]">
+              {isFetchingNextPage ? (
+                <span className="flex items-center gap-2"><span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--brand)]" />{t("m.arx.loading")}</span>
+              ) : loaded.length < total ? (
+                <span>{t("m.arx.shown", { a: loaded.length, b: total })}</span>
+              ) : (
+                <span>{t("m.arx.allShown", { n: total })}</span>
+              )}
+            </div>
+          )}
+          <div ref={sentinelRef} aria-hidden />
+
+          <div className="flex items-start gap-2.5 border-t border-[var(--border)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--text-muted)]">
+            <Info className="mt-px h-4 w-4 flex-shrink-0 text-[var(--brand-strong)]" aria-hidden />
+            <p>{rich(t("m.arx.tip"), (x, i) => <b key={i} className="font-semibold text-[var(--text-primary)]">{x}</b>)}</p>
+          </div>
+        </section>
+      </div>
+
+      {openId && <ArchivedBioModal empId={openId} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

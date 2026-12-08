@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { lockLocale } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth";
 import { PanelShell } from "@/components/panel/PanelShell";
@@ -31,6 +32,8 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const [hydrated, setHydrated] = useState(false);
+  // Panel faqat o'zbekcha: tarjima qilingan umumiy komponentlar ham shu yerda uz'da chiqadi
+  useLayoutEffect(() => lockLocale("uz"), []);
 
   useEffect(() => {
     const unsub = useAuthStore.persist.onFinishHydration(() => setHydrated(true));

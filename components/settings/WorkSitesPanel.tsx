@@ -293,7 +293,7 @@ function WorkSiteDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="input-field text-sm"
-              placeholder="Masalan: 12-maktab"
+              placeholder={t("m.lf7.1")}
               maxLength={120}
             />
           </label>
@@ -535,7 +535,7 @@ function ApproveLegacyDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="input-field text-sm"
-              placeholder="Masalan: 5-bog'cha"
+              placeholder={t("m.lf7.2")}
               autoFocus
               maxLength={120}
             />

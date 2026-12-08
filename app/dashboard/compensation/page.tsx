@@ -30,7 +30,7 @@ const TY: Record<TypeKey, { label: string; sign: 1 | -1; icon: React.ElementType
   DISCIPLINARY_FINE:      { get label() { return t("m.cp.7"); }, sign: -1, icon: Gavel, get short() { return t("m.cp.8"); } },
   OTHER_LAWFUL_DEDUCTION: { get label() { return t("m.cp.9"); }, sign: -1, icon: Scale, get short() { return t("m.cp.10"); } },
 };
-const tyOf = (t: string) => TY[t as TypeKey] ?? { label: t, sign: 1 as const, icon: Scale, short: t };
+const tyOf = (tx: string) => TY[tx as TypeKey] ?? { label: tx, sign: 1 as const, icon: Scale, short: tx };
 
 const SA: Record<string, string> = {
   get PENDING_EXPLANATION() { return t("m.cp.11"); }, get PENDING_APPROVAL() { return t("m.cp.12"); }, get PENDING_ACKNOWLEDGEMENT() { return t("m.cp.13"); },
@@ -76,8 +76,8 @@ const StatusPill = ({ s, label }: { s: string; label: string }) => (
   <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-semibold before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:opacity-80", ST_CLS[s] ?? ST_CLS.CANCELLED)}>{label}</span>
 );
 
-function TypeBadge({ t }: { t: string }) {
-  const ty = tyOf(t);
+function TypeBadge({ tx }: { tx: string }) {
+  const ty = tyOf(tx);
   const Icon = ty.icon;
   return (
     <span className="inline-flex items-center gap-[7px] whitespace-nowrap text-[13px] font-semibold" title={ty.label}>
@@ -156,7 +156,7 @@ function Steps({ a }: { a: any }) {
   if (F) {
     S.push([a.explanationSubmittedAt || a.explanationRefusedAt ? "dn" : a.status === "PENDING_EXPLANATION" ? "cur" : "dn", MessageSquare, t("m.cp.23"), t("m.cp.24", { v1: dd(a.explanationRequestedAt ?? a.createdAt) })]);
     S.push(a.explanationSubmittedAt ? ["dn", MessageSquareText, t("m.cp.25"), dd(a.explanationSubmittedAt), a.employeeExplanation]
-      : a.explanationRefusedAt ? ["dn", FileX, t("m.cp.26"), `Dalolatnoma${a.evidence?.refusalActReference ? ` ${a.evidence.refusalActReference}` : ""}`]
+      : a.explanationRefusedAt ? ["dn", FileX, t("m.cp.26"), (a.evidence?.refusalActReference ? t("m.cp.x.actRef", { ref: a.evidence.refusalActReference }) : t("m.cp.x.act"))]
       : ["", MessageSquareText, t("m.cp.27"), t("m.cp.28")]);
   }
   if (a.decidedAt) {
@@ -173,7 +173,7 @@ function Steps({ a }: { a: any }) {
 
   return (
     <div className="ml-1 flex flex-col">
-      {S.map(([c, Icon, t, s, q], i) => (
+      {S.map(([c, Icon, tx, s, q], i) => (
         <div key={i} className="relative grid grid-cols-[22px_1fr] gap-2.5 pb-3.5 last:pb-0">
           {i < S.length - 1 && <span className="absolute bottom-0 left-2.5 top-5 w-0.5 bg-[var(--border)]" aria-hidden />}
           <i className={cn("z-[1] grid h-[22px] w-[22px] place-items-center rounded-full",
@@ -181,7 +181,7 @@ function Steps({ a }: { a: any }) {
             {c === "dn" ? <Check className="h-3 w-3" /> : c === "x" ? <X className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
           </i>
           <div className="min-w-0">
-            <b className="block text-[13px] font-semibold">{t}</b>
+            <b className="block text-[13px] font-semibold">{tx}</b>
             <small className="block text-xs leading-snug text-[var(--text-muted)]">{s}</small>
             {q && <q className="mt-1 block rounded-[10px] bg-[var(--bg-soft)] px-2.5 py-2 text-[12.5px] before:content-none after:content-none">{q}</q>}
           </div>
@@ -329,11 +329,11 @@ function AdjustmentModal({ a, emp, period, canDecide, targetHospitalId, onClose,
               )}
               {refused && (
                 <Fld id="ra" label={t("m.cp.72")} req error={errs.ra}>
-                  <input id="ra" value={refusalAct} onChange={(e) => setRefusalAct(e.target.value)} placeholder="Masalan: 7-D" className={inCls(errs.ra)} />
+                  <input id="ra" value={refusalAct} onChange={(e) => setRefusalAct(e.target.value)} placeholder={t("m.lf1.1")} className={inCls(errs.ra)} />
                 </Fld>
               )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Fld id="on" label={t("m.cp.73")} req error={errs.on}><input id="on" value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} placeholder="Masalan: 12-J" className={inCls(errs.on)} /></Fld>
+                <Fld id="on" label={t("m.cp.73")} req error={errs.on}><input id="on" value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} placeholder={t("m.lf1.2")} className={inCls(errs.on)} /></Fld>
                 <Fld id="od" label={t("m.cp.74")} req error={errs.od}><input id="od" type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} className={inCls(errs.od)} /></Fld>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -408,14 +408,14 @@ function NewAdjustmentModal({ employees, month, year, period, targetHospitalId, 
         <span className="text-[12.5px] font-semibold">{t("m.cp.100")}</span>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2" role="radiogroup" aria-label={t("m.cp.100")}>
           {(Object.keys(TY) as TypeKey[]).map((k) => {
-            const t = TY[k];
-            const Icon = t.icon;
+            const tx = TY[k];
+            const Icon = tx.icon;
             return (
               <button key={k} type="button" role="radio" aria-checked={T === k} onClick={() => { setT(k); setErrs({}); }}
                 className={cn("flex items-center gap-[9px] rounded-[14px] border px-3 py-2.5 text-left text-[12.5px] font-semibold transition-colors",
                   T === k ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-[var(--border-hover)] bg-[var(--bg-card)] hover:bg-[var(--bg-soft)]")}>
-                <i className={cn("grid h-7 w-7 flex-shrink-0 place-items-center rounded-[9px]", t.sign > 0 ? "bg-[var(--success-soft)] text-[var(--success-strong)]" : "bg-[var(--danger-soft)] text-[var(--danger-strong)]")}><Icon className="h-[15px] w-[15px]" aria-hidden /></i>
-                {t.label}
+                <i className={cn("grid h-7 w-7 flex-shrink-0 place-items-center rounded-[9px]", tx.sign > 0 ? "bg-[var(--success-soft)] text-[var(--success-strong)]" : "bg-[var(--danger-soft)] text-[var(--danger-strong)]")}><Icon className="h-[15px] w-[15px]" aria-hidden /></i>
+                {tx.label}
               </button>
             );
           })}
@@ -431,7 +431,7 @@ function NewAdjustmentModal({ employees, month, year, period, targetHospitalId, 
         <Box tone="info" icon={Calculator}>{t("m.cp.102")} <b>{t("m.cp.104")}</b>{t("m.cp.103")}</Box>
       ) : (
         <Fld id="na" label={F ? t("m.cp.105") : t("m.cp.102")} req error={errs.na}>
-          <input id="na" inputMode="numeric" value={amount} onChange={(e) => setAmount(fmtIn(num(e.target.value)))} placeholder="Masalan: 1 000 000" className={inCls(errs.na)} />
+          <input id="na" inputMode="numeric" value={amount} onChange={(e) => setAmount(fmtIn(num(e.target.value)))} placeholder={t("m.lf1.3")} className={inCls(errs.na)} />
         </Fld>
       )}
       {F && (
@@ -497,7 +497,7 @@ function AdvanceActionModal({ kind, a, emp, taken, period, targetHospitalId, onC
           : <button type="button" className={okBtn} disabled={m.isPending} onClick={submit}>{m.isPending ? <Spin /> : kind === "pay" ? t("m.cp.125") : t("m.cp.58")}</button>}
       </>}>
       <Box>
-        <b className="font-semibold">So‘ralgan:</b> {money(req)}{appr ? <> · <b className="font-semibold">{t("m.cp.186")}</b> {money(appr)}</> : null}<br />
+        <b className="font-semibold">{t("m.lf1.4")}</b> {money(req)}{appr ? <> · <b className="font-semibold">{t("m.cp.186")}</b> {money(appr)}</> : null}<br />
         {sal ? <><b className="font-semibold">{t("m.cp.126")}</b> {money(sal)} · </> : null}<b className="font-semibold">{t("m.cp.127")}</b> {money(taken)}
         {a.note ? <><br /><b className="font-semibold">{t("m.cp.187")}</b> {a.note}</> : null}
       </Box>
@@ -516,7 +516,7 @@ function AdvanceActionModal({ kind, a, emp, taken, period, targetHospitalId, onC
             <input id="va" inputMode="numeric" value={amount} onChange={(e) => setAmount(fmtIn(num(e.target.value)))} className={inCls(errs.va)} />
           </Fld>
           <Fld id="vr" label={t("m.cp.134")} req error={errs.vr}>
-            <input id="vr" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Masalan: PP-00912" className={inCls(errs.vr)} />
+            <input id="vr" value={ref} onChange={(e) => setRef(e.target.value)} placeholder={t("m.lf1.5")} className={inCls(errs.vr)} />
           </Fld>
         </>
       )}
@@ -560,9 +560,9 @@ function NewAdvanceModal({ employees, takenOf, month, year, period, targetHospit
           {employees.map((e) => <option key={e.id} value={e.id}>{e.fullName}{e.position?.name ? ` — ${e.position.name}` : ""}</option>)}
         </select>
       </Fld>
-      {emp && sal > 0 && <Meter value={taken + v} max={sal} over={taken + v > sal} left={t("m.cp.142", { v1: money(taken), v2: money(v) })} right={`Limit ${money(sal)}`} />}
+      {emp && sal > 0 && <Meter value={taken + v} max={sal} over={taken + v > sal} left={t("m.cp.142", { v1: money(taken), v2: money(v) })} right={t("m.cp.x.limit", { v: money(sal) })} />}
       <Fld id="na" label={t("m.cp.143")} req error={errs.na}>
-        <input id="na" inputMode="numeric" value={amount} onChange={(e) => setAmount(fmtIn(num(e.target.value)))} placeholder="Masalan: 1 000 000" className={inCls(errs.na)} />
+        <input id="na" inputMode="numeric" value={amount} onChange={(e) => setAmount(fmtIn(num(e.target.value)))} placeholder={t("m.lf1.3")} className={inCls(errs.na)} />
       </Fld>
       <Fld id="nn" label={t("m.cp.129")}><input id="nn" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("m.cp.130")} className="input-field" /></Fld>
       <Box icon={Info}>{t("m.cp.144")}</Box>
@@ -727,7 +727,7 @@ export default function CompensationPage() {
                               <div className="min-w-0"><b className="block whitespace-nowrap font-semibold">{a.employee?.fullName}</b><small className="whitespace-nowrap text-xs text-[var(--text-muted)]">{emp?.position?.name ?? "—"} · {emp?.department?.name ?? "—"}</small></div>
                             </div>
                           </td>
-                          <td className="px-[18px] py-3"><TypeBadge t={a.type} /></td>
+                          <td className="px-[18px] py-3"><TypeBadge tx={a.type} /></td>
                           <td className="hidden px-[18px] py-3 md:table-cell">
                             <div className="max-w-[300px] truncate text-[12.5px] text-[var(--text-muted)]" title={a.reason}>{a.reason}</div>
                             {a.policyReference && <small className="whitespace-nowrap text-xs text-[var(--text-muted)]">{a.policyReference}</small>}
@@ -756,7 +756,7 @@ export default function CompensationPage() {
                 <tbody>
                   {advList.map((a, i) => {
                     const emp = empById.get(a.employeeId);
-                    const sal = n(emp?.baseSalary), t = takenOf(a.employeeId), pct = sal ? Math.min(100, (t / sal) * 100) : 0;
+                    const sal = n(emp?.baseSalary), tx = takenOf(a.employeeId), pct = sal ? Math.min(100, (tx / sal) * 100) : 0;
                     const main = n(a.paidAmount ?? a.approvedAmount ?? a.requestedAmount), req = n(a.requestedAmount);
                     const byEmp = a.requestedBy?.employee?.id ? a.requestedBy.employee.id === a.employeeId : undefined;
                     return (
@@ -765,18 +765,18 @@ export default function CompensationPage() {
                           <div className="flex items-center gap-2.5">
                             <Avatar emp={emp ?? a.employee} />
                             <div className="min-w-0"><b className="block whitespace-nowrap font-semibold">{a.employee?.fullName}</b>
-                              <small className="whitespace-nowrap text-xs text-[var(--text-muted)]">{byEmp === undefined ? "" : byEmp ? t("m.cp.180") : t("m.cp.181")}{dd(a.createdAt)}</small></div>
+                              <small className="whitespace-nowrap text-xs text-[var(--text-muted)]">{byEmp === undefined ? "" : byEmp ? tx("m.cp.180") : tx("m.cp.181")}{dd(a.createdAt)}</small></div>
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-[18px] py-3 text-right font-bold tabular-nums">
                           {money(main)}
-                          {(main !== req || a.paymentReference) && <span className="block text-xs font-medium text-[var(--text-muted)]">{main !== req ? t("m.cp.182", { v1: money(req) }) : ""}{a.paymentReference ? `${main !== req ? " · " : ""}${a.paymentReference}` : ""}</span>}
+                          {(main !== req || a.paymentReference) && <span className="block text-xs font-medium text-[var(--text-muted)]">{main !== req ? tx("m.cp.182", { v1: money(req) }) : ""}{a.paymentReference ? `${main !== req ? " · " : ""}${a.paymentReference}` : ""}</span>}
                           {a.note && <span className="ml-auto block max-w-[220px] truncate text-xs font-medium text-[var(--text-muted)]" title={a.note}><MessageSquare className="mr-1 inline h-3 w-3" />{a.note}</span>}
                         </td>
                         <td className="hidden px-[18px] py-3 md:table-cell">
                           {sal ? (
                             <div className="flex min-w-[150px] flex-col gap-[5px]">
-                              <small className="whitespace-nowrap text-[11.5px] tabular-nums text-[var(--text-muted)]">{money(t)} / {money(sal)}</small>
+                              <small className="whitespace-nowrap text-[11.5px] tabular-nums text-[var(--text-muted)]">{money(tx)} / {money(sal)}</small>
                               <div className="h-1.5 rounded-full bg-[var(--bg-soft)]"><i className={cn("block h-full rounded-full transition-[width] duration-700", pct > 80 ? "bg-[var(--warning)]" : "bg-[var(--brand)]")} style={{ width: `${pct}%` }} /></div>
                             </div>
                           ) : <span className="text-[var(--text-muted)]">—</span>}
@@ -786,12 +786,12 @@ export default function CompensationPage() {
                           <div className="flex justify-end gap-1.5">
                             {canDecide && a.status === "REQUESTED" && (
                               <>
-                                <button type="button" aria-label={t("m.cp.56")} title={t("m.cp.56")} onClick={() => setAdvAct({ kind: "rej", a })} className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]"><X className="h-[15px] w-[15px]" /></button>
-                                <button type="button" onClick={() => setAdvAct({ kind: "ok", a })} className={cn(okBtn, "!min-h-8 !px-[11px] !text-[12.5px]")}><Check className="h-[15px] w-[15px]" />{t("m.cp.58")}</button>
+                                <button type="button" aria-label={tx("m.cp.56")} title={tx("m.cp.56")} onClick={() => setAdvAct({ kind: "rej", a })} className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]"><X className="h-[15px] w-[15px]" /></button>
+                                <button type="button" onClick={() => setAdvAct({ kind: "ok", a })} className={cn(okBtn, "!min-h-8 !px-[11px] !text-[12.5px]")}><Check className="h-[15px] w-[15px]" />{tx("m.cp.58")}</button>
                               </>
                             )}
                             {canDecide && a.status === "APPROVED" && (
-                              <button type="button" onClick={() => setAdvAct({ kind: "pay", a })} className="btn-secondary !min-h-8 !px-[11px] !text-[12.5px]"><Banknote className="h-[15px] w-[15px]" />{t("m.cp.125")}</button>
+                              <button type="button" onClick={() => setAdvAct({ kind: "pay", a })} className="btn-secondary !min-h-8 !px-[11px] !text-[12.5px]"><Banknote className="h-[15px] w-[15px]" />{tx("m.cp.125")}</button>
                             )}
                           </div>
                         </td>

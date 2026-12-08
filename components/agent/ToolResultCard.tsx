@@ -74,7 +74,7 @@ function EmployeesCard({ result }: { result: any }) {
   const total = result?.meta?.total ?? list.length;
   return (
     <CardWrapper icon="👥" label={t("m.h8.11")} color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
-      <p className="text-[11px] text-[var(--text-muted)] mb-2">{t("m.h8.12")} <span className="text-[var(--brand-strong)] font-semibold">{total} nafar</span></p>
+      <p className="text-[11px] text-[var(--text-muted)] mb-2">{t("m.h8.12")} <span className="text-[var(--brand-strong)] font-semibold">{t("m.lf5.1", { total })}</span></p>
       <div className="space-y-2 max-h-56 overflow-y-auto">
         {list.slice(0, 8).map((e: any) => (
           <div key={e.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-[var(--bg-soft)]">
@@ -147,7 +147,7 @@ function PayrollCard({ result }: { result: any }) {
             <div className="flex-1 min-w-0">
               <p className="text-[11px] text-[var(--text-muted)] truncate">{p.employee?.fullName ?? p.employeeName}</p>
               {Number(p.lateDeduction ?? 0) > 0 && (
-                <p className="text-[10px] text-[var(--danger-strong)]">−{formatMoney(p.lateDeduction)} kesim</p>
+                <p className="text-[10px] text-[var(--danger-strong)]">{t("m.lf5.2", { v1: formatMoney(p.lateDeduction) })}</p>
               )}
             </div>
             <span className="text-[11px] font-semibold text-[var(--success-strong)] flex-shrink-0">{formatMoney(p.netSalary)}</span>
@@ -176,7 +176,7 @@ function ScheduleCard({ result }: { result: any }) {
           </div>
         </div>
       )}
-      <p className="text-[11px] text-[var(--text-muted)] mb-2">{t("m.h8.12")} <span className="text-[var(--brand-strong)] font-semibold">{list.length} kun</span>
+      <p className="text-[11px] text-[var(--text-muted)] mb-2">{t("m.h8.12")} <span className="text-[var(--brand-strong)] font-semibold">{t("m.lf5.3", { length: list.length })}</span>
       </p>
       <div className="space-y-1.5 max-h-48 overflow-y-auto">
         {list.slice(0, 10).map((s: any, i: number) => (

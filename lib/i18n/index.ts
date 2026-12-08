@@ -1,5 +1,5 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { pluralForm } from "./plural";
 import { getCatalog, getLocale, subscribe } from "./store";
 import type { uz } from "./messages/uz";
@@ -7,7 +7,7 @@ import type { webUz } from "./messages/web.uz";
 import type { mgrUz } from "./messages/mgr.uz";
 
 export { DEFAULT_LOCALE, LOCALE_OPTIONS, LOCALES, isLocale, type Locale } from "./locales";
-export { getLocale, hasSavedLocale, initI18n, setLocale } from "./store";
+export { getLocale, hasSavedLocale, initI18n, lockLocale, setLocale } from "./store";
 
 type Messages = typeof uz & typeof webUz & typeof mgrUz;
 export type MsgKey = keyof Messages;
@@ -34,3 +34,8 @@ export function useLocale() { return useSyncExternalStore(subscribe, getLocale, 
 /** Til almashganda komponent qayta chiziladi */
 export function useT(): typeof t { useLocale(); return t; }
 export function useTn(): typeof tn { useLocale(); return tn; }
+
+/** Matndagi `[[…]]` qismlarini ajratib ko'rsatish: `rich(t("k", {n}), (s) => <b>{s}</b>)` */
+export function rich(text: string, wrap: (part: string, i: number) => ReactNode): ReactNode[] {
+  return text.split(/\[\[(.+?)\]\]/).map((part, i) => (i % 2 ? wrap(part, i) : part));
+}

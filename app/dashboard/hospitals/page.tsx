@@ -269,7 +269,7 @@ export default function HospitalsPage() {
                   <button type="button" onClick={() => setTermFor(h)} aria-label={t("m.h1.89")}
                     className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 text-xs font-semibold hover:bg-[var(--bg-soft)]">
                     <i className={cn("h-2 w-2 rounded-full", !tx?.all ? "bg-[var(--border-strong)]" : tx.on < tx.all ? "bg-[var(--danger)]" : "bg-[var(--success)]")} />
-                    {tx?.all ? `${tx.on}/${tx.all} terminal onlayn` : t("m.h1.90")}<Settings2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    {tx?.all ? t("m.lf24.1", { on: tx.on, all: tx.all }) : t("m.h1.90")}<Settings2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                   </button>
                   {sa && (
                     <div role="radiogroup" aria-label={t("m.h1.91")} className="ml-auto flex gap-1 rounded-[10px] bg-[var(--bg-soft)] p-[3px]">

@@ -47,8 +47,8 @@ export function AttendanceDots({ total, present, late, absent, upcoming }: Props
   const order = useMemo(() => seededOrder(count), [count]);
   const [shown, setShown] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setShown(true), 120);
-    return () => clearTimeout(t);
+    const tx = setTimeout(() => setShown(true), 120);
+    return () => clearTimeout(tx);
   }, []);
 
   const onTime = Math.max(0, present - late);
@@ -67,9 +67,9 @@ export function AttendanceDots({ total, present, late, absent, upcoming }: Props
     <div className="relative z-[1] flex min-w-0 flex-col gap-3">
       <div className="flex justify-between gap-3 text-[12.5px] font-medium text-[var(--text-muted)]">
         <span>{per === 1 ? t("m.ad.perOne") : t("m.ad.perMany", { n: per })}</span>
-        <span className="tabular-nums">{total} nafar</span>
+        <span className="tabular-nums">{t("m.lf11.1", { total })}</span>
       </div>
-      <div className="grid grid-cols-[repeat(24,minmax(0,1fr))] gap-[5px]" role="img" aria-label={`Keldi ${onTime}, kechikdi ${late}, kelmadi ${absent}, rejada ${upcoming}, jami ${total}`}>
+      <div className="grid grid-cols-[repeat(24,minmax(0,1fr))] gap-[5px]" role="img" aria-label={t("m.lf11.2", { onTime, late, absent, upcoming, total })}>
         {order.map((k, i) => {
           const kind = kindOf(k);
           return (

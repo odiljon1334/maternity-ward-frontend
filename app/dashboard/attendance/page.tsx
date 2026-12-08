@@ -316,10 +316,10 @@ export default function AttendancePage() {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-7">
         <KpiCard label={t("m.att.total")} value={summary.total} total={summary.total} icon={Users} color="var(--brand)" active={statusFilter === "ALL"} onClick={() => setStatusFilter("ALL")} loading={isLoading} />
         <KpiCard label={t("m.att.present")} value={summary.present} total={summary.total} icon={UserCheck} color="var(--success)" hint={`${summary.rate}%`} active={statusFilter === "PRESENT"} onClick={() => setStatusFilter(statusFilter === "PRESENT" ? "ALL" : "PRESENT")} loading={isLoading} />
-        <KpiCard label={t("attendance.absent")} value={summary.absent} total={summary.total} icon={UserX} color="var(--danger)" active={statusFilter === "ABSENT"} onClick={() => setStatusFilter(statusFilter === "ABSENT" ? "ALL" : "ABSENT")} loading={isLoading} />
+        <KpiCard label={t("m.att.x.absentPl")} value={summary.absent} total={summary.total} icon={UserX} color="var(--danger)" active={statusFilter === "ABSENT"} onClick={() => setStatusFilter(statusFilter === "ABSENT" ? "ALL" : "ABSENT")} loading={isLoading} />
         <KpiCard label={t("m.att.late")} value={summary.late} total={summary.total} icon={AlertTriangle} color="var(--warning)" active={statusFilter === "LATE"} onClick={() => setStatusFilter(statusFilter === "LATE" ? "ALL" : "LATE")} loading={isLoading} />
         <KpiCard label={t("m.att.lunchLate")} value={summary.lunchLate} total={summary.total} icon={Coffee} color="var(--warning)" loading={isLoading} />
-        <KpiCard label="Dam/Ta'til" value={summary.offDuty} total={summary.total} icon={Palmtree} color="var(--cal-vacation)" active={statusFilter === "OFF_DUTY"} onClick={() => setStatusFilter(statusFilter === "OFF_DUTY" ? "ALL" : "OFF_DUTY")} loading={isLoading} />
+        <KpiCard label={t("m.att.offDuty")} value={summary.offDuty} total={summary.total} icon={Palmtree} color="var(--cal-vacation)" active={statusFilter === "OFF_DUTY"} onClick={() => setStatusFilter(statusFilter === "OFF_DUTY" ? "ALL" : "OFF_DUTY")} loading={isLoading} />
         <KpiCard label={t("m.att.noSchedule")} value={summary.noSchedule} total={summary.total} icon={CalendarOff} color="var(--border-strong)" active={statusFilter === "NO_SCHEDULE"} onClick={() => setStatusFilter(statusFilter === "NO_SCHEDULE" ? "ALL" : "NO_SCHEDULE")} loading={isLoading} />
       </div>
 
@@ -568,7 +568,7 @@ export default function AttendancePage() {
                           <Coffee className="w-3 h-3 flex-shrink-0" />
                           <span>{dayjs(r.lunchOut).format("HH:mm")}–{r.lunchIn ? dayjs(r.lunchIn).format("HH:mm") : "…"}</span>
                           {(r.lunchLateMin ?? 0) > 0 && (
-                            <span className="text-[var(--danger-strong)] font-bold ml-1">+{r.lunchLateMin}m</span>
+                            <span className="text-[var(--danger-strong)] font-bold ml-1">{t("m.lf17.1", { lunchLateMin: r.lunchLateMin })}</span>
                           )}
                         </div>
                       ) : r.checkIn && r.schedule?.shift?.lunchStart ? (
@@ -801,8 +801,8 @@ function ArrivalFlow({ records, rate, present, scheduledTotal, upcoming }: {
   const data = useMemo(() => {
     const toMin = (v?: string | null) => (v ? dayjs(v).hour() * 60 + dayjs(v).minute() : null);
     const startOf = (r: any): number | null => {
-      const t = r.schedule?.shift?.startTime;
-      if (t) { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); }
+      const tx = r.schedule?.shift?.startTime;
+      if (tx) { const [h, m] = String(tx).split(":").map(Number); return h * 60 + (m || 0); }
       return toMin(r.expectedCheckIn);
     };
     const freq = new Map<number, number>();

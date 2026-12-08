@@ -30,7 +30,12 @@ export const getLocale = (): Locale => current;
 export const getCatalog = (): Catalog => catalog;
 export function subscribe(fn: () => void): () => void { listeners.add(fn); return () => { listeners.delete(fn); }; }
 
+// Qulf: /panel kabi bo'limlar vaqtincha bitta tilda ko'rinadi (tanlangan til saqlanib qoladi)
+let locked: Locale | null = null;
+let pending: Locale | null = null;
+
 function apply(locale: Locale): void {
+  if (locked && locale !== locked) { pending = locale; return; }
   if (locale === current) return;
   current = locale;
   catalog = CATALOGS[locale];
@@ -42,6 +47,20 @@ function apply(locale: Locale): void {
 export function setLocale(locale: Locale): void {
   apply(locale);
   try { localStorage.setItem(PREF_KEY, locale); } catch { /* xususiy rejim */ }
+}
+
+/** Tilni vaqtincha qulflaydi (saqlamaydi). Qaytgan funksiya qulfni olib, avvalgi/kutilgan tilni tiklaydi. */
+export function lockLocale(locale: Locale): () => void {
+  const prev = current;
+  locked = null;
+  apply(locale);
+  locked = locale;
+  return () => {
+    locked = null;
+    const next = pending ?? prev;
+    pending = null;
+    apply(next);
+  };
 }
 
 export function hasSavedLocale(): boolean {

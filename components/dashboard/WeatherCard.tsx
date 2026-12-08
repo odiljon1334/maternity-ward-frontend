@@ -43,7 +43,7 @@ async function load(lat: number, lon: number, city: string): Promise<Wx> {
   const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_days=2&timezone=auto`;
   const w = await fetch(u).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
   const c = w.current, h = w.hourly;
-  const start = Math.max(0, h.time.findIndex((t: string) => t >= c.time.slice(0, 13)));
+  const start = Math.max(0, h.time.findIndex((tx: string) => tx >= c.time.slice(0, 13)));
   const idx = Array.from({ length: 6 }, (_, k) => start + k * 2).filter((i) => i < h.time.length);
   const rainSoon = idx.slice(0, 4).some((i) => h.precipitation_probability[i] >= 50);
   const alert = rainSoon ? { icon: TriangleAlert, text: "m.wx.rainSoon" as PlainKey }
@@ -78,8 +78,8 @@ export function WeatherCard({ onData }: { onData?: (d: WxChip) => void } = {}) {
         { timeout: 7000, maximumAge: 600_000 },
       );
     } else start();
-    const t = setInterval(run, REFRESH_MS);
-    return () => { alive = false; clearInterval(t); };
+    const tx = setInterval(run, REFRESH_MS);
+    return () => { alive = false; clearInterval(tx); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const MainIcon = wx ? iconFor(wx.code, wx.isDay) : CloudSun;

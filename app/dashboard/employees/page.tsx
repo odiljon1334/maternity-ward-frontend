@@ -748,8 +748,7 @@ const EmpRow = memo(function EmpRow({
               <p className="font-bold text-sm text-[var(--text-primary)] group-hover/name:text-[var(--brand-strong)] dark:group-hover/name:text-[var(--brand-strong)] transition-colors">{emp.fullName}</p>
               {lunchLate && lunchLate > 0 ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--warning-soft)] border border-[var(--warning-soft)] text-[var(--warning-strong)] whitespace-nowrap">
-                  <Coffee className="w-3 h-3" />+{lunchLate}m
-                </span>
+                  <Coffee className="w-3 h-3" />{t("m.lf16.1", { lunchLate })}</span>
               ) : null}
               {onLeave && (
                 <span
@@ -1434,7 +1433,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                     <p className="font-bold text-sm text-[var(--text-primary)]">{emp.fullName}</p>
                     {lunchLateMap.has(emp.id) && (
                       <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning-strong)]">
-                        <Coffee className="w-2.5 h-2.5" />+{lunchLateMap.get(emp.id)}m
+                        <Coffee className="w-2.5 h-2.5" />{t("m.u.minShort", { n: lunchLateMap.get(emp.id) })}
                       </span>
                     )}
                     {onLeaveMap.has(emp.id) && (

@@ -106,7 +106,7 @@ export function GeofencePanel({
         </div>
       </div>
       <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">
-        <span>{t("m.s3.8")} <b className="text-[var(--text-primary)]">{radius} m</b></span>
+        <span>{t("m.s3.8")} <b className="text-[var(--text-primary)]">{t("m.lf19.1", { radius })}</b></span>
         <input type="range" min={50} max={2000} step={10} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full accent-[var(--brand)]" />
       </label>
       <div className="flex gap-2 rounded-[14px] bg-[var(--bg-soft)] px-3.5 py-3 text-[12.5px] leading-relaxed">

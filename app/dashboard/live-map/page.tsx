@@ -235,7 +235,7 @@ export default function LiveMapPage() {
                     <span className="block truncate text-xs text-[var(--text-muted)]">{w.e.departmentName ?? "—"} · {w.siteName}</span>
                   </span>
                   <span className="text-right text-[11px] text-[var(--text-muted)]">
-                    {w.st === "out" && w.e.distance != null && <b className="block font-semibold text-[var(--warning-strong)]">{w.e.distance} m</b>}
+                    {w.st === "out" && w.e.distance != null && <b className="block font-semibold text-[var(--warning-strong)]">{t("m.lf23.1", { distance: w.e.distance })}</b>}
                     {ago(w.e.createdAt, now)}
                   </span>
                 </button>
