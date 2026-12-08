@@ -9,9 +9,10 @@ import { Topbar } from "@/components/layout/Topbar";
 import { meView } from "@/lib/me";
 import { useAuthStore } from "@/stores/auth";
 import { cn, getInitials } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
-const greet = (h = new Date().getHours()) =>
-  h >= 5 && h < 11 ? "Xayrli tong" : h >= 11 && h < 17 ? "Xayrli kun" : h >= 17 && h < 22 ? "Xayrli kech" : "Xayrli tun";
+const greetKey = (h = new Date().getHours()) =>
+  h >= 5 && h < 11 ? "greeting.morning" : h >= 11 && h < 17 ? "greeting.day" : h >= 17 && h < 22 ? "greeting.evening" : "greeting.night";
 
 /**
  * Xodim kabineti qobig'i (dizayn spp-emp: .ea / .eh / .mth).
@@ -35,6 +36,7 @@ export function EmployeeScreen({
   children: ReactNode;
   className?: string;
 }) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const { data: unread = 0 } = useQuery({
     queryKey: ["notif-count"],
@@ -56,20 +58,20 @@ export function EmployeeScreen({
       <div className={cn("mx-auto flex w-full max-w-[440px] flex-col gap-3.5 px-4 pb-6 sm:max-w-3xl sm:px-6 sm:pt-6", className)}>
         <header className="flex items-center gap-3 pb-1 pt-[18px] sm:hidden">
           {backHref && (
-            <Link href={backHref} aria-label="Orqaga" className="grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)]">
+            <Link href={backHref} aria-label={t("common.back")} className="grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)]">
               <ChevronLeft className="h-5 w-5" />
             </Link>
           )}
           <div className="min-w-0 flex-1">
-            <small className="block text-[12.5px] text-[var(--text-muted)]">{greet()},</small>
+            <small className="block text-[12.5px] text-[var(--text-muted)]">{t(greetKey())},</small>
             <b className="block truncate text-[19px] font-semibold tracking-[-.01em]">{first}</b>
           </div>
-          <Link href="/dashboard/notifications" aria-label={n ? `Bildirishnomalar, ${n} ta yangi` : "Bildirishnomalar"}
+          <Link href="/dashboard/notifications" aria-label={n ? t("notif.a11y", { n }) : t("notif.a11yNone")}
             className="relative grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)]">
             <Bell className="h-[19px] w-[19px]" />
             {n > 0 && <em className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[var(--danger)] px-[5px] text-center text-[10.5px] font-bold not-italic leading-[18px] text-white shadow-[0_0_0_2px_var(--ci-bg)]">{n > 99 ? "99+" : n}</em>}
           </Link>
-          <Link href="/dashboard/profile" aria-label="Profilim" className="grid h-[42px] w-[42px] flex-none place-items-center overflow-hidden rounded-[14px] bg-[var(--brand)] text-sm font-bold text-white">
+          <Link href="/dashboard/profile" aria-label={t("more.profile")} className="grid h-[42px] w-[42px] flex-none place-items-center overflow-hidden rounded-[14px] bg-[var(--brand)] text-sm font-bold text-white">
             {me.photo ? <img src={me.photo} alt="" className="h-full w-full object-cover" /> : getInitials(me.name)}
           </Link>
         </header>

@@ -2,7 +2,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { ThemeProvider } from "next-themes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { initI18n } from "@/lib/i18n";
 import { Toaster } from "sonner";
 import dayjs from "dayjs";
 import "dayjs/locale/uz-latn";
@@ -27,6 +28,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
     globalQueryClient = client;
     return client;
   });
+
+  // Til birinchi chizishdan keyin tiklanadi — SSR bilan mos keladi (server har doim uz)
+  useEffect(() => initI18n(), []);
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>

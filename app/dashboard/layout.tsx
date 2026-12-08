@@ -10,12 +10,18 @@ import { useAuthStore } from "@/stores/auth";
 import { MobileMenuContext } from "@/contexts/mobile-menu";
 import { ConfirmationProvider } from "@/components/ui";
 import { LiveLocationTracker } from "@/components/location/LiveLocationTracker";
+import { PermissionsSetup, SETUP_KEY } from "@/components/employee/PermissionsSetup";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router   = useRouter();
   const user     = useAuthStore((s) => s.user);
   const [hydrated, setHydrated]     = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Xodim birinchi kirishda ruxsatlar ekranini ko'radi (mobil ilovadagidek)
+  const [setupDone, setSetupDone] = useState(true);
+  useEffect(() => {
+    try { setSetupDone(!!localStorage.getItem(SETUP_KEY)); } catch { /* xususiy rejim */ }
+  }, []);
 
   useEffect(() => {
     const unsub = useAuthStore.persist.onFinishHydration(() => setHydrated(true));
@@ -28,6 +34,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [hydrated, user, router]);
 
   if (!hydrated || !user) return null;
+
+  if (user.role === "EMPLOYEE" && !setupDone) {
+    return (
+      <div className="h-[100dvh] overflow-y-auto bg-[var(--bg-primary)] font-ui">
+        <PermissionsSetup mode="onboarding" onDone={() => {
+          try { localStorage.setItem(SETUP_KEY, "1"); } catch { /* xususiy rejim */ }
+          setSetupDone(true);
+        }} />
+      </div>
+    );
+  }
 
   return (
     <MobileMenuContext.Provider value={{
