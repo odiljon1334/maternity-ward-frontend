@@ -728,6 +728,134 @@ export const trialLeadsApi = {
   stats: () => api.get("/trial-leads/stats").then((r) => r.data.data),
   updateStatus: (id: string, status: string, note?: string) =>
     api.patch(`/trial-leads/${id}/status`, { status, note }).then((r) => r.data.data),
+  openContract: (id: string) => openPdf(`/trial-leads/${id}/contract`, "sinov-shartnomasi.pdf"),
+  sendContract: (id: string) => api.post(`/trial-leads/${id}/contract/send`).then((r) => r.data.data),
+};
+
+/** PDF'ni sessiya cookie bilan olib, yangi oynada ochadi (backend boshqa domenda) */
+export async function openPdf(url: string, filename: string) {
+  // Oynani darhol ochamiz — aks holda brauzer popup'ni bloklaydi
+  const win = window.open("", "_blank");
+  try {
+    const res = await api.get(url, { responseType: "blob", timeout: 30000 });
+    const blobUrl = URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
+    if (win) win.location.href = blobUrl;
+    else {
+      const a = Object.assign(document.createElement("a"), { href: blobUrl, download: filename });
+      a.click();
+    }
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+  } catch (e) {
+    win?.close();
+    throw e;
+  }
+}
+
+export type BillingInvoiceStatus = "DRAFT" | "SENT" | "PAID" | "CANCELLED";
+
+export type BillingInvoice = {
+  id: string;
+  number: string;
+  hospitalId: string;
+  hospital: { id: string; name: string; code: string };
+  startPeriod: string;
+  months: number;
+  employeeCount: number;
+  unitPrice: string;
+  amount: string;
+  description: string;
+  note: string | null;
+  status: BillingInvoiceStatus;
+  dueDate: string;
+  sentAt: string | null;
+  paidAt: string | null;
+  createdAt: string;
+};
+
+export type TelegramInvoice = {
+  id: string;
+  hospital: { id: string; name: string; code: string };
+  type: string;
+  months: number;
+  startPeriod: string;
+  amount: string;
+  employeeCount: number;
+  status: "OPEN" | "PAID" | "EXPIRED";
+  expiresAt: string;
+  paidAt: string | null;
+  createdAt: string;
+};
+
+export type BillingHospital = {
+  id: string;
+  name: string;
+  code: string;
+  employeeCount: number;
+  telegramRecipients: number;
+  customMonthlyPrice: number | null;
+  suggestedMonthly: number | null;
+  negotiated: boolean;
+  currentPeriodPrice: number | null;
+};
+
+export type CreateBillingInvoicePayload = {
+  hospitalId: string;
+  months: number;
+  startPeriod?: string;
+  unitPrice?: number;
+  dueDate?: string;
+  description?: string;
+  note?: string;
+};
+
+export const billingInvoicesApi = {
+  list: (params?: { status?: string; search?: string }) =>
+    api.get("/billing-invoices", { params }).then((r) => r.data.data as BillingInvoice[]),
+  telegram: () => api.get("/billing-invoices/telegram").then((r) => r.data.data as TelegramInvoice[]),
+  hospitals: () => api.get("/billing-invoices/hospitals").then((r) => r.data.data as BillingHospital[]),
+  setHospitalPrice: (hospitalId: string, customMonthlyPrice: number | null) =>
+    api.patch(`/billing-invoices/hospitals/${hospitalId}/price`, { customMonthlyPrice }).then((r) => r.data.data),
+  create: (data: CreateBillingInvoicePayload) =>
+    api.post("/billing-invoices", data).then((r) => r.data.data as BillingInvoice),
+  openPdf: (inv: Pick<BillingInvoice, "id" | "number">) =>
+    openPdf(`/billing-invoices/${inv.id}/pdf`, `${inv.number}.pdf`),
+  send: (id: string) => api.post(`/billing-invoices/${id}/send`).then((r) => r.data.data),
+  markPaid: (id: string, data?: { paidAt?: string; payerName?: string }) =>
+    api.post(`/billing-invoices/${id}/paid`, data ?? {}).then((r) => r.data.data),
+  cancel: (id: string) => api.post(`/billing-invoices/${id}/cancel`).then((r) => r.data.data),
+};
+
+export type CompanyProfile = {
+  brandName: string;
+  legalName: string;
+  directorName: string;
+  inn: string;
+  bankName: string;
+  bankAccount: string;
+  mfo: string;
+  oked: string;
+  address: string;
+  phone: string;
+  email: string;
+  telegram: string;
+  logoUrl: string | null;
+  invoicePrefix: string;
+  invoiceDueDays: number;
+  updatedAt: string;
+};
+
+export const companyProfileApi = {
+  get: () => api.get("/company-profile").then((r) => r.data.data as CompanyProfile),
+  update: (data: Partial<Omit<CompanyProfile, "logoUrl" | "updatedAt">>) =>
+    api.patch("/company-profile", data).then((r) => r.data.data as CompanyProfile),
+  uploadLogo: (file: File) => {
+    const fd = new FormData();
+    fd.append("logo", file);
+    return api
+      .post("/company-profile/logo", fd, { headers: { "Content-Type": "multipart/form-data" } })
+      .then((r) => r.data.data as CompanyProfile);
+  },
+  removeLogo: () => api.delete("/company-profile/logo").then((r) => r.data.data as CompanyProfile),
 };
 
 export type PersonalTelegram = {
@@ -988,6 +1116,11 @@ export interface TrialRequestPayload {
   utmMedium?: string;
   utmCampaign?: string;
   pageUrl?: string;
+  /** trial — 14 kunlik sinov, demo — mutaxassis ko'rsatadi */
+  kind?: "trial" | "demo";
+  /** Face ID terminal kerakmi (undefined — "bilmayman") */
+  faceId?: boolean;
+  contactTime?: string;
   /** Honeypot — odam uchun bo'sh qoladi */
   website?: string;
 }
@@ -996,7 +1129,9 @@ const PENDING_LEAD_KEY = "sp.pendingLead";
 
 export const leadsApi = {
   trialRequest: (data: TrialRequestPayload) =>
-    publicApi.post("/public/trial-request", data).then((r) => r.data),
+    publicApi
+      .post<{ data?: { ok: boolean; telegramStart?: string | null } }>("/public/trial-request", data)
+      .then((r) => r.data?.data ?? { ok: true, telegramStart: null }),
 
   /** Yuborib bo'lmagan leadni brauzerda saqlaydi — keyingi tashrifda qayta yuboriladi */
   savePending: (data: TrialRequestPayload) => {

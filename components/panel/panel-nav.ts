@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BarChart3, Building2, CreditCard, History, Inbox, LayoutDashboard, Send, ShieldCheck, Users } from "lucide-react";
+import { BarChart3, Building2, CreditCard, FileText, History, Inbox, Landmark, LayoutDashboard, Send, ShieldCheck, Users } from "lucide-react";
 
 export interface PanelNavItem {
   href: string;
@@ -21,8 +21,10 @@ export const PANEL_NAV: PanelNavItem[] = [
   { href: "/panel/users/new", label: "Foydalanuvchilar", icon: Users, title: "Yangi hisob yaratish", sub: "Faqat Super Admin", hidden: true },
   { href: "/panel/leads", label: "Yangi so'rovlar", icon: Inbox, sub: "Veb-sayt va Telegram bot orqali kelgan sinov (trial) arizalari", badge: "leads" },
   { href: "/panel/payments", label: "To'lovlar", icon: CreditCard, title: "To'lovlar va qarzdorlik", badge: "overdue" },
+  { href: "/panel/invoices", label: "Hisob-varaqlar", icon: FileText, sub: "Bank orqali to'lov uchun hisob-varaqlar" },
   { href: "/panel/subscriptions", label: "Daromad tahlili", icon: BarChart3, sub: "MRR, ARR va churn — to'lovlar asosida" },
   { href: "/panel/permissions", label: "Ruxsatlar", icon: ShieldCheck, sub: "Rol ichida qo'shimcha, granular ruxsatlar" },
+  { href: "/panel/rekvizitlar", label: "Rekvizitlar", icon: Landmark, sub: "Hisob-varaq va shartnomadagi bank rekvizitlari" },
   { href: "/panel/audit", label: "Audit log", icon: History, sub: "Platformadagi barcha muhim amallar tarixi · Asia/Tashkent vaqti" },
   { href: "/panel/telegram", label: "Telegram", icon: Send, sub: "Muassasalar bot ulanishlari va ommaviy xabar" },
 ];

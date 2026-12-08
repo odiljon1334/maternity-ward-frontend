@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { toast } from "sonner";
-import { BadgeCheck, Globe, Inbox, MessageSquare, Phone, PhoneCall, Search, Send, Sparkles, X } from "lucide-react";
+import { BadgeCheck, FileText, Globe, Inbox, MessageSquare, MonitorPlay, Phone, PhoneCall, Search, Send, Sparkles, X } from "lucide-react";
 import { trialLeadsApi } from "@/lib/api";
 import { getStaffPricing } from "@/lib/pricing";
 import { cn, groupThousands } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { Ava, Pager, Pill, fmtDT, relTime } from "@/components/panel/ui";
 
 type LeadStatus = "NEW" | "CONTACTED" | "QUALIFIED" | "CONVERTED" | "REJECTED";
 type Lead = {
-  id: string; source: "WEB_FORM" | "TELEGRAM_BOT"; status: LeadStatus; institutionName: string; contactName: string; phone: string;
+  id: string; source: "WEB_FORM" | "WEB_DEMO" | "TELEGRAM_BOT"; telegramChatId?: string | null; status: LeadStatus; institutionName: string; contactName: string; phone: string;
   orgType?: string | null; region?: string | null; staffCount?: number | null; plan?: string | null; billingCycle?: string | null; faceId?: boolean | null;
   contactTime?: string | null; telegramUsername?: string | null; utmSource?: string | null; utmCampaign?: string | null; note?: string | null; createdAt: string;
 };
@@ -30,6 +30,14 @@ const PLAN_CLS: Record<string, string> = {
 const LIMIT = 10;
 const tel = (p: string) => `tel:${p.replace(/[^+\d]/g, "")}`;
 const NewDot = () => <span className="relative inline-flex h-2 w-2 flex-shrink-0"><span className="absolute inset-0 animate-ping rounded-full bg-[var(--brand)] opacity-60" /><span className="relative h-2 w-2 rounded-full bg-[var(--brand)]" /></span>;
+
+/** So'rov manbasi: sayt (sinov / demo) yoki Telegram bot */
+const SRC: Record<Lead["source"], [string, React.ElementType]> = {
+  WEB_FORM: ["Sinov (sayt)", Globe],
+  WEB_DEMO: ["Demo (sayt)", MonitorPlay],
+  TELEGRAM_BOT: ["Telegram", Send],
+};
+const srcOf = (s: Lead["source"]) => SRC[s] ?? SRC.WEB_FORM;
 
 export default function PanelLeadsPage() {
   const qc = useQueryClient();
@@ -61,6 +69,15 @@ export default function PanelLeadsPage() {
       setOpen((o) => (o && o.id === v.id ? { ...o, status: v.s } : o));
     },
     onError: (e: { response?: { data?: { message?: string } } }) => toast.error(e.response?.data?.message || "Holatni yangilab bo‘lmadi"),
+  });
+
+  const sendContract = useMutation({
+    mutationFn: (id: string) => trialLeadsApi.sendContract(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trial-leads"] }); qc.invalidateQueries({ queryKey: ["trial-leads-stats"] });
+      toast.success("Sinov shartnomasi Telegram orqali yuborildi");
+    },
+    onError: (e: { response?: { data?: { message?: string } } }) => toast.error(e.response?.data?.message || "Shartnomani yuborib bo‘lmadi"),
   });
 
   // KPI: "Jarayonda" = Bog'lanildi + Jarayonda; bosilsa holat filtri (CONTACTED/QUALIFIED backend'da alohida — bittasini tanlaymiz)
@@ -106,7 +123,7 @@ export default function PanelLeadsPage() {
           <option value="">Barcha holatlar</option>{ORDER.map((s) => <option key={s} value={s}>{LS[s][0]}</option>)}
         </select>
         <select value={source} onChange={(e) => { setSource(e.target.value); setPage(1); }} aria-label="Manba" className="input-field !w-auto">
-          <option value="">Barcha manbalar</option><option value="WEB_FORM">Veb-sayt</option><option value="TELEGRAM_BOT">Telegram</option>
+          <option value="">Barcha manbalar</option><option value="WEB_FORM">Sinov (sayt)</option><option value="WEB_DEMO">Demo (sayt)</option><option value="TELEGRAM_BOT">Telegram</option>
         </select>
       </section>
 
@@ -127,7 +144,7 @@ export default function PanelLeadsPage() {
                       <td className="px-[18px] py-3"><div className="font-medium">{l.contactName}</div><a href={tel(l.phone)} onClick={(e) => e.stopPropagation()} className="font-mono text-xs text-[var(--brand-strong)] hover:underline">{l.phone}</a></td>
                       <td className="px-[18px] py-3">{l.staffCount ? <><b className="font-semibold tabular-nums">{l.staffCount} xodim</b>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-[var(--text-muted)]"><Pill className={cn("!px-[7px] !py-px !text-[10.5px]", PLAN_CLS[plan!])}>{p!.negotiated ? "Kelishiladi" : p!.planLabel}</Pill>{l.billingCycle === "annual" ? "yillik" : "oylik"}{l.faceId ? " · Face ID" : ""}</div></> : <span className="text-[13px] text-[var(--text-muted)]">—</span>}</td>
-                      <td className="px-[18px] py-3"><span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium">{l.source === "TELEGRAM_BOT" ? <Send className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}{l.source === "TELEGRAM_BOT" ? "Telegram" : "Veb-sayt"}</span></td>
+                      <td className="px-[18px] py-3">{(() => { const [lb, Ic] = srcOf(l.source); return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium"><Ic className="h-3.5 w-3.5" />{lb}</span>; })()}</td>
                       <td className="whitespace-nowrap px-[18px] py-3 text-[13px] text-[var(--text-muted)]" title={fmtDT(l.createdAt)}>{relTime(l.createdAt)}</td>
                       <td className="px-[18px] py-3" onClick={(e) => e.stopPropagation()}>
                         <select value={l.status} disabled={m.isPending} aria-label="Holat" onChange={(e) => m.mutate({ id: l.id, s: e.target.value as LeadStatus })} className="input-field !h-[34px] !min-h-0 min-w-[140px] !py-0 !text-[12.5px]">
@@ -161,7 +178,7 @@ export default function PanelLeadsPage() {
                     <span className="text-[13px] text-[var(--text-muted)]">{l.phone}{l.telegramUsername ? ` · @${l.telegramUsername.replace(/^@/, "")}` : ""}{l.contactTime ? ` · qulay vaqt: ${l.contactTime}` : ""}</span></div></div>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                     {[["Tashkilot turi", l.orgType || "—"], ["Hudud", l.region || "—"], ["Xodimlar soni", l.staffCount ?? "—"], ["Face ID", l.faceId == null ? "—" : l.faceId ? "Kerak" : "Kerak emas"],
-                      ["Manba", l.source === "TELEGRAM_BOT" ? "Telegram bot" : "Veb-sayt"], ["UTM", l.utmSource ? `${l.utmSource}${l.utmCampaign ? ` / ${l.utmCampaign}` : ""}` : "—"]].map(([k, v]) => (
+                      ["Manba", srcOf(l.source)[0]], ["UTM", l.utmSource ? `${l.utmSource}${l.utmCampaign ? ` / ${l.utmCampaign}` : ""}` : "—"]].map(([k, v]) => (
                       <div key={String(k)} className="rounded-[12px] bg-[var(--bg-soft)] px-3 py-2"><small className="block text-[11.5px] text-[var(--text-muted)]">{k}</small><b className="block truncate text-[13px] font-semibold">{v}</b></div>
                     ))}
                   </div>
@@ -174,6 +191,9 @@ export default function PanelLeadsPage() {
                   {l.note && <div className="flex gap-2 rounded-[14px] bg-[var(--bg-soft)] px-3.5 py-3 text-[13px]"><MessageSquare className="mt-0.5 h-4 w-4 flex-shrink-0" />{l.note}</div>}
                 </div>
                 <div className="flex flex-wrap justify-end gap-2.5 border-t border-[var(--border)] px-5 py-3.5">
+                  <button type="button" className="btn-secondary mr-auto" onClick={() => trialLeadsApi.openContract(l.id).catch(() => toast.error("Shartnomani ochib bo‘lmadi"))}><FileText className="h-4 w-4" />Shartnoma PDF</button>
+                  <button type="button" className="btn-secondary" disabled={!l.telegramChatId || sendContract.isPending} onClick={() => sendContract.mutate(l.id)}
+                    title={l.telegramChatId ? "Support bot orqali mijozga yuborish" : "Mijoz botni ochmagan — PDF’ni yuklab, qo‘lda yuboring"}><Send className="h-4 w-4" />Shartnomani yuborish</button>
                   {l.telegramUsername && <a className="btn-secondary" href={`https://t.me/${l.telegramUsername.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer"><Send className="h-4 w-4" />Telegram</a>}
                   <a className="btn-secondary" href={tel(l.phone)}><Phone className="h-4 w-4" />Qo‘ng‘iroq</a>
                   {l.status !== "CONVERTED" && <button type="button" className="btn-primary" disabled={m.isPending} onClick={() => m.mutate({ id: l.id, s: "CONVERTED" })}><BadgeCheck className="h-4 w-4" />Mijoz bo‘ldi</button>}

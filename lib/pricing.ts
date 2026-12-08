@@ -1,24 +1,16 @@
 /**
- * StaffPlusPRO — YAGONA narx hisoblash manbai (single source of truth).
+ * StaffPlusPRO — YAGONA narx hisoblash manbai (backend
+ * src/common/utils/pricing.util.ts bilan bir xil bo'lishi shart).
  *
- * TARIX (2026-09-20): loyihada bir vaqtning o'zida 4 xil, bir-biriga mos
- * kelmaydigan narx sxemasi ishlatilib kelingan (tariflar sahifasi matni,
- * interaktiv kalkulyator, ROI kalkulyatori/PDF taklifnoma, backend
- * to'lov/qarzdorlik hisobi, Telegram bot to'lov summasi — hammasi turlicha
- * raqam bilan). Odiljon bilan kelishilgan YAGONA rasmiy narx quyida — barcha
- * joyda FAQAT shu funksiyalar orqali hisoblanishi kerak, hech qayerda
- * qo'lda raqam yozilmasin.
+ * Joriy narx (2026-12):
+ *  - 1–50 xodim: "Standart" — FIKS 600 000 so'm / oy.
+ *  - 51+ xodim:  Kelishiladi (individual narx, admin panelda belgilanadi).
  *
- * Bosqichlar (2026-09-20'da Odiljon tomonidan tasdiqlangan):
- *  - 1–14 xodim:    "Start" — FIKS oylik to'lov 599 000 so'm (chegirma,
- *                   asl narx 699 000 so'm).
- *  - 15–199 xodim:  "Biznes" — 15 000 so'm / xodim / oy.
- *  - 200–500 xodim: "Korporativ" — 12 000 so'm / xodim / oy.
- *  - 501+ xodim:    Kelishiladi (individual so'zlashuv, aniq narx yo'q).
- *
- * Yillik to'lov qoidasi: oylik narx × 10 (ya'ni 2 oy BEPUL — barcha
- * bosqichlarda bir xil, oddiy va tushunarli qoida).
+ * Yillik to'lov: oylik narx × 10 (2 oy bepul).
  */
+
+export const FLAT_MONTHLY_PRICE = 600_000;
+export const FLAT_MAX_STAFF = 50;
 
 export type PlanSlug = 'start' | 'biznes' | 'korporativ';
 
@@ -41,63 +33,27 @@ export interface StaffPricing {
   annualTotal: number | null;
 }
 
-const ANNUAL_MULTIPLIER = 10; // 12 oy narxi o'rniga 10 oy — 2 oy bepul
+export const ANNUAL_MULTIPLIER = 10; // 12 oy narxi o'rniga 10 oy — 2 oy bepul
 
 export function getStaffPricing(staffCount: number): StaffPricing {
   const n = Math.max(0, Math.floor(staffCount || 0));
-
-  if (n <= 14) {
-    const flatMonthly = 599_000;
+  if (n <= FLAT_MAX_STAFF) {
     return {
       plan: 'start',
-      planLabel: 'Start',
+      planLabel: 'Standart',
       isFlat: true,
       negotiated: false,
-      flatMonthly,
-      flatMonthlyOriginal: 699_000,
+      flatMonthly: FLAT_MONTHLY_PRICE,
+      flatMonthlyOriginal: null,
       perEmployeeMonthly: null,
       perEmployeeAnnual: null,
-      monthlyTotal: flatMonthly,
-      annualTotal: flatMonthly * ANNUAL_MULTIPLIER,
+      monthlyTotal: FLAT_MONTHLY_PRICE,
+      annualTotal: FLAT_MONTHLY_PRICE * ANNUAL_MULTIPLIER,
     };
   }
-
-  if (n <= 199) {
-    const perEmployeeMonthly = 15_000;
-    return {
-      plan: 'biznes',
-      planLabel: 'Biznes',
-      isFlat: false,
-      negotiated: false,
-      flatMonthly: null,
-      flatMonthlyOriginal: null,
-      perEmployeeMonthly,
-      perEmployeeAnnual: perEmployeeMonthly * ANNUAL_MULTIPLIER,
-      monthlyTotal: perEmployeeMonthly * n,
-      annualTotal: perEmployeeMonthly * ANNUAL_MULTIPLIER * n,
-    };
-  }
-
-  if (n <= 500) {
-    const perEmployeeMonthly = 12_000;
-    return {
-      plan: 'korporativ',
-      planLabel: 'Korporativ',
-      isFlat: false,
-      negotiated: false,
-      flatMonthly: null,
-      flatMonthlyOriginal: null,
-      perEmployeeMonthly,
-      perEmployeeAnnual: perEmployeeMonthly * ANNUAL_MULTIPLIER,
-      monthlyTotal: perEmployeeMonthly * n,
-      annualTotal: perEmployeeMonthly * ANNUAL_MULTIPLIER * n,
-    };
-  }
-
-  // 501+ — kelishiladi
   return {
     plan: 'korporativ',
-    planLabel: 'Korporativ',
+    planLabel: 'Kelishilgan',
     isFlat: false,
     negotiated: true,
     flatMonthly: null,

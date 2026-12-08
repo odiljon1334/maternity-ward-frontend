@@ -46,19 +46,13 @@ export function CommercialProposalModal({
     initialData?.monthlyLoss ||
     Math.round(employeeCount * 18 * 22 * (4500000 / (22 * 480)) + employeeCount * 4500000 * 0.025);
 
-  // Yagona narx manbai: lib/pricing.ts. 500+ xodim uchun narx individual
-  // kelishiladi — taklifnoma hisob-kitobi uchun Korporativ stavka bo'yicha
-  // taxminiy son ishlatiladi.
-  const estimatedMonthlyCost = (() => {
-    const pricing = getStaffPricing(employeeCount);
-    return pricing.negotiated
-      ? Math.round(employeeCount * 12000)
-      : Math.round(pricing.monthlyTotal ?? 0);
-  })();
-
-  const estimatedSavings =
-    initialData?.savings ||
-    Math.max(0, estimatedLoss - estimatedMonthlyCost);
+  // Yagona narx manbai: lib/pricing.ts. 50+ xodimda narx individual
+  // kelishiladi — tejash summasi narx kelishilgach aniqlanadi.
+  const pricing = getStaffPricing(employeeCount);
+  const estimatedSavings = pricing.negotiated
+    ? null
+    : initialData?.savings ||
+      Math.max(0, estimatedLoss - Math.round(pricing.monthlyTotal ?? 0));
 
   const formatUZS = (val: number) => {
     return formatMoney(val);
@@ -245,9 +239,11 @@ export function CommercialProposalModal({
                   <tr className="bg-emerald-50 font-bold text-slate-900">
                     <td className="p-3">JAMI KORXONA FOYDASI:</td>
                     <td className="p-3 text-right text-red-700" suppressHydrationWarning>{formatUZS(estimatedLoss)}/oy</td>
-                    <td className="p-3 text-right text-slate-700">Minimal obuna</td>
+                    <td className="p-3 text-right text-slate-700">
+                      {pricing.negotiated ? "Kelishilgan narx" : `${formatUZS(pricing.monthlyTotal ?? 0)}/oy`}
+                    </td>
                     <td className="p-3 text-right text-emerald-700 text-sm" suppressHydrationWarning>
-                      +{formatUZS(estimatedSavings)} / oy
+                      {estimatedSavings == null ? "Narx kelishilgach aniqlanadi" : `+${formatUZS(estimatedSavings)} / oy`}
                     </td>
                   </tr>
                 </tbody>

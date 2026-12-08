@@ -47,3 +47,7 @@ public/fallback-*.js
 public/sw.js.map
 public/workbox-*.js.map
 .aider*
+
+# reanimate skill
+/.claude/skills/*/scripts/node_modules
+/.reanimate

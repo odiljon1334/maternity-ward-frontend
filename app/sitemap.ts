@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/tariflar`,
+      url: `${baseUrl}/boshlash`,
       lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.9,

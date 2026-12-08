@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { VideoTutorialsSection } from "@/components/marketing/VideoTutorialsSection";
 import { VideoTutorialsModal } from "@/components/marketing/VideoTutorialsModal";
-import { OnboardingModal } from "@/components/marketing/OnboardingModal";
 import { InteractiveDemoTour } from "@/components/marketing/InteractiveDemoTour";
 import {
   Video,
@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 
 export default function VideoQollanmaPage() {
-  const [isTrialOpen, setIsTrialOpen] = useState(false);
+  const router = useRouter();
+  const openTrial = () => router.push("/boshlash");
   const [isDemoOpen, setIsDemoOpen] = useState(false);
   const [activeTutorialId, setActiveTutorialId] = useState<string | null>(null);
 
@@ -21,7 +22,7 @@ export default function VideoQollanmaPage() {
     <main className="min-h-screen bg-white dark:bg-slate-950">
       <MarketingNav
         onOpenDemo={() => setIsDemoOpen(true)}
-        onOpenTrial={() => setIsTrialOpen(true)}
+        onOpenTrial={() => openTrial()}
       />
 
       {/* Hero Header */}
@@ -52,7 +53,7 @@ export default function VideoQollanmaPage() {
               <span>1-Darsni tomosha qilish</span>
             </button>
             <button
-              onClick={() => setIsTrialOpen(true)}
+              onClick={() => openTrial()}
               className="px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <span>14 kunlik bepul sinov</span>
@@ -76,22 +77,13 @@ export default function VideoQollanmaPage() {
         defaultLessonId={activeTutorialId || undefined}
       />
 
-      {/* Onboarding Trial Modal */}
-      <OnboardingModal
-        isOpen={isTrialOpen}
-        onClose={() => setIsTrialOpen(false)}
-        defaultPlan="biznes"
-        defaultStaffCount={30}
-        isAnnual={true}
-      />
-
       {/* Demo Tour Modal */}
       <InteractiveDemoTour
         isOpen={isDemoOpen}
         onClose={() => setIsDemoOpen(false)}
         onStartTrial={() => {
           setIsDemoOpen(false);
-          setIsTrialOpen(true);
+          openTrial();
         }}
       />
     </main>
