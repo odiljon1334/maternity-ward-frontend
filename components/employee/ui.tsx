@@ -3,19 +3,20 @@ import { useEffect, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export const OYN = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+import { useT } from "@/lib/i18n";
+import { dur, monthYear } from "@/lib/i18n/format";
 
 /** Oy almashtirgich (dizayn .mnav). month — 1..12 */
 export function MonthNav({ month, year, onChange, max }: { month: number; year: number; onChange: (m: number, y: number) => void; max?: { month: number; year: number } }) {
+  const t = useT();
   const atMax = !!max && (year > max.year || (year === max.year && month >= max.month));
   const go = (d: number) => { let m = month + d, y = year; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } onChange(m, y); };
   const b = "grid h-[34px] w-[34px] place-items-center rounded-[11px] hover:bg-[var(--bg-soft)] disabled:opacity-30 disabled:hover:bg-transparent";
   return (
     <div className="flex items-center gap-1 rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] p-[3px]">
-      <button type="button" className={b} onClick={() => go(-1)} aria-label="Oldingi oy"><ChevronLeft className="h-[18px] w-[18px]" /></button>
-      <b aria-live="polite" className="min-w-[92px] text-center text-[13px] font-semibold">{OYN[month - 1]} {year}</b>
-      <button type="button" className={b} onClick={() => go(1)} disabled={atMax} aria-label="Keyingi oy"><ChevronRight className="h-[18px] w-[18px]" /></button>
+      <button type="button" className={b} onClick={() => go(-1)} aria-label={t("common.prevMonth")}><ChevronLeft className="h-[18px] w-[18px]" /></button>
+      <b aria-live="polite" className="min-w-[92px] text-center text-[13px] font-semibold">{monthYear(month, year)}</b>
+      <button type="button" className={b} onClick={() => go(1)} disabled={atMax} aria-label={t("common.nextMonth")}><ChevronRight className="h-[18px] w-[18px]" /></button>
     </div>
   );
 }
@@ -45,8 +46,8 @@ export const ECard = ({ className, children, delay = 0, ...rest }: React.HTMLAtt
   <section {...rest} className={cn("oc-row rounded-[22px] border border-[var(--border)] bg-[var(--bg-card)] p-4", className)} style={{ animationDelay: `${delay}ms`, ...rest.style }}>{children}</section>
 );
 
-/** Daqiqani "1 s 15 daq" ko'rinishida */
-export const mm = (n: number) => (n >= 60 ? `${Math.floor(n / 60)} s ` : "") + (n % 60 ? `${n % 60} daq` : n >= 60 ? "" : "0 daq");
+/** Daqiqani "1 soat 15 daq" ko'rinishida (joriy tilda) */
+export const mm = dur;
 
 /** Pastdan chiqadigan varaq (dizayn .sht); kompyuterda markazda */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {

@@ -43,6 +43,13 @@ const KEEP = [
   'Play',
   'clinicuk24.com',
   'Director',
+  // veb (PWA) qo'shimchasi
+  'Face ID',
+  'Chrome',
+  'Safari',
+  'MB',
+  'KB',
+  'push',
 ];
 
 /**

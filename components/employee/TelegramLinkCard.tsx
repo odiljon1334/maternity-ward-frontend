@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { CheckCircle2, Send } from "lucide-react";
 import { telegramApi } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
+import { t, useT } from "@/lib/i18n";
 
 function errorMessage(error: unknown, fallback: string) {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -23,6 +24,7 @@ function errorMessage(error: unknown, fallback: string) {
  * xodimga qisqa eslatma sifatida.
  */
 export function TelegramLinkCard({ compact = false }: { compact?: boolean }) {
+  useT();
   const qc = useQueryClient();
   const { data, isError } = useQuery({
     queryKey: ["telegram-me"],
@@ -39,17 +41,17 @@ export function TelegramLinkCard({ compact = false }: { compact?: boolean }) {
       const opened = window.open(url, "_blank");
       if (opened) opened.opener = null;
       else window.location.href = url;
-      toast.success("Telegram ochildi — botda «Start» ni bosing, keyin shu sahifaga qayting");
+      toast.success(t("w.tg.opened"));
     },
-    onError: (error) => toast.error(errorMessage(error, "Havola yaratilmadi")),
+    onError: (error) => toast.error(errorMessage(error, t("telegram.linkFailed"))),
   });
   const unlink = useMutation({
     mutationFn: () => telegramApi.unlinkMe(),
     onSuccess: () => {
-      toast.success("Telegram uzildi");
+      toast.success(t("w.tg.unlinked"));
       qc.invalidateQueries({ queryKey: ["telegram-me"] });
     },
-    onError: (error) => toast.error(errorMessage(error, "Uzib bo‘lmadi")),
+    onError: (error) => toast.error(errorMessage(error, t("common.failed"))),
   });
 
   // Xodim profili yo'q foydalanuvchi (masalan super admin) — ko'rsatilmaydi
@@ -60,9 +62,9 @@ export function TelegramLinkCard({ compact = false }: { compact?: boolean }) {
     return (
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-4 py-3 text-sm text-[var(--brand-strong)] ">
         <Send className="h-4 w-4 flex-shrink-0" />
-        <span className="min-w-0 flex-1">Telegram’ni ulang — bo‘sh smena takliflari va eslatmalar darhol keladi.</span>
+        <span className="min-w-0 flex-1">{t("w.tg.compact")}</span>
         <Button size="sm" onClick={() => link.mutate()} loading={link.isPending} disabled={!data.botAvailable}>
-          Ulash
+          {t("more.link")}
         </Button>
       </div>
     );
@@ -80,21 +82,21 @@ export function TelegramLinkCard({ compact = false }: { compact?: boolean }) {
         <div className="flex flex-wrap items-center gap-3">
           <CheckCircle2 className="h-5 w-5 text-[var(--success-strong)]" />
           <span className="flex-1 text-sm text-[var(--text-primary)]">
-            Ulangan{data.botUsername ? ` — @${data.botUsername}` : ""}. Eslatmalar va bo‘sh smena takliflari Telegram’ga keladi.
+            {t("more.linked")}{data.botUsername ? ` — @${data.botUsername}` : ""}. {t("w.tg.linkedText")}
           </span>
           <Button size="sm" variant="ghost" onClick={() => unlink.mutate()} loading={unlink.isPending}>
-            Uzish
+            {t("telegram.unlinkAction")}
           </Button>
         </div>
       ) : (
         <div className="space-y-3">
           <p className="text-sm text-[var(--text-secondary)]">
-            Telegram’ni ulang: kelish-ketish eslatmalari va bo‘sh smena takliflari («Olaman» tugmasi bilan) shu yerga keladi.
+            {t("w.tg.notLinkedText")}
           </p>
           <Button onClick={() => link.mutate()} loading={link.isPending} disabled={!data.botAvailable}>
-            <Send className="h-4 w-4" /> Telegram’ni ulash
+            <Send className="h-4 w-4" /> {t("telegram.linkNow")}
           </Button>
-          {!data.botAvailable && <p className="text-xs text-[var(--text-muted)]">Telegram bot hozircha sozlanmagan.</p>}
+          {!data.botAvailable && <p className="text-xs text-[var(--text-muted)]">{t("telegram.notConfigured")}</p>}
         </div>
       )}
     </div>

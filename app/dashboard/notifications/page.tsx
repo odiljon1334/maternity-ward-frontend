@@ -10,11 +10,13 @@ import { Topbar } from "@/components/layout/Topbar";
 import { notificationsApi } from "@/lib/api";
 import { cn, isSuperLike } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
+import { t, useT, type PlainKey } from "@/lib/i18n";
 import { dayLabel, notifKind, notifTime, TONE_CLS, type NGroup } from "@/lib/notification-kinds";
 
-const GR: [NGroup | "", string, React.ElementType][] = [["", "Hammasi", Inbox], ["dav", "Davomat va xavfsizlik", Shield], ["sor", "So‘rovlar", Inbox], ["tiz", "Tizim", Settings]];
+const GR: [NGroup | "", PlainKey, React.ElementType][] = [["", "w.nt.all", Inbox], ["dav", "w.nt.grpDav", Shield], ["sor", "nav.requests", Inbox], ["tiz", "w.nt.grpTiz", Settings]];
 
 export default function NotificationsPage() {
+  useT();
   const qc = useQueryClient();
   const router = useRouter();
   const role = useAuthStore((s) => s.user?.role);
@@ -40,8 +42,8 @@ export default function NotificationsPage() {
   const all = data as any[];
   const inv = () => { qc.invalidateQueries({ queryKey: ["notifications"] }); qc.invalidateQueries({ queryKey: ["notif-count"] }); };
   const read = useMutation({ mutationFn: (id: string) => notificationsApi.markRead(id), onSuccess: inv });
-  const readAll = useMutation({ mutationFn: () => notificationsApi.markAllRead(), onSuccess: () => { inv(); toast.success("Barchasi o‘qildi deb belgilandi"); } });
-  const del = useMutation({ mutationFn: (id: string) => notificationsApi.delete(id), onSuccess: inv, onError: () => toast.error("O‘chirib bo‘lmadi") });
+  const readAll = useMutation({ mutationFn: () => notificationsApi.markAllRead(), onSuccess: () => { inv(); toast.success(t("w.nt.readAllOk")); } });
+  const del = useMutation({ mutationFn: (id: string) => notificationsApi.delete(id), onSuccess: inv, onError: () => toast.error(t("w.nt.delFail")) });
 
   const unread = all.filter((n) => !n.isRead).length;
   const groups = useMemo(() => {
@@ -61,11 +63,11 @@ export default function NotificationsPage() {
 
   return (
     <div className="min-h-screen">
-      <Topbar title="Bildirishnomalar" subtitle="Muassasadagi muhim hodisalar — real vaqtda" />
+      <Topbar title={t("notif.title")} subtitle={t("w.nt.subtitle")} />
       <div className="mx-auto flex w-full max-w-[920px] flex-col gap-4 p-4 lg:p-6">
         <section className="card oc-row flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3">
-          <div role="tablist" aria-label="Ko‘rinish" className="flex gap-1 rounded-[14px] bg-[var(--bg-soft)] p-1">
-            {([[false, "Barchasi"], [true, "O‘qilmagan"]] as const).map(([k, l]) => (
+          <div role="tablist" aria-label={t("w.nt.view")} className="flex gap-1 rounded-[14px] bg-[var(--bg-soft)] p-1">
+            {([[false, t("w.nt.allTab")], [true, t("w.nt.unread")]] as const).map(([k, l]) => (
               <button key={l} type="button" role="tab" aria-selected={uo === k} onClick={() => setUo(k)}
                 className={cn("flex h-[34px] items-center gap-[7px] rounded-[10px] px-3.5 text-[13px] font-semibold", uo === k ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-card" : "text-[var(--text-muted)]")}>
                 {l}
@@ -74,16 +76,16 @@ export default function NotificationsPage() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex items-center gap-[7px] text-xs text-[var(--text-muted)]"><i className="h-2 w-2 rounded-full bg-[var(--success)] motion-safe:animate-pulse" />Jonli</span>
-            {superLike && <Link href="/dashboard/telegram" className="btn-secondary !min-h-9 gap-1.5 !px-3 text-[13px]"><Send className="h-4 w-4" />Telegram yuborish</Link>}
-            <button type="button" disabled={!unread || readAll.isPending} onClick={() => readAll.mutate()} className="btn-secondary !min-h-9 gap-1.5 !px-3 text-[13px]"><CheckCheck className="h-4 w-4" />Barchasini o‘qildi</button>
+            <span className="flex items-center gap-[7px] text-xs text-[var(--text-muted)]"><i className="h-2 w-2 rounded-full bg-[var(--success)] motion-safe:animate-pulse" />{t("w.nt.live")}</span>
+            {superLike && <Link href="/dashboard/telegram" className="btn-secondary !min-h-9 gap-1.5 !px-3 text-[13px]"><Send className="h-4 w-4" />{t("w.nt.tgSend")}</Link>}
+            <button type="button" disabled={!unread || readAll.isPending} onClick={() => readAll.mutate()} className="btn-secondary !min-h-9 gap-1.5 !px-3 text-[13px]"><CheckCheck className="h-4 w-4" />{t("w.nt.readAll")}</button>
           </div>
         </section>
 
         <div className="oc-row flex flex-wrap gap-1.5" style={{ animationDelay: "40ms" }}>
           {GR.map(([k, l, I]) => {
             const c = all.filter((n) => (!k || notifKind(n).group === k) && (!uo || !n.isRead)).length;
-            return <button key={k} type="button" aria-pressed={g === k} onClick={() => setG(k)} className={chip(g === k)}><I className="h-[13px] w-[13px]" />{l} · {c}</button>;
+            return <button key={k} type="button" aria-pressed={g === k} onClick={() => setG(k)} className={chip(g === k)}><I className="h-[13px] w-[13px]" />{t(l)} · {c}</button>;
           })}
         </div>
 
@@ -115,10 +117,10 @@ export default function NotificationsPage() {
                       <span className={cn("h-[9px] w-[9px] rounded-full bg-[var(--brand)] transition-[transform,opacity] duration-200", n.isRead && "scale-0 opacity-0")} />
                       <span className="flex items-center gap-1">
                         {superLike && (
-                          <button type="button" aria-label="O‘chirish" title="O‘chirish" onClick={(e) => { e.stopPropagation(); del.mutate(n.id); }}
+                          <button type="button" aria-label={t("w.nt.delete")} title={t("w.nt.delete")} onClick={(e) => { e.stopPropagation(); del.mutate(n.id); }}
                             className="grid h-7 w-7 place-items-center rounded-lg text-[var(--text-muted)] opacity-100 hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)] sm:opacity-0 sm:group-hover:opacity-100"><Trash2 className="h-3.5 w-3.5" /></button>
                         )}
-                        {k.url && <span className="flex items-center gap-1 text-xs font-semibold text-[var(--brand-strong)] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">Ochish<ArrowRight className="h-[13px] w-[13px]" /></span>}
+                        {k.url && <span className="flex items-center gap-1 text-xs font-semibold text-[var(--brand-strong)] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">{t("w.nt.open")}<ArrowRight className="h-[13px] w-[13px]" /></span>}
                       </span>
                     </span>
                   </div>
@@ -129,11 +131,11 @@ export default function NotificationsPage() {
         )) : (
           <section className="card px-5 py-[52px] text-center">
             <span className="mx-auto mb-3 grid h-[60px] w-[60px] place-items-center rounded-[20px] bg-[var(--success-soft)] text-[var(--success-strong)]"><BellOff className="h-7 w-7" /></span>
-            <b className="block text-[15px]">{uo ? "O‘qilmagan bildirishnomalar yo‘q" : "Bildirishnomalar yo‘q"}</b>
-            <p className="mt-1 text-[13px] text-[var(--text-muted)]">{uo ? "Hammasi ko‘rib chiqilgan." : "Muhim hodisalar shu yerda paydo bo‘ladi."}</p>
+            <b className="block text-[15px]">{t(uo ? "w.nt.noUnread" : "notif.empty")}</b>
+            <p className="mt-1 text-[13px] text-[var(--text-muted)]">{t(uo ? "w.nt.allSeen" : "w.nt.emptySub")}</p>
           </section>
         )}
-        <p className="text-center text-xs text-[var(--text-muted)]">So‘nggi 100 ta bildirishnoma ko‘rsatiladi · yangilari push orqali darhol qo‘shiladi</p>
+        <p className="text-center text-xs text-[var(--text-muted)]">{t("w.nt.footer")}</p>
       </div>
     </div>
   );

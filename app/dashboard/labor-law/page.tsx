@@ -9,6 +9,7 @@ import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
 import { Topbar } from "@/components/layout/Topbar";
 import { EmployeeScreen } from "@/components/employee/EmployeeScreen";
+import { t, useT, type PlainKey } from "@/lib/i18n";
 
 // m — rahbar havolasi, e — xodim havolasi; sys — tizimdagi mavjud tekshiruvlar (compensation, attendance-notices, payroll)
 const TOP = [
@@ -58,7 +59,7 @@ function SearchBox({ q, setQ, big }: { q: string; setQ: (v: string) => void; big
   return (
     <div className="relative min-w-[240px] flex-1">
       <Search className={cn("pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]", big ? "h-[18px] w-[18px]" : "h-4 w-4")} />
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Mavzu yoki modda bo‘yicha qidirish..." aria-label="Qidirish"
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("w.lw.search")} aria-label={t("w.lw.searchA11y")}
         className={cn("input-field", big ? "!h-[46px] !pl-[42px] text-[14.5px]" : "!pl-10")} />
     </div>
   );
@@ -131,41 +132,50 @@ function ManagerView() {
   );
 }
 
+// Xodim ko'rinishi — mobil ilovadagi `labor.*` matnlari (3 tilda); ikonka va havola TOP dan
+const EMP = (["workTime", "salary", "kpi", "discipline", "advance", "overtime"] as const).map((b, i) => ({
+  icon: TOP[i].icon, href: TOP[i].e[0],
+  title: `labor.${b}` as PlainKey, art: `labor.${b}Articles` as PlainKey, body: `labor.${b}Body` as PlainKey,
+  link: (b === "overtime" ? "w.lw.overtimeLink" : `labor.${b}Link`) as PlainKey,
+}));
+
 function EmployeeView() {
+  useT();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(0);
   const qq = q.trim();
-  const list = TOP.map((t, i) => [t, i] as const).filter(([t]) => match(t, qq, false));
+  const list = EMP.map((e, i) => ({ ...e, i, tt: t(e.title), ta: t(e.art), tb: t(e.body) }))
+    .filter((e) => !qq || [e.tt, e.ta, e.tb].join(" ").toLowerCase().includes(qq.toLowerCase()));
   return (
-    <EmployeeScreen title="Mehnat huquqi" subtitle="O‘zbekiston Mehnat kodeksi va ish haqi bo‘yicha qisqa yo‘riqnoma">
+    <EmployeeScreen title={t("labor.title")} subtitle={t("labor.subtitle")} backHref="/dashboard/more">
       <>
         <section className="oc-row relative flex flex-col gap-3 overflow-hidden rounded-[var(--radius-card)] bg-[linear-gradient(135deg,var(--brand),oklch(46%_.08_218))] p-5 text-white">
           <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-1.5 text-[150px] font-bold leading-none opacity-[.08]">§</span>
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15"><BookOpen className="h-6 w-6" /></span>
-          <h2 className="text-[19px] font-semibold">Amaldagi Mehnat kodeksi</h2>
-          <p className="text-[13.5px] leading-[1.55] opacity-90">Quyidagi izohlar tushunishni osonlashtiradi. Huquqiy masalada doimo LexUZdagi amaldagi rasmiy matn asos bo‘ladi.</p>
-          <a href={LEX} target="_blank" rel="noreferrer" className="relative z-[1] inline-flex h-[42px] w-fit items-center gap-1.5 rounded-[13px] bg-white px-3.5 text-[13.5px] font-semibold text-[var(--brand-strong)]">Rasmiy kodeks<ExternalLink className="h-[15px] w-[15px]" /></a>
+          <h2 className="text-[19px] font-semibold">{t("labor.codeTitle")}</h2>
+          <p className="text-[13.5px] leading-[1.55] opacity-90">{t("labor.codeNote")}</p>
+          <a href={LEX} target="_blank" rel="noreferrer" className="relative z-[1] inline-flex h-[42px] w-fit items-center gap-1.5 rounded-[13px] bg-white px-3.5 text-[13.5px] font-semibold text-[var(--brand-strong)]">{t("labor.openOfficial")}<ExternalLink className="h-4 w-4" /></a>
         </section>
         <SearchBox q={q} setQ={setQ} big />
-        {list.length ? list.map(([t, i], k) => {
-          const on = !!qq || open === i;
+        {list.length ? list.map((e, k) => {
+          const on = !!qq || open === e.i;
           return (
-            <article key={t.title} className="card oc-row overflow-hidden !p-0" style={{ animationDelay: `${100 + k * 40}ms` }}>
-              <button type="button" aria-expanded={on} onClick={() => setOpen(on ? -1 : i)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
-                <span className="grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] bg-[var(--brand-soft)] text-[var(--brand-strong)]"><t.icon className="h-5 w-5" /></span>
-                <span className="min-w-0"><b className="block text-[14.5px] font-semibold"><Hl s={t.title} q={qq} /></b><small className="text-xs font-semibold text-[var(--brand-strong)]"><Hl s={t.art} q={qq} /></small></span>
+            <article key={e.title} className="card oc-row overflow-hidden !p-0" style={{ animationDelay: `${100 + k * 40}ms` }}>
+              <button type="button" aria-expanded={on} onClick={() => setOpen(on ? -1 : e.i)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
+                <span className="grid h-[42px] w-[42px] flex-none place-items-center rounded-[14px] bg-[var(--brand-soft)] text-[var(--brand-strong)]"><e.icon className="h-5 w-5" /></span>
+                <span className="min-w-0"><b className="block text-[14.5px] font-semibold"><Hl s={e.tt} q={qq} /></b><small className="text-xs font-semibold text-[var(--brand-strong)]"><Hl s={e.ta} q={qq} /></small></span>
                 <ChevronDown className={cn("ml-auto h-[18px] w-[18px] flex-none text-[var(--text-muted)] transition-transform duration-200", on && "rotate-180")} />
               </button>
               <div className={cn("grid transition-[grid-template-rows] duration-300", on ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
                 <div className="overflow-hidden">
-                  <p className="px-4 pb-3 pl-[70px] text-[13.5px] leading-[1.6]"><Hl s={t.text} q={qq} /></p>
-                  <Link href={t.e[0]} className="mb-3.5 ml-[70px] inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--brand-strong)]"><ArrowRight className="h-[15px] w-[15px]" />{t.e[1]}</Link>
+                  <p className="px-4 pb-3 pl-[70px] text-[13.5px] leading-[1.6]"><Hl s={e.tb} q={qq} /></p>
+                  <Link href={e.href} className="mb-3.5 ml-[70px] inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--brand-strong)]"><ArrowRight className="h-[15px] w-[15px]" />{t(e.link)}</Link>
                 </div>
               </div>
             </article>
           );
-        }) : <div className="card p-6 text-center text-[13.5px] text-[var(--text-muted)]">“{q}” bo‘yicha mavzu topilmadi</div>}
-        <p className="px-2.5 py-1 text-center text-xs leading-normal text-[var(--text-muted)]">Bu ma’lumot huquqiy maslahat emas. Savol bo‘lsa — kadrlar bo‘limi yoki yuristga murojaat qiling.</p>
+        }) : <div className="card p-6 text-center text-[13.5px] text-[var(--text-muted)]">{t("w.lw.notFound", { q })}</div>}
+        <p className="px-2.5 py-1 text-center text-xs leading-normal text-[var(--text-muted)]">{t("w.lw.disclaimer")}</p>
       </>
     </EmployeeScreen>
   );

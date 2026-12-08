@@ -22,6 +22,8 @@
  * ketish · kun yakunlandi.
  */
 
+import { t, useT } from "@/lib/i18n";
+import { dur, monthIn, weekday } from "@/lib/i18n/format";
 import Link from "next/link";
 import { useRef, useState, useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -59,8 +61,6 @@ const MAX_SELFIE_SIDE = 640;
 const MIN_BRIGHTNESS = 45;
 
 // ─── Yordamchilar ─────────────────────────────────────────────────────────────
-const UZ_WEEKDAYS = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
-const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 
 function fmt(date?: string | Date | null) {
   return date ? tzTime(date).format("HH:mm") : "—";
@@ -69,16 +69,9 @@ function fmtDistance(m: number) {
   if (m < 1000) return `${Math.max(0, Math.round(m))} m`;
   return `${(m / 1000).toFixed(m < 10_000 ? 1 : 0)} km`;
 }
-function fmtDuration(min: number) {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return h > 0 ? `${h} soat ${m} daq` : `${m} daq`;
-}
+const fmtDuration = dur;
 function greeting(h: number) {
-  if (h >= 5 && h < 11) return "Xayrli tong";
-  if (h >= 11 && h < 17) return "Xayrli kun";
-  if (h >= 17 && h < 22) return "Xayrli kech";
-  return "Xayrli tun";
+  return t(h >= 5 && h < 11 ? "greeting.morning" : h >= 11 && h < 17 ? "greeting.day" : h >= 17 && h < 22 ? "greeting.evening" : "greeting.night");
 }
 /** "Karimova Dilnoza Botirovna" → "Dilnoza" (familiya odatda birinchi) */
 function firstName(fullName?: string | null) {
@@ -101,8 +94,8 @@ function apiMessage(error: any, fallback: string): string {
   const msg = error?.response?.data?.message;
   if (Array.isArray(msg)) return msg.join(". ");
   if (typeof msg === "string" && msg.trim()) return msg;
-  if (error?.code === "ECONNABORTED") return "Server javobi kechikdi. Internetni tekshirib, qayta urinib ko'ring.";
-  if (error?.code === "ERR_NETWORK") return "Internet aloqasi yo'q. Tarmoqni tekshirib, qayta urinib ko'ring.";
+  if (error?.code === "ECONNABORTED") return t("api.timeout");
+  if (error?.code === "ERR_NETWORK") return t("api.offline");
   return fallback;
 }
 type PermState = "granted" | "denied" | "prompt" | "unknown";
@@ -149,7 +142,7 @@ function useCamera() {
     if (streamRef.current) { attach(); return true; }
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError("Bu brauzer kamerani qo'llab-quvvatlamaydi. Chrome yoki Safari'dan foydalaning.");
+      setError(t("w.ci.noCamSupport"));
       return false;
     }
     setStarting(true);
@@ -174,7 +167,7 @@ function useCamera() {
       return true;
     } catch {
       if (gen === genRef.current) {
-        setError("Kameraga ruxsat berilmadi. Telefon sozlamalarida ushbu sayt uchun kamerani yoqing.");
+        setError(t("w.ci.camDenied"));
       }
       return false;
     } finally {
@@ -189,13 +182,13 @@ function useCamera() {
     const video = videoRef.current;
     const canvas = canvasRef.current;
     if (!video || !canvas || !streamRef.current || !video.videoWidth) {
-      return { file: null, error: "Kamera hali tayyor emas. Bir soniyadan so'ng qayta bosing." };
+      return { file: null, error: t("w.ci.camNotReady") };
     }
     const scale = Math.min(1, MAX_SELFIE_SIDE / Math.max(video.videoWidth, video.videoHeight));
     canvas.width = Math.round(video.videoWidth * scale);
     canvas.height = Math.round(video.videoHeight * scale);
     const ctx = canvas.getContext("2d");
-    if (!ctx) return { file: null, error: "Suratni olib bo'lmadi." };
+    if (!ctx) return { file: null, error: t("home.photoFailed") };
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
     const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -206,10 +199,10 @@ function useCamera() {
       count++;
     }
     if (count > 0 && total / count < MIN_BRIGHTNESS) {
-      return { file: null, error: "Rasm juda qorong'u — yuzingiz ko'rinmayapti. Yorug'roq joyga o'ting va qayta bosing." };
+      return { file: null, error: t("w.ci.tooDark") };
     }
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.85));
-    if (!blob) return { file: null, error: "Suratni olib bo'lmadi. Qayta bosing." };
+    if (!blob) return { file: null, error: t("w.ci.photoRetry") };
     return { file: new File([blob], `selfie-${Date.now()}.jpg`, { type: "image/jpeg" }), error: null };
   }, []);
 
@@ -397,7 +390,7 @@ function GreetingHeader({ now }: { now: dayjs.Dayjs }) {
       )}
       <div className="min-w-0 flex-1">
         <p className="text-[12.5px] font-medium text-[var(--ci-muted)]">
-          {UZ_WEEKDAYS[now.day()]}, {now.date()}-{UZ_MONTHS[now.month()]}
+          {t("fmt.weekdayDate", { weekday: weekday(now.day()), day: now.date(), month: monthIn(now.month() + 1) })}
         </p>
         <p className="truncate text-lg font-bold tracking-[-0.3px]">
           {greeting(now.hour())}{firstName(fullName) ? `, ${firstName(fullName)}` : ""}
@@ -405,7 +398,7 @@ function GreetingHeader({ now }: { now: dayjs.Dayjs }) {
       </div>
       <Link
         href="/dashboard/notifications"
-        aria-label="Bildirishnomalar"
+        aria-label={t("notif.a11yNone")}
         className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[14px] border border-[var(--ci-border)] bg-[var(--ci-card)] text-[var(--ci-ink)]"
       >
         <Bell className="h-5 w-5" />
@@ -455,6 +448,7 @@ function ShiftCard({
 type VerifyState = "idle" | "verifying" | "error";
 
 export default function MyCheckinPage() {
+  useT();
   const qc = useQueryClient();
   const cam = useCamera();
   const gps = useGPS();
@@ -588,7 +582,7 @@ export default function MyCheckinPage() {
       setVerify("idle");
     },
     onError: (error: any) => {
-      setVerifyError(apiMessage(error, "Tekshiruvni yakunlab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."));
+      setVerifyError(apiMessage(error, t("w.ci.verifyFail")));
       setVerify("error");
       // Server javobi kechikkan bo'lsa ham yozuv saqlangan bo'lishi mumkin —
       // holat serverdan qayta olinadi (qayta urinish eski holat bilan ketmasin)
@@ -634,7 +628,7 @@ export default function MyCheckinPage() {
 
     const shot = await cam.capture();
     if (shot.error || !shot.file) {
-      setCaptureError(shot.error ?? "Suratni olib bo'lmadi. Qayta bosing.");
+      setCaptureError(shot.error ?? t("w.ci.photoRetry"));
       submittingRef.current = false;
       return;
     }
@@ -681,10 +675,10 @@ export default function MyCheckinPage() {
           <div className="mx-5 mt-3.5 flex flex-1 flex-col items-center justify-center gap-3 rounded-[28px] bg-[var(--ci-card)] px-6 py-10 text-center" role="alert">
             <AlertTriangle className="h-8 w-8 text-[var(--ci-rose-ink)]" />
             <p className="text-sm font-semibold text-[var(--ci-ink)]">
-              Bugungi holatni yuklab bo&apos;lmadi. Internetni tekshiring.
+              {t("home.todayLoadFailed")}. {t("home.checkInternet")}
             </p>
             <SecondaryButton onClick={() => void today.refetch()} icon={<RefreshCw className="h-[18px] w-[18px]" />}>
-              Qayta yuklash
+              {t("common.reload")}
             </SecondaryButton>
           </div>
         )}
@@ -709,36 +703,36 @@ export default function MyCheckinPage() {
               <OutsideCard sorted={geo.sorted} />
             ) : mode === "in" ? (
               <ShiftCard
-                label="Bugungi smena"
+                label={t("shift.today")}
                 value={
-                  today.state === "off" ? "Dam olish kuni"
+                  today.state === "off" ? t("attendance.dayOff")
                   : today.shiftStart && today.shiftEnd ? `${today.shiftStart} – ${today.shiftEnd}`
-                  : "Grafik belgilanmagan"
+                  : t("shift.notSet")
                 }
                 pill={
-                  today.state === "off" ? "Grafik bo'yicha"
-                  : runningLate ? "Kechikyapsiz"
-                  : "Kelish kutilmoqda"
+                  today.state === "off" ? t("shift.bySchedule")
+                  : runningLate ? t("shift.late")
+                  : t("shift.waitingArrival")
                 }
                 pillTone={today.state === "off" ? "muted" : runningLate ? "amber" : "indigo"}
                 progress={shiftStart && shiftEnd ? (now.diff(shiftStart, "minute") / Math.max(1, shiftEnd.diff(shiftStart, "minute"))) * 100 : 0}
-                left={`Hozir ${now.format("HH:mm")}`}
+                left={t("fmt.now", { time: now.format("HH:mm") })}
                 right={
                   geo.status === "inside" ? geo.match?.name ?? ""
-                  : geo.status === "locating" ? "Joylashuv aniqlanmoqda"
-                  : geo.status === "no-centers" ? "Ish joyi belgilanmagan"
+                  : geo.status === "locating" ? t("home.locating")
+                  : geo.status === "no-centers" ? t("home.noWorkSite")
                   : ""
                 }
               />
             ) : (
               <ShiftCard
-                label="Bugun ishlangan"
+                label={t("shift.workedToday")}
                 value={fmtDuration(minutesSinceCheckIn)}
-                pill="Ishda"
+                pill={t("shift.atWork")}
                 pillTone="orange"
                 progress={shiftStart && shiftEnd ? (now.diff(tzTime(data?.checkIn), "minute") / Math.max(1, shiftEnd.diff(shiftStart, "minute"))) * 100 : 100}
-                left={`Keldi ${fmt(data?.checkIn)}`}
-                right={`Hozir ${now.format("HH:mm")}`}
+                left={t("result.arrivedAt", { time: fmt(data?.checkIn) })}
+                right={t("fmt.now", { time: now.format("HH:mm") })}
               />
             )}
 
@@ -779,10 +773,10 @@ export default function MyCheckinPage() {
                   </span>
                   <p className="max-w-[260px] text-sm font-semibold text-white/80">
                     {cameraOpen || cam.starting
-                      ? "Kamera ochilmoqda…"
+                      ? t("home.cameraOpening")
                       : view === "outside"
-                        ? "Ish joyiga yetib kelganingizda kamera ochiladi"
-                        : `Kamera «${mode === "in" ? "Kelishni" : "Ketishni"} tasdiqlash» bosilganda ochiladi`}
+                        ? t("home.cameraOnArrival")
+                        : t("home.cameraOnPress", { action: t(mode === "in" ? "home.confirmIn" : "home.confirmOut") })}
                   </p>
                   {geo.status === "idle" && !gps.loading && (
                     <button
@@ -790,7 +784,7 @@ export default function MyCheckinPage() {
                       onClick={gps.locate}
                       className="rounded-2xl bg-white px-6 py-3 text-sm font-bold text-[#0F1222] shadow-lg transition active:scale-95"
                     >
-                      Joylashuvni aniqlash
+                      {t("w.ci.locateBtn")}
                     </button>
                   )}
                 </div>
@@ -798,7 +792,7 @@ export default function MyCheckinPage() {
 
               {cam.active && view !== "verify" && (
                 <CameraChip icon={<ScanFace className="h-4 w-4" />}>
-                  {view === "outside" ? "Kamera tayyor" : "Yuzingizni ramkaga joylang"}
+                  {t(view === "outside" ? "home.cameraReady" : "home.faceInFrame")}
                 </CameraChip>
               )}
 
@@ -842,10 +836,10 @@ export default function MyCheckinPage() {
               {view === "outside" ? (
                 <>
                   <PrimaryButton tone="indigo" disabled icon={<Navigation className="h-5 w-5" />}>
-                    Ish joyiga yaqinlashing
+                    {t("home.comeCloser")}
                   </PrimaryButton>
                   <SecondaryButton onClick={gps.locate} icon={<RefreshCw className={cn("h-[18px] w-[18px]", gps.loading && "animate-spin")} />}>
-                    {gps.loading ? "Aniqlanmoqda…" : "Qayta aniqlash"}
+                    {t(gps.loading ? "w.ci.locatingShort" : "home.relocate")}
                   </SecondaryButton>
                 </>
               ) : (
@@ -857,10 +851,10 @@ export default function MyCheckinPage() {
                       onClick={() => void submit()}
                       icon={<Camera className="h-[22px] w-[22px]" />}
                     >
-                      {cam.active ? "Suratga olish" : "Kamera ochilmoqda…"}
+                      {t(cam.active ? "home.takePhoto" : "home.cameraOpening")}
                     </PrimaryButton>
                     <SecondaryButton onClick={closeCamera} icon={<X className="h-[18px] w-[18px]" />}>
-                      Bekor qilish
+                      {t("common.cancel")}
                     </SecondaryButton>
                   </>
                 ) : (
@@ -875,13 +869,13 @@ export default function MyCheckinPage() {
                           : mode === "in" ? <ScanFace className="h-[22px] w-[22px]" /> : <LogOut className="h-[22px] w-[22px]" />
                       }
                     >
-                      {geo.status === "locating" ? "Joylashuv kutilmoqda…"
-                        : mode === "in" ? "Kelishni tasdiqlash" : "Ketishni tasdiqlash"}
+                      {t(geo.status === "locating" ? "home.waitingLocation"
+                        : mode === "in" ? "home.confirmIn" : "home.confirmOut")}
                     </PrimaryButton>
                     <p className="text-center text-[12.5px] text-[var(--ci-muted)]">
-                      {geo.status === "locating" ? "Aniqlik yetarli bo'lgach tugma o'zi yoqiladi"
-                        : geo.status === "idle" ? "Avval joylashuvni aniqlang"
-                        : "Bosilganda kamera ochiladi"}
+                      {t(geo.status === "locating" ? "home.autoEnable"
+                        : geo.status === "idle" ? "home.locateFirst"
+                        : "home.pressToOpenCamera")}
                     </p>
                   </>
                 )
@@ -929,7 +923,7 @@ function LocationOverlay({
     <button
       type="button"
       onClick={onRetry}
-      aria-label="Joylashuvni qayta aniqlash"
+      aria-label={t("geo.relocate")}
       className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--ci-border)] text-[var(--ci-muted)]"
     >
       <RefreshCw className="h-4 w-4" />
@@ -939,37 +933,37 @@ function LocationOverlay({
   switch (status) {
     case "inside":
       tile = <Tile tone="teal"><MapPin className="h-5 w-5" /></Tile>;
-      title = match?.name ?? "Ish joyi";
-      sub = `${fmtDistance(match?.distance ?? 0)} · aniqlik ±${acc} m`;
-      pill = <span className="rounded-full bg-[var(--ci-teal-tint)] px-2.5 py-1.5 text-xs font-bold text-[var(--ci-teal-text)]">Ichida</span>;
+      title = match?.name ?? t("geo.siteDefault");
+      sub = t("geo.inside", { distance: fmtDistance(match?.distance ?? 0), accuracy: `±${acc} m` });
+      pill = <span className="rounded-full bg-[var(--ci-teal-tint)] px-2.5 py-1.5 text-xs font-bold text-[var(--ci-teal-text)]">{t("geo.insideBadge")}</span>;
       break;
     case "no-centers":
       tile = <Tile tone="soft"><MapPin className="h-5 w-5" /></Tile>;
-      title = "Ish joyi belgilanmagan";
-      sub = `Aniqlik ±${acc} m · server tekshiradi`;
+      title = t("home.noWorkSite");
+      sub = t("geo.noSiteSub", { accuracy: `±${acc} m` });
       break;
     case "weak":
       tile = <Tile tone="amber"><Crosshair className="h-5 w-5" /></Tile>;
-      title = `GPS aniqligi past: ±${acc} m`;
-      sub = "Ochiq joyga chiqib qayta aniqlang";
+      title = t("geo.lowAccuracy", { accuracy: `±${acc} m` });
+      sub = t("geo.lowAccuracySub");
       action = retryBtn;
       break;
     case "error":
       tile = <Tile tone="rose"><AlertTriangle className="h-5 w-5" /></Tile>;
-      title = issue?.title ?? "Joylashuv aniqlanmadi";
-      sub = issue?.message ?? "Joylashuv ruxsatini tekshiring";
+      title = issue?.title ?? t("geo.notFound");
+      sub = issue?.message ?? t("geo.notFoundSub");
       action = issue?.canRetry === false ? null : retryBtn;
       break;
     case "idle":
       tile = <Tile tone="soft"><Crosshair className="h-5 w-5" /></Tile>;
-      title = "Joylashuv aniqlanmagan";
-      sub = "Aniqlash uchun bosing";
+      title = t("w.ci.notLocated");
+      sub = t("w.ci.tapToLocate");
       action = retryBtn;
       break;
     default: {
       tile = <Tile tone="amber"><Crosshair className="h-5 w-5" /></Tile>;
-      title = "Joylashuv aniqlashtirilmoqda";
-      sub = nearest ? `Eng yaqini — ${nearest.name}` : "Ochiq joyga yoki deraza yoniga yaqinlashing";
+      title = t("geo.refining");
+      sub = nearest ? t("geo.nearest", { name: nearest.name }) : t("geo.goOutside");
       // ±300 m → 0%, ±50 m → 100%
       const pct = acc == null ? 5 : Math.max(5, Math.min(100, ((300 - acc) / 250) * 100));
       progress = (
@@ -978,8 +972,8 @@ function LocationOverlay({
             <div className="h-full rounded-full bg-[var(--ci-amber)] transition-[width] duration-500" style={{ width: `${pct}%` }} />
           </div>
           <div className="flex justify-between text-[11.5px] text-[var(--ci-muted)] tabular-nums">
-            <span>{acc != null ? `±${acc} m` : "qidirilmoqda…"}</span>
-            <span>kerak ±{GPS_TOLERANCE_MAX_M} m</span>
+            <span>{acc != null ? `±${acc} m` : t("geo.searching")}</span>
+            <span>{t("geo.needAccuracy", { n: GPS_TOLERANCE_MAX_M })}</span>
           </div>
         </div>
       );
@@ -1010,10 +1004,10 @@ function OutsideCard({ sorted }: { sorted: CenterDistance[] }) {
       <div className="flex items-start gap-3 pb-2.5">
         <Tile tone="orange"><MapPin className="h-5 w-5" /></Tile>
         <div className="min-w-0">
-          <p className="text-base font-bold tracking-[-0.2px]">Ish joyidan tashqaridasiz</p>
+          <p className="text-base font-bold tracking-[-0.2px]">{t("geo.outsideSite")}</p>
           {nearest && (
             <p className="text-[13px] text-[var(--ci-muted)]">
-              Eng yaqini — {nearest.name}, {fmtDistance(nearest.distance)}. Ruxsat: {nearest.radius} m.
+              {t("geo.nearestDetail", { name: nearest.name, distance: fmtDistance(nearest.distance), radius: nearest.radius })}
             </p>
           )}
         </div>
@@ -1027,7 +1021,7 @@ function OutsideCard({ sorted }: { sorted: CenterDistance[] }) {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{c.name}</p>
             <p className="text-xs text-[var(--ci-muted)]">
-              {c.source === "SITE" ? "Ish joyi" : c.source === "HOSPITAL" ? "Asosiy bino" : "Markaz"} · radius {c.radius} m
+              {t("geo.radiusLine", { source: t(c.source === "SITE" ? "geo.siteDefault" : c.source === "HOSPITAL" ? "geo.hospitalDefault" : "geo.centerDefault"), radius: c.radius })}
             </p>
           </div>
           <p className="text-sm font-bold tabular-nums text-[var(--ci-orange-text)]">{fmtDistance(c.distance)}</p>
@@ -1047,10 +1041,10 @@ function VerifyOverlay({ state, mode, error }: { state: VerifyState; mode: "in" 
         {!isError && <div className="ci-sweep absolute inset-x-4 top-1/2 h-0.5 rounded bg-[#A5B4FC]" />}
       </div>
       <p className="text-lg font-bold text-white">
-        {isError ? "Qayd etilmadi" : mode === "in" ? "Yuz tekshirilmoqda" : "Ketish qayd etilmoqda"}
+        {t(isError ? "home.notRecorded" : mode === "in" ? "home.faceChecking" : "home.recordingOut")}
       </p>
       <p className="-mt-3 max-w-[300px] text-[13px] text-[var(--ci-hero-muted)]">
-        {isError ? error : "Telefonni qimirlatmang"}
+        {isError ? error : t("home.holdStill")}
       </p>
     </div>
   );
@@ -1091,9 +1085,9 @@ function VerifyBottom({
     return (
       <div className="flex flex-col gap-2 px-5 pb-1.5 pt-3.5">
         <PrimaryButton tone={mode === "in" ? "indigo" : "orange"} onClick={onRetry} icon={<RefreshCw className="h-5 w-5" />}>
-          Qayta urinish
+          {t("common.retry")}
         </PrimaryButton>
-        <SecondaryButton onClick={onBack} icon={<X className="h-[18px] w-[18px]" />}>Orqaga</SecondaryButton>
+        <SecondaryButton onClick={onBack} icon={<X className="h-[18px] w-[18px]" />}>{t("common.back")}</SecondaryButton>
       </div>
     );
   }
@@ -1101,18 +1095,18 @@ function VerifyBottom({
   return (
     <div className="mx-5 mb-1.5 mt-3.5 rounded-[22px] border border-[var(--ci-border)] bg-[var(--ci-card)] px-[18px] py-1.5">
       {steps.photoKb != null ? (
-        <StepRow status="done" label="Surat tayyorlandi" value={`${steps.photoKb} KB`} />
+        <StepRow status="done" label={t("home.photoReady")} value={`${steps.photoKb} KB`} />
       ) : (
-        <StepRow status="done" label="Joylashuv olindi" value={accuracy != null ? `±${Math.round(accuracy)} m` : "✓"} />
+        <StepRow status="done" label={t("w.ci.locationTaken")} value={accuracy != null ? `±${Math.round(accuracy)} m` : "✓"} />
       )}
       <StepRow
         status={uploaded ? "done" : "spin"}
-        label={uploaded ? "Serverga yuborildi" : "Serverga yuborilmoqda"}
+        label={t(uploaded ? "home.uploaded" : "home.uploading")}
         value={uploaded ? `${((steps.uploadedMs ?? 0) / 1000).toFixed(1)} s` : "…"}
       />
       <StepRow
         status={uploaded ? "spin" : "wait"}
-        label={mode === "in" ? "Yuz solishtirilmoqda" : "Joylashuv tekshirilmoqda"}
+        label={t(mode === "in" ? "home.faceMatching" : "home.locationChecking")}
         value="…"
         last
       />
@@ -1148,7 +1142,7 @@ function ResultView({
           </span>
         </span>
         <div className="text-center">
-          <p className="text-[15px] font-semibold text-[var(--ci-muted)]">{done ? "Ketdingiz" : "Keldingiz"}</p>
+          <p className="text-[15px] font-semibold text-[var(--ci-muted)]">{t(done ? "result.left" : "result.arrived")}</p>
           <p className="text-[56px] font-bold leading-[1.05] tracking-[-2px] tabular-nums">
             {fmt(done ? record.checkOut : record.checkIn)}
           </p>
@@ -1156,19 +1150,19 @@ function ResultView({
         <div className="flex flex-wrap justify-center gap-2">
           {done ? (
             <>
-              <Chip tone="indigo" icon={<Clock3 className="h-4 w-4" />}>Keldi {fmt(record.checkIn)}</Chip>
-              <Chip tone="teal" icon={<Check className="h-4 w-4" />}>Ishlangan {fmtDuration(worked)}</Chip>
-              {early && <Chip tone="orange" icon={<AlertTriangle className="h-4 w-4" />}>Erta ketdi</Chip>}
+              <Chip tone="indigo" icon={<Clock3 className="h-4 w-4" />}>{t("result.arrivedAt", { time: fmt(record.checkIn) })}</Chip>
+              <Chip tone="teal" icon={<Check className="h-4 w-4" />}>{t("result.workedFor", { duration: fmtDuration(worked) })}</Chip>
+              {early && <Chip tone="orange" icon={<AlertTriangle className="h-4 w-4" />}>{t("result.leftEarly")}</Chip>}
             </>
           ) : (
             <>
               {siteName && <Chip tone="indigo" icon={<MapPin className="h-4 w-4" />}>{siteName}</Chip>}
               {late > 0
-                ? <Chip tone="amber" icon={<Clock3 className="h-4 w-4" />}>{late} daq kechikish</Chip>
-                : <Chip tone="teal" icon={<Clock3 className="h-4 w-4" />}>Kechikish yo&apos;q</Chip>}
-              {faceChecked && <Chip tone="teal" icon={<ShieldCheck className="h-4 w-4" />}>Yuz tasdiqlandi</Chip>}
+                ? <Chip tone="amber" icon={<Clock3 className="h-4 w-4" />}>{t("result.lateBy", { n: late })}</Chip>
+                : <Chip tone="teal" icon={<Clock3 className="h-4 w-4" />}>{t("result.noLate")}</Chip>}
+              {faceChecked && <Chip tone="teal" icon={<ShieldCheck className="h-4 w-4" />}>{t("result.faceConfirmed")}</Chip>}
               {!faceChecked && facePending && (
-                <Chip tone="amber" icon={<Clock3 className="h-4 w-4" />}>Yuz keyinroq tekshiriladi</Chip>
+                <Chip tone="amber" icon={<Clock3 className="h-4 w-4" />}>{t("result.faceLater")}</Chip>
               )}
             </>
           )}
@@ -1180,20 +1174,20 @@ function ResultView({
           {done ? <Check className="h-[18px] w-[18px]" /> : <Navigation className="h-[18px] w-[18px]" />}
         </Tile>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">{done ? "Bugungi ish kuni yakunlandi" : "Ish vaqtida joylashuv kuzatiladi"}</p>
+          <p className="text-sm font-bold">{t(done ? "result.dayDone" : "result.trackingOn")}</p>
           <p className="text-[12.5px] text-[var(--ci-muted)]">
             {done
-              ? "Rahmat! Yaxshi dam oling."
+              ? t("result.dayDoneSub")
               : leaveAllowedAt && now.isBefore(leaveAllowedAt)
-                ? `Ketishni ${leaveAllowedAt.format("HH:mm")} dan keyin belgilash mumkin`
-                : shiftEndLabel ? `Smena ${shiftEndLabel} da tugaydi` : "Ketishda shu sahifadan belgilang"}
+                ? t("result.checkOutAfter", { time: leaveAllowedAt.format("HH:mm") })
+                : shiftEndLabel ? t("result.shiftEndsAt", { time: shiftEndLabel }) : t("w.ci.markOnLeave")}
           </p>
         </div>
       </div>
 
       <div className="px-5 pb-1.5 pt-3">
         <SecondaryButton href="/dashboard/my-attendance" icon={<ClipboardList className="h-[18px] w-[18px]" />}>
-          Davomatimni ko&apos;rish
+          {t("result.viewAttendance")}
         </SecondaryButton>
       </div>
     </>
@@ -1203,22 +1197,22 @@ function ResultView({
 // ─── Erta ketish ogohlantirishi (pastdan chiqadigan oyna) ─────────────────────
 function EarlyLeaveSheet({ shiftEnd, onConfirm, onCancel }: { shiftEnd: string | null; onConfirm: () => void; onCancel: () => void }) {
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Erta ketish">
-      <button type="button" aria-label="Yopish" onClick={onCancel} className="absolute inset-0 bg-[rgba(15,18,34,0.45)]" />
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t("result.leftEarly")}>
+      <button type="button" aria-label={t("common.close")} onClick={onCancel} className="absolute inset-0 bg-[rgba(15,18,34,0.45)]" />
       <div className="sheet-safe absolute inset-x-0 bottom-0 mx-auto max-w-md rounded-t-[28px] bg-[var(--ci-card)] px-5 pt-2.5">
         <div className="mx-auto mb-3 h-[5px] w-10 rounded-full bg-[var(--ci-border)]" />
         <div className="flex items-start gap-3">
           <Tile tone="orange"><AlertTriangle className="h-5 w-5" /></Tile>
           <div>
-            <p className="text-[17px] font-bold">Ish vaqti hali tugamadi</p>
+            <p className="text-[17px] font-bold">{t("home.earlyTitle")}</p>
             <p className="mt-0.5 text-[13px] text-[var(--ci-muted)]">
-              Smena {shiftEnd ?? "—"} da tugaydi. Hozir ketsangiz «erta ketdi» deb yoziladi.
+              {t("home.earlyBody", { time: shiftEnd ?? "—" })}
             </p>
           </div>
         </div>
         <div className="mt-4 flex flex-col gap-2 pb-4">
-          <PrimaryButton tone="orange" onClick={onConfirm} icon={<LogOut className="h-5 w-5" />}>Baribir ketish</PrimaryButton>
-          <SecondaryButton onClick={onCancel} icon={<X className="h-[18px] w-[18px]" />}>Bekor qilish</SecondaryButton>
+          <PrimaryButton tone="orange" onClick={onConfirm} icon={<LogOut className="h-5 w-5" />}>{t("home.leaveAnyway")}</PrimaryButton>
+          <SecondaryButton onClick={onCancel} icon={<X className="h-[18px] w-[18px]" />}>{t("common.cancel")}</SecondaryButton>
         </div>
       </div>
     </div>

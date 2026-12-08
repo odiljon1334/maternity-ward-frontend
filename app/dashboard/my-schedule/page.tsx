@@ -11,63 +11,65 @@ import {
 import { authApi, schedulePlanningApi, schedulesApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { EmployeeScreen } from "@/components/employee/EmployeeScreen";
-import { ECard, OYN } from "@/components/employee/ui";
+import { ECard } from "@/components/employee/ui";
+import { t, useT, type PlainKey } from "@/lib/i18n";
+import { dayMonth, monthYear, weekday, weekdayShort, dur } from "@/lib/i18n/format";
 import { MyOpenShiftOffers } from "@/components/operational/MyOpenShiftOffers";
 import { TelegramLinkCard } from "@/components/employee/TelegramLinkCard";
 
-const HFL = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const DAY = "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]", NIGHT = "bg-[var(--shift-night-soft)] text-[var(--shift-night-strong)]";
-const OFF: Record<string, [string, LucideIcon, string]> = {
-  DAY_OFF: ["Dam olish", Coffee, "var(--text-muted)"],
-  VACATION: ["Ta’til", Palmtree, "oklch(55% .08 195)"],
-  SICK: ["Kasallik", Thermometer, "oklch(58% .13 350)"],
-  HOLIDAY: ["Bayram", Sparkles, "oklch(56% .11 305)"],
-  MATERNITY_LEAVE: ["Tug‘ruq ta’tili", Baby, "oklch(55% .08 195)"],
-  TRAINING: ["Malaka oshirish", GraduationCap, "var(--text-muted)"],
-  OTHER_ABSENCE: ["Boshqa yo‘qlik", CircleSlash, "var(--text-muted)"],
+const OFF: Record<string, [PlainKey, LucideIcon, string]> = {
+  DAY_OFF: ["attendance.dayOff", Coffee, "var(--text-muted)"],
+  VACATION: ["attendance.vacation", Palmtree, "oklch(55% .08 195)"],
+  SICK: ["leave.sick", Thermometer, "oklch(58% .13 350)"],
+  HOLIDAY: ["schedule.holiday", Sparkles, "oklch(56% .11 305)"],
+  MATERNITY_LEAVE: ["leave.maternity", Baby, "oklch(55% .08 195)"],
+  TRAINING: ["attendance.training", GraduationCap, "var(--text-muted)"],
+  OTHER_ABSENCE: ["w.att.other", CircleSlash, "var(--text-muted)"],
 };
 const night = (s: any) => s?.shift?.type === "NIGHTTIME" || s?.shift?.isOvernight;
 const p2 = (n: number) => String(n).padStart(2, "0");
-const fmtD = (d: dayjs.Dayjs) => `${d.date()}-${OYN[d.month()].toLowerCase()}`;
-const span = (sh: any) => { const [a, b] = [sh.startTime, sh.endTime].map((t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; }); return (b - a + (b <= a ? 1440 : 0)) / 60; };
-const RT: Record<string, [string, LucideIcon, string]> = { SUBSTITUTION: ["O‘rnini bosish", UserPlus, DAY], SWAP: ["Smenani almashtirish", ArrowLeftRight, NIGHT], ABSENCE: ["Ishga chiqmaslik", CalendarX, "bg-[var(--danger-soft)] text-[var(--danger-strong)]"] };
-const RS: Record<string, [string, string]> = {
-  PENDING: ["Kutilmoqda", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"], REQUESTED: ["Kutilmoqda", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
-  ACCEPTED: ["Qabul qilindi", "bg-[var(--brand-soft)] text-[var(--brand-strong)]"], APPROVED: ["Tasdiqlandi", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
-  REJECTED: ["Rad etildi", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"], CANCELLED: ["Bekor qilindi", "bg-[var(--bg-soft)] text-[var(--text-muted)]"],
+const span = (sh: any) => { const [a, b] = [sh.startTime, sh.endTime].map((x: string) => { const [h, m] = x.split(":").map(Number); return h * 60 + m; }); return (b - a + (b <= a ? 1440 : 0)) / 60; };
+const RT: Record<string, [PlainKey, LucideIcon, string]> = { SUBSTITUTION: ["w.sch.rtSub", UserPlus, DAY], SWAP: ["schedule.swapShift", ArrowLeftRight, NIGHT], ABSENCE: ["w.sch.rtAbs", CalendarX, "bg-[var(--danger-soft)] text-[var(--danger-strong)]"] };
+const RS: Record<string, [PlainKey, string]> = {
+  PENDING: ["status.pending", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"], REQUESTED: ["status.pending", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
+  ACCEPTED: ["w.st.accepted", "bg-[var(--brand-soft)] text-[var(--brand-strong)]"], APPROVED: ["status.approved", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
+  REJECTED: ["status.rejected", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"], CANCELLED: ["status.cancelled", "bg-[var(--bg-soft)] text-[var(--text-muted)]"],
 };
 
 /** Keyingi (yoki joriy) smena va unga qolgan vaqt — har soniyada yangilanadi */
 function NextShift({ list }: { list: any[] }) {
+  useT();
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
   const ups = useMemo(() => list.filter((s) => s.status === "WORKING" && s.shift).map((s) => {
     const st = dayjs(`${dayjs(s.date).format("YYYY-MM-DD")}T${s.shift.startTime}`);
     return { s, st: +st, en: +st.add(span(s.shift), "hour") };
   }).sort((a, b) => a.st - b.st), [list]);
   const cur = ups.find((o) => now >= o.st && now < o.en), o = cur ?? ups.find((x) => x.st > now);
-  if (!o) return <div className="rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] p-4 text-[13px] text-[var(--text-muted)]">Yaqin smenalar yo‘q</div>;
+  if (!o) return <div className="rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] p-4 text-[13px] text-[var(--text-muted)]">{t("w.sch.noUpcoming")}</div>;
   const ms = (cur ? o.en : o.st) - now, dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24, mi = Math.floor(ms / 6e4) % 60, ss = Math.floor(ms / 1e3) % 60;
   const d = dayjs(o.st), tday = dayjs().startOf("day"), diff = d.startOf("day").diff(tday, "day");
-  const label = diff === 0 ? "Bugun" : diff === 1 ? "Ertaga" : `${HFL[d.day()]}, ${fmtD(d)}`, nt = night(o.s), I = nt ? Moon : Sun;
+  const label = diff === 0 ? t("attendance.today") : diff === 1 ? t("common.tomorrow") : `${weekday(d.day())}, ${dayMonth(d)}`, nt = night(o.s), I = nt ? Moon : Sun;
   return (
     <div className="relative z-[1] flex flex-col gap-2.5 rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] px-[18px] py-4 shadow-card">
-      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--text-muted)]">{cur ? <Activity className="h-[15px] w-[15px]" /> : <AlarmClock className="h-[15px] w-[15px]" />}{cur ? "Hozir smenadasiz" : "Keyingi smena"}</div>
+      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--text-muted)]">{cur ? <Activity className="h-[15px] w-[15px]" /> : <AlarmClock className="h-[15px] w-[15px]" />}{t(cur ? "w.sch.onShift" : "w.sch.next")}</div>
       <div className="flex items-center gap-2.5">
         <span className={cn("grid h-[38px] w-[38px] flex-none place-items-center rounded-[12px]", nt ? NIGHT : DAY)}><I className="h-[18px] w-[18px]" /></span>
-        <div><b className="block font-semibold">{label}, {o.s.shift.startTime}</b><span className="text-[12.5px] text-[var(--text-muted)]">{o.s.shift.name ?? (nt ? "Tungi" : "Kunduzgi")} · {o.s.shift.startTime}–{o.s.shift.endTime}{o.s.shift.isOvernight ? " (+1)" : ""}</span></div>
+        <div><b className="block font-semibold">{label}, {o.s.shift.startTime}</b><span className="text-[12.5px] text-[var(--text-muted)]">{o.s.shift.name ?? t(nt ? "shift.nightShort" : "w.sch.dayShort")} · {o.s.shift.startTime}–{o.s.shift.endTime}{o.s.shift.isOvernight ? " (+1)" : ""}</span></div>
       </div>
       <div className="flex gap-1.5">
-        {([...(dd ? [[dd, "kun"]] : []), [p2(hh), "soat"], [p2(mi), "daqiqa"], [p2(ss), "soniya"]] as [any, string][]).map(([v, l]) => (
+        {([...(dd ? [[dd, t("w.cd.day")]] : []), [p2(hh), t("w.cd.hour")], [p2(mi), t("w.cd.min")], [p2(ss), t("w.cd.sec")]] as [any, string][]).map(([v, l]) => (
           <span key={l} className="flex-1 rounded-[12px] bg-[var(--bg-soft)] px-1 py-2 text-center text-[10.5px] text-[var(--text-muted)]"><b className="block text-[22px] font-semibold tabular-nums tracking-[-.02em] text-[var(--text-primary)]">{v}</b>{l}</span>
         ))}
       </div>
-      {cur && <><div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-soft)]"><i className="block h-full rounded-full bg-[var(--success)] transition-[width] duration-1000" style={{ width: `${((now - o.st) / (o.en - o.st)) * 100}%` }} /></div><span className="text-[12.5px] text-[var(--text-muted)]">Smena tugashiga qoldi</span></>}
+      {cur && <><div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-soft)]"><i className="block h-full rounded-full bg-[var(--success)] transition-[width] duration-1000" style={{ width: `${((now - o.st) / (o.en - o.st)) * 100}%` }} /></div><span className="text-[12.5px] text-[var(--text-muted)]">{t("w.sch.left")}</span></>}
     </div>
   );
 }
 
 function ChangeForm({ s, onClose }: { s: any; onClose: () => void }) {
+  useT();
   const qc = useQueryClient();
   const [type, setType] = useState("SUBSTITUTION");
   const [rep, setRep] = useState("");
@@ -77,32 +79,33 @@ function ChangeForm({ s, onClose }: { s: any; onClose: () => void }) {
   const opt = useQuery<any>({ queryKey: ["my-schedule-change-options", s.sourceEntryId], queryFn: () => schedulePlanningApi.myChangeOptions(s.sourceEntryId) });
   const m = useMutation({
     mutationFn: () => schedulePlanningApi.createChange({ type, primaryEntryId: s.sourceEntryId, ...(type === "SUBSTITUTION" && { replacementEmployeeId: rep }), ...(type === "SWAP" && { counterpartEntryId: cp }), ...(type !== "SWAP" && { absenceEntryType: abs }), reason: reason.trim() }),
-    onSuccess: () => { toast.success("Smena o‘zgarishi so‘rovi yuborildi"); onClose(); qc.invalidateQueries({ queryKey: ["my-schedule-change-requests"] }); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "So‘rov yuborilmadi"),
+    onSuccess: () => { toast.success(t("w.sch.changeSent")); onClose(); qc.invalidateQueries({ queryKey: ["my-schedule-change-requests"] }); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("w.sch.notSent")),
   });
   const sel = "input-field font-normal";
   const ok = reason.trim() && !(type === "SUBSTITUTION" && !rep) && !(type === "SWAP" && !cp);
   return (
     <div className="emp-ddin flex flex-col gap-3">
-      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">O‘zgarish turi
-        <select value={type} onChange={(e) => setType(e.target.value)} className={sel}><option value="SUBSTITUTION">O‘rnimga boshqa xodim ishlaydi</option><option value="SWAP">Smenani o‘zaro almashtirish</option><option value="ABSENCE">Ishga chiqa olmayman</option></select>
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("w.sch.changeType")}
+        <select value={type} onChange={(e) => setType(e.target.value)} className={sel}><option value="SUBSTITUTION">{t("w.sch.optSub")}</option><option value="SWAP">{t("w.sch.optSwap")}</option><option value="ABSENCE">{t("w.sch.optAbs")}</option></select>
       </label>
-      {type === "SUBSTITUTION" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">O‘rnini bosuvchi xodim
-        <select value={rep} onChange={(e) => setRep(e.target.value)} disabled={opt.isLoading} className={sel}><option value="">{opt.isLoading ? "Yuklanmoqda..." : "Xodimni tanlang"}</option>{(opt.data?.replacementEmployees ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.fullName}{x.position?.name ? ` — ${x.position.name}` : ""}</option>)}</select></label>}
-      {type === "SWAP" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Almashiladigan smena
-        <select value={cp} onChange={(e) => setCp(e.target.value)} disabled={opt.isLoading} className={sel}><option value="">{opt.isLoading ? "Yuklanmoqda..." : "Smenani tanlang"}</option>{(opt.data?.counterpartEntries ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.employee.fullName} — {dayjs(x.workDate).format("DD.MM")} · {x.shift?.startTime}–{x.shift?.endTime}</option>)}</select></label>}
-      {type !== "SWAP" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Sabab turi
-        <select value={abs} onChange={(e) => setAbs(e.target.value)} className={sel}><option value="SICK">Kasallik</option><option value="DAY_OFF">Uzrli kun</option><option value="VACATION">Mehnat ta’tili</option><option value="MATERNITY_LEAVE">Tug‘ruq ta’tili</option><option value="TRAINING">Malaka oshirish</option><option value="OTHER_ABSENCE">Boshqa sabab</option></select></label>}
-      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Izoh<textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Smena o‘zgarishi sababini yozing" className="input-field resize-none py-2.5 font-normal" /></label>
+      {type === "SUBSTITUTION" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("w.sch.replacement")}
+        <select value={rep} onChange={(e) => setRep(e.target.value)} disabled={opt.isLoading} className={sel}><option value="">{t(opt.isLoading ? "w.loading" : "w.sch.pickEmp")}</option>{(opt.data?.replacementEmployees ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.fullName}{x.position?.name ? ` — ${x.position.name}` : ""}</option>)}</select></label>}
+      {type === "SWAP" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("w.sch.swapWith")}
+        <select value={cp} onChange={(e) => setCp(e.target.value)} disabled={opt.isLoading} className={sel}><option value="">{t(opt.isLoading ? "w.loading" : "w.sch.pickShift")}</option>{(opt.data?.counterpartEntries ?? []).map((x: any) => <option key={x.id} value={x.id}>{x.employee.fullName} — {dayjs(x.workDate).format("DD.MM")} · {x.shift?.startTime}–{x.shift?.endTime}</option>)}</select></label>}
+      {type !== "SWAP" && <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("w.sch.reasonType")}
+        <select value={abs} onChange={(e) => setAbs(e.target.value)} className={sel}><option value="SICK">{t("leave.sick")}</option><option value="DAY_OFF">{t("w.sch.excusedDay")}</option><option value="VACATION">{t("leave.vacationSub")}</option><option value="MATERNITY_LEAVE">{t("leave.maternity")}</option><option value="TRAINING">{t("attendance.training")}</option><option value="OTHER_ABSENCE">{t("w.sch.otherReason")}</option></select></label>}
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("w.note")}<textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder={t("w.sch.reasonPh")} className="input-field resize-none py-2.5 font-normal" /></label>
       <div className="flex gap-2">
-        <button type="button" onClick={onClose} className="btn-secondary flex-1 justify-center"><X className="h-4 w-4" />Bekor</button>
-        <button type="button" disabled={!ok || m.isPending} onClick={() => m.mutate()} className="btn-primary flex-[2] justify-center"><Send className="h-4 w-4" />{m.isPending ? "Yuborilmoqda..." : "So‘rov yuborish"}</button>
+        <button type="button" onClick={onClose} className="btn-secondary flex-1 justify-center"><X className="h-4 w-4" />{t("common.cancel")}</button>
+        <button type="button" disabled={!ok || m.isPending} onClick={() => m.mutate()} className="btn-primary flex-[2] justify-center"><Send className="h-4 w-4" />{t(m.isPending ? "w.sending" : "w.sendRequest")}</button>
       </div>
     </div>
   );
 }
 
 export default function MySchedulePage() {
+  useT();
   const qc = useQueryClient();
   const now = dayjs();
   const [month, setMonth] = useState(now.month() + 1);
@@ -124,8 +127,8 @@ export default function MySchedulePage() {
   const emp = (profile as any)?.employee;
   const accept = useMutation({
     mutationFn: (id: string) => schedulePlanningApi.acceptChange(id),
-    onSuccess: () => { toast.success("Smena o‘zgarishi qabul qilindi va rahbar tasdig‘iga yuborildi"); qc.invalidateQueries({ queryKey: ["my-schedule-change-requests"] }); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "So‘rov qabul qilinmadi"),
+    onSuccess: () => { toast.success(t("w.sch.accepted")); qc.invalidateQueries({ queryKey: ["my-schedule-change-requests"] }); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("w.sch.notAccepted")),
   });
 
   const map = useMemo(() => new Map(list.map((s) => [dayjs(s.date).date(), s])), [list]);
@@ -133,21 +136,21 @@ export default function MySchedulePage() {
   const pick = sel ?? (isCur ? now.date() : 1);
   const work = list.filter((s) => s.status === "WORKING"), nt = work.filter(night).length;
   const x = map.get(pick), d = first.date(pick), fut = !d.isBefore(now, "day");
-  const stats = [[Briefcase, "Ish kunlari", work.length, "bg-[var(--brand-soft)] text-[var(--brand-strong)]"], [Coffee, "Dam olish", list.filter((s) => s.status === "DAY_OFF").length, "bg-[var(--warning-soft)] text-[var(--warning-strong)]"], [Sun, "Kunduzgi", work.length - nt, DAY], [Moon, "Kechki smena", nt, NIGHT]] as const;
+  const stats = [[Briefcase, t("w.sch.workDays"), work.length, "bg-[var(--brand-soft)] text-[var(--brand-strong)]"], [Coffee, t("attendance.dayOff"), list.filter((s) => s.status === "DAY_OFF").length, "bg-[var(--warning-soft)] text-[var(--warning-strong)]"], [Sun, t("w.sch.dayShort"), work.length - nt, DAY], [Moon, t("shift.night"), nt, NIGHT]] as const;
 
   return (
-    <EmployeeScreen title="Mening grafigim">
+    <EmployeeScreen title={t("schedule.title")}>
       <ECard delay={80} className="relative flex flex-col gap-4 overflow-hidden bg-[linear-gradient(120deg,var(--brand-soft),var(--bg-card)_65%)] p-5">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-strong)]"><CalendarDays className="h-3.5 w-3.5" />Mening grafigim</span>
-          <h2 className="mb-0.5 mt-2 text-[22px] font-semibold">{OYN[month - 1]} {year}</h2>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-strong)]"><CalendarDays className="h-3.5 w-3.5" />{t("schedule.title")}</span>
+          <h2 className="mb-0.5 mt-2 text-[22px] font-semibold">{monthYear(month, year)}</h2>
           {emp && <p className="text-[13px] text-[var(--text-muted)]">{[emp.department?.name, emp.position?.name].filter(Boolean).join(" · ")}</p>}
           <div className="mt-2.5 flex items-center gap-2">
             <div className="flex overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--bg-card)]">
-              <button type="button" onClick={() => go(-1)} aria-label="Oldingi oy" className="grid h-9 w-9 place-items-center hover:bg-[var(--bg-soft)]"><ChevronLeft className="h-[18px] w-[18px]" /></button>
-              <button type="button" onClick={() => go(1)} aria-label="Keyingi oy" disabled={!idx.isBefore(maxIdx, "month")} className="grid h-9 w-9 place-items-center border-l border-[var(--border)] hover:bg-[var(--bg-soft)] disabled:opacity-30"><ChevronRight className="h-[18px] w-[18px]" /></button>
+              <button type="button" onClick={() => go(-1)} aria-label={t("common.prevMonth")} className="grid h-9 w-9 place-items-center hover:bg-[var(--bg-soft)]"><ChevronLeft className="h-[18px] w-[18px]" /></button>
+              <button type="button" onClick={() => go(1)} aria-label={t("common.nextMonth")} disabled={!idx.isBefore(maxIdx, "month")} className="grid h-9 w-9 place-items-center border-l border-[var(--border)] hover:bg-[var(--bg-soft)] disabled:opacity-30"><ChevronRight className="h-[18px] w-[18px]" /></button>
             </div>
-            {!isCur && <button type="button" onClick={() => { setMonth(now.month() + 1); setYear(now.year()); setSel(null); }} className="btn-secondary !min-h-9 !px-3 text-[13px]">Joriy oy</button>}
+            {!isCur && <button type="button" onClick={() => { setMonth(now.month() + 1); setYear(now.year()); setSel(null); }} className="btn-secondary !min-h-9 !px-3 text-[13px]">{t("w.sch.thisMonth")}</button>}
           </div>
         </div>
         <NextShift list={[...curList, ...nxList]} />
@@ -157,7 +160,7 @@ export default function MySchedulePage() {
 
       <ECard delay={120} className="p-3">
         <div className="grid grid-cols-7 gap-1">
-          {["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map((w) => <div key={w} className="pb-1.5 pt-1 text-center text-xs font-semibold text-[var(--text-muted)]">{w}</div>)}
+          {[1, 2, 3, 4, 5, 6, 0].map(weekdayShort).map((w) => <div key={w} className="pb-1.5 pt-1 text-center text-xs font-semibold text-[var(--text-muted)]">{w}</div>)}
           {Array.from({ length: lead }, (_, i) => <span key={`e${i}`} />)}
           {Array.from({ length: nDays }, (_, i) => {
             const dn = i + 1, s = map.get(dn), dt = first.date(dn), past = dt.isBefore(now, "day"), tod = dt.isSame(now, "day"), w = s?.status === "WORKING", n = w && night(s), off = s && !w ? OFF[s.status] : null, OI = off?.[1];
@@ -174,32 +177,32 @@ export default function MySchedulePage() {
           })}
         </div>
         <div className="mt-3.5 flex flex-wrap gap-3 text-xs text-[var(--text-muted)]">
-          {([["Kunduzgi", "var(--shift-day)"], ["Tungi", "var(--shift-night)"], ["Dam olish", "var(--border)"], ["Ta’til", "oklch(55% .08 195)"], ["Bayram", "oklch(56% .11 305)"]] as const).map(([l, c]) => <span key={l} className="flex items-center gap-1.5"><i className="h-3 w-3 rounded" style={{ background: c }} />{l}</span>)}
+          {([[t("w.sch.dayShort"), "var(--shift-day)"], [t("shift.nightShort"), "var(--shift-night)"], [t("attendance.dayOff"), "var(--border)"], [t("attendance.vacation"), "oklch(55% .08 195)"], [t("schedule.holiday"), "oklch(56% .11 305)"]] as const).map(([l, c]) => <span key={l} className="flex items-center gap-1.5"><i className="h-3 w-3 rounded" style={{ background: c }} />{l}</span>)}
         </div>
       </ECard>
 
       <ECard delay={160} className="flex flex-col gap-3.5 p-[18px]">
-        <div><span className="text-[13px] text-[var(--text-muted)]">{HFL[d.day()]}{d.isSame(now, "day") ? " · Bugun" : ""}</span><h3 className="text-[22px] font-semibold">{fmtD(d)} {d.year()}</h3></div>
+        <div><span className="text-[13px] text-[var(--text-muted)]">{weekday(d.day())}{d.isSame(now, "day") ? ` · ${t("attendance.today")}` : ""}</span><h3 className="text-[22px] font-semibold">{dayMonth(d)} {d.year()}</h3></div>
         {x?.status === "WORKING" && x.shift ? (
           <>
             <div className={cn("flex items-center gap-3 rounded-[16px] p-3.5", night(x) ? NIGHT : DAY)}>
               {night(x) ? <Moon className="h-[26px] w-[26px]" /> : <Sun className="h-[26px] w-[26px]" />}
-              <div><b className="block font-semibold">{x.shift.name ?? (night(x) ? "Tungi smena" : "Kunduzgi smena")}</b><span className="text-[13px] opacity-85">{x.shift.startTime} — {x.shift.endTime}{x.shift.isOvernight ? " (ertangi kun)" : ""}</span></div>
+              <div><b className="block font-semibold">{x.shift.name ?? t(night(x) ? "shift.night" : "shift.day")}</b><span className="text-[13px] opacity-85">{x.shift.startTime} — {x.shift.endTime}{x.shift.isOvernight ? ` ${t("w.sch.nextDayParen")}` : ""}</span></div>
             </div>
             <div>
-              {([["Davomiyligi", `${+span(x.shift).toFixed(1)} soat`], ["Kechikish ruxsati", x.shift.graceMinutes != null ? `${x.shift.graceMinutes} daqiqa` : "—"], ["Tushlik", x.shift.lunchStart ? `${x.shift.lunchStart}–${x.shift.lunchEnd}` : "—"]] as const).map(([l, v], i) => (
+              {([[t("w.sch.duration"), dur(Math.round(span(x.shift) * 60))], [t("w.sch.grace"), x.shift.graceMinutes != null ? dur(x.shift.graceMinutes) : "—"], [t("attendance.lunch"), x.shift.lunchStart ? `${x.shift.lunchStart}–${x.shift.lunchEnd}` : "—"]] as const).map(([l, v], i) => (
                 <div key={l} className={cn("flex justify-between py-[9px] text-[13px]", i > 0 && "border-t border-[var(--border)]")}><span className="text-[var(--text-muted)]">{l}</span><b className="font-semibold">{v}</b></div>
               ))}
             </div>
             {fut && x.sourceEntryId && (form ? <ChangeForm key={x.sourceEntryId} s={x} onClose={() => setForm(false)} />
-              : <button type="button" onClick={() => setForm(true)} className="btn-secondary justify-center"><ArrowLeftRight className="h-4 w-4" />Smena o‘zgarishi so‘rovi</button>)}
+              : <button type="button" onClick={() => setForm(true)} className="btn-secondary justify-center"><ArrowLeftRight className="h-4 w-4" />{t("w.sch.requestChange")}</button>)}
           </>
         ) : x && OFF[x.status] ? (
           <div className="flex items-center gap-3 rounded-[16px] bg-[var(--bg-soft)] p-3.5" style={{ color: OFF[x.status][2] }}>
             {(() => { const I = OFF[x.status][1]; return <I className="h-[26px] w-[26px]" />; })()}
-            <div><b className="block font-semibold">{OFF[x.status][0]}</b><span className="text-[13px] text-[var(--text-muted)]">{x.note || "Bu kunda smena yo‘q"}</span></div>
+            <div><b className="block font-semibold">{t(OFF[x.status][0])}</b><span className="text-[13px] text-[var(--text-muted)]">{x.note || t("w.sch.noShift")}</span></div>
           </div>
-        ) : <span className="text-[13px] text-[var(--text-muted)]">Grafik belgilanmagan</span>}
+        ) : <span className="text-[13px] text-[var(--text-muted)]">{t("shift.notSet")}</span>}
       </ECard>
 
       <section className="grid grid-cols-2 gap-2.5">
@@ -213,15 +216,15 @@ export default function MySchedulePage() {
 
       {reqs.length > 0 && (
         <ECard delay={200} className="flex flex-col gap-2.5">
-          <div><h3 className="flex items-center gap-2 font-semibold"><UserRoundCheck className="h-[18px] w-[18px] text-[var(--brand-strong)]" />Smena o‘zgarishlari</h3><p className="text-[12.5px] text-[var(--text-muted)]">Yuborilgan va sizga kelgan so‘rovlar</p></div>
+          <div><h3 className="flex items-center gap-2 font-semibold"><UserRoundCheck className="h-[18px] w-[18px] text-[var(--brand-strong)]" />{t("w.sch.changes")}</h3><p className="text-[12.5px] text-[var(--text-muted)]">{t("w.sch.changesSub")}</p></div>
           {reqs.map((r: any) => {
-            const t = RT[r.type] ?? RT.ABSENCE, TI = t[1], st = RS[r.status] ?? [r.status, "bg-[var(--bg-soft)]"];
+            const rt = RT[r.type] ?? RT.ABSENCE, TI = rt[1], st = RS[r.status];
             return (
               <div key={r.id} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 rounded-[16px] border border-[var(--border)] px-3.5 py-3">
-                <span className={cn("grid h-10 w-10 place-items-center rounded-[12px]", t[2])}><TI className="h-[18px] w-[18px]" /></span>
-                <div className="min-w-0"><b className="block text-[13.5px] font-semibold">{r.canAccept ? "Sizga kelgan so‘rov" : t[0]}</b><span className="text-[12.5px] text-[var(--text-muted)]">{r.primaryEntry?.employee?.fullName} · {dayjs(r.primaryEntry?.workDate).format("DD.MM.YYYY")}{r.reason ? ` · ${r.reason}` : ""}</span></div>
-                {r.canAccept ? <button type="button" disabled={accept.isPending} onClick={() => accept.mutate(r.id)} className="btn-primary !min-h-8 !px-2.5 text-[12.5px]"><CheckCircle2 className="h-4 w-4" />Qabul qilish</button>
-                  : <span className={cn("whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold", st[1])}>{st[0]}</span>}
+                <span className={cn("grid h-10 w-10 place-items-center rounded-[12px]", rt[2])}><TI className="h-[18px] w-[18px]" /></span>
+                <div className="min-w-0"><b className="block text-[13.5px] font-semibold">{t(r.canAccept ? "w.sch.incoming" : rt[0])}</b><span className="text-[12.5px] text-[var(--text-muted)]">{r.primaryEntry?.employee?.fullName} · {dayjs(r.primaryEntry?.workDate).format("DD.MM.YYYY")}{r.reason ? ` · ${r.reason}` : ""}</span></div>
+                {r.canAccept ? <button type="button" disabled={accept.isPending} onClick={() => accept.mutate(r.id)} className="btn-primary !min-h-8 !px-2.5 text-[12.5px]"><CheckCircle2 className="h-4 w-4" />{t("w.accept")}</button>
+                  : <span className={cn("whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold", st?.[1] ?? "bg-[var(--bg-soft)]")}>{st ? t(st[0]) : r.status}</span>}
               </div>
             );
           })}

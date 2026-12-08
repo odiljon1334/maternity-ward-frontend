@@ -3,6 +3,8 @@ import {
   ArrowLeftRight, CalendarX, CheckCircle2, Clock3, CreditCard, Info, LogIn, LogOut,
   MapPinOff, Megaphone, Palmtree, Router, ScanFace, ShieldAlert, Wallet, type LucideIcon,
 } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { monthIn } from "@/lib/i18n/format";
 
 // Bildirishnoma metadata.kind → ikonka, rang, guruh, o'tish manzili (Topbar qo'ng'irog'i va sahifa uchun umumiy)
 export type NTone = "al" | "cr" | "in" | "ok" | "sys";
@@ -52,14 +54,13 @@ export const TONE_CLS: Record<NTone, string> = {
 const p2 = (x: number) => String(x).padStart(2, "0");
 export function notifTime(iso: string) {
   const d = new Date(iso), min = Math.round((Date.now() - +d) / 6e4);
-  if (min < 1) return "hozir";
-  if (min < 60) return `${min} daq oldin`;
-  const t = `${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  return dayLabel(iso) === "Bugun" ? t : `${dayLabel(iso)}, ${t}`;
+  if (min < 1) return t("rel.justNow");
+  if (min < 60) return t("rel.minAgo", { n: min });
+  const hm = `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  return dayLabel(iso) === t("attendance.today") ? hm : `${dayLabel(iso)}, ${hm}`;
 }
-const MON = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
 export function dayLabel(iso: string) {
   const d = new Date(iso), a = new Date(d).setHours(0, 0, 0, 0), b = new Date().setHours(0, 0, 0, 0);
   const k = Math.round((b - a) / 864e5);
-  return k === 0 ? "Bugun" : k === 1 ? "Kecha" : `${d.getDate()}-${MON[d.getMonth()]}`;
+  return k === 0 ? t("attendance.today") : k === 1 ? t("w.yesterday") : t("fmt.dayMonth", { day: d.getDate(), month: monthIn(d.getMonth() + 1) });
 }
