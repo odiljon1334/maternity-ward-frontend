@@ -17,11 +17,13 @@ if (source.includes(".scrollIntoView(")) {
   );
 }
 
-if (!source.includes("container.scrollTo({")) {
+// Redizayn (2026-12): bo'limlar yon menyuda — gorizontal tab aylantirish yo'q.
+// Agar gorizontal tablar qaytsa, faqat o'z konteyneri aylanishi kerak.
+if (source.includes("overflow-x-auto") && !source.includes("container.scrollTo({")) {
   throw new Error("Settings tabs must scroll only their own overflow container");
 }
 
-if (!source.includes('className="p-4 lg:p-6 space-y-4 lg:space-y-5"')) {
+if (!/className="[^"]*\bp-4 lg:p-6\b[^"]*"/.test(source)) {
   throw new Error("Settings content wrapper must keep its responsive padding");
 }
 

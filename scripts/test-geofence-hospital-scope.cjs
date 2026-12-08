@@ -19,7 +19,7 @@ const api = fs.readFileSync(path.join(root, "lib/api.ts"), "utf8");
 
 assert.match(
   settingsPage,
-  /<GeofencePanel\s+hospitalId=\{isSuperLike\(user\?\.role\) \? targetHospitalId : undefined\}/,
+  /<GeofencePanel\s+hospitalId=\{(?:isSuperLike\(user\?\.role\)|superLike) \? targetHospitalId : undefined\}/,
   "Sozlamalar sahifasi tanlangan muassasani GeofencePanel'ga uzatishi kerak",
 );
 

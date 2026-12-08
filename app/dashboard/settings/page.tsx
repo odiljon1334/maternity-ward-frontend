@@ -366,6 +366,16 @@ export default function SettingsPage() {
     if (tx) setActive(tx);
   }, []);
   const current = tabs.find((tx) => tx.key === active)?.key ?? tabs[0].key;
+  const navRef = useRef<HTMLElement>(null);
+  // Tor ekranda menyu gorizontal: faol bo'limni faqat menyu ichida ko'rinadigan joyga suramiz
+  // (scrollIntoView butun sahifani ham surib yuborardi)
+  useEffect(() => {
+    const container = navRef.current;
+    const el = container?.querySelector<HTMLElement>(`[data-tab="${current}"]`);
+    if (!container || !el || container.scrollWidth <= container.clientWidth) return;
+    const dx = el.getBoundingClientRect().left - container.getBoundingClientRect().left;
+    container.scrollTo({ left: container.scrollLeft + dx - (container.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }, [current]);
   const select = (k: TabKey) => {
     setActive(k);
     const url = new URL(window.location.href);
@@ -387,10 +397,10 @@ export default function SettingsPage() {
     <div className="min-h-screen">
       <Topbar title={t("m.s1.73")} subtitle={t("m.s1.74")} />
       <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-start gap-4 p-4 lg:p-6 min-[1100px]:grid-cols-[230px_minmax(0,1fr)]">
-        <nav role="tablist" aria-label={t("m.s1.75")}
+        <nav ref={navRef} role="tablist" aria-label={t("m.s1.75")}
           className="card oc-row flex gap-0.5 overflow-x-auto p-2 [scrollbar-width:none] min-[1100px]:sticky min-[1100px]:top-4 min-[1100px]:flex-col">
           {tabs.map(({ key, label, icon: Icon, badge }) => (
-            <button key={key} type="button" role="tab" aria-selected={current === key} onClick={() => select(key)}
+            <button key={key} type="button" role="tab" aria-selected={current === key} data-tab={key} onClick={() => select(key)}
               className={cn("flex flex-shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[12px] px-3 py-2.5 text-left text-[13.5px] font-semibold transition-colors",
                 current === key ? "bg-[var(--brand-soft)] text-[var(--brand-strong)]" : "text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]")}>
               <Icon className="h-[17px] w-[17px]" />{label}
