@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from "axios";
+import { getLocale } from "@/lib/i18n/store";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001/api/v1";
 export const API_ORIGIN = BASE_URL.replace(/\/api\/v1\/?$/, "");
@@ -39,6 +40,12 @@ export const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+});
+
+// Tanlangan til — backend xato matnlarini shu tilda qaytaradi
+api.interceptors.request.use((cfg) => {
+  cfg.headers.set("x-locale", getLocale());
+  return cfg;
 });
 
 // Response interceptor — 401 → login
