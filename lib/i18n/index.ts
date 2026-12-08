@@ -4,11 +4,12 @@ import { pluralForm } from "./plural";
 import { getCatalog, getLocale, subscribe } from "./store";
 import type { uz } from "./messages/uz";
 import type { webUz } from "./messages/web.uz";
+import type { mgrUz } from "./messages/mgr.uz";
 
 export { DEFAULT_LOCALE, LOCALE_OPTIONS, LOCALES, isLocale, type Locale } from "./locales";
 export { getLocale, hasSavedLocale, initI18n, setLocale } from "./store";
 
-type Messages = typeof uz & typeof webUz;
+type Messages = typeof uz & typeof webUz & typeof mgrUz;
 export type MsgKey = keyof Messages;
 type Vars<S extends string> = S extends `${string}{${infer K}}${infer Rest}` ? K | Vars<Rest> : never;
 type Args<K extends MsgKey> = [Vars<Messages[K]>] extends [never] ? [] : [vars: Record<Vars<Messages[K]>, string | number>];

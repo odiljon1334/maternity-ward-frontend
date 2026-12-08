@@ -3,6 +3,8 @@ import { ru } from "./messages/ru";
 import { uz } from "./messages/uz";
 import { uzCyrl } from "./messages/uz-cyrl";
 import { webRu } from "./messages/web.ru";
+import { mgrRu } from "./messages/mgr.ru";
+import { mgrUz } from "./messages/mgr.uz";
 import { webUz } from "./messages/web.uz";
 import { toCyrillic } from "./translit";
 
@@ -12,12 +14,12 @@ import { toCyrillic } from "./translit";
  * kirill varianti lotinchadan avtomatik o'giriladi (mobilda generatsiya skripti bor).
  */
 const PREF_KEY = "sp.lang";
-const webCyrl = Object.fromEntries(Object.entries(webUz).map(([k, v]) => [k, toCyrillic(v)])) as Record<keyof typeof webUz, string>;
-export type Catalog = Record<keyof typeof uz | keyof typeof webUz, string>;
+const cyrl = <T extends Record<string, string>>(o: T) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, toCyrillic(v)])) as Record<keyof T, string>;
+export type Catalog = Record<keyof typeof uz | keyof typeof webUz | keyof typeof mgrUz, string>;
 const CATALOGS: Record<Locale, Catalog> = {
-  uz: { ...uz, ...webUz },
-  "uz-Cyrl": { ...uzCyrl, ...webCyrl },
-  ru: { ...ru, ...webRu },
+  uz: { ...uz, ...webUz, ...mgrUz },
+  "uz-Cyrl": { ...uzCyrl, ...cyrl(webUz), ...cyrl(mgrUz) },
+  ru: { ...ru, ...webRu, ...mgrRu },
 };
 
 let current: Locale = DEFAULT_LOCALE;

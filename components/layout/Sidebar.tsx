@@ -31,7 +31,7 @@ type NavItem = {
   exact?: boolean;
 };
 
-type NavGroup = { key: string; title: string | null; items: NavItem[] };
+type NavGroup = { key: string; title: PlainKey | null; items: NavItem[] };
 
 // Rollar ro'yxati production bilan bir xil — faqat guruhlarga ajratildi (dizayn: spp-grafik.js NAVG).
 const STAFF = ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMENT_HEAD"];
@@ -39,7 +39,7 @@ const STAFF = ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "DEPARTMEN
 const NAV_GROUPS: NavGroup[] = [
   {
     key: "main", title: null, items: [
-      { href: "/dashboard/ministry",           label: "Vazirlik Paneli",   icon: Eye,           exact: true,  roles: ["MINISTRY"] },
+      { href: "/dashboard/ministry",           label: "Vazirlik Paneli",   icon: Eye,           exact: true,  roles: ["MINISTRY"], k: "m.nav.ministry" },
       { href: "/dashboard/my-checkin",         label: "Check-in",          icon: ScanFace,      exact: true,  roles: ["EMPLOYEE"] },
       { href: "/dashboard/my-attendance",      label: "Mening davomatim",  icon: ClipboardList, exact: false, roles: ["EMPLOYEE"], k: "attendance.title" },
       { href: "/dashboard/my-schedule",        label: "Mening grafigim",   icon: CalendarDays,  exact: false, roles: ["EMPLOYEE"], k: "schedule.title" },
@@ -48,57 +48,57 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/dashboard/my-compensation",    label: "Bonus va avans",    icon: HandCoins,     exact: false, roles: ["EMPLOYEE"], k: "more.comp" },
       { href: "/dashboard/labor-law",          label: "Mehnat huquqi",     icon: BookOpen,      exact: false, roles: ["EMPLOYEE"], k: "labor.title" },
       { href: "/dashboard/profile",            label: "Profilim",          icon: UserCircle,    exact: false, roles: ["EMPLOYEE"], k: "profile.title" },
-      { href: "/dashboard",                    label: "Dashboard",         icon: LayoutDashboard, exact: true, roles: STAFF },
-      { href: "/dashboard/operational-center", label: "Operativ markaz",   icon: ShieldCheck,   exact: false, roles: STAFF },
+      { href: "/dashboard",                    label: "Dashboard",         icon: LayoutDashboard, exact: true, roles: STAFF, k: "m.nav.dashboard" },
+      { href: "/dashboard/operational-center", label: "Operativ markaz",   icon: ShieldCheck,   exact: false, roles: STAFF, k: "m.nav.ops" },
     ],
   },
   {
-    key: "staff", title: "Xodimlar", items: [
-      { href: "/dashboard/employees",         label: "Xodimlar",           icon: Users,   exact: true,  roles: STAFF },
-      { href: "/dashboard/admin/users",       label: "Hodimlar hisoblari", icon: UserCog, exact: false, roles: ["ADMIN", "DIRECTOR"] },
-      { href: "/dashboard/employees/archive", label: "Xodimlar arxivi",    icon: Archive, exact: false, roles: STAFF },
+    key: "staff", title: "m.grp.staff", items: [
+      { href: "/dashboard/employees",         label: "Xodimlar",           icon: Users,   exact: true,  roles: STAFF, k: "m.nav.employees" },
+      { href: "/dashboard/admin/users",       label: "Hodimlar hisoblari", icon: UserCog, exact: false, roles: ["ADMIN", "DIRECTOR"], k: "m.nav.accounts" },
+      { href: "/dashboard/employees/archive", label: "Xodimlar arxivi",    icon: Archive, exact: false, roles: STAFF, k: "m.nav.archive" },
     ],
   },
   {
-    key: "time", title: "Ish vaqti", items: [
-      { href: "/dashboard/schedules",  label: "Grafik",      icon: CalendarDays,  exact: false, roles: STAFF },
-      { href: "/dashboard/attendance", label: "Davomat",     icon: ClipboardList, exact: false, roles: STAFF },
-      { href: "/dashboard/live-map",   label: "Live Xarita", icon: MapPin,        exact: false, roles: STAFF },
-      { href: "/dashboard/cameras",    label: "Kameralar",   icon: Video,         exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "MINISTRY"] },
+    key: "time", title: "m.grp.time", items: [
+      { href: "/dashboard/schedules",  label: "Grafik",      icon: CalendarDays,  exact: false, roles: STAFF, k: "m.nav.schedules" },
+      { href: "/dashboard/attendance", label: "Davomat",     icon: ClipboardList, exact: false, roles: STAFF, k: "m.nav.attendance" },
+      { href: "/dashboard/live-map",   label: "Live Xarita", icon: MapPin,        exact: false, roles: STAFF, k: "m.nav.liveMap" },
+      { href: "/dashboard/cameras",    label: "Kameralar",   icon: Video,         exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR", "MINISTRY"], k: "m.nav.cameras" },
     ],
   },
   {
-    key: "requests", title: "So'rovlar", items: [
-      { href: "/dashboard/leaves",             label: "Ta'til so'rovlari",   icon: Palmtree,       exact: false, roles: STAFF },
-      { href: "/dashboard/shift-swaps",        label: "Smena almashish",     icon: ArrowLeftRight, exact: false, roles: STAFF },
-      { href: "/dashboard/attendance-notices", label: "Kechikish xabarlari", icon: Clock3,         exact: false, roles: STAFF },
+    key: "requests", title: "m.grp.requests", items: [
+      { href: "/dashboard/leaves",             label: "Ta'til so'rovlari",   icon: Palmtree,       exact: false, roles: STAFF, k: "m.nav.leaves" },
+      { href: "/dashboard/shift-swaps",        label: "Smena almashish",     icon: ArrowLeftRight, exact: false, roles: STAFF, k: "m.nav.swaps" },
+      { href: "/dashboard/attendance-notices", label: "Kechikish xabarlari", icon: Clock3,         exact: false, roles: STAFF, k: "m.nav.notices" },
     ],
   },
   {
-    key: "finance", title: "Moliya va tahlil", items: [
-      { href: "/dashboard/payroll",      label: "Maosh",              icon: DollarSign,    exact: false, roles: STAFF },
-      { href: "/dashboard/compensation", label: "KPI, jarima, avans", icon: HandCoins,     exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"] },
-      { href: "/dashboard/reports",      label: "Hisobotlar",         icon: FileBarChart2, exact: false, roles: STAFF },
-      { href: "/dashboard/analytics",    label: "Chuqur tahlil",      icon: BarChart2,     exact: false, roles: STAFF },
+    key: "finance", title: "m.grp.finance", items: [
+      { href: "/dashboard/payroll",      label: "Maosh",              icon: DollarSign,    exact: false, roles: STAFF, k: "m.nav.payroll" },
+      { href: "/dashboard/compensation", label: "KPI, jarima, avans", icon: HandCoins,     exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"], k: "m.nav.comp" },
+      { href: "/dashboard/reports",      label: "Hisobotlar",         icon: FileBarChart2, exact: false, roles: STAFF, k: "m.nav.reports" },
+      { href: "/dashboard/analytics",    label: "Chuqur tahlil",      icon: BarChart2,     exact: false, roles: STAFF, k: "m.nav.analytics" },
     ],
   },
   {
-    key: "platform", title: "Platforma", items: [
-      { href: "/dashboard/hospitals",     label: "Muassasalar",      icon: Building2,  exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"] },
-      { href: "/dashboard/payments",      label: "To'lovlar",        icon: CreditCard, exact: false, roles: ["SUPER_ADMIN"] },
-      { href: "/dashboard/notifications", label: "Bildirishnomalar", icon: Bell,       exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"] },
-      { href: "/dashboard/audit-logs",    label: "Audit Log",        icon: Shield,     exact: false, roles: ["SUPER_ADMIN"] },
-      { href: "/dashboard/telegram",      label: "Telegram",         icon: Send,       exact: false, roles: ["SUPER_ADMIN"] },
-      { href: "/dashboard/register",      label: "Admin yaratish",   icon: UserPlus,   exact: true,  roles: ["SUPER_ADMIN"] },
+    key: "platform", title: "m.grp.platform", items: [
+      { href: "/dashboard/hospitals",     label: "Muassasalar",      icon: Building2,  exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"], k: "m.nav.hospitals" },
+      { href: "/dashboard/payments",      label: "To'lovlar",        icon: CreditCard, exact: false, roles: ["SUPER_ADMIN"], k: "m.nav.payments" },
+      { href: "/dashboard/notifications", label: "Bildirishnomalar", icon: Bell,       exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN"], k: "m.nav.notifications" },
+      { href: "/dashboard/audit-logs",    label: "Audit Log",        icon: Shield,     exact: false, roles: ["SUPER_ADMIN"], k: "m.nav.audit" },
+      { href: "/dashboard/telegram",      label: "Telegram",         icon: Send,       exact: false, roles: ["SUPER_ADMIN"], k: "m.nav.telegram" },
+      { href: "/dashboard/register",      label: "Admin yaratish",   icon: UserPlus,   exact: true,  roles: ["SUPER_ADMIN"], k: "m.nav.register" },
     ],
   },
 ];
 
 // Pastki qism: AI Agent ajralib turadi, keyin Mehnat huquqi (xodim uchun yuqorida) va Sozlamalar
 const FOOTER_ITEMS: NavItem[] = [
-  { href: "/agent",              label: "AI Agent",      icon: Bot,      exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"] },
-  { href: "/dashboard/labor-law", label: "Mehnat huquqi", icon: BookOpen, exact: false, roles: STAFF },
-  { href: "/dashboard/settings", label: "Sozlamalar",    icon: Settings, exact: false, roles: STAFF },
+  { href: "/agent",              label: "AI Agent",      icon: Bot,      exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"], k: "m.nav.agent" },
+  { href: "/dashboard/labor-law", label: "Mehnat huquqi", icon: BookOpen, exact: false, roles: STAFF, k: "m.nav.labor" },
+  { href: "/dashboard/settings", label: "Sozlamalar",    icon: Settings, exact: false, roles: STAFF, k: "m.nav.settings" },
 ];
 
 const LS_MINI = "spp-sb-mini";
@@ -277,7 +277,7 @@ export function Sidebar() {
                       collapsed && "lg:hidden",
                     )}
                   >
-                    {g.title}
+                    {t(g.title)}
                     <ChevronDown className={cn("ml-auto h-[13px] w-[13px] opacity-60 transition-transform", closed && "-rotate-90")} aria-hidden />
                   </button>
                 ) : null}

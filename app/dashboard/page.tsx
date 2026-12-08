@@ -11,13 +11,14 @@ import { Users, Clock, DollarSign, CheckCircle2, Sparkles, Monitor, ArrowRight, 
 import { dashboardApi } from "@/lib/api";
 import { Topbar } from "@/components/layout/Topbar";
 import { groupThousands, isSuperLike, cn } from "@/lib/utils";
+import { t, useT } from "@/lib/i18n";
+import { monthName } from "@/lib/i18n/format";
 import { useAuthStore } from "@/stores/auth";
 import TopLateCard from "@/components/dashboard/TopLateCard";
 import { AttendanceDots } from "@/components/dashboard/AttendanceDots";
 import { Sparkline } from "@/components/dashboard/Sparkline";
 import { WeatherCard, type WxChip } from "@/components/dashboard/WeatherCard";
 
-const OY = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
 
 const Skeleton = ({ className }: { className: string }) => (
   <div className={cn("card animate-pulse bg-[var(--bg-soft)]", className)} />
@@ -38,7 +39,7 @@ const DashboardDeptChart = dynamic(() => import("@/components/dashboard/Dashboar
 });
 
 const fmtShort = (n: number) =>
-  n >= 1e9 ? `${(n / 1e9).toFixed(2).replace(".", ",")} mlrd` : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".", ",")} mln` : groupThousands(n);
+  n >= 1e9 ? `${(n / 1e9).toFixed(2).replace(".", ",")} ${t("m.mlrd")}` : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".", ",")} ${t("m.mln")}` : groupThousands(n);
 
 // Tailwind dinamik klass nomlarini ko'rmaydi — to'liq nomlar shu yerda
 const TONE = {
@@ -86,6 +87,7 @@ const Foot = ({ text, href, link }: { text?: React.ReactNode; href: string; link
 );
 
 export default function DashboardPage() {
+  useT();
   const today = dayjs().format("YYYY-MM-DD");
   const now = dayjs();
   const { user, selectedHospital } = useAuthStore();
@@ -155,13 +157,13 @@ export default function DashboardPage() {
   const trendRows: any[] = Array.isArray(trend) ? trend : [];
   const series = (k: "present" | "late" | "absent") => trendRows.map((d) => Number(d[k] ?? 0));
   const prevPay = Array.isArray(payrollTrend) && payrollTrend.length > 1 ? Number(payrollTrend[0]?.netSalary ?? 0) : 0;
-  const prevMonth = OY[(now.month() + 11) % 12];
+  const prevMonth = monthName(((now.month() + 11) % 12) + 1);
 
   return (
     <div className="min-h-screen">
       <Topbar
-        title="Boshqaruv Paneli"
-        subtitle={`${now.date()} ${OY[now.month()]} ${now.year()}${dataUpdatedAt ? ` · yangilandi: ${dayjs(dataUpdatedAt).format("HH:mm:ss")}` : ""}`}
+        title={t("m.db.title")}
+        subtitle={`${now.format("D MMMM YYYY")}${dataUpdatedAt ? ` · ${t("m.db.updated", { time: dayjs(dataUpdatedAt).format("HH:mm:ss") })}` : ""}`}
         clock
         chip={wx && (
           <span className="hidden items-center gap-2 rounded-[12px] bg-[var(--bg-soft)] px-3 py-2 text-[13px] font-semibold md:flex">
@@ -176,18 +178,18 @@ export default function DashboardPage() {
           <span aria-hidden className="pointer-events-none absolute -right-[60px] -top-[90px] h-[300px] w-[300px] rounded-full bg-[radial-gradient(circle,var(--brand-soft),transparent_70%)]" />
           <div className="relative min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-strong)]">
-              <Monitor className="h-3.5 w-3.5" aria-hidden />Korxona Boshqaruv Markazi
+              <Monitor className="h-3.5 w-3.5" aria-hidden />{t("m.db.badge")}
             </span>
-            <h2 className="mb-1.5 mt-2.5 text-2xl font-semibold tracking-tight sm:text-[28px]">Xayrli kun! Korxona holati</h2>
+            <h2 className="mb-1.5 mt-2.5 text-2xl font-semibold tracking-tight sm:text-[28px]">{t("m.db.hello")}</h2>
             <p className="max-w-[560px] text-[var(--text-muted)]">
-              Bugun <b className="font-semibold text-[var(--success)]">{present} nafar xodim</b> ish joyida. Intizom va oylik maoshlar hisobi nazorat ostida.
+              {t("m.db.heroText", { n: present })}
             </p>
             <div className="mt-[18px] flex flex-wrap gap-2.5">
               <Link href="/dashboard/attendance" className="btn-secondary inline-flex items-center gap-2">
-                <Monitor className="h-[18px] w-[18px]" aria-hidden />PIN Kiosk Terminali
+                <Monitor className="h-[18px] w-[18px]" aria-hidden />{t("m.db.kiosk")}
               </Link>
               <Link href="/agent" className="btn-primary inline-flex items-center gap-2">
-                <Sparkles className="h-[18px] w-[18px]" aria-hidden />AI Yordamchiga o&apos;tish
+                <Sparkles className="h-[18px] w-[18px]" aria-hidden />{t("m.db.toAi")}
               </Link>
             </div>
           </div>
@@ -196,8 +198,8 @@ export default function DashboardPage() {
 
         {/* ── 2. KPI kartalar ── */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard delay={60} label="Bugungi Davomat" icon={Users} tone="brand" spark={<Sparkline values={series("present")} color="var(--brand)" />}>
-            <Big value={present} unit={`/ ${scheduled} rejada`} />
+          <StatCard delay={60} label={t("m.db.todayAtt")} icon={Users} tone="brand" spark={<Sparkline values={series("present")} color="var(--brand)" />}>
+            <Big value={present} unit={t("m.db.planned", { n: scheduled })} />
             <div className="flex items-center gap-2.5">
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-soft)]">
                 <i className="block h-full rounded-full bg-[var(--success)] transition-[width] duration-1000" style={{ width: `${attendanceRate}%` }} />
@@ -207,28 +209,28 @@ export default function DashboardPage() {
           </StatCard>
 
           <StatCard delay={120}
-            label="Kechikkanlar (Bugun)" icon={Clock} tone="warning"
-            footer={<Foot text={overview?.todayLunchLate ? `${overview.todayLunchLate} kishi tushlikdan kech` : "Intizom nazoratda"} href="/dashboard/attendance" link="Ko'rish" />}
+            label={t("m.db.lateToday")} icon={Clock} tone="warning"
+            footer={<Foot text={overview?.todayLunchLate ? t("m.db.lunchLate", { n: overview.todayLunchLate }) : t("m.db.discipline")} href="/dashboard/attendance" link={t("m.db.view")} />}
             spark={<Sparkline values={series("late")} color="var(--warning)" />}
           >
-            <Big value={late} unit="nafar" />
+            <Big value={late} unit={t("m.db.people")} />
           </StatCard>
 
           <StatCard delay={180}
-            label={`${OY[now.month()]} Oylik Fondi`} icon={DollarSign} tone="success"
+            label={t("m.db.fund", { month: monthName(now.month() + 1) })} icon={DollarSign} tone="success"
             footer={payroll > 0
-              ? <Foot text="Sof hisoblangan" href="/dashboard/payroll" link="Vedomost" />
-              : <Foot text={prevPay > 0 ? `Hali hisoblanmagan · ${prevMonth}: ${fmtShort(prevPay)}` : "Hali hisoblanmagan"} href="/dashboard/payroll" link="Hisoblash" />}
+              ? <Foot text={t("m.db.netCalc")} href="/dashboard/payroll" link={t("m.db.ledger")} />
+              : <Foot text={prevPay > 0 ? t("m.db.notCalcPrev", { month: prevMonth, sum: fmtShort(prevPay) }) : t("m.db.notCalc")} href="/dashboard/payroll" link={t("m.db.calc")} />}
           >
-            <Big value={payroll > 0 ? groupThousands(payroll) : "—"} unit={payroll > 0 ? "so'm" : undefined} />
+            <Big value={payroll > 0 ? groupThousands(payroll) : "—"} unit={payroll > 0 ? t("unit.som") : undefined} />
           </StatCard>
 
           <StatCard delay={240}
-            label="Kelmaganlar" icon={CheckCircle2} tone="danger"
-            footer={<Foot text={upcoming > 0 ? `smenasi boshlangan · ${upcoming} nafar hali rejada` : "smenasi boshlanganlar"} href="/dashboard/attendance" link="Ro'yxat" />}
+            label={t("m.db.absent")} icon={CheckCircle2} tone="danger"
+            footer={<Foot text={upcoming > 0 ? t("m.db.absentUpcoming", { n: upcoming }) : t("m.db.absentStarted")} href="/dashboard/attendance" link={t("m.db.list")} />}
             spark={<Sparkline values={series("absent")} color="var(--danger)" />}
           >
-            <Big value={absent} unit="nafar" />
+            <Big value={absent} unit={t("m.db.people")} />
           </StatCard>
         </section>
 
@@ -239,14 +241,14 @@ export default function DashboardPage() {
               <Sparkles className="h-[18px] w-[18px]" aria-hidden />
             </span>
             <div className="min-w-0">
-              <h3 className="text-[15px] font-semibold">AI - Korxona Boshqaruv Xulosasi</h3>
+              <h3 className="text-[15px] font-semibold">{t("m.db.aiTitle")}</h3>
               <p className="mt-0.5 max-w-[640px] text-[13px] text-[var(--text-muted)]">
-                Tugmani bosing — AI avtotahlili xodimlarning davomat intizomi, maosh xarajatlari hamda kechikish sabablarini tezda jamlab beradi.
+                {t("m.db.aiText")}
               </p>
             </div>
           </div>
           <Link href="/agent" className="btn-secondary inline-flex items-center gap-2">
-            <RefreshCw className="h-[18px] w-[18px]" aria-hidden />Hozir tahlil qilish
+            <RefreshCw className="h-[18px] w-[18px]" aria-hidden />{t("m.db.aiRun")}
           </Link>
         </section>
 

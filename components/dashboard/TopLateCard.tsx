@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import Link from "next/link";
 import { cn, formatMinutes, getAvatarColor, getInitials } from "@/lib/utils";
@@ -14,6 +15,7 @@ import { AlertTriangle, ArrowRight } from "lucide-react";
  * qo'shimcha ustunlar bilan.
  */
 export default function TopLateCard({ topLate }: { topLate?: any[] }) {
+  useT();
   const list = topLate ?? [];
   const maxMin = Math.max(1, ...list.map((e: any) => e.totalLateMin ?? 0));
 
@@ -37,7 +39,7 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
           href="/dashboard/attendance"
           className="flex items-center gap-1 text-[13px] font-semibold text-[var(--brand-strong)] hover:text-[var(--text-primary)]"
         >
-          <span>Davomatga o&apos;tish</span>
+          <span>{t("m.tl.toAtt")}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -45,10 +47,10 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
       {list.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 gap-2 text-center">
           <p className="text-sm font-medium">
-            Kechikish qayd etilmagan
+            {t("m.tl.none")}
           </p>
           <p className="text-xs text-[var(--text-muted)]">
-            Bu oyda hech kim kechikmagan
+            {t("m.tl.noneSub")}
           </p>
         </div>
       ) : (
@@ -57,10 +59,10 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
             <thead>
               <tr className="bg-[var(--bg-soft)] text-[11.5px] font-semibold text-[var(--text-muted)]">
                 <th className="px-5 py-[11px] w-12">#</th>
-                <th className="px-5 py-[11px]">Xodim</th>
-                <th className="px-5 py-[11px]">Bo&apos;lim</th>
-                <th className="px-5 py-[11px]">Necha marta</th>
-                <th className="px-5 py-[11px] text-right">Jami kechikish</th>
+                <th className="px-5 py-[11px]">{t("m.th.employee")}</th>
+                <th className="px-5 py-[11px]">{t("m.th.dept")}</th>
+                <th className="px-5 py-[11px]">{t("m.tl.times")}</th>
+                <th className="px-5 py-[11px] text-right">{t("m.tl.total")}</th>
               </tr>
             </thead>
             <tbody>

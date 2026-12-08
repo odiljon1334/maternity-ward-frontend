@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import { t, tn, useT, type PlainKey } from "@/lib/i18n";
+import { monthYear } from "@/lib/i18n/format";
 
 import { useEffect, useMemo, useRef, useState, useDeferredValue } from "react";
 import Link from "next/link";
@@ -22,28 +24,27 @@ import dayjs from "dayjs";
 
 // ─── Dizayn konstantalari (StaffPlusPRO Tatil sorovlari) ───────────────────────
 
-const OY = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
 
 const LEAVE_TYPES: Record<string, { label: string; icon: React.ElementType; color: string }> = {
-  VACATION:  { label: "Yillik ta'til",  icon: Palmtree,    color: "oklch(62% .08 200)" },
-  SICK:      { label: "Kasallik",       icon: Thermometer, color: "oklch(62% .12 350)" },
-  PERSONAL:  { label: "Shaxsiy sabab",  icon: Home,        color: "oklch(62% .08 260)" },
-  MATERNITY: { label: "Tug'ruq ta'tili", icon: Baby,       color: "oklch(60% .12 320)" },
-  UNPAID:    { label: "Haqsiz ta'til",  icon: FileText,    color: "oklch(64% .1 70)" },
+  VACATION:  { get label() { return t("leave.vacation"); },  icon: Palmtree,    color: "oklch(62% .08 200)" },
+  SICK:      { get label() { return t("leave.sick"); },       icon: Thermometer, color: "oklch(62% .12 350)" },
+  PERSONAL:  { get label() { return t("leave.personal"); },  icon: Home,        color: "oklch(62% .08 260)" },
+  MATERNITY: { get label() { return t("leave.maternity"); }, icon: Baby,       color: "oklch(60% .12 320)" },
+  UNPAID:    { get label() { return t("leave.unpaid"); },  icon: FileText,    color: "oklch(64% .1 70)" },
 };
-const typeOf = (t: string) => LEAVE_TYPES[t] ?? { label: t, icon: FileText, color: "var(--text-muted)" };
+const typeOf = (k: string) => LEAVE_TYPES[k] ?? { label: k, icon: FileText, color: "var(--text-muted)" };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  PENDING:   { label: "Kutilmoqda",    cls: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
-  APPROVED:  { label: "Tasdiqlandi",   cls: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
-  COMPLETED: { label: "Yakunlangan",   cls: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
-  REJECTED:  { label: "Rad etildi",    cls: "bg-[var(--danger-soft)] text-[var(--danger-strong)]" },
-  CANCELLED: { label: "Bekor qilindi", cls: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
+  PENDING:   { get label() { return t("status.pending"); },    cls: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+  APPROVED:  { get label() { return t("status.approved"); },   cls: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
+  COMPLETED: { get label() { return t("m.lv.completed"); },   cls: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+  REJECTED:  { get label() { return t("status.rejected"); },    cls: "bg-[var(--danger-soft)] text-[var(--danger-strong)]" },
+  CANCELLED: { get label() { return t("status.cancelled"); }, cls: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
 };
 
 const TABS = [
-  ["PENDING", "Kutilmoqda"], ["ALL", "Barchasi"], ["APPROVED", "Tasdiqlangan"],
-  ["COMPLETED", "Yakunlangan"], ["REJECTED", "Rad etilgan"], ["CANCELLED", "Bekor qilingan"],
+  ["PENDING", "m.lv.tabPending"], ["ALL", "m.all"], ["APPROVED", "w.lv.tabApproved"],
+  ["COMPLETED", "m.lv.completed"], ["REJECTED", "w.lv.tabRejected"], ["CANCELLED", "w.lv.tabCancelled"],
 ] as const;
 
 const day0 = (v: string | Date) => dayjs(v).startOf("day");
@@ -65,6 +66,7 @@ function Avatar({ emp, size = 34 }: { emp: any; size?: number }) {
 // ─── Ta'til kalendari: kim qachon yo'q + bo'lim yuklamasi ─────────────────────
 
 function LeaveGantt({ leaves, onOpen }: { leaves: any[]; onOpen: (l: any) => void }) {
+  useT();
   const [cursor, setCursor] = useState(() => dayjs().startOf("month"));
   const n = cursor.daysInMonth();
   const m0 = cursor, m1 = cursor.endOf("month");
@@ -92,13 +94,13 @@ function LeaveGantt({ leaves, onOpen }: { leaves: any[]; onOpen: (l: any) => voi
     <section className="card flex min-w-0 flex-col gap-3.5 px-[22px] py-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold">Ta&apos;til kalendari</h3>
-          <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">Kim qachon yo‘q — chiziqli ko‘rinish. Pastdagi qizil chiziq: bir bo‘limdan 2+ xodim bir vaqtda yo‘q</p>
+          <h3 className="text-base font-semibold">{t("m.lv.calendar")}</h3>
+          <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{t("m.lv.calendarSub")}</p>
         </div>
         <div className="flex items-center gap-0.5 rounded-[12px] bg-[var(--bg-soft)] p-[3px]">
-          <button type="button" aria-label="Oldingi oy" onClick={() => setCursor((c) => c.subtract(1, "month"))} className="grid h-[34px] w-[34px] place-items-center rounded-[9px] hover:bg-[var(--bg-card)]"><ChevronLeft className="h-4 w-4" /></button>
-          <span className="min-w-[128px] text-center text-[13.5px] font-semibold">{OY[cursor.month()]} {cursor.year()}</span>
-          <button type="button" aria-label="Keyingi oy" onClick={() => setCursor((c) => c.add(1, "month"))} className="grid h-[34px] w-[34px] place-items-center rounded-[9px] hover:bg-[var(--bg-card)]"><ChevronRight className="h-4 w-4" /></button>
+          <button type="button" aria-label={t("common.prevMonth")} onClick={() => setCursor((c) => c.subtract(1, "month"))} className="grid h-[34px] w-[34px] place-items-center rounded-[9px] hover:bg-[var(--bg-card)]"><ChevronLeft className="h-4 w-4" /></button>
+          <span className="min-w-[128px] text-center text-[13.5px] font-semibold">{monthYear(cursor.month() + 1, cursor.year())}</span>
+          <button type="button" aria-label={t("common.nextMonth")} onClick={() => setCursor((c) => c.add(1, "month"))} className="grid h-[34px] w-[34px] place-items-center rounded-[9px] hover:bg-[var(--bg-card)]"><ChevronRight className="h-4 w-4" /></button>
         </div>
       </div>
 
@@ -121,7 +123,7 @@ function LeaveGantt({ leaves, onOpen }: { leaves: any[]; onOpen: (l: any) => voi
             {rows.map((l, idx) => {
               const a = day0(l.startDate).isBefore(m0) ? 1 : day0(l.startDate).date();
               const b = day0(l.endDate).isAfter(m1) ? n : day0(l.endDate).date();
-              const t = typeOf(l.type);
+              const lt = typeOf(l.type);
               const pend = l.status === "PENDING";
               return [
                 <div key={`n${l.id}`} className="col-start-1 flex items-center gap-2 overflow-hidden whitespace-nowrap pr-2 text-[12.5px] font-semibold">
@@ -132,25 +134,25 @@ function LeaveGantt({ leaves, onOpen }: { leaves: any[]; onOpen: (l: any) => voi
                   key={`b${l.id}`}
                   type="button"
                   onClick={() => onOpen(l)}
-                  title={`${l.employee?.fullName} · ${t.label} · ${daysOf(l)} kun\n${fmtD(l.startDate)} — ${fmtD(l.endDate)}`}
+                  title={t("m.lv.ganttTip", { name: l.employee?.fullName ?? "", type: lt.label, days: tn("unit.days", daysOf(l)), from: fmtD(l.startDate), to: fmtD(l.endDate) })}
                   className="lv-grow flex h-[26px] items-center overflow-hidden whitespace-nowrap rounded-[8px] px-2 text-[11px] font-semibold text-white"
                   style={{
                     gridColumn: `${a + 1} / ${b + 2}`,
-                    background: t.color,
+                    background: lt.color,
                     animationDelay: `${idx * 60}ms`,
                     opacity: pend ? 0.75 : 1,
                     backgroundImage: pend ? "repeating-linear-gradient(45deg, rgba(255,255,255,.2) 0 4px, transparent 4px 8px)" : undefined,
                   }}
                 >
-                  {t.label}{pend ? " · kutilmoqda" : ""}
+                  {lt.label}{pend ? t("m.lv.pendingSuffix") : ""}
                 </button>,
               ];
             })}
-            <div className="col-start-1 pt-1 text-[12px] font-medium text-[var(--text-muted)]">Bo‘lim yuklamasi</div>
+            <div className="col-start-1 pt-1 text-[12px] font-medium text-[var(--text-muted)]">{t("m.lv.load")}</div>
             {load.map((v, i) => (
               <div
                 key={`o${i}`}
-                title={`${i + 1}-kun: bitta bo‘limdan ${v} xodim yo‘q`}
+                title={t("m.lv.loadTip", { d: i + 1, n: v })}
                 className="h-1.5 self-center rounded-[3px]"
                 style={{ background: v >= 2 ? "var(--danger)" : v ? "var(--success)" : "var(--bg-soft)" }}
               />
@@ -160,10 +162,10 @@ function LeaveGantt({ leaves, onOpen }: { leaves: any[]; onOpen: (l: any) => voi
       </div>
 
       <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
-        {Object.values(LEAVE_TYPES).map((t) => (
-          <span key={t.label} className="flex items-center gap-[5px]"><i className="inline-block h-[11px] w-[11px] rounded-[3px]" style={{ background: t.color }} />{t.label}</span>
+        {Object.values(LEAVE_TYPES).map((lt) => (
+          <span key={lt.label} className="flex items-center gap-[5px]"><i className="inline-block h-[11px] w-[11px] rounded-[3px]" style={{ background: lt.color }} />{lt.label}</span>
         ))}
-        <span className="flex items-center gap-[5px]"><i className="inline-block h-[11px] w-[11px] rounded-[3px] bg-[repeating-linear-gradient(45deg,var(--text-muted)_0_2px,transparent_2px_4px)]" />Kutilmoqda</span>
+        <span className="flex items-center gap-[5px]"><i className="inline-block h-[11px] w-[11px] rounded-[3px] bg-[repeating-linear-gradient(45deg,var(--text-muted)_0_2px,transparent_2px_4px)]" />{t("status.pending")}</span>
       </div>
     </section>
   );
@@ -172,19 +174,20 @@ function LeaveGantt({ leaves, onOpen }: { leaves: any[]; onOpen: (l: any) => voi
 // ─── Ko'rib chiqish oynasi ─────────────────────────────────────────────────────
 
 function ReviewModal({ leave, all, onClose }: { leave: any; all: any[]; onClose: () => void }) {
+  useT();
   const qc = useQueryClient();
   const [note, setNote] = useState("");
-  const t = typeOf(leave.type);
+  const lt = typeOf(leave.type);
   const pend = leave.status === "PENDING";
 
   const mutation = useMutation({
     mutationFn: (decision: "APPROVED" | "REJECTED") => leaveApi.review(leave.id, { decision, reviewNote: note.trim() || undefined }),
     onSuccess: (_d, decision) => {
       qc.invalidateQueries({ queryKey: ["leaves"] });
-      toast.success(decision === "APPROVED" ? "Ta‘til tasdiqlandi — xodimga xabar yuborildi" : "So‘rov rad etildi — xodimga xabar yuborildi");
+      toast.success(t(decision === "APPROVED" ? "m.lv.approvedToast" : "m.lv.rejectedToast"));
       onClose();
     },
-    onError: (e: any) => toast.error(e?.response?.data?.message ?? "Xatolik yuz berdi"),
+    onError: (e: any) => toast.error(e?.response?.data?.message ?? t("m.err")),
   });
 
   // Shu bo'limdan shu davrda tasdiqlangan boshqa ta'tillar
@@ -204,27 +207,27 @@ function ReviewModal({ leave, all, onClose }: { leave: any; all: any[]; onClose:
               <div className="min-w-0">
                 <DialogPrimitive.Title className="truncate text-[17px] font-semibold">{leave.employee?.fullName}</DialogPrimitive.Title>
                 <DialogPrimitive.Description className="truncate text-[12.5px] text-[var(--text-muted)]">
-                  {leave.employee?.department?.name || "Bo'lim ko'rsatilmagan"} · {leave.employee?.position?.name || "Lavozim yo'q"}
+                  {leave.employee?.department?.name || t("m.lv.noDept")} · {leave.employee?.position?.name || t("m.lv.noPos")}
                 </DialogPrimitive.Description>
               </div>
             </div>
-            <DialogPrimitive.Close aria-label="Yopish" className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><X className="h-4 w-4" /></DialogPrimitive.Close>
+            <DialogPrimitive.Close aria-label={t("common.close")} className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><X className="h-4 w-4" /></DialogPrimitive.Close>
           </div>
 
           <div className="flex flex-col gap-3.5 px-5 py-4">
             <div className="grid grid-cols-2 gap-2">
               {[
-                ["Ta'til turi", <b key="t" className="font-semibold" style={{ color: t.color }}>{t.label}</b>],
-                ["Davomiyligi", <b key="d" className="font-semibold">{daysOf(leave)} kun</b>],
-                ["Boshlanishi", <b key="s" className="font-semibold">{fmtD(leave.startDate)}</b>],
-                ["Tugashi", <b key="e" className="font-semibold">{fmtD(leave.endDate)}</b>],
+                [t("m.lv.type"), <b key="t" className="font-semibold" style={{ color: lt.color }}>{lt.label}</b>],
+                [t("m.lv.duration"), <b key="d" className="font-semibold">{tn("unit.days", daysOf(leave))}</b>],
+                [t("m.lv.start"), <b key="s" className="font-semibold">{fmtD(leave.startDate)}</b>],
+                [t("m.lv.end"), <b key="e" className="font-semibold">{fmtD(leave.endDate)}</b>],
               ].map(([l, v]) => (
                 <div key={l as string} className="rounded-[12px] bg-[var(--bg-soft)] px-3 py-2.5">
                   <span className="block text-[11px] text-[var(--text-muted)]">{l}</span>{v}
                 </div>
               ))}
               <div className="col-span-2 rounded-[12px] bg-[var(--bg-soft)] px-3 py-2.5">
-                <span className="block text-[11px] text-[var(--text-muted)]">Xodim izohi</span>
+                <span className="block text-[11px] text-[var(--text-muted)]">{t("m.lv.empNote")}</span>
                 <b className="font-medium">{leave.reason || "—"}</b>
               </div>
             </div>
@@ -232,26 +235,26 @@ function ReviewModal({ leave, all, onClose }: { leave: any; all: any[]; onClose:
             {clash.length > 0 && (
               <div className="flex gap-2.5 rounded-[14px] bg-[var(--warning-soft)] px-3.5 py-3 text-[12.5px] text-[var(--warning-strong)]">
                 <AlertTriangle className="mt-px h-4 w-4 flex-shrink-0" aria-hidden />
-                <span>Shu davrda <b>{leave.employee?.department?.name}</b>dan yana {clash.map((l) => l.employee?.fullName).join(", ")} ta&apos;tilda. Bo‘lim qamrovini tekshiring.</span>
+                <span>{t("m.lv.clash", { dept: leave.employee?.department?.name ?? "", names: clash.map((l) => l.employee?.fullName).join(", ") })}</span>
               </div>
             )}
 
             {pend && (
               <label className="flex flex-col gap-1.5">
-                <span className="text-[12.5px] font-semibold">Izoh <span className="font-normal text-[var(--text-muted)]">(ixtiyoriy — xodimga yuboriladi)</span></span>
-                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Xodimga yuboriladigan izoh..." className="input-field resize-none" />
+                <span className="text-[12.5px] font-semibold">{t("m.lv.noteLabel")} <span className="font-normal text-[var(--text-muted)]">{t("m.lv.noteHint")}</span></span>
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder={t("m.lv.notePh")} className="input-field resize-none" />
               </label>
             )}
 
             {pend ? (
               <p className="flex items-start gap-1.5 text-[12.5px] leading-relaxed text-[var(--text-muted)]">
                 <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
-                <span>Tasdiqlansa: grafikda {daysOf(leave)} kun «{t.label}» deb belgilanadi, xodim holati «Ta&apos;tilda» bo‘ladi va xodimga xabar boradi.</span>
+                <span>{t("m.lv.approveInfo", { days: tn("unit.days", daysOf(leave)), type: lt.label })}</span>
               </p>
             ) : leave.reviewNote ? (
               <p className="flex items-start gap-1.5 text-[12.5px] leading-relaxed text-[var(--text-muted)]">
                 <MessageSquare className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
-                <span>Izoh: {leave.reviewNote}</span>
+                <span>{t("m.lv.reviewNote", { note: leave.reviewNote })}</span>
               </p>
             ) : null}
           </div>
@@ -259,10 +262,10 @@ function ReviewModal({ leave, all, onClose }: { leave: any; all: any[]; onClose:
           {pend && (
             <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-3.5">
               <Button variant="warning" onClick={() => mutation.mutate("REJECTED")} disabled={mutation.isPending}>
-                <X className="h-4 w-4" /> Rad etish
+                <X className="h-4 w-4" /> {t("m.lv.reject")}
               </Button>
               <Button onClick={() => mutation.mutate("APPROVED")} loading={mutation.isPending && mutation.variables === "APPROVED"} disabled={mutation.isPending}>
-                <CheckCircle2 className="h-4 w-4" /> Tasdiqlash
+                <CheckCircle2 className="h-4 w-4" /> {t("m.lv.approve")}
               </Button>
             </div>
           )}
@@ -275,6 +278,7 @@ function ReviewModal({ leave, all, onClose }: { leave: any; all: any[]; onClose:
 // ─── SAHIFA ────────────────────────────────────────────────────────────────────
 
 export default function LeavesPage() {
+  useT();
   const searchParams = useSearchParams();
   const highlightId = searchParams.get("highlight");
   const { user, selectedHospital } = useAuthStore();
@@ -300,9 +304,9 @@ export default function LeavesPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["leaves"] });
       setRevoke(null);
-      toast.success("Ta'til qaytarildi — grafik tiklandi");
+      toast.success(t("m.lv.revoked"));
     },
-    onError: (e: any) => toast.error(e?.response?.data?.message ?? "Qaytarib bo'lmadi"),
+    onError: (e: any) => toast.error(e?.response?.data?.message ?? t("m.lv.revokeFail")),
   });
 
   // Bildirishnomadan kelinsa (?highlight=id) — o'sha so'rov ko'rinadigan tab
@@ -315,10 +319,10 @@ export default function LeavesPage() {
   const today = dayjs().startOf("day");
   const count = (s: string) => (s === "ALL" ? all.length : all.filter((l) => l.status === s).length);
   const kpi = [
-    { l: "Kutilmoqda", v: count("PENDING"), Icon: Hourglass, tone: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
-    { l: "Hozir ta'tilda", v: all.filter((l) => l.status === "APPROVED" && !day0(l.startDate).isAfter(today) && !day0(l.endDate).isBefore(today)).length, Icon: Palmtree, tone: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
-    { l: "Tasdiqlangan", v: count("APPROVED"), Icon: CheckCircle2, tone: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
-    { l: "Bu oy jami ta'til kunlari", v: all.filter((l) => ["APPROVED", "COMPLETED"].includes(l.status) && day0(l.startDate).month() === today.month() && day0(l.startDate).year() === today.year()).reduce((a, l) => a + daysOf(l), 0), Icon: CalendarDays, tone: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
+    { l: t("status.pending"), v: count("PENDING"), Icon: Hourglass, tone: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+    { l: t("m.lv.onLeaveNow"), v: all.filter((l) => l.status === "APPROVED" && !day0(l.startDate).isAfter(today) && !day0(l.endDate).isBefore(today)).length, Icon: Palmtree, tone: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+    { l: t("m.lv.approved"), v: count("APPROVED"), Icon: CheckCircle2, tone: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
+    { l: t("m.lv.monthDays"), v: all.filter((l) => ["APPROVED", "COMPLETED"].includes(l.status) && day0(l.startDate).month() === today.month() && day0(l.startDate).year() === today.year()).reduce((a, l) => a + daysOf(l), 0), Icon: CalendarDays, tone: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
   ];
 
   const list = useMemo(() => all
@@ -328,12 +332,12 @@ export default function LeavesPage() {
   return (
     <div className="min-h-screen">
       <Topbar
-        title="Ta'til so'rovlari"
-        subtitle={count("PENDING") > 0 ? `${count("PENDING")} ta yangi so'rov kutilmoqda` : "Xodimlarning ta'til va kasallik so'rovlarini ko'rib chiqish"}
+        title={t("m.nav.leaves")}
+        subtitle={count("PENDING") > 0 ? t("m.lv.subPending", { n: count("PENDING") }) : t("m.lv.sub")}
       />
       <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 lg:p-6">
         {isError ? (
-          <StatePanel kind="error" title="So'rovlarni yuklab bo'lmadi" description="Aloqani tekshirib, qayta urinib ko'ring." actionLabel="Qayta urinish" onAction={() => void refetch()} actionLoading={isFetching} />
+          <StatePanel kind="error" title={t("m.lv.loadFail")} description={t("m.retrySub")} actionLabel={t("common.retry")} onAction={() => void refetch()} actionLoading={isFetching} />
         ) : (
           <>
             <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
@@ -351,7 +355,7 @@ export default function LeavesPage() {
             <LeaveGantt leaves={all} onOpen={setReview} />
 
             <section className="card flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3">
-              <div className="flex gap-1 overflow-x-auto rounded-[12px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label="Holat">
+              <div className="flex gap-1 overflow-x-auto rounded-[12px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label={t("m.att.status")}>
                 {TABS.map(([v, l]) => (
                   <button
                     key={v}
@@ -362,14 +366,14 @@ export default function LeavesPage() {
                     className={cn("flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 py-[7px] text-[12.5px] font-semibold transition-colors",
                       tab === v ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-card" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}
                   >
-                    {l}
+                    {t(l)}
                     <em className="rounded-full bg-[var(--bg-soft)] px-1.5 text-[11px] not-italic tabular-nums text-[var(--text-muted)]">{count(v)}</em>
                   </button>
                 ))}
               </div>
               <div className="relative min-w-[220px] flex-1 sm:flex-none">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden />
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Xodim ismi..." aria-label="Xodim qidirish" className="input-field !pl-10 sm:!w-64" />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("m.lv.searchPh")} aria-label={t("m.lv.searchA11y")} className="input-field !pl-10 sm:!w-64" />
               </div>
             </section>
 
@@ -378,11 +382,11 @@ export default function LeavesPage() {
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead>
                     <tr className="bg-[var(--bg-soft)] text-[11.5px] font-semibold text-[var(--text-muted)]">
-                      <th className="px-[22px] py-[11px]">Xodim</th>
-                      <th className="px-[22px] py-[11px]">Ta&apos;til turi</th>
-                      <th className="px-[22px] py-[11px]">Muddat</th>
-                      <th className="px-[22px] py-[11px]">Holat</th>
-                      <th className="px-[22px] py-[11px] text-right">Amal</th>
+                      <th className="px-[22px] py-[11px]">{t("m.th.employee")}</th>
+                      <th className="px-[22px] py-[11px]">{t("m.lv.type")}</th>
+                      <th className="px-[22px] py-[11px]">{t("m.lv.term")}</th>
+                      <th className="px-[22px] py-[11px]">{t("m.att.status")}</th>
+                      <th className="px-[22px] py-[11px] text-right">{t("m.lv.action")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -398,7 +402,7 @@ export default function LeavesPage() {
                       <tr><td colSpan={5}>
                         <div className="flex flex-col items-center gap-2 px-5 py-14 text-center text-[var(--text-muted)]">
                           <Inbox className="h-8 w-8 opacity-60" aria-hidden />
-                          Hozircha so&apos;rovlar mavjud emas
+                          {t("m.lv.empty")}
                         </div>
                       </td></tr>
                     )}
@@ -415,9 +419,9 @@ export default function LeavesPage() {
         open={!!revoke}
         onClose={() => setRevoke(null)}
         onConfirm={() => revoke && revokeMutation.mutate(revoke.id)}
-        title="Tasdiqlangan ta'til qaytarilsinmi?"
-        description={revoke ? `${revoke.employee?.fullName} — ${typeOf(revoke.type).label}, ${fmtD(revoke.startDate)} — ${fmtD(revoke.endDate)}. Grafikdagi ta'til kunlari avvalgi holatiga qaytadi, xodim holati «Faol» bo‘ladi, so‘rov «Bekor qilindi» deb belgilanadi.` : ""}
-        confirmLabel="Qaytarish"
+        title={t("m.lv.revokeQ")}
+        description={revoke ? t("m.lv.revokeBody", { name: revoke.employee?.fullName ?? "", type: typeOf(revoke.type).label, from: fmtD(revoke.startDate), to: fmtD(revoke.endDate) }) : ""}
+        confirmLabel={t("m.lv.revoke")}
         tone="warning"
         loading={revokeMutation.isPending}
       />
@@ -426,7 +430,8 @@ export default function LeavesPage() {
 }
 
 function LeaveRow({ leave, highlighted, onReview, onRevoke }: { leave: any; highlighted: boolean; onReview: (l: any) => void; onRevoke: (l: any) => void }) {
-  const t = typeOf(leave.type);
+  useT();
+  const lt = typeOf(leave.type);
   const st = STATUS[leave.status] ?? STATUS.PENDING;
   const ref = useRef<HTMLTableRowElement>(null);
   const [glow, setGlow] = useState(highlighted);
@@ -438,7 +443,7 @@ function LeaveRow({ leave, highlighted, onReview, onRevoke }: { leave: any; high
     return () => clearTimeout(tm);
   }, [highlighted]);
   const ago = dayjs().startOf("day").diff(day0(leave.createdAt), "day");
-  const TIcon = t.icon;
+  const TIcon = lt.icon;
 
   return (
     <tr ref={ref} className={cn("border-t border-[var(--border)] transition-colors duration-500 hover:bg-[var(--bg-soft)]", glow && "bg-[var(--brand-soft)]")}>
@@ -449,32 +454,32 @@ function LeaveRow({ leave, highlighted, onReview, onRevoke }: { leave: any; high
             {leave.employee?.id ? (
               <Link href={`/dashboard/employees/${leave.employee.id}`} className="font-semibold hover:text-[var(--brand-strong)]">{leave.employee?.fullName}</Link>
             ) : <span className="font-semibold">{leave.employee?.fullName}</span>}
-            <div className="text-[12.5px] text-[var(--text-muted)]">{leave.employee?.department?.name || "Bo'lim yo'q"}</div>
+            <div className="text-[12.5px] text-[var(--text-muted)]">{leave.employee?.department?.name || t("m.lv.noDeptShort")}</div>
           </div>
         </div>
       </td>
       <td className="px-[22px] py-3">
-        <span className="inline-flex items-center gap-[5px] rounded-[9px] px-[9px] py-1 text-xs font-semibold" style={{ background: `color-mix(in srgb, ${t.color} 15%, transparent)`, color: t.color }}>
-          <TIcon className="h-[13px] w-[13px]" aria-hidden />{t.label}
+        <span className="inline-flex items-center gap-[5px] rounded-[9px] px-[9px] py-1 text-xs font-semibold" style={{ background: `color-mix(in srgb, ${lt.color} 15%, transparent)`, color: lt.color }}>
+          <TIcon className="h-[13px] w-[13px]" aria-hidden />{lt.label}
         </span>
       </td>
       <td className="whitespace-nowrap px-[22px] py-3">
         <b className="font-semibold tabular-nums">{fmtD(leave.startDate)} — {fmtD(leave.endDate)}</b>
-        <div className="text-[12.5px] text-[var(--text-muted)]">{daysOf(leave)} kun · {ago <= 0 ? "bugun yuborilgan" : `${ago} kun oldin yuborilgan`}</div>
+        <div className="text-[12.5px] text-[var(--text-muted)]">{tn("unit.days", daysOf(leave))} · {ago <= 0 ? t("m.lv.sentToday") : t("m.lv.sentAgo", { n: ago })}</div>
       </td>
       <td className="px-[22px] py-3">
         <span className={cn("whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold", st.cls)}>{st.label}</span>
       </td>
       <td className="px-[22px] py-3 text-right">
         {leave.status === "PENDING" ? (
-          <Button size="sm" onClick={() => onReview(leave)}>Ko‘rib chiqish</Button>
+          <Button size="sm" onClick={() => onReview(leave)}>{t("m.lv.review")}</Button>
         ) : leave.status === "APPROVED" ? (
           <span className="inline-flex gap-1.5">
-            <Button size="sm" variant="ghost" onClick={() => onReview(leave)}>Batafsil</Button>
-            <Button size="sm" variant="secondary" onClick={() => onRevoke(leave)}><RotateCcw className="h-3.5 w-3.5" />Qaytarish</Button>
+            <Button size="sm" variant="ghost" onClick={() => onReview(leave)}>{t("m.details")}</Button>
+            <Button size="sm" variant="secondary" onClick={() => onRevoke(leave)}><RotateCcw className="h-3.5 w-3.5" />{t("m.lv.revoke")}</Button>
           </span>
         ) : (
-          <Button size="sm" variant="ghost" onClick={() => onReview(leave)}>Batafsil</Button>
+          <Button size="sm" variant="ghost" onClick={() => onReview(leave)}>{t("m.details")}</Button>
         )}
       </td>
     </tr>

@@ -8,10 +8,11 @@ import { getAvatarColor, getInitials, isSuperLike, cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { telegramApi, notificationsApi, authApi } from "@/lib/api";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useMobileMenu } from "@/contexts/mobile-menu";
 import { t, useT } from "@/lib/i18n";
+import { LangMenu } from "@/components/layout/LangMenu";
 import { notifKind, notifTime, TONE_CLS } from "@/lib/notification-kinds";
 import { Clock } from "@/components/layout/Clock";
 import { meView } from "@/lib/me";
@@ -104,6 +105,7 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
   const { user, selectedHospital, setSelectedHospital, logout } = useAuthStore();
   const { toggle: toggleMenu } = useMobileMenu();
   const router = useRouter();
+  const pathname = usePathname();
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -216,6 +218,9 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
 
           {chip}
           {clock && <Clock />}
+
+          {/* Til — /panel (superadmin) faqat o'zbekcha */}
+          {!pathname?.startsWith("/panel") && <LangMenu />}
 
           {/* Theme toggle */}
           <button

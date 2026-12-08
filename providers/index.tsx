@@ -7,6 +7,9 @@ import { initI18n } from "@/lib/i18n";
 import { Toaster } from "sonner";
 import dayjs from "dayjs";
 import "dayjs/locale/uz-latn";
+import "dayjs/locale/uz";
+import "dayjs/locale/ru";
+import { getLocale, subscribe } from "@/lib/i18n/store";
 
 // Butun ilova uchun o'zbek (lotin) oy/kun nomlari. "uz" — kirill, uni ishlatmang.
 dayjs.locale("uz-latn");
@@ -30,7 +33,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
   });
 
   // Til birinchi chizishdan keyin tiklanadi — SSR bilan mos keladi (server har doim uz)
-  useEffect(() => initI18n(), []);
+  useEffect(() => {
+    // dayjs oy/kun nomlari tanlangan tilda: "uz" dayjs'da kirill, lotin — "uz-latn"
+    const DAYJS = { uz: "uz-latn", "uz-Cyrl": "uz", ru: "ru" } as const;
+    const sync = () => { dayjs.locale(DAYJS[getLocale()]); };
+    const off = subscribe(sync);
+    initI18n();
+    sync();
+    return off;
+  }, []);
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
@@ -110,6 +111,7 @@ export default function RealtimeAttendanceFeed({
    */
   hospitalId?: string;
 }) {
+  useT();
   const seeded = useMemo(() => normalizeInitial(initialEvents), [initialEvents]);
   const [events, setEvents] = useState<AttendanceEvent[]>(seeded);
   const [connected, setConnected] = useState(false);
@@ -184,9 +186,9 @@ export default function RealtimeAttendanceFeed({
       {/* Sarlavha + ulanish holati */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold">Real-time keldi/ketdi</h3>
+          <h3 className="text-base font-semibold">{t("m.rt.title")}</h3>
           <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)] tabular-nums">
-            Bugungi hodisalar · keldi {summary.in} · ketdi {summary.out}
+            {t("m.rt.sub", { in: summary.in, out: summary.out })}
           </p>
         </div>
         <span
@@ -201,7 +203,7 @@ export default function RealtimeAttendanceFeed({
           ) : (
             <WifiOff className="h-3.5 w-3.5" aria-hidden />
           )}
-          {connected ? "Jonli" : "Ulanish kutilmoqda"}
+          {t(connected ? "m.rt.live" : "m.rt.waiting")}
         </span>
       </div>
 
@@ -213,10 +215,10 @@ export default function RealtimeAttendanceFeed({
               <LogIn className="w-4 h-4 text-[var(--text-muted)]" />
             </div>
             <p className="text-xs text-[var(--text-muted)]">
-              Hozircha harakat yo&apos;q
+              {t("m.rt.empty")}
             </p>
             <p className="text-[11px] text-[var(--text-muted)] opacity-70">
-              Xodim terminaldan o&apos;tishi bilan shu yerda paydo bo&apos;ladi
+              {t("m.rt.emptySub")}
             </p>
           </div>
         )}
@@ -276,7 +278,7 @@ export default function RealtimeAttendanceFeed({
                   )}
                 >
                   {isIn ? <LogIn className="h-3 w-3" aria-hidden /> : <LogOut className="h-3 w-3" aria-hidden />}
-                  {isIn ? (late ? "Kechikdi" : "Keldi") : "Ketdi"}
+                  {t(isIn ? (late ? "attendance.late" : "attendance.present") : "m.rt.left")}
                 </span>
                 <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
                   {ev.at ? dayjs(ev.at).format("HH:mm") : ""}
