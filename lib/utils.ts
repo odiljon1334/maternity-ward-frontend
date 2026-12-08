@@ -1,6 +1,12 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { t } from "@/lib/i18n";
+// "use client"siz store: lib/utils server komponentlarida ham ishlatiladi
+import { getCatalog, type Catalog } from "@/lib/i18n/store";
+
+function t(key: keyof Catalog, vars?: Record<string, string | number>): string {
+  const s = getCatalog()[key] ?? String(key);
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s;
+}
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
