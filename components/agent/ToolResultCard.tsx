@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import { t, useT } from "@/lib/i18n";
+import { intlLocale } from "@/lib/i18n/format";
 import { photoThumbUrl } from "@/lib/api";
 import { getInitials, getAvatarColor, formatMoney, cn } from "@/lib/utils";
 
@@ -23,6 +25,7 @@ function Avatar({ name, photoUrl, size = "sm" }: { name: string; photoUrl?: stri
 }
 
 function StatusBadge({ status }: { status: string }) {
+  useT();
   const map: Record<string, string> = {
     PRESENT:     "bg-[var(--success-soft)] text-[var(--success-strong)] border-[var(--success-soft)]",
     LATE:        "bg-[var(--warning-soft)] text-[var(--warning-strong)] border-[var(--warning-soft)]",
@@ -36,10 +39,10 @@ function StatusBadge({ status }: { status: string }) {
     SICK:        "bg-[var(--danger-soft)] text-[var(--danger-strong)] border-[var(--danger-soft)]",
   };
   const labels: Record<string, string> = {
-    INCOMPLETE: "Kirish qaydi yo‘q", PRESENT: "Keldi", LATE: "Kechikdi", ABSENT: "Kelmadi",
-    EARLY_LEAVE: "Erta ketdi", LATE_EARLY: "Kech+Erta",
-    WORKING: "Ish kuni", DAY_OFF: "Dam olish",
-    VACATION: "Ta'til", SICK: "Kasallik",
+    INCOMPLETE: t("m.h8.1"), PRESENT: t("m.h8.2"), LATE: t("m.h8.3"), ABSENT: t("m.h8.4"),
+    EARLY_LEAVE: t("m.h8.5"), LATE_EARLY: "Kech+Erta",
+    WORKING: t("m.h8.6"), DAY_OFF: t("m.h8.7"),
+    VACATION: t("m.h8.8"), SICK: t("m.h8.9"),
   };
   return (
     <span className={cn("text-[10px] font-semibold px-2 py-0.5 rounded-full border", map[status] ?? "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]")}>
@@ -50,12 +53,13 @@ function StatusBadge({ status }: { status: string }) {
 
 // Dizayn: barcha natija kartalari neytral (rang — faqat holat pill'larida)
 function CardWrapper({ icon, label, children }: { icon: string; label: string; color?: string; children: React.ReactNode }) {
+  useT();
   return (
     <div className="mt-2 overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)]">
       <div className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2">
         <span>{icon}</span>
         <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">{label}</span>
-        <span className="ml-auto text-[10px] opacity-40">Natija</span>
+        <span className="ml-auto text-[10px] opacity-40">{t("m.h8.10")}</span>
       </div>
       <div className="p-3">{children}</div>
     </div>
@@ -65,11 +69,12 @@ function CardWrapper({ icon, label, children }: { icon: string; label: string; c
 // ── Tool renderers ────────────────────────────────
 
 function EmployeesCard({ result }: { result: any }) {
+  useT();
   const list = Array.isArray(result) ? result : result?.data ?? [];
   const total = result?.meta?.total ?? list.length;
   return (
-    <CardWrapper icon="👥" label="Xodimlar ro'yxati" color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
-      <p className="text-[11px] text-[var(--text-muted)] mb-2">Jami: <span className="text-[var(--brand-strong)] font-semibold">{total} nafar</span></p>
+    <CardWrapper icon="👥" label={t("m.h8.11")} color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
+      <p className="text-[11px] text-[var(--text-muted)] mb-2">{t("m.h8.12")} <span className="text-[var(--brand-strong)] font-semibold">{total} nafar</span></p>
       <div className="space-y-2 max-h-56 overflow-y-auto">
         {list.slice(0, 8).map((e: any) => (
           <div key={e.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-[var(--bg-soft)]">
@@ -81,25 +86,26 @@ function EmployeesCard({ result }: { result: any }) {
             <span className="text-[10px] text-[var(--success-strong)] font-mono flex-shrink-0">{formatMoney(e.baseSalary)}</span>
           </div>
         ))}
-        {list.length > 8 && <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">... va yana {list.length - 8} ta</p>}
+        {list.length > 8 && <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">{t("m.h8.13", { v1: list.length - 8 })}</p>}
       </div>
     </CardWrapper>
   );
 }
 
 function AttendanceCard({ result }: { result: any }) {
+  useT();
   const list = Array.isArray(result) ? result : result?.records ?? result?.data ?? [];
   const present = list.filter((r: any) => r.status === "PRESENT").length;
   const late    = list.filter((r: any) => r.status === "LATE").length;
   const absent  = list.filter((r: any) => r.status === "ABSENT").length;
 
   return (
-    <CardWrapper icon="📋" label="Davomat" color="border-[var(--success-soft)] bg-[var(--success-soft)]">
+    <CardWrapper icon="📋" label={t("m.h8.14")} color="border-[var(--success-soft)] bg-[var(--success-soft)]">
       <div className="grid grid-cols-3 gap-2 mb-3">
         {[
-          { label: "Keldi",    value: present, color: "text-[var(--success-strong)]" },
-          { label: "Kechikdi", value: late,    color: "text-[var(--warning-strong)]"  },
-          { label: "Kelmadi",  value: absent,  color: "text-[var(--danger-strong)]"     },
+          { label: t("m.h8.2"),    value: present, color: "text-[var(--success-strong)]" },
+          { label: t("m.h8.3"), value: late,    color: "text-[var(--warning-strong)]"  },
+          { label: t("m.h8.4"),  value: absent,  color: "text-[var(--danger-strong)]"     },
         ].map(s => (
           <div key={s.label} className="bg-[var(--bg-soft)] rounded-lg p-2 text-center">
             <p className={cn("text-lg font-bold", s.color)}>{s.value}</p>
@@ -115,21 +121,22 @@ function AttendanceCard({ result }: { result: any }) {
             <StatusBadge status={r.status} />
           </div>
         ))}
-        {list.length > 6 && <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">... va yana {list.length - 6} ta</p>}
+        {list.length > 6 && <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">{t("m.h8.13", { v1: list.length - 6 })}</p>}
       </div>
     </CardWrapper>
   );
 }
 
 function PayrollCard({ result }: { result: any }) {
+  useT();
   const list = Array.isArray(result) ? result : result?.data ?? [];
   const totalNet = list.reduce((s: number, p: any) => s + Number(p.netSalary ?? 0), 0);
 
   return (
-    <CardWrapper icon="💰" label="Maosh hisobi" color="border-[var(--warning-soft)] bg-[var(--warning-soft)]">
+    <CardWrapper icon="💰" label={t("m.h8.15")} color="border-[var(--warning-soft)] bg-[var(--warning-soft)]">
       {totalNet > 0 && (
         <div className="mb-3 p-2.5 rounded-lg bg-[var(--warning-soft)] border border-[var(--warning-soft)]">
-          <p className="text-[10px] text-[var(--warning-strong)] mb-0.5">Jami to‘lash kerak</p>
+          <p className="text-[10px] text-[var(--warning-strong)] mb-0.5">{t("m.h8.16")}</p>
           <p className="text-lg font-bold text-[var(--warning-strong)]">{formatMoney(totalNet)}</p>
         </div>
       )}
@@ -146,18 +153,19 @@ function PayrollCard({ result }: { result: any }) {
             <span className="text-[11px] font-semibold text-[var(--success-strong)] flex-shrink-0">{formatMoney(p.netSalary)}</span>
           </div>
         ))}
-        {list.length > 6 && <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">... va yana {list.length - 6} ta</p>}
+        {list.length > 6 && <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">{t("m.h8.13", { v1: list.length - 6 })}</p>}
       </div>
     </CardWrapper>
   );
 }
 
 function ScheduleCard({ result }: { result: any }) {
+  useT();
   const list = Array.isArray(result)
     ? result
     : result?.schedules ?? result?.data ?? [];
   return (
-    <CardWrapper icon="📅" label="Jadval" color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
+    <CardWrapper icon="📅" label={t("m.h8.17")} color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
       {/* Xodim ismi */}
       {result?.employeeName && (
         <div className="flex items-center gap-2 mb-2 p-2 rounded-lg bg-[var(--bg-soft)]">
@@ -168,8 +176,7 @@ function ScheduleCard({ result }: { result: any }) {
           </div>
         </div>
       )}
-      <p className="text-[11px] text-[var(--text-muted)] mb-2">
-        Jami: <span className="text-[var(--brand-strong)] font-semibold">{list.length} kun</span>
+      <p className="text-[11px] text-[var(--text-muted)] mb-2">{t("m.h8.12")} <span className="text-[var(--brand-strong)] font-semibold">{list.length} kun</span>
       </p>
       <div className="space-y-1.5 max-h-48 overflow-y-auto">
         {list.slice(0, 10).map((s: any, i: number) => (
@@ -181,7 +188,7 @@ function ScheduleCard({ result }: { result: any }) {
             </span>
             <div className="flex-1 min-w-0">
               <p className="text-[11px] text-[var(--text-muted)]">
-                {s.date ? new Date(s.date).toLocaleDateString("uz-UZ", { day: "2-digit", month: "2-digit" }) : "—"}
+                {s.date ? new Date(s.date).toLocaleDateString(intlLocale(), { day: "2-digit", month: "2-digit" }) : "—"}
                 {s.shift?.name ? ` · ${s.shift.name}` : ""}
               </p>
               {s.shift?.startTime && (
@@ -192,7 +199,7 @@ function ScheduleCard({ result }: { result: any }) {
           </div>
         ))}
         {list.length > 10 && (
-          <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">... va yana {list.length - 10} kun</p>
+          <p className="text-[10px] text-[var(--text-muted)] text-center pt-1">{t("m.h8.18", { v1: list.length - 10 })}</p>
         )}
       </div>
     </CardWrapper>
@@ -200,14 +207,15 @@ function ScheduleCard({ result }: { result: any }) {
 }
 
 function DashboardCard({ result }: { result: any }) {
+  useT();
   return (
-    <CardWrapper icon="📊" label="Dashboard" color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
+    <CardWrapper icon="📊" label={t("m.h8.19")} color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
       <div className="grid grid-cols-2 gap-2">
         {[
-          { label: "Jami xodimlar",  value: result?.totalEmployees,  color: "text-[var(--brand-strong)]"    },
-          { label: "Bugun keldi",    value: result?.todayPresent,     color: "text-[var(--success-strong)]" },
-          { label: "Kelmadi",        value: result?.todayAbsent,      color: "text-[var(--danger-strong)]"     },
-          { label: "Kechikdi",       value: result?.todayLate,        color: "text-[var(--warning-strong)]"  },
+          { label: t("m.h8.20"),  value: result?.totalEmployees,  color: "text-[var(--brand-strong)]"    },
+          { label: t("m.h8.21"),    value: result?.todayPresent,     color: "text-[var(--success-strong)]" },
+          { label: t("m.h8.4"),        value: result?.todayAbsent,      color: "text-[var(--danger-strong)]"     },
+          { label: t("m.h8.3"),       value: result?.todayLate,        color: "text-[var(--warning-strong)]"  },
         ].map(s => (
           <div key={s.label} className="bg-[var(--bg-soft)] rounded-lg p-2.5">
             <p className={cn("text-xl font-bold", s.color)}>{s.value ?? "—"}</p>
@@ -217,7 +225,7 @@ function DashboardCard({ result }: { result: any }) {
       </div>
       {result?.monthlyPayrollTotal && (
         <div className="mt-2 p-2 rounded-lg bg-[var(--bg-soft)] flex items-center justify-between">
-          <span className="text-[11px] text-[var(--text-muted)]">Bu oy maosh fondi</span>
+          <span className="text-[11px] text-[var(--text-muted)]">{t("m.h8.22")}</span>
           <span className="text-sm font-bold text-[var(--warning-strong)]">{formatMoney(result.monthlyPayrollTotal)}</span>
         </div>
       )}
@@ -226,9 +234,10 @@ function DashboardCard({ result }: { result: any }) {
 }
 
 function ShiftsCard({ result }: { result: any }) {
+  useT();
   const list = Array.isArray(result) ? result : result?.data ?? [];
   return (
-    <CardWrapper icon="⏰" label="Smenalar" color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
+    <CardWrapper icon="⏰" label={t("m.h8.23")} color="border-[var(--brand-soft)] bg-[var(--brand-soft)]">
       <div className="space-y-1.5 max-h-48 overflow-y-auto">
         {list.map((s: any, i: number) => (
           <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-[var(--bg-soft)]">
@@ -245,9 +254,10 @@ function ShiftsCard({ result }: { result: any }) {
 }
 
 function LeaveCard({ result }: { result: any }) {
+  useT();
   const list = Array.isArray(result) ? result : result?.records ?? result?.data ?? [];
   return (
-    <CardWrapper icon="🏖" label="Ta'til so'rovlari" color="border-[var(--success-soft)] bg-[var(--success-soft)]">
+    <CardWrapper icon="🏖" label={t("m.h8.24")} color="border-[var(--success-soft)] bg-[var(--success-soft)]">
       <div className="space-y-1.5 max-h-48 overflow-y-auto">
         {list.slice(0, 5).map((l: any, i: number) => (
           <div key={i} className="flex items-center gap-2 p-1.5 rounded-lg bg-[var(--bg-soft)]">
@@ -263,7 +273,7 @@ function LeaveCard({ result }: { result: any }) {
               l.status === "REJECTED"  ? "bg-[var(--danger-soft)] text-[var(--danger-strong)] border-[var(--danger-soft)]"            :
               "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]"
             )}>
-              {l.status === "APPROVED" ? "Tasdiqlandi" : l.status === "PENDING" ? "Kutilmoqda" : l.status === "REJECTED" ? "Rad etildi" : l.status}
+              {l.status === "APPROVED" ? t("m.h8.25") : l.status === "PENDING" ? t("m.h8.26") : l.status === "REJECTED" ? t("m.h8.27") : l.status}
             </span>
           </div>
         ))}
@@ -274,14 +284,15 @@ function LeaveCard({ result }: { result: any }) {
 
 // ── Main export ───────────────────────────────────
 export default function ToolResultCard({ toolName, result }: ToolResult) {
+  useT();
   // create_shift — alohida "yaratildi" karta
   if (toolName === "create_shift") {
     return (
-      <CardWrapper icon="✅" label="Shift yaratildi" color="border-[var(--success-soft)] bg-[var(--success-soft)]">
+      <CardWrapper icon="✅" label={t("m.h8.28")} color="border-[var(--success-soft)] bg-[var(--success-soft)]">
         <div className="space-y-1 text-xs">
           <p className="text-[var(--text-muted)] font-medium">{result?.name}</p>
           <p className="text-[var(--text-muted)]">{result?.type} · {result?.startTime} – {result?.endTime}</p>
-          {result?.durationH && <p className="text-[var(--text-muted)]">Davomiylik: {result.durationH} soat</p>}
+          {result?.durationH && <p className="text-[var(--text-muted)]">{t("m.h8.29", { durationH: result.durationH })}</p>}
         </div>
       </CardWrapper>
     );
@@ -315,15 +326,15 @@ export default function ToolResultCard({ toolName, result }: ToolResult) {
   // Jadval yaratish
   if (toolName === "create_schedule_employee" || toolName === "create_schedule_bulk") {
     return (
-      <CardWrapper icon="✅" label="Jadval yaratildi" color="border-[var(--success-soft)] bg-[var(--success-soft)]">
+      <CardWrapper icon="✅" label={t("m.h8.30")} color="border-[var(--success-soft)] bg-[var(--success-soft)]">
         <div className="space-y-1 text-xs">
           {result?.summary ? (
             <>
-              <p className="text-[var(--text-muted)]">Jami: <span className="text-[var(--success-strong)] font-semibold">{result.summary.total}</span> xodim</p>
-              <p className="text-[var(--text-muted)]">Muvaffaqiyatli: <span className="text-[var(--success-strong)]">{result.summary.success}</span> · Xato: <span className="text-[var(--danger-strong)]">{result.summary.failed}</span></p>
+              <p className="text-[var(--text-muted)]">{t("m.h8.12")} <span className="text-[var(--success-strong)] font-semibold">{result.summary.total}</span> xodim</p>
+              <p className="text-[var(--text-muted)]">{t("m.h8.31")} <span className="text-[var(--success-strong)]">{result.summary.success}</span> {t("m.h8.32")} <span className="text-[var(--danger-strong)]">{result.summary.failed}</span></p>
             </>
           ) : (
-            <p className="text-[var(--text-muted)]">Yaratildi: <span className="text-[var(--success-strong)] font-semibold">{result?.created}</span> kun</p>
+            <p className="text-[var(--text-muted)]">{t("m.h8.33")} <span className="text-[var(--success-strong)] font-semibold">{result?.created}</span> kun</p>
           )}
         </div>
       </CardWrapper>
@@ -343,7 +354,7 @@ export default function ToolResultCard({ toolName, result }: ToolResult) {
   // Bo'limlar
   if (toolName === "get_departments") {
     return (
-      <CardWrapper icon="🏢" label="Bo'limlar" color="border-[var(--border)] bg-[var(--bg-soft)]">
+      <CardWrapper icon="🏢" label={t("m.h8.34")} color="border-[var(--border)] bg-[var(--bg-soft)]">
         <div className="space-y-1.5 max-h-48 overflow-y-auto">
           {(Array.isArray(result) ? result : result?.data ?? []).map((d: any, i: number) => (
             <div key={i} className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--bg-soft)]">
@@ -362,7 +373,7 @@ export default function ToolResultCard({ toolName, result }: ToolResult) {
       <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--border)]">
         <span>🔧</span>
         <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">{toolName}</span>
-        <span className="ml-auto text-[10px] opacity-40">Natija</span>
+        <span className="ml-auto text-[10px] opacity-40">{t("m.h8.10")}</span>
       </div>
       <pre className="p-3 overflow-auto max-h-48 text-[var(--text-muted)] text-[11px] leading-relaxed whitespace-pre-wrap">
         {JSON.stringify(result, null, 2)}

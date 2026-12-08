@@ -1,4 +1,5 @@
 'use client';
+import { t } from "@/lib/i18n";
 
 import React from 'react';
 
@@ -23,7 +24,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('ErrorBoundary caught:', error, info.componentStack);
+    console.error("ErrorBoundary caught:", error, info.componentStack);
   }
 
   render() {
@@ -33,11 +34,9 @@ export class ErrorBoundary extends React.Component<Props, State> {
         <div className="min-h-screen flex items-center justify-center bg-[var(--bg-soft)] ">
           <div className="text-center p-8 max-w-md">
             <div className="text-5xl mb-4">⚠️</div>
-            <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-2">
-              Xatolik yuz berdi
-            </h2>
+            <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-2">{t("m.h14.2")}</h2>
             <p className="text-[var(--text-muted)] text-sm mb-6">
-              {this.state.error?.message || 'Kutilmagan xatolik'}
+              {this.state.error?.message || t("m.h14.3")}
             </p>
             <button
               onClick={() => {
@@ -45,9 +44,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 window.location.href = '/dashboard';
               }}
               className="px-4 py-2 bg-[var(--brand)] text-white rounded-lg hover:bg-[var(--brand)] transition-colors text-sm"
-            >
-              Bosh sahifaga qaytish
-            </button>
+            >{t("m.h14.4")}</button>
           </div>
         </div>
       );

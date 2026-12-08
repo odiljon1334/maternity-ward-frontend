@@ -2,7 +2,7 @@
 "use client";
 import dayjs from "dayjs";
 import { t, useT } from "@/lib/i18n";
-import { monthName, monthYear, dayMonth } from "@/lib/i18n/format";
+import { dayMonth, intlLocale, monthName, monthYear } from "@/lib/i18n/format";
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -76,7 +76,7 @@ function fmt(date: string | Date | null | undefined): string {
   if (!date) return "—";
   const d = new Date(date);
   if (isNaN(d.getTime())) return "—";
-  return d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" });
 }
 
 function fmtTimeVal(val: string | null | undefined): string | null {
@@ -84,14 +84,14 @@ function fmtTimeVal(val: string | null | undefined): string | null {
   if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(val.trim())) return val.trim().slice(0, 5);
   const d = new Date(val);
   if (isNaN(d.getTime())) return null;
-  return d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" });
 }
 
 function fmtDate(date: string | Date | null | undefined): string {
   if (!date) return "—";
   const d = new Date(date);
   if (isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("uz-UZ", { day: "2-digit", month: "2-digit" });
+  return d.toLocaleDateString(intlLocale(), { day: "2-digit", month: "2-digit" });
 }
 
 
@@ -279,10 +279,10 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
       </div>
 
       <div className="flex flex-wrap gap-2 px-[22px] pb-4">
-        <span className={chip}>Keldi: <b className="font-semibold text-[var(--text-primary)]">{present + late} kun</b></span>
+        <span className={chip}>{t("m.f9b.1")} <b className="font-semibold text-[var(--text-primary)]">{present + late} kun</b></span>
         <span className={chip}>{t("m.ep.10")} <b className="font-semibold text-[var(--text-primary)]">{Math.floor(totalNetWorkMin / 60)} soat</b></span>
-        <span className={chip}>Kechikish: <b className="font-semibold text-[var(--text-primary)]">{t("m.f9.1", { late, totalLateMin })}</b></span>
-        <span className={chip}>Kelmadi: <b className="font-semibold text-[var(--text-primary)]">{absent} kun</b></span>
+        <span className={chip}>{t("m.f9b.2")} <b className="font-semibold text-[var(--text-primary)]">{t("m.f9.1", { late, totalLateMin })}</b></span>
+        <span className={chip}>{t("m.f9b.3")} <b className="font-semibold text-[var(--text-primary)]">{absent} kun</b></span>
         {totalLunchLate > 0 && (
           <span className={cn(chip, "flex items-center gap-1.5 bg-[var(--warning-soft)] text-[var(--warning-strong)]")}>
             <Coffee className="h-3.5 w-3.5" aria-hidden /> {t("m.ep.11")} <b className="font-semibold">{totalLunchLate} daq</b>

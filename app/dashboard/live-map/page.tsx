@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import { t, useT } from "@/lib/i18n";
+import { intlLocale } from "@/lib/i18n/format";
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -59,7 +60,7 @@ const ago = (tx: string, now: number) => {
   const m = Math.floor(Math.max(0, now - new Date(tx).getTime()) / 60000);
   return m < 1 ? "hozirgina" : m < 60 ? t("m.g4.5", { m }) : m < 1440 ? t("m.g4.6", { v1: Math.floor(m / 60) }) : t("m.g4.7", { v1: Math.floor(m / 1440) });
 };
-const hm = (v: string | null) => (v ? new Date(v).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" }) : "—");
+const hm = (v: string | null) => (v ? new Date(v).toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" }) : "—");
 const dist = (aLat: number, aLng: number, bLat: number, bLng: number) => {
   const r = Math.PI / 180, x = (bLng - aLng) * r * Math.cos(((aLat + bLat) / 2) * r), y = (bLat - aLat) * r;
   return Math.sqrt(x * x + y * y) * 6_371_000;

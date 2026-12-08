@@ -1,5 +1,6 @@
 "use client";
 import { t, useT } from "@/lib/i18n";
+import { intlLocale } from "@/lib/i18n/format";
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -188,7 +189,7 @@ export function TelegramBotAccessPanel({
             <div key={c.id} className="flex items-center gap-3 rounded-[14px] border border-[var(--border)] px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{c.username ? `@${c.username}` : t("m.s6.28")}</p>
-                <p className="text-xs text-[var(--text-muted)]">{t("m.s6.29", { v1: new Date(c.createdAt).toLocaleDateString("uz-UZ") })}</p>
+                <p className="text-xs text-[var(--text-muted)]">{t("m.s6.29", { v1: new Date(c.createdAt).toLocaleDateString(intlLocale()) })}</p>
               </div>
               <button type="button" disabled={revokeMut.isPending} className="btn-secondary !min-h-8 !px-2.5 !text-xs"
                 onClick={() => void confirm({ title: t("m.s6.31"), description: t("m.s6.32"), confirmLabel: t("m.s6.30"), tone: "danger" }).then((ok) => ok && revokeMut.mutate(c.id))}>{t("m.s6.30")}</button>

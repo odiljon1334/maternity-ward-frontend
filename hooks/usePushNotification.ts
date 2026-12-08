@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import { useState, useEffect, useCallback } from "react";
 import { api } from "@/lib/api";
 
@@ -52,7 +53,7 @@ function isStandaloneDisplay(): boolean {
 
 class PushTimeoutError extends Error {
   constructor(step: string) {
-    super(`"${step}" javob bermadi (${STEP_TIMEOUT_MS / 1000}s)`);
+    super(t("m.h16.1", { step, v1: STEP_TIMEOUT_MS / 1000 }));
     this.name = "PushTimeoutError";
   }
 }
@@ -74,9 +75,8 @@ function withTimeout<T>(promise: Promise<T>, step: string): Promise<T> {
 }
 
 const MESSAGES = {
-  requiresStandalone:
-    "Push xabarnomalar uchun avval ilovani Bosh ekranga (iOS) yoki Dock'ga (macOS) qo'shing, so'ng o'sha belgi orqali oching.",
-  permissionDenied: "Brauzer push xabarnomalarni bloklagan. Sozlamalardan ruxsat bering.",
+  get requiresStandalone() { return t("m.h16.2"); },
+  get permissionDenied() { return t("m.h16.3"); },
 };
 
 export type PushPermission = NotificationPermission;
@@ -169,7 +169,7 @@ export function usePushNotification() {
     console.log("✅ Service Worker READY:", activeReg.active?.scriptURL, activeReg.active?.state);
 
     if (!activeReg.active) {
-      throw new Error("Service Worker active bo'lmadi");
+      throw new Error(t("m.h16.4"));
     }
 
     return activeReg;
@@ -188,7 +188,7 @@ export function usePushNotification() {
       return false;
     }
 
-    let step = "Ruxsat so'rash";
+    let step = t("m.h16.5");
     try {
       // 1. Ruxsat so'rash
       const perm = await withTimeout(Notification.requestPermission(), step);
@@ -199,25 +199,25 @@ export function usePushNotification() {
       }
 
       // 2. SW registration
-      step = "Service Worker ro'yxatdan o'tkazish";
+      step = t("m.h16.6");
       const reg = await withTimeout(getSwRegistration(), step);
 
       console.log("🔔 Using SW:", reg.active?.scriptURL);
       console.log("🔔 SW state:", reg.active?.state);
 
       // 3. VAPID public key
-      step = "VAPID kalitini olish";
+      step = t("m.h16.7");
       const vapidKey = await withTimeout(getVapidKey(), step);
       if (!vapidKey) {
-        setLastError("Server tomonida xatolik (VAPID key topilmadi). Birozdan keyin qayta urinib ko'ring.");
+        setLastError(t("m.h16.8"));
         return false;
       }
 
       // 4. Subscribe
-      step = "Push obunasini yaratish";
+      step = t("m.h16.9");
       const existingSub = await withTimeout(
         reg.pushManager.getSubscription(),
-        "Mavjud push obunasini tekshirish",
+        t("m.h16.10"),
       );
       const pushSub =
         existingSub ??
@@ -230,7 +230,7 @@ export function usePushNotification() {
         ));
 
       // 5. Backendga yuborish
-      step = "Obunani serverga saqlash";
+      step = t("m.h16.11");
       const subJson = pushSub.toJSON();
       await withTimeout(
         api.post("/push/subscribe", {
@@ -250,8 +250,8 @@ export function usePushNotification() {
       const isTimeout = err instanceof PushTimeoutError;
       setLastError(
         isTimeout
-          ? `Bu qurilmada push xabarnoma ishga tushmadi ("${step}" bosqichida javob kelmadi). Birozdan keyin qayta urinib ko'ring.`
-          : `Bu qurilmada push xabarnoma ishga tushmadi ("${step}" bosqichida xatolik). Birozdan keyin qayta urinib ko'ring.`,
+          ? t("m.h16.12", { step })
+          : t("m.h16.13", { step }),
       );
       return false;
     } finally {

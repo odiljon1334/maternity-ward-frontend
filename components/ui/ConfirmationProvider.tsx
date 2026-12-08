@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 
 import * as React from "react";
 import { ConfirmDialog, PromptDialog } from "./Dialog";
@@ -93,6 +94,6 @@ export function ConfirmationProvider({ children }: { children: React.ReactNode }
 
 export function useConfirmation() {
   const context = React.useContext(ConfirmationContext);
-  if (!context) throw new Error("useConfirmation ConfirmationProvider ichida ishlatilishi kerak");
+  if (!context) throw new Error(t("m.h15.1"));
   return context;
 }

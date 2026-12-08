@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, BarChart3, Bot, CalendarDays, Check, Loader2, Sparkles, Trash2, Users, Wallet } from "lucide-react";
 import dayjs from "dayjs";
@@ -18,18 +19,18 @@ interface Message {
 
 const OY = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 const QUICK = [
-  { icon: BarChart3, label: "Shu oy davomati", query: () => `${OY[dayjs().month()]} oyidagi barcha xodimlar davomat xulosasini ko'rsating` },
-  { icon: Wallet, label: "Maosh hisoblash", query: () => `Barcha xodimlarning ${OY[dayjs().month()]} oyidagi maoshini hisoblang` },
-  { icon: CalendarDays, label: "Hafta jadvali", query: () => "Kelgusi hafta shift jadvalini ko'rsating" },
-  { icon: Users, label: "Xodimlar", query: () => "Barcha xodimlar ro'yxatini ko'rsating" },
+  { icon: BarChart3, get label() { return t("m.h7.1"); }, query: () => t("m.h7.2", { v1: OY[dayjs().month()] }) },
+  { icon: Wallet, get label() { return t("m.h7.3"); }, query: () => t("m.h7.4", { v1: OY[dayjs().month()] }) },
+  { icon: CalendarDays, get label() { return t("m.h7.5"); }, query: () => t("m.h7.6") },
+  { icon: Users, get label() { return t("m.h7.7"); }, query: () => t("m.h7.8") },
 ];
 const TOOL_LABEL: Record<string, string> = {
-  get_attendance_daily: "Kunlik davomat", get_attendance_employee: "Xodim davomati", get_dashboard_analytics: "Tahlil",
-  get_dashboard_overview: "Umumiy holat", get_departments: "Bo‘limlar", get_employee: "Xodim ma’lumoti", get_employees: "Xodimlar ro‘yxati",
-  get_employees_on_leave: "Ta’tildagilar", get_leave_requests: "Ta’til so‘rovlari", get_payroll_employee: "Xodim maoshi",
-  get_payroll_list: "Maosh ro‘yxati", preview_payroll: "Maosh hisob-kitobi", get_schedule_employee: "Xodim grafigi",
-  get_schedule_monthly: "Oylik grafik", get_shifts: "Smenalar", create_shift: "Smena yaratish",
-  create_schedule_employee: "Grafik yozish", create_schedule_bulk: "Grafik (ommaviy)",
+  get get_attendance_daily() { return t("m.h7.9"); }, get get_attendance_employee() { return t("m.h7.10"); }, get get_dashboard_analytics() { return t("m.h7.11"); },
+  get get_dashboard_overview() { return t("m.h7.12"); }, get get_departments() { return t("m.h7.13"); }, get get_employee() { return t("m.h7.14"); }, get get_employees() { return t("m.h7.15"); },
+  get get_employees_on_leave() { return t("m.h7.16"); }, get get_leave_requests() { return t("m.h7.17"); }, get get_payroll_employee() { return t("m.h7.18"); },
+  get get_payroll_list() { return t("m.h7.19"); }, get preview_payroll() { return t("m.h7.20"); }, get get_schedule_employee() { return t("m.h7.21"); },
+  get get_schedule_monthly() { return t("m.h7.22"); }, get get_shifts() { return t("m.h7.23"); }, get create_shift() { return t("m.h7.24"); },
+  get create_schedule_employee() { return t("m.h7.25"); }, get create_schedule_bulk() { return t("m.h7.26"); },
 };
 const now = () => new Date().toTimeString().slice(0, 5);
 const STORAGE_KEY = "agent-chat-history";
@@ -63,6 +64,7 @@ function md(src: string) {
 }
 
 export default function AgentChat() {
+  useT();
   const user = useAuthStore((s) => s.user);
   const name: string = user?.employee?.fullName ?? user?.username ?? "";
   const firstName = name.split(" ")[1] ?? name.split(" ")[0] ?? "";
@@ -86,10 +88,10 @@ export default function AgentChat() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, streaming]);
   useEffect(() => {
-    const t = taRef.current;
-    if (!t) return;
-    t.style.height = "";
-    t.style.height = `${Math.min(140, t.scrollHeight)}px`;
+    const tx = taRef.current;
+    if (!tx) return;
+    tx.style.height = "";
+    tx.style.height = `${Math.min(140, tx.scrollHeight)}px`;
   }, [input]);
 
   const clearChat = () => { localStorage.removeItem(STORAGE_KEY); setMessages([]); };
@@ -106,7 +108,7 @@ export default function AgentChat() {
       const res = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ messages: history }) });
       if (!res.ok || !res.body) {
         const error = await res.json().catch(() => null);
-        throw new Error(error?.error || "AI xizmatiga ulanib bo‘lmadi");
+        throw new Error(error?.error || t("m.h7.27"));
       }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -125,14 +127,14 @@ export default function AgentChat() {
           if (d.type === "tool_start") patch(aId, (m) => ({ ...m, tools: [...(m.tools ?? []), { name: d.toolName!, done: false }] }));
           if (d.type === "tool_result") patch(aId, (m) => ({
             ...m,
-            tools: (m.tools ?? []).map((t) => (t.name === d.toolName && !t.done ? { ...t, done: true } : t)),
+            tools: (m.tools ?? []).map((tx) => (tx.name === d.toolName && !tx.done ? { ...tx, done: true } : tx)),
             toolResults: [...(m.toolResults ?? []), { toolName: d.toolName!, result: d.result }],
           }));
         }
       }
-      patch(aId, (m) => ({ ...m, time: now(), tools: m.tools?.map((t) => ({ ...t, done: true })), content: m.content || "Javob olinmadi. Qayta urinib ko‘ring." }));
+      patch(aId, (m) => ({ ...m, time: now(), tools: m.tools?.map((tx) => ({ ...tx, done: true })), content: m.content || t("m.h7.28") }));
     } catch (e) {
-      patch(aId, (m) => ({ ...m, content: e instanceof Error && e.message ? e.message : "Xatolik yuz berdi. Qayta urinib ko‘ring.", tools: m.tools?.map((t) => ({ ...t, done: true })) }));
+      patch(aId, (m) => ({ ...m, content: e instanceof Error && e.message ? e.message : t("m.h7.29"), tools: m.tools?.map((tx) => ({ ...tx, done: true })) }));
     } finally {
       setStreaming(false);
     }
@@ -146,13 +148,12 @@ export default function AgentChat() {
           <i className="absolute -bottom-0.5 -right-0.5 h-[11px] w-[11px] rounded-full border-[2.5px] border-[var(--bg-card)] bg-[var(--success)]" />
         </span>
         <div className="min-w-0 flex-1">
-          <b className="block font-semibold">StaffPlusPRO AI Agent</b>
-          <span className="block truncate text-[11.5px] text-[var(--text-muted)]">Davomat · Maosh · Grafik ma’lumotlari bilan ishlaydi</span>
+          <b className="block font-semibold">{t("m.h7.30")}</b>
+          <span className="block truncate text-[11.5px] text-[var(--text-muted)]">{t("m.h7.31")}</span>
         </div>
-        <button type="button" onClick={clearChat} disabled={streaming || !messages.length} title="Suhbatni tozalash"
+        <button type="button" onClick={clearChat} disabled={streaming || !messages.length} title={t("m.h7.33")}
           className="inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[12.5px] font-semibold text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--danger-strong)] disabled:opacity-40">
-          <Trash2 className="h-[15px] w-[15px]" />Tozalash
-        </button>
+          <Trash2 className="h-[15px] w-[15px]" />{t("m.h7.32")}</button>
       </div>
 
       <div className="flex gap-2 overflow-x-auto border-b border-[var(--border)] px-[18px] py-2.5 [scrollbar-width:none]">
@@ -168,30 +169,30 @@ export default function AgentChat() {
         {!messages.length ? (
           <div className="m-auto flex max-w-[440px] flex-col items-center gap-2.5 text-center text-[var(--text-muted)]">
             <span className="grid h-16 w-16 place-items-center rounded-[22px] bg-[linear-gradient(135deg,var(--brand),var(--success))] text-white"><Sparkles className="h-[30px] w-[30px]" /></span>
-            <h2 className="text-[22px] font-semibold text-[var(--text-primary)]">Salom{firstName ? `, ${firstName}` : ""}!</h2>
-            <p className="text-sm leading-relaxed">Xodimlar, davomat, maosh yoki smena grafigi haqida so‘rang. Yuqoridagi tezkor savollardan birini tanlashingiz mumkin.</p>
+            <h2 className="text-[22px] font-semibold text-[var(--text-primary)]">{t("m.h7.34")}{firstName ? `, ${firstName}` : ""}!</h2>
+            <p className="text-sm leading-relaxed">{t("m.h7.35")}</p>
           </div>
         ) : messages.map((m) => {
           const u = m.role === "user";
           return (
             <div key={m.id} className={cn("oc-row flex max-w-[86%] gap-2.5", u && "flex-row-reverse self-end", !u && m.toolResults?.length && "w-full max-w-full sm:max-w-[86%]")}>
               <span className={cn("grid h-8 w-8 flex-shrink-0 place-items-center rounded-[11px] text-[11px] font-semibold", u ? "bg-[var(--brand)] text-white" : "bg-[var(--brand-soft)] text-[var(--brand-strong)]")}>
-                {u ? getInitials(name) || "Siz" : <Bot className="h-4 w-4" />}
+                {u ? getInitials(name) || t("m.h7.36") : <Bot className="h-4 w-4" />}
               </span>
               <div className="min-w-0 flex-1">
                 {!!m.tools?.length && (
                   <div className="mb-1.5 flex flex-wrap gap-1.5">
-                    {m.tools.map((t, i) => (
-                      <span key={i} title={t.name} className="inline-flex h-6 items-center gap-[5px] rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-[9px] text-[11.5px] font-semibold text-[var(--text-muted)]">
-                        {t.done ? <Check className="h-3 w-3 text-[var(--brand-strong)]" /> : <Loader2 className="h-3 w-3 animate-spin text-[var(--brand-strong)]" />}
-                        {TOOL_LABEL[t.name] ?? t.name}
+                    {m.tools.map((tx, i) => (
+                      <span key={i} title={tx.name} className="inline-flex h-6 items-center gap-[5px] rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-[9px] text-[11.5px] font-semibold text-[var(--text-muted)]">
+                        {tx.done ? <Check className="h-3 w-3 text-[var(--brand-strong)]" /> : <Loader2 className="h-3 w-3 animate-spin text-[var(--brand-strong)]" />}
+                        {TOOL_LABEL[tx.name] ?? tx.name}
                       </span>
                     ))}
                   </div>
                 )}
                 <div className={cn("rounded-[18px] px-[15px] py-3 text-sm leading-relaxed", u ? "whitespace-pre-wrap rounded-br-md bg-[var(--brand)] text-white" : "agent-md rounded-bl-md bg-[var(--bg-soft)]")}>
                   {u ? m.content : m.content ? <div dangerouslySetInnerHTML={{ __html: md(m.content) }} /> : (
-                    <div className="flex gap-1 px-0.5 py-1" aria-label="Javob tayyorlanmoqda">
+                    <div className="flex gap-1 px-0.5 py-1" aria-label={t("m.h7.37")}>
                       {[0, 1, 2].map((i) => <i key={i} className="h-[7px] w-[7px] animate-bounce rounded-full bg-[var(--text-muted)]" style={{ animationDelay: `${i * 150}ms` }} />)}
                     </div>
                   )}
@@ -206,17 +207,17 @@ export default function AgentChat() {
 
       <div className="border-t border-[var(--border)] px-[18px] pb-3.5 pt-3">
         <div className="flex items-end gap-2 rounded-[18px] border-[1.5px] border-[var(--border)] py-1.5 pl-3.5 pr-1.5 transition-[border-color,box-shadow] focus-within:border-[var(--brand)] focus-within:shadow-[0_0_0_4px_var(--brand-soft)]">
-          <textarea ref={taRef} value={input} rows={1} placeholder="Savol yozing yoki gapiring..." aria-label="Savol"
+          <textarea ref={taRef} value={input} rows={1} placeholder={t("m.h7.38")} aria-label={t("m.h7.39")}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             className="max-h-[140px] flex-1 resize-none border-0 bg-transparent py-[7px] text-sm leading-normal text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]" />
-          <VoiceInput onTranscript={(t) => setInput((p) => (p ? `${p} ${t}` : t))} disabled={streaming} />
-          <button type="button" onClick={() => send(input)} disabled={!input.trim() || streaming} aria-label="Yuborish"
+          <VoiceInput onTranscript={(tx) => setInput((p) => (p ? `${p} ${tx}` : tx))} disabled={streaming} />
+          <button type="button" onClick={() => send(input)} disabled={!input.trim() || streaming} aria-label={t("m.h7.40")}
             className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-[13px] bg-[var(--brand)] text-white transition-colors hover:brightness-95 disabled:opacity-40">
             {streaming ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <ArrowUp className="h-[18px] w-[18px]" />}
           </button>
         </div>
-        <p className="mt-2 text-center text-[10.5px] text-[var(--text-muted)]">Enter — yuborish · Shift+Enter — yangi qator</p>
+        <p className="mt-2 text-center text-[10.5px] text-[var(--text-muted)]">{t("m.h7.41")}</p>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -18,6 +19,7 @@ type DialogProps = {
 };
 
 export function Dialog({ open, onClose, title, description, children, footer, className }: DialogProps) {
+  useT();
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
       <DialogPrimitive.Portal>
@@ -33,7 +35,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
               ) : null}
             </div>
             <DialogPrimitive.Close asChild>
-              <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label="Oynani yopish">
+              <Button variant="ghost" size="icon" className="-mr-2 -mt-2" aria-label={t("m.h13.1")}>
                 <X className="h-4 w-4" />
               </Button>
             </DialogPrimitive.Close>
@@ -58,7 +60,8 @@ type ConfirmDialogProps = {
   loading?: boolean;
 };
 
-export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel = "Tasdiqlash", cancelLabel = "Bekor qilish", tone = "primary", loading }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel = t("m.h13.2"), cancelLabel = t("m.h13.3"), tone = "primary", loading }: ConfirmDialogProps) {
+  useT();
   return (
     <Dialog
       open={open}
@@ -85,6 +88,7 @@ type PromptDialogProps = Omit<ConfirmDialogProps, "onConfirm"> & {
 };
 
 export function PromptDialog({ label, value, onValueChange, onConfirm, placeholder, inputType = "text", ...props }: PromptDialogProps) {
+  useT();
   return (
     <Dialog
       open={props.open}
@@ -93,14 +97,14 @@ export function PromptDialog({ label, value, onValueChange, onConfirm, placehold
       description={props.description}
       footer={(
         <>
-          <Button variant="secondary" onClick={props.onClose} disabled={props.loading}>{props.cancelLabel ?? "Bekor qilish"}</Button>
+          <Button variant="secondary" onClick={props.onClose} disabled={props.loading}>{props.cancelLabel ?? t("m.h13.3")}</Button>
           <Button
             variant={props.tone === "danger" ? "danger" : props.tone === "warning" ? "warning" : "primary"}
             onClick={() => onConfirm(value.trim())}
             disabled={!value.trim()}
             loading={props.loading}
           >
-            {props.confirmLabel ?? "Tasdiqlash"}
+            {props.confirmLabel ?? t("m.h13.2")}
           </Button>
         </>
       )}

@@ -68,20 +68,20 @@ export function formatTerminalConnectivity(terminal: {
   lastSeenAt?: string | null;
   offlineSince?: string | null;
 }): string {
-  if (terminal.gatewayReachable === false) return "Gateway bilan aloqa yo‘q · terminal holati noma’lum";
-  if (terminal.onlineStatus === "unknown") return "Terminal holati tasdiqlanmadi";
+  if (terminal.gatewayReachable === false) return t("m.u.gwDown");
+  if (terminal.onlineStatus === "unknown") return t("m.u.unconfirmed");
   if (terminal.onlineStatus === "online") {
     return terminal.lastSeenAt
-      ? `Online · ${formatTashkentDateTime(terminal.lastSeenAt)}`
-      : "Online";
+      ? t("m.u.onlineAt", { at: formatTashkentDateTime(terminal.lastSeenAt) })
+      : t("m.u.online");
   }
   if (terminal.offlineSince) {
-    return `${formatTashkentDateTime(terminal.offlineSince)} dan beri offline`;
+    return t("m.u.offlineSince", { at: formatTashkentDateTime(terminal.offlineSince) });
   }
   if (terminal.lastSeenAt) {
-    return `Oxirgi aloqa: ${formatTashkentDateTime(terminal.lastSeenAt)}`;
+    return t("m.u.lastSeen", { at: formatTashkentDateTime(terminal.lastSeenAt) });
   }
-  return "Aloqa vaqti hali aniqlanmadi";
+  return t("m.u.noSeen");
 }
 
 export function getInitials(name: string | null | undefined): string {

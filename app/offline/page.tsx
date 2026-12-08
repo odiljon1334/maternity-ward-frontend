@@ -1,10 +1,12 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // PWA service worker offline holatda shu sahifani beradi; tarmoq qaytsa o'zi qaytadi
 export default function OfflinePage() {
+  useT();
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(false);
@@ -30,15 +32,15 @@ export default function OfflinePage() {
           </span>
         </div>
         <div>
-          <h1 className="text-[21px] font-semibold">{on ? "Ulanish tiklandi" : "Internet aloqasi yo‘q"}</h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{on ? "Sahifa qayta yuklanmoqda..." : "Tarmoq bilan ulanishni tekshiring va qayta urinib ko‘ring."}</p>
+          <h1 className="text-[21px] font-semibold">{on ? t("m.h22.1") : t("m.h22.2")}</h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{on ? t("m.h22.3") : t("m.h22.4")}</p>
         </div>
         {!on && (
           <>
             <button type="button" onClick={retry} disabled={busy} className="btn-primary min-w-[180px] justify-center">
-              <RefreshCw className={cn("h-4 w-4", busy && "animate-spin")} />{busy ? "Tekshirilmoqda..." : "Qayta urinish"}
+              <RefreshCw className={cn("h-4 w-4", busy && "animate-spin")} />{busy ? "Tekshirilmoqda..." : t("m.h22.5")}
             </button>
-            <p className={cn("text-[13px]", note ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>{note ? "Hali ham internet yo‘q" : "Ulanish tiklanishi bilan sahifa o‘zi yangilanadi."}</p>
+            <p className={cn("text-[13px]", note ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>{note ? t("m.h22.6") : t("m.h22.7")}</p>
           </>
         )}
       </div>

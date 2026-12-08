@@ -1,5 +1,5 @@
 "use client";
-import { t, useT } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

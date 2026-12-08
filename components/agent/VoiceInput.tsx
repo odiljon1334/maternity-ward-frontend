@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ interface Props {
 
 // Brauzerning SpeechRecognition API'si (uz-UZ); qo'llamaydigan brauzerda tugma ko'rinmaydi
 export default function VoiceInput({ onTranscript, disabled }: Props) {
+  useT();
   const [supported, setSupported] = useState(false);
   const [on, setOn] = useState(false);
   const rec = useRef<any>(null);
@@ -30,7 +32,7 @@ export default function VoiceInput({ onTranscript, disabled }: Props) {
     r.lang = "uz-UZ";
     r.interimResults = false;
     r.onresult = (e: any) => onTranscript(e.results[0][0].transcript);
-    r.onerror = () => toast.error("Ovozni tanib bo‘lmadi");
+    r.onerror = () => toast.error(t("m.h9.1"));
     r.onend = () => { rec.current = null; setOn(false); };
     rec.current = r;
     setOn(true);
@@ -38,7 +40,7 @@ export default function VoiceInput({ onTranscript, disabled }: Props) {
   };
 
   return (
-    <button type="button" onClick={toggle} disabled={disabled} aria-label="Ovozli kiritish" title="Ovozli kiritish (o‘zbekcha)" aria-pressed={on}
+    <button type="button" onClick={toggle} disabled={disabled} aria-label={t("m.h9.2")} title={t("m.h9.3")} aria-pressed={on}
       className={cn("grid h-[38px] w-[38px] flex-shrink-0 place-items-center rounded-[12px] transition-colors disabled:opacity-40",
         on ? "animate-pulse bg-[var(--danger-soft)] text-[var(--danger-strong)]" : "text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]")}>
       <Mic className="h-[18px] w-[18px]" />

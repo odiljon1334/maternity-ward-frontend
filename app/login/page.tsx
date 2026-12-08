@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -26,6 +27,7 @@ const DEFAULT_BLOCKED_CONTACT: BlockedContact = {
 };
 
 export default function LoginPage() {
+  useT();
   const router = useRouter();
   const { setAuth } = useAuthStore();
   const [showPass, setShowPass] = useState(false);
@@ -59,7 +61,7 @@ export default function LoginPage() {
     try {
       const res = await authApi.login(data);
       setAuth(res.user);
-      toast.success("Xush kelibsiz!");
+      toast.success(t("m.h24.1"));
       // Hard reload Zustand sessiyasi browser storage'dan qayta tiklanishidan
       // oldin dashboard guardini ishga tushirar edi. Client navigation joriy
       // setAuth holatini saqlaydi va login sahifasiga qayta qaytishni oldini oladi.
@@ -83,7 +85,7 @@ export default function LoginPage() {
         });
         return;
       }
-      setFormErr(body?.message || "Login yoki parol noto‘g‘ri");
+      setFormErr(body?.message || t("m.h24.2"));
       setShake((k) => k + 1);
     } finally {
       setLoading(false);
@@ -94,8 +96,8 @@ export default function LoginPage() {
   return (
     <AuthShell>
       <div className="oc-row">
-        <h1 className="text-[26px] font-semibold tracking-[-.02em]">Tizimga kirish</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">Muassasa administratori bergan login va parol bilan kiring.</p>
+        <h1 className="text-[26px] font-semibold tracking-[-.02em]">{t("m.h24.3")}</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{t("m.h24.4")}</p>
       </div>
 
       <form key={shake} onSubmit={handleSubmit(onSubmit)} noValidate className={cn("oc-row flex flex-col gap-3.5", shake > 0 && "auth-shake")} style={{ animationDelay: "60ms" }}>
@@ -105,48 +107,46 @@ export default function LoginPage() {
           </div>
         )}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="username" className="text-[13px] font-semibold">Login</label>
+          <label htmlFor="username" className="text-[13px] font-semibold">{t("m.h24.5")}</label>
           <div className="relative">
             <UserRound className="pointer-events-none absolute left-[15px] top-1/2 z-[1] h-[18px] w-[18px] -translate-y-1/2 text-[var(--text-muted)]" />
-            <input id="username" {...register("username", { required: "Login kiritish shart" })} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus
+            <input id="username" {...register("username", { required: t("m.h24.6") })} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus
               placeholder="username" className={field(!!errors.username)} />
           </div>
           {errors.username && <span className="text-xs text-[var(--danger-strong)]">{errors.username.message}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-[13px]">
-            <label htmlFor="password" className="font-semibold">Parol</label>
-            <Link href="/forgot-password" className="font-semibold text-[var(--brand-strong)] hover:underline">Parolni unutdingizmi?</Link>
+            <label htmlFor="password" className="font-semibold">{t("m.h24.7")}</label>
+            <Link href="/forgot-password" className="font-semibold text-[var(--brand-strong)] hover:underline">{t("m.h24.8")}</Link>
           </div>
           <div className="relative">
             <LockKeyhole className="pointer-events-none absolute left-[15px] top-1/2 z-[1] h-[18px] w-[18px] -translate-y-1/2 text-[var(--text-muted)]" />
-            <input id="password" {...register("password", { required: "Parol kiritish shart" })} type={showPass ? "text" : "password"} autoComplete="current-password"
+            <input id="password" {...register("password", { required: t("m.h24.9") })} type={showPass ? "text" : "password"} autoComplete="current-password"
               placeholder="••••••••" onKeyUp={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)} className={cn(field(!!errors.password), "!pr-12")} />
-            <button type="button" onClick={() => setShowPass(!showPass)} aria-label={showPass ? "Parolni yashirish" : "Parolni ko‘rsatish"}
+            <button type="button" onClick={() => setShowPass(!showPass)} aria-label={showPass ? t("m.h24.10") : t("m.h24.11")}
               className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]">
               {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          {caps && <span className="flex items-center gap-1.5 text-xs text-[var(--warning-strong)]"><ArrowBigUp className="h-3.5 w-3.5" />Caps Lock yoqilgan</span>}
+          {caps && <span className="flex items-center gap-1.5 text-xs text-[var(--warning-strong)]"><ArrowBigUp className="h-3.5 w-3.5" />{t("m.h24.12")}</span>}
           {errors.password && <span className="text-xs text-[var(--danger-strong)]">{errors.password.message}</span>}
         </div>
         <button type="submit" disabled={loading} className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px]">
           {loading ? <span className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-white/35 border-t-white" /> : <LogIn className="h-[18px] w-[18px]" />}
-          {loading ? "Kirilmoqda..." : "Kirish"}
+          {loading ? "Kirilmoqda..." : t("m.h24.13")}
         </button>
       </form>
 
-      <p className="oc-row text-center text-[12.5px] leading-relaxed text-[var(--text-muted)]" style={{ animationDelay: "120ms" }}>
-        Login yo‘qmi? Muassasangiz administratoriga murojaat qiling.<br />
-        Yordam: <a href={SUPPORT_OPERATOR_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-strong)]">@{SUPPORT_OPERATOR_USERNAME}</a>
+      <p className="oc-row text-center text-[12.5px] leading-relaxed text-[var(--text-muted)]" style={{ animationDelay: "120ms" }}>{t("m.h24.14")}<br />{t("m.h24.15")} <a href={SUPPORT_OPERATOR_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-strong)]">@{SUPPORT_OPERATOR_USERNAME}</a>
       </p>
 
       <Dialog
         open={!!blockedContact}
         onClose={closeBlocked}
-        title="Biz bilan bog‘laning"
-        description="Login va parolingiz to‘g‘ri, lekin muassasa bloklangan. Odatda bu to‘lov muddati o‘tganda yuz beradi — operator bilan bog‘lanib, kirishni tiklang."
-        footer={<button type="button" onClick={closeBlocked} className="btn-secondary justify-center px-4">Yopish</button>}
+        title={t("m.h24.16")}
+        description={t("m.h24.17")}
+        footer={<button type="button" onClick={closeBlocked} className="btn-secondary justify-center px-4">{t("m.h24.18")}</button>}
       >
         {blockedContact && (
           <div className="flex flex-col gap-2.5">
@@ -154,12 +154,12 @@ export default function LoginPage() {
             <a href={`https://t.me/${blockedContact.telegram}`} target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-3 rounded-[16px] border border-[var(--border)] p-3.5 transition hover:border-[var(--brand)] hover:bg-[var(--bg-soft)]">
               <span className="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-[var(--brand-soft)] text-[var(--brand-strong)]"><Send className="h-[18px] w-[18px]" /></span>
-              <span><b className="block font-semibold">@{blockedContact.telegram}</b><span className="text-[12.5px] text-[var(--text-muted)]">Telegram orqali yozing</span></span>
+              <span><b className="block font-semibold">@{blockedContact.telegram}</b><span className="text-[12.5px] text-[var(--text-muted)]">{t("m.h24.19")}</span></span>
             </a>
             <a href={`tel:${blockedContact.phone.replace(/[^+\d]/g, "")}`}
               className="flex items-center gap-3 rounded-[16px] border border-[var(--border)] p-3.5 transition hover:border-[var(--brand)] hover:bg-[var(--bg-soft)]">
               <span className="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-[var(--brand-soft)] text-[var(--brand-strong)]"><Phone className="h-[18px] w-[18px]" /></span>
-              <span><b className="block font-semibold">{blockedContact.phone}</b><span className="text-[12.5px] text-[var(--text-muted)]">Telefon orqali bog‘laning</span></span>
+              <span><b className="block font-semibold">{blockedContact.phone}</b><span className="text-[12.5px] text-[var(--text-muted)]">{t("m.h24.20")}</span></span>
             </a>
           </div>
         )}

@@ -449,9 +449,7 @@ function EmployeeModal({
                 <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">{t("m.em.29")}</span>
               </div>
               {hasAccount && (
-                <span className="text-[10px] bg-[var(--success-soft)] text-[var(--success-strong)] px-2 py-0.5 rounded-full font-bold">
-                  Mavjud: {employee?.user?.username}
-                </span>
+                <span className="text-[10px] bg-[var(--success-soft)] text-[var(--success-strong)] px-2 py-0.5 rounded-full font-bold">{t("m.f8b.1", { username: employee?.user?.username })}</span>
               )}
             </div>
             <p className="text-xs text-[var(--text-muted)] font-medium">

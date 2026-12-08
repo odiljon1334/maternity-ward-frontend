@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 
 import { useEffect, useState } from "react";
 
@@ -88,22 +89,22 @@ export function useDevicePlatform() {
 export const INSTALL_STEPS = [
   {
     key: "download",
-    title: "Yuklab oling",
+    get title() { return t("m.h19.1"); },
     text: "«Android uchun yuklab olish» tugmasini bosing. Fayl telefoningizga saqlanadi.",
   },
   {
     key: "allow",
-    title: "O'rnatishga ruxsat bering",
+    get title() { return t("m.h19.2"); },
     text: "Telefon «Noma'lum manbalardan o'rnatish»ni so'rasa — brauzer uchun «Ruxsat berish»ni yoqing. Bu bir martalik.",
   },
   {
     key: "protect",
-    title: "Play Protect ogohlantirsa",
+    get title() { return t("m.h19.3"); },
     text: "Ilova Play Market'dan emasligi uchun ogohlantirish chiqishi mumkin: «Batafsil» → «Baribir o'rnatish» ni bosing.",
   },
   {
     key: "login",
-    title: "Kiring va sozlang",
+    get title() { return t("m.h19.4"); },
     text: "Muassasangiz bergan login va parol bilan kiring. Ilova joylashuv, kamera va batareya ruxsatlarini o'zi so'raydi.",
   },
 ] as const;

@@ -10,6 +10,28 @@ const root = path.resolve(__dirname, "..");
 const helperPath = path.join(root, "lib", "mobile-geolocation.ts");
 const liveTrackerPath = path.join(root, "lib", "live-location-tracker.ts");
 
+// `@/lib/i18n` — testda haqiqiy o'zbekcha katalog bilan ishlaydigan yengil t()
+function loadUzCatalog() {
+  const cat = {};
+  for (const [file, name] of [["uz.ts", "uz"], ["web.uz.ts", "webUz"], ["mgr.uz.ts", "mgrUz"]]) {
+    const p = path.join(root, "lib", "i18n", "messages", file);
+    if (!fs.existsSync(p)) continue;
+    const out = ts.transpileModule(fs.readFileSync(p, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+    const m = new Module(p, module); m._compile(out, p);
+    Object.assign(cat, m.exports[name] || {});
+  }
+  return cat;
+}
+const UZ = loadUzCatalog();
+const i18nStub = {
+  t: (key, vars) => String(UZ[key] ?? key).replace(/\{(\w+)\}/g, (w, n) => (vars && vars[n] != null ? String(vars[n]) : w)),
+};
+const origLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  if (request === "@/lib/i18n") return i18nStub;
+  return origLoad.call(this, request, parent, isMain);
+};
+
 function loadTypeScriptModule(filePath) {
   if (!fs.existsSync(filePath)) {
     throw new Error(`Mobile geolocation helper topilmadi: ${filePath}`);

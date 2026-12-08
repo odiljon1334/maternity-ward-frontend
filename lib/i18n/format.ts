@@ -1,5 +1,5 @@
 import type { Dayjs } from "dayjs";
-import { t, type PlainKey } from "./index";
+import { getLocale, t, type PlainKey } from "./index";
 
 /** Formatlash yordamchilari — mobil ilovadagi `fmt.*` kalitlari asosida */
 export const monthName = (m: number) => t(`month.nom.${m}` as PlainKey);
@@ -17,3 +17,6 @@ export function dur(min: number): string {
   const h = Math.floor(min / 60), m = Math.round(min % 60);
   return h && m ? t("fmt.hourMin", { h, m }) : h ? t("fmt.hourOnly", { h }) : t("fmt.minOnly", { m });
 }
+
+/** Intl/toLocale* uchun joriy til kodi */
+export const intlLocale = (): string => ({ ru: "ru-RU", "uz-Cyrl": "uz-Cyrl-UZ" } as Record<string, string>)[getLocale()] ?? "uz-UZ";

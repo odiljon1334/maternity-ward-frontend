@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 /**
  * Rasmni YUBORISHDAN OLDIN brauzerda siqish.
  *
@@ -53,7 +54,7 @@ async function loadImage(file: File): Promise<Loaded> {
   const img = new Image();
   await new Promise<void>((resolve, reject) => {
     img.onload = () => resolve();
-    img.onerror = () => reject(new Error("Rasmni o'qib bo'lmadi"));
+    img.onerror = () => reject(new Error(t("m.h20.1")));
     img.src = url;
   });
   return {

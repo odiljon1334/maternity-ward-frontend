@@ -67,7 +67,7 @@ function fmt(date?: string | Date | null) {
 }
 function fmtDistance(m: number) {
   if (m < 1000) return `${Math.max(0, Math.round(m))} m`;
-  return `${(m / 1000).toFixed(m < 10_000 ? 1 : 0)} km`;
+  return t("m.u.km", { v: (m / 1000).toFixed(m < 10_000 ? 1 : 0) });
 }
 const fmtDuration = dur;
 function greeting(h: number) {

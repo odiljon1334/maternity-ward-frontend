@@ -178,7 +178,7 @@ function hasCoords(p: PlaceResult): p is ResolvedPlace {
 
 function fmtDistance(m: number | null) {
   if (m == null) return "";
-  return m < 1000 ? `${m} m` : `${(m / 1000).toFixed(m < 10_000 ? 1 : 0)} km`;
+  return m < 1000 ? t("m.u.m", { v: m }) : t("m.u.km", { v: (m / 1000).toFixed(m < 10_000 ? 1 : 0) });
 }
 
 /**

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -17,6 +18,7 @@ type OtpForm = { code: string; newPassword: string; confirmPassword: string };
 type Step = "username" | "sent-generic" | "sent-telegram" | "done";
 
 export default function ForgotPasswordPage() {
+  useT();
   const [step, setStep] = useState<Step>("username");
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
@@ -48,7 +50,7 @@ export default function ForgotPasswordPage() {
 
   const onSubmitOtp = async (data: OtpForm) => {
     if (data.newPassword !== data.confirmPassword) {
-      toast.error("Parollar mos kelmaydi");
+      toast.error(t("m.h25.1"));
       return;
     }
     setLoading(true);
@@ -58,10 +60,10 @@ export default function ForgotPasswordPage() {
         code: data.code,
         newPassword: data.newPassword,
       });
-      toast.success("Parol muvaffaqiyatli o'zgartirildi!");
+      toast.success(t("m.h25.2"));
       setStep("done");
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Kod noto'g'ri yoki muddati o'tgan");
+      toast.error(err?.response?.data?.message || t("m.h25.3"));
     } finally {
       setLoading(false);
     }
@@ -78,21 +80,15 @@ export default function ForgotPasswordPage() {
                   <div className="w-11 h-11 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand-soft)] flex items-center justify-center mb-4">
                     <KeyRound className="w-5 h-5" />
                   </div>
-                  <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-1">
-                    Parolni unutdingizmi?
-                  </h1>
-                  <p className=" text-[var(--text-muted)] text-sm">
-                    Foydalanuvchi nomingizni kiriting, biz tiklash bo&apos;yicha ko&apos;rsatma yuboramiz
-                  </p>
+                  <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-1">{t("m.h25.4")}</h1>
+                  <p className=" text-[var(--text-muted)] text-sm">{t("m.h25.5")}</p>
                 </div>
 
                 <form onSubmit={usernameForm.handleSubmit(onSubmitUsername)} className="space-y-5">
                   <div>
-                    <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
-                      Foydalanuvchi nomi
-                    </label>
+                    <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h25.6")}</label>
                     <input
-                      {...usernameForm.register("username", { required: "Login kiritish shart" })}
+                      {...usernameForm.register("username", { required: t("m.h25.7") })}
                       type="text"
                       autoComplete="username"
                       placeholder="username"
@@ -117,8 +113,7 @@ export default function ForgotPasswordPage() {
                       </span>
                     ) : (
                       <span className="flex items-center justify-center gap-2">
-                        <Send className="w-4 h-4" /> Yuborish
-                      </span>
+                        <Send className="w-4 h-4" /> {t("m.h25.8")}</span>
                     )}
                   </button>
                 </form>
@@ -131,18 +126,13 @@ export default function ForgotPasswordPage() {
                 <div className="w-16 h-16 rounded-[18px] bg-[var(--success-soft)] text-[var(--success-strong)] border border-[var(--success-soft)] flex items-center justify-center mx-auto mb-5">
                   <MailCheck className="w-7 h-7" />
                 </div>
-                <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">
-                  Ko&apos;rsatma yuborildi
-                </h1>
-                <p className=" text-[var(--text-muted)] text-sm leading-relaxed">
-                  Agar hisob mavjud bo&apos;lsa, parolni tiklash bo&apos;yicha ko&apos;rsatma emailingizga yoki Telegramingizga yuborildi. Iltimos, xabarlaringizni tekshiring.
-                </p>
+                <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">{t("m.h25.9")}</h1>
+                <p className=" text-[var(--text-muted)] text-sm leading-relaxed">{t("m.h25.10")}</p>
                 <Link
                   href="/login"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-strong)] hover:text-[var(--brand-strong)] transition-colors mt-6"
                 >
-                  <ArrowLeft className="w-4 h-4" /> Kirish sahifasiga qaytish
-                </Link>
+                  <ArrowLeft className="w-4 h-4" /> {t("m.h25.11")}</Link>
               </div>
             )}
 
@@ -153,21 +143,15 @@ export default function ForgotPasswordPage() {
                   <div className="w-11 h-11 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand-soft)] flex items-center justify-center mb-4">
                     <Send className="w-5 h-5" />
                   </div>
-                  <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-1">
-                    Telegramga kod yuborildi
-                  </h1>
-                  <p className=" text-[var(--text-muted)] text-sm">
-                    Telegram botdan kelgan 6 xonali kodni va yangi parolingizni kiriting
-                  </p>
+                  <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-1">{t("m.h25.12")}</h1>
+                  <p className=" text-[var(--text-muted)] text-sm">{t("m.h25.13")}</p>
                 </div>
 
                 <form onSubmit={otpForm.handleSubmit(onSubmitOtp)} className="space-y-5">
                   <div>
-                    <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
-                      Tasdiqlash kodi
-                    </label>
+                    <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h25.14")}</label>
                     <input
-                      {...otpForm.register("code", { required: "Kod kiritish shart", minLength: 6, maxLength: 6 })}
+                      {...otpForm.register("code", { required: t("m.h25.15"), minLength: 6, maxLength: 6 })}
                       type="text"
                       inputMode="numeric"
                       maxLength={6}
@@ -178,17 +162,15 @@ export default function ForgotPasswordPage() {
                       )}
                     />
                     {otpForm.formState.errors.code && (
-                      <p className="mt-1 text-xs text-[var(--danger-strong)]">Kod 6 ta raqamdan iborat bo&apos;lishi kerak</p>
+                      <p className="mt-1 text-xs text-[var(--danger-strong)]">{t("m.h25.16")}</p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
-                      Yangi parol
-                    </label>
+                    <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h25.17")}</label>
                     <div className="relative">
                       <input
-                        {...otpForm.register("newPassword", { required: "Parol kiritish shart", minLength: { value: 6, message: "Kamida 6 ta belgi" } })}
+                        {...otpForm.register("newPassword", { required: t("m.h25.18"), minLength: { value: 6, message: t("m.h25.19") } })}
                         type={showPw ? "text" : "password"}
                         autoComplete="new-password"
                         placeholder="••••••••"
@@ -211,11 +193,9 @@ export default function ForgotPasswordPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
-                      Yangi parolni tasdiqlang
-                    </label>
+                    <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h25.20")}</label>
                     <input
-                      {...otpForm.register("confirmPassword", { required: "Tasdiqlash shart" })}
+                      {...otpForm.register("confirmPassword", { required: t("m.h25.21") })}
                       type={showPw ? "text" : "password"}
                       autoComplete="new-password"
                       placeholder="••••••••"
@@ -225,7 +205,7 @@ export default function ForgotPasswordPage() {
                       )}
                     />
                     {confirmPw && newPw !== confirmPw && (
-                      <p className="mt-1 text-xs text-[var(--danger-strong)]">Parollar mos kelmaydi</p>
+                      <p className="mt-1 text-xs text-[var(--danger-strong)]">{t("m.h25.1")}</p>
                     )}
                   </div>
 
@@ -239,7 +219,7 @@ export default function ForgotPasswordPage() {
                         Tekshirilmoqda...
                       </span>
                     ) : (
-                      "Parolni o'rnatish"
+                      t("m.h25.22")
                     )}
                   </button>
 
@@ -247,9 +227,7 @@ export default function ForgotPasswordPage() {
                     type="button"
                     onClick={() => setStep("username")}
                     className="w-full text-center text-xs font-medium text-[var(--text-muted)] hover:text-[var(--brand-strong)]  transition-colors"
-                  >
-                    Boshqa login bilan urinib ko&apos;rish
-                  </button>
+                  >{t("m.h25.23")}</button>
                 </form>
               </>
             )}
@@ -260,15 +238,9 @@ export default function ForgotPasswordPage() {
                 <div className="w-16 h-16 rounded-[18px] bg-[var(--success-soft)] text-[var(--success-strong)] border border-[var(--success-soft)] flex items-center justify-center mx-auto mb-5">
                   <ShieldCheck className="w-7 h-7" />
                 </div>
-                <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">
-                  Parol muvaffaqiyatli o&apos;zgartirildi!
-                </h1>
-                <p className=" text-[var(--text-muted)] text-sm leading-relaxed mb-6">
-                  Endi yangi parolingiz bilan tizimga kirishingiz mumkin.
-                </p>
-                <Link href="/login" className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] inline-flex items-center justify-center">
-                  Kirish sahifasiga o&apos;tish
-                </Link>
+                <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">{t("m.h25.2")}</h1>
+                <p className=" text-[var(--text-muted)] text-sm leading-relaxed mb-6">{t("m.h25.24")}</p>
+                <Link href="/login" className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] inline-flex items-center justify-center">{t("m.h25.25")}</Link>
               </div>
             )}
         </div>

@@ -144,7 +144,7 @@ export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string
                   {!s.isActive && <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)]">{t("m.s8.10")}</span>}</b>
                 <small className="block truncate text-[12.5px] text-[var(--text-muted)]">{s.address || t("m.s8.16")} {t("m.s8.15", { gpsRadius: s.gpsRadius })}</small>
                 <button type="button" onClick={() => setAssigning(s)} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--brand-strong)]">
-                  <Users className="h-3.5 w-3.5" />{s.employeeCount > 0 ? `${s.employeeCount} xodim` : t("m.s8.17")}
+                  <Users className="h-3.5 w-3.5" />{s.employeeCount > 0 ? t("m.u.emps", { n: s.employeeCount }) : t("m.s8.17")}
                 </button>
               </div>
               <div className="flex gap-0.5">

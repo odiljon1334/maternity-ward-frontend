@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
+import { intlLocale } from "@/lib/i18n/format";
 import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -9,10 +11,10 @@ import { UserPermissionsModal } from "@/components/panel/UserPermissionsModal";
 import { CopyVerifiedEmailsButton, EMAIL_FILTER_LABELS, UserEmailCell } from "@/components/users/UserEmail";
 
 const ROLE_LABELS: Record<string, string> = {
-  ADMIN: "Admin",
-  DIRECTOR: "Direktor",
-  DEPARTMENT_HEAD: "Bo'lim boshlig'i",
-  EMPLOYEE: "Xodim",
+  get ADMIN() { return t("m.h3.1"); },
+  get DIRECTOR() { return t("m.h3.2"); },
+  get DEPARTMENT_HEAD() { return t("m.h3.3"); },
+  get EMPLOYEE() { return t("m.h3.4"); },
 };
 
 // Shu sahifadan faqat o'z shifoxonasi darajasidagi rollar tayinlanadi —
@@ -27,9 +29,9 @@ const ASSIGNABLE_ROLES = ["ADMIN", "DIRECTOR", "DEPARTMENT_HEAD", "EMPLOYEE"];
 const PLATFORM_ROLES = ["SUPER_ADMIN", "MINISTRY", "ASSISTANT_ADMIN"];
 
 const STATUS_LABELS: Record<string, string> = {
-  ACTIVE: "Faol",
-  INACTIVE: "Nofaol",
-  SUSPENDED: "Bloklangan",
+  get ACTIVE() { return t("m.h3.5"); },
+  get INACTIVE() { return t("m.h3.6"); },
+  get SUSPENDED() { return t("m.h3.7"); },
 };
 
 const STATUS_STYLES: Record<string, string> = {
@@ -39,17 +41,18 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 function lastLoginText(v: string | null) {
-  if (!v) return "Hech qachon kirmagan";
+  if (!v) return t("m.h3.8");
   const d = new Date(v);
   const diffMs = Date.now() - d.getTime();
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  if (diffDays === 0) return "Bugun";
-  if (diffDays === 1) return "Kecha";
-  if (diffDays < 7) return `${diffDays} kun oldin`;
-  return d.toLocaleDateString("uz-UZ");
+  if (diffDays === 0) return t("m.h3.9");
+  if (diffDays === 1) return t("m.h3.10");
+  if (diffDays < 7) return t("m.h3.11", { diffDays });
+  return d.toLocaleDateString(intlLocale());
 }
 
 export default function AdminUsersPage() {
+  useT();
   const qc = useQueryClient();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -93,10 +96,10 @@ export default function AdminUsersPage() {
       usersApi.updateStatus(id, status),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-users"] });
-      toast.success("Status yangilandi");
+      toast.success(t("m.h3.12"));
     },
     onError: (e: any) =>
-      toast.error(e?.response?.data?.message || "Xatolik yuz berdi"),
+      toast.error(e?.response?.data?.message || t("m.h3.13")),
   });
 
   const roleMutation = useMutation({
@@ -104,10 +107,10 @@ export default function AdminUsersPage() {
       usersApi.updateRole(id, role),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-users"] });
-      toast.success("Rol yangilandi");
+      toast.success(t("m.h3.14"));
     },
     onError: (e: any) =>
-      toast.error(e?.response?.data?.message || "Xatolik yuz berdi"),
+      toast.error(e?.response?.data?.message || t("m.h3.13")),
   });
 
   const users = data?.data ?? [];
@@ -116,12 +119,8 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-tight text-[var(--text-primary)]">
-          Hodimlar hisoblari
-        </h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Shifoxonangiz xodimlarining login-hisoblarini (rol, status) shu yerdan boshqaring.
-        </p>
+        <h1 className="text-[26px] font-semibold tracking-tight text-[var(--text-primary)]">{t("m.h3.15")}</h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">{t("m.h3.16")}</p>
       </div>
 
       {/* Filtrlar */}
@@ -131,7 +130,7 @@ export default function AdminUsersPage() {
           <input
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Ism, login yoki email bo'yicha qidirish..."
+            placeholder={t("m.h3.17")}
             className="input-field pl-9"
           />
         </div>
@@ -143,7 +142,7 @@ export default function AdminUsersPage() {
           }}
           className="input-field w-auto"
         >
-          <option value="">Barcha rollar</option>
+          <option value="">{t("m.h3.18")}</option>
           {Object.entries(ROLE_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -158,7 +157,7 @@ export default function AdminUsersPage() {
           }}
           className="input-field w-auto"
         >
-          <option value="">Barcha statuslar</option>
+          <option value="">{t("m.h3.19")}</option>
           {Object.entries(STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -173,7 +172,7 @@ export default function AdminUsersPage() {
           }}
           className="input-field w-auto"
         >
-          <option value="">Email: hammasi</option>
+          <option value="">{t("m.h3.20")}</option>
           {Object.entries(EMAIL_FILTER_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -190,23 +189,23 @@ export default function AdminUsersPage() {
         {isLoading ? (
           <div className="p-10 text-center text-sm text-[var(--text-muted)]">Yuklanmoqda...</div>
         ) : isError ? (
-          <div className="p-10 text-center text-sm text-[var(--danger-strong)]">Ma&apos;lumotlarni yuklashda xatolik yuz berdi</div>
+          <div className="p-10 text-center text-sm text-[var(--danger-strong)]">{t("m.h3.21")}</div>
         ) : users.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-10 text-center">
             <UsersIcon className="h-8 w-8 text-[var(--text-muted)]" />
-            <p className="text-sm text-[var(--text-muted)]">Hech qanday foydalanuvchi topilmadi</p>
+            <p className="text-sm text-[var(--text-muted)]">{t("m.h3.22")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)] text-left text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  <th className="px-5 py-3">F.I.Sh / Login</th>
-                  <th className="px-5 py-3">Email</th>
-                  <th className="px-5 py-3">Rol</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Oxirgi kirish</th>
-                  <th className="px-5 py-3">Ruxsatlar</th>
+                  <th className="px-5 py-3">{t("m.h3.23")}</th>
+                  <th className="px-5 py-3">{t("m.h3.24")}</th>
+                  <th className="px-5 py-3">{t("m.h3.25")}</th>
+                  <th className="px-5 py-3">{t("m.h3.26")}</th>
+                  <th className="px-5 py-3">{t("m.h3.27")}</th>
+                  <th className="px-5 py-3">{t("m.h3.28")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -288,9 +287,7 @@ export default function AdminUsersPage() {
                             }
                             className="btn-ghost flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
                           >
-                            <ShieldCheck className="h-3.5 w-3.5" />
-                            Ruxsatlar
-                          </button>
+                            <ShieldCheck className="h-3.5 w-3.5" />{t("m.h3.28")}</button>
                         )}
                       </td>
                     </tr>
@@ -304,9 +301,7 @@ export default function AdminUsersPage() {
         {/* Pagination */}
         {meta.totalPages > 1 && (
           <div className="flex items-center justify-between border-t border-[var(--border)] px-5 py-3">
-            <p className="text-xs text-[var(--text-muted)]">
-              Jami {meta.total} ta foydalanuvchi — {meta.page}/{meta.totalPages}-sahifa
-            </p>
+            <p className="text-xs text-[var(--text-muted)]">{t("m.h3.29", { total: meta.total, page: meta.page, totalPages: meta.totalPages })}</p>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export function VideoPlayer({
   muted = true,
   cameraId,
 }: VideoPlayerProps) {
+  useT();
   const videoRef     = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hlsRef       = useRef<Hls | null>(null);
@@ -79,7 +81,7 @@ export function VideoPlayer({
       hls.on(Hls.Events.ERROR, (_, data) => {
         if (data.fatal) {
           setStatus("error");
-          setErrorMsg(data.details ?? "Stream xatosi");
+          setErrorMsg(data.details ?? t("m.h12.1"));
         }
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -91,11 +93,11 @@ export function VideoPlayer({
       });
       video.addEventListener("error", () => {
         setStatus("error");
-        setErrorMsg("Video yuklanmadi");
+        setErrorMsg(t("m.h12.2"));
       });
     } else {
       setStatus("error");
-      setErrorMsg("Brauzeringiz HLS ni qo'llab-quvvatlamaydi");
+      setErrorMsg(t("m.h12.3"));
     }
   };
 
@@ -124,7 +126,7 @@ export function VideoPlayer({
     processorRef.current = null;
     ctxRef.current?.close();
     ctxRef.current = null;
-    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current?.getTracks().forEach((tx) => tx.stop());
     streamRef.current = null;
     if (wsRef.current) {
       wsRef.current.send(JSON.stringify({ event: "stop-audio" }));
@@ -167,7 +169,7 @@ export function VideoPlayer({
         } catch {}
       };
 
-      ws.onerror = () => { setMicError("WebSocket xatosi"); stopMic(); };
+      ws.onerror = () => { setMicError(t("m.h12.4")); stopMic(); };
       ws.onclose = () => { if (micActive) stopMic(); };
 
       processor.onaudioprocess = (ev) => {
@@ -183,7 +185,7 @@ export function VideoPlayer({
       source.connect(processor);
       processor.connect(ctx.destination);
     } catch (err: any) {
-      setMicError(err.message ?? "Mikrofon xatosi");
+      setMicError(err.message ?? t("m.h12.5"));
     }
   };
 
@@ -210,7 +212,7 @@ export function VideoPlayer({
         <div className="absolute inset-0 flex items-center justify-center bg-black/70">
           <div className="flex flex-col items-center gap-2">
             <Loader2 className="w-8 h-8 text-[var(--brand-strong)] animate-spin" />
-            <p className="text-xs text-[var(--text-muted)]">Stream yuklanmoqda...</p>
+            <p className="text-xs text-[var(--text-muted)]">{t("m.h12.6")}</p>
           </div>
         </div>
       )}
@@ -220,14 +222,12 @@ export function VideoPlayer({
         <div className="absolute inset-0 flex items-center justify-center bg-black/80">
           <div className="flex flex-col items-center gap-3 p-4 text-center">
             <AlertTriangle className="w-8 h-8 text-[var(--danger-strong)]" />
-            <p className="text-xs text-[var(--danger-strong)]">{errorMsg || "Ulanishda xato"}</p>
+            <p className="text-xs text-[var(--danger-strong)]">{errorMsg || t("m.h12.7")}</p>
             <button
               onClick={initPlayer}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs rounded-lg transition-colors"
             >
-              <RefreshCw className="w-3 h-3" />
-              Qayta urinish
-            </button>
+              <RefreshCw className="w-3 h-3" />{t("m.h12.8")}</button>
           </div>
         </div>
       )}
@@ -239,7 +239,7 @@ export function VideoPlayer({
           <button
             onClick={toggleMute}
             className="p-1 rounded text-white/70 hover:text-white transition-colors"
-            title={isMuted ? "Ovozni yoqish" : "Ovozni o'chirish"}
+            title={isMuted ? t("m.h12.9") : t("m.h12.10")}
           >
             {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
           </button>
@@ -253,7 +253,7 @@ export function VideoPlayer({
                   ? "text-[var(--danger-strong)] hover:text-[var(--danger-strong)] animate-pulse"
                   : "text-white/70 hover:text-white"
               )}
-              title={micActive ? "Mikrofonni o'chirish" : "Mikrofon (terminal ga gapirish)"}
+              title={micActive ? t("m.h12.11") : t("m.h12.12")}
             >
               {micActive ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
             </button>
@@ -262,7 +262,7 @@ export function VideoPlayer({
           <button
             onClick={handleFullscreen}
             className="p-1 rounded text-white/70 hover:text-white transition-colors"
-            title="To'liq ekran"
+            title={t("m.h12.13")}
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>

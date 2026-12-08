@@ -408,7 +408,7 @@ export default function PayrollPage() {
                 <span className="text-[11px] font-semibold uppercase tracking-[.05em] text-[var(--text-muted)]">{t("m.py.72")}</span>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {[
-                    [t("m.py.73"), `${records.length} ta`, ""],
+                    [t("m.py.73"), t("m.u.pcs", { n: records.length }), ""],
                     [t("m.py.74"), money(sum((r) => n(r.netSalary))), "text-[var(--success-strong)]"],
                     [t("m.py.75"), `−${money(sum(dedOf))}`, "text-[var(--danger-strong)]"],
                     [t("m.py.50"), `+${money(sum(bonOf))}`, "text-[var(--accent-strong)]"],

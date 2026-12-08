@@ -145,7 +145,7 @@ function useAgo(ts: number) {
     return () => clearInterval(tx);
   }, []);
   const s = Math.max(0, Math.round((now - ts) / 1000));
-  return s < 5 ? "hozir" : s < 60 ? t("m.g7.12", { s }) : t("m.g7.13", { v1: Math.round(s / 60) });
+  return s < 5 ? t("m.u.now") : s < 60 ? t("m.g7.12", { s }) : t("m.g7.13", { v1: Math.round(s / 60) });
 }
 
 const METRIC_TONE = {

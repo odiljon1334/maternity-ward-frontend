@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -16,6 +17,7 @@ type FormData = {
 };
 
 function ResetPasswordForm() {
+  useT();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") || "";
 
@@ -29,16 +31,16 @@ function ResetPasswordForm() {
 
   const onSubmit = async (data: FormData) => {
     if (data.newPassword !== data.confirmPassword) {
-      toast.error("Parollar mos kelmaydi");
+      toast.error(t("m.h26.1"));
       return;
     }
     setLoading(true);
     try {
       await authApi.resetPassword({ token, newPassword: data.newPassword });
-      toast.success("Parol muvaffaqiyatli o'zgartirildi!");
+      toast.success(t("m.h26.2"));
       setDone(true);
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Havola yaroqsiz yoki muddati o'tgan");
+      toast.error(err?.response?.data?.message || t("m.h26.3"));
     } finally {
       setLoading(false);
     }
@@ -53,15 +55,9 @@ function ResetPasswordForm() {
               <div className="w-16 h-16 rounded-[18px] bg-[var(--danger-soft)] text-[var(--danger-strong)] border border-[var(--danger-soft)] flex items-center justify-center mx-auto mb-5">
                 <XCircle className="w-7 h-7" />
               </div>
-              <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">
-                Havola yaroqsiz
-              </h1>
-              <p className=" text-[var(--text-muted)] text-sm leading-relaxed mb-6">
-                Tiklash havolasi noto&apos;g&apos;ri yoki eskirgan. Iltimos, qaytadan so&apos;rang.
-              </p>
-              <Link href="/forgot-password" className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] inline-flex items-center justify-center">
-                Qaytadan so&apos;rash
-              </Link>
+              <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">{t("m.h26.4")}</h1>
+              <p className=" text-[var(--text-muted)] text-sm leading-relaxed mb-6">{t("m.h26.5")}</p>
+              <Link href="/forgot-password" className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] inline-flex items-center justify-center">{t("m.h26.6")}</Link>
             </div>
           )}
 
@@ -71,22 +67,16 @@ function ResetPasswordForm() {
                 <div className="w-11 h-11 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand-soft)] flex items-center justify-center mb-4">
                   <KeyRound className="w-5 h-5" />
                 </div>
-                <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-1">
-                  Yangi parol o&apos;rnating
-                </h1>
-                <p className=" text-[var(--text-muted)] text-sm">
-                  Hisobingiz uchun yangi, xavfsiz parol tanlang
-                </p>
+                <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-1">{t("m.h26.7")}</h1>
+                <p className=" text-[var(--text-muted)] text-sm">{t("m.h26.8")}</p>
               </div>
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 <div>
-                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
-                    Yangi parol
-                  </label>
+                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h26.9")}</label>
                   <div className="relative">
                     <input
-                      {...register("newPassword", { required: "Parol kiritish shart", minLength: { value: 6, message: "Kamida 6 ta belgi" } })}
+                      {...register("newPassword", { required: t("m.h26.10"), minLength: { value: 6, message: t("m.h26.11") } })}
                       type={showPw ? "text" : "password"}
                       autoComplete="new-password"
                       placeholder="••••••••"
@@ -109,11 +99,9 @@ function ResetPasswordForm() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
-                    Yangi parolni tasdiqlang
-                  </label>
+                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h26.12")}</label>
                   <input
-                    {...register("confirmPassword", { required: "Tasdiqlash shart" })}
+                    {...register("confirmPassword", { required: t("m.h26.13") })}
                     type={showPw ? "text" : "password"}
                     autoComplete="new-password"
                     placeholder="••••••••"
@@ -123,7 +111,7 @@ function ResetPasswordForm() {
                     )}
                   />
                   {confirmPw && newPw !== confirmPw && (
-                    <p className="mt-1 text-xs text-[var(--danger-strong)]">Parollar mos kelmaydi</p>
+                    <p className="mt-1 text-xs text-[var(--danger-strong)]">{t("m.h26.1")}</p>
                   )}
                 </div>
 
@@ -137,7 +125,7 @@ function ResetPasswordForm() {
                       Saqlanmoqda...
                     </span>
                   ) : (
-                    "Parolni saqlash"
+                    t("m.h26.14")
                   )}
                 </button>
 
@@ -145,8 +133,7 @@ function ResetPasswordForm() {
                   href="/login"
                   className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--brand-strong)]  transition-colors"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" /> Kirish sahifasiga qaytish
-                </Link>
+                  <ArrowLeft className="w-3.5 h-3.5" /> {t("m.h26.15")}</Link>
               </form>
             </>
           )}
@@ -156,15 +143,9 @@ function ResetPasswordForm() {
               <div className="w-16 h-16 rounded-[18px] bg-[var(--success-soft)] text-[var(--success-strong)] border border-[var(--success-soft)] flex items-center justify-center mx-auto mb-5">
                 <ShieldCheck className="w-7 h-7" />
               </div>
-              <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">
-                Parol muvaffaqiyatli o&apos;zgartirildi!
-              </h1>
-              <p className=" text-[var(--text-muted)] text-sm leading-relaxed mb-6">
-                Endi yangi parolingiz bilan tizimga kirishingiz mumkin.
-              </p>
-              <Link href="/login" className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] inline-flex items-center justify-center">
-                Kirish sahifasiga o&apos;tish
-              </Link>
+              <h1 className="text-xl font-bold text-[var(--text-primary)] mb-2">{t("m.h26.2")}</h1>
+              <p className=" text-[var(--text-muted)] text-sm leading-relaxed mb-6">{t("m.h26.16")}</p>
+              <Link href="/login" className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px] inline-flex items-center justify-center">{t("m.h26.17")}</Link>
             </div>
           )}
         </div>

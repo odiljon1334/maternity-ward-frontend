@@ -178,7 +178,7 @@ export default function MinistryPage() {
                       <>
                         <Bars h={6} parts={[[h.todayPresent, "var(--success)"], [h.todayIncomplete, "var(--warning)"], [h.todayAbsent, "var(--danger)"]]} />
                         <div className="grid grid-cols-4 gap-1.5 text-[11.5px] text-[var(--text-muted)]">
-                          {([[h.todayPresent, "keldi"], [h.todayAbsent, "kelmadi"], [h.todayLate, "kechikdi"], [h.todayOnBreak, "tanaffusda"]] as const).map(([v, l]) => <span key={l}><b className="block text-sm text-[var(--text-primary)] tabular-nums">{v}</b>{l}</span>)}
+                          {([[h.todayPresent, t("m.g10.x.present")], [h.todayAbsent, t("m.g10.x.absent")], [h.todayLate, t("m.g10.x.late")], [h.todayOnBreak, t("m.g10.x.break")]] as const).map(([v, l]) => <span key={l}><b className="block text-sm text-[var(--text-primary)] tabular-nums">{v}</b>{l}</span>)}
                         </div>
                       </>
                     ) : <p className="text-[13px] text-[var(--text-muted)]">{blk ? t("m.g10.38") : t("m.g10.39")}</p>}

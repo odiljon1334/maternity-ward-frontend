@@ -42,7 +42,7 @@ const dayLabel = (d: string) => {
 };
 const agoLabel = (d: string) => {
   const m = dayjs().diff(dayjs(d), "minute");
-  return m < 1 ? "hozir" : m < 60 ? t("m.g2.12", { m }) : m < 1440 ? t("m.g2.13", { v1: Math.floor(m / 60) }) : t("m.g2.14", { v1: Math.floor(m / 1440) });
+  return m < 1 ? t("m.u.now") : m < 60 ? t("m.g2.12", { m }) : m < 1440 ? t("m.g2.13", { v1: Math.floor(m / 60) }) : t("m.g2.14", { v1: Math.floor(m / 1440) });
 };
 
 function Avatar({ emp, size = 40 }: { emp: any; size?: number }) {
