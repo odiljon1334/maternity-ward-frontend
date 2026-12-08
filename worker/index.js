@@ -15,7 +15,7 @@ self.addEventListener('push', function(event) {
   var options = {
     body: payload.body || '',
     icon: payload.icon || '/icons/icon-192x192.png',
-    badge: payload.badge || '/icons/icon-192x192.png',
+    badge: payload.badge || '/icons/badge-96x96.png',
     tag: payload.tag || 'default',
     data: { url: payload.url || '/dashboard' },
     vibrate: [200, 100, 200],

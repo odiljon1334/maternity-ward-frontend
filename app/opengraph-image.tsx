@@ -10,7 +10,7 @@ export default function OgImage() {
     (
       <div
         style={{
-          background: "linear-gradient(135deg, #3730a3 0%, #4f46e5 40%, #7c3aed 100%)",
+          background: "linear-gradient(135deg, #0B3F44 0%, #05585F 50%, #208085 100%)",
           width: "100%",
           height: "100%",
           display: "flex",
@@ -42,7 +42,7 @@ export default function OgImage() {
             width: 360,
             height: 360,
             borderRadius: "50%",
-            background: "rgba(167,139,250,0.15)",
+            background: "rgba(134,204,207,0.15)",
           }}
         />
 
@@ -57,10 +57,13 @@ export default function OgImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 26,
             }}
           >
-            ✓
+            {/* Mobil ilova logosi: EKG to'lqini va yashil nuqta */}
+            <svg width="40" height="40" viewBox="180 230 680 580">
+              <path d="M226 510 H290 Q330 510 345 460 L400 262 L550 760 L605 560 Q620 510 660 510 H700" fill="none" stroke="white" strokeWidth="64" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="755" cy="510" r="52" fill="#35D39C" />
+            </svg>
           </div>
           <span style={{ color: "white", fontSize: 28, fontWeight: 700, letterSpacing: -0.5 }}>
             StaffPlusPRO
@@ -94,7 +97,7 @@ export default function OgImage() {
         {/* Center: Main text */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <span style={{ color: "#c7d2fe", fontSize: 20, fontWeight: 500 }}>
+            <span style={{ color: "#BFE7E5", fontSize: 20, fontWeight: 500 }}>
               🇺🇿 O&apos;zbekcha
             </span>
             <h1
@@ -109,12 +112,12 @@ export default function OgImage() {
             >
               Xodimlar boshqaruvi
               <br />
-              <span style={{ color: "#a5b4fc" }}>bitta platformada</span>
+              <span style={{ color: "#86CCCF" }}>bitta platformada</span>
             </h1>
           </div>
           <p
             style={{
-              color: "rgba(199,210,254,0.85)",
+              color: "rgba(191,231,229,0.85)",
               fontSize: 22,
               margin: 0,
               maxWidth: 720,
@@ -123,7 +126,7 @@ export default function OgImage() {
           >
             Face ID va mobil davomat, 24/7 ish grafiklari, T-13 hisobotlari va ish haqi hisobi.
             <br />
-            <span style={{ color: "rgba(199,210,254,0.65)", fontSize: 19 }}>
+            <span style={{ color: "rgba(191,231,229,0.65)", fontSize: 19 }}>
               Muassasa va tashkilotlar uchun xavfsiz, tenantlarga ajratilgan tizim.
             </span>
           </p>
@@ -152,7 +155,7 @@ export default function OgImage() {
               <span style={{ color: "white", fontSize: 32, fontWeight: 800 }}>
                 {s.value}
               </span>
-              <span style={{ color: "#c7d2fe", fontSize: 14, lineHeight: 1.3 }}>
+              <span style={{ color: "#BFE7E5", fontSize: 14, lineHeight: 1.3 }}>
                 {s.label}
               </span>
             </div>

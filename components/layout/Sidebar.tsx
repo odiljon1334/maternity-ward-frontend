@@ -233,9 +233,8 @@ export function Sidebar() {
               <img src={hospitalLogoUrl} alt={hospitalName || ""} className="h-full w-full object-cover" />
             </span>
           ) : (
-            <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[var(--radius-control)] bg-[var(--brand)] text-[13px] font-bold text-white">
-              {getInitials(hospitalName || "StaffPlus PRO")}
-            </span>
+            // Muassasa logosi yuklanmagan — StaffPlusPRO logosi (mobil ilova bilan bir xil)
+            <img src="/icons/icon-192x192.png" alt="StaffPlusPRO" className="h-[38px] w-[38px] shrink-0 rounded-[var(--radius-control)]" />
           )}
           <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
             <b className="line-clamp-2 block text-[13.5px] font-semibold leading-tight text-[var(--text-primary)]">
