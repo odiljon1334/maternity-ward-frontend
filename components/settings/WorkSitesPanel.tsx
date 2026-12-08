@@ -429,7 +429,7 @@ function AssignEmployeesDialog({
         {term.length >= 2 && (
           <div className="max-h-48 overflow-y-auto space-y-1 rounded-xl border border-[var(--border)] p-1">
             {isFetching && found.length === 0 ? (
-              <p className="text-xs text-[var(--text-muted)] p-2">Qidirilmoqda...</p>
+              <p className="text-xs text-[var(--text-muted)] p-2">{t("m.q30.1")}</p>
             ) : found.length === 0 ? (
               <p className="text-xs text-[var(--text-muted)] p-2">{t("m.s8.43")}</p>
             ) : (

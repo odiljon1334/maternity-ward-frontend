@@ -42,7 +42,7 @@ function HospitalModal({ hospital, onClose }: { hospital: any | null; onClose: (
   });
   return (
     <Modal title={hospital ? t("m.h1.4") : t("m.h1.5")} sub={hospital ? `${hospital.name} · ${hospital.code}` : t("m.h1.6")} onClose={onClose}
-      footer={<><button type="button" className="btn-secondary" onClick={onClose}>{t("m.h1.7")}</button><button type="submit" form="hosp-f" className="btn-primary" disabled={m.isPending}>{m.isPending ? "Saqlanmoqda..." : hospital ? t("m.h1.8") : t("m.h1.9")}</button></>}>
+      footer={<><button type="button" className="btn-secondary" onClick={onClose}>{t("m.h1.7")}</button><button type="submit" form="hosp-f" className="btn-primary" disabled={m.isPending}>{m.isPending ? t("m.q8.1") : hospital ? t("m.h1.8") : t("m.h1.9")}</button></>}>
       <form id="hosp-f" onSubmit={handleSubmit((d) => m.mutate(d))} className="flex flex-col gap-3.5">
         <Field label={t("m.h1.10")} error={errors.name?.message}><input {...register("name", { required: t("m.h1.11") })} className={cn("input-field font-normal", errors.name && "!border-[var(--danger)]")} placeholder={t("m.h1.12")} /></Field>
         <Field label={t("m.h1.13")} error={errors.code?.message} hint={hospital ? t("m.h1.14") : undefined}><input {...register("code", { required: t("m.h1.15") })} disabled={!!hospital} className={cn("input-field font-mono font-normal", errors.code && "!border-[var(--danger)]")} placeholder="TUG-04" /></Field>
@@ -75,7 +75,7 @@ function DirectorModal({ hospital, onClose }: { hospital: any; onClose: () => vo
   return (
     <Modal title={replace ? t("m.h1.22") : dir ? t("m.h1.23") : t("m.h1.24")} sub={hospital.name} onClose={onClose}
       footer={<><button type="button" className="btn-secondary" onClick={replace ? () => setReplace(false) : onClose}>{replace ? t("m.h1.25") : t("m.h1.7")}</button>
-        <button type="submit" form="dir-f" className="btn-primary" disabled={pending}>{pending ? "Saqlanmoqda..." : replace ? t("m.h1.26") : dir ? t("m.h1.8") : t("m.h1.27")}</button></>}>
+        <button type="submit" form="dir-f" className="btn-primary" disabled={pending}>{pending ? t("m.q8.1") : replace ? t("m.h1.26") : dir ? t("m.h1.8") : t("m.h1.27")}</button></>}>
       {create ? (
         <form id="dir-f" key="c" onSubmit={cf.handleSubmit((d) => cm.mutate(d))} className="flex flex-col gap-3.5">
           {replace && dir && (

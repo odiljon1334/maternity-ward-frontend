@@ -177,7 +177,7 @@ function DecisionDialog({ s, act, onClose, targetHospitalId }: { s: any; act: "o
           <div className="flex flex-col gap-3 px-5 py-4">
             <label className="flex flex-col gap-1.5">
               <span className="text-[12.5px] font-semibold">
-                {ok ? t("m.g1.29") : t("m.g1.30")} <span className="font-normal text-[var(--text-muted)]">{ok ? "(ixtiyoriy)" : t("m.g1.31")}</span>
+                {ok ? t("m.g1.29") : t("m.g1.30")} <span className="font-normal text-[var(--text-muted)]">{ok ? t("m.q13.1") : t("m.g1.31")}</span>
               </span>
               <textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={3} placeholder={t("m.g1.32")} className="input-field resize-none" />
             </label>

@@ -300,7 +300,7 @@ export default function AnalyticsPage() {
                           {[0, 0.25, 0.5, 0.75, 1].map((tx) => <g key={tx}><line x1={pl} x2={W - pr} y1={y(tx * mx)} y2={y(tx * mx)} stroke="var(--border)" /><text x={pl - 8} y={y(tx * mx) + 4} textAnchor="end" className={AX}>{tx ? `${Math.round((tx * mx) / 1e6)} mln` : "0"}</text></g>)}
                           {P.map((d, i) => {
                             const cx = pl + step * i + step / 2, net = n(d.netSalary), base = n(d.baseSalary), lbl = `${monthName((mOf(d.month)) + 1).slice(0, 3)}${isNow(d.month) ? "*" : ""}`;
-                            if (!net) return <g key={d.month}><text x={cx} y={H - pbm - 8} textAnchor="middle" className={AX}>hisoblanmagan</text><text x={cx} y={H - 8} textAnchor="middle" className={AX}>{lbl}</text></g>;
+                            if (!net) return <g key={d.month}><text x={cx} y={H - pbm - 8} textAnchor="middle" className={AX}>{t("m.q2.1")}</text><text x={cx} y={H - 8} textAnchor="middle" className={AX}>{lbl}</text></g>;
                             return (
                               <g key={d.month} className="group-hover/p:[&>.ct-b]:opacity-35 [&:hover>.ct-b]:!opacity-100">
                                 <rect x={cx - bw / 2 - 3} y={y(base)} width={bw + 6} height={H - pbm - y(base)} rx={5} fill="none" stroke="var(--text-muted)" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.7} />
@@ -346,7 +346,7 @@ export default function AnalyticsPage() {
                             <small className="block truncate text-[11.5px] text-[var(--text-muted)]">{r.department} · {rt === "topPerformers" ? t("m.an.65", { v1: n(r.present), v2: n(r.absent) }) : rt === "mostAbsent" ? t("m.an.66", { v1: n(r.attendanceRate) }) : t("m.an.67", { v1: n(r.late) })}</small>
                           </div>
                           <div className="flex flex-col items-end gap-1">
-                            <span className="text-[13px] font-semibold tabular-nums">{fmt(v)}{rt === "topPerformers" ? "%" : rt === "mostAbsent" ? " kun" : " daq"}</span>
+                            <span className="text-[13px] font-semibold tabular-nums">{fmt(v)}{rt === "topPerformers" ? "%" : rt === "mostAbsent" ? t("m.r1.1") : t("m.q2.2")}</span>
                             <div className="h-1.5 w-full rounded-full bg-[var(--bg-soft)]">
                               <i className={cn("lv-grow block h-full rounded-full", rt === "topPerformers" ? "bg-[var(--success)]" : rt === "mostAbsent" ? "bg-[var(--danger)]" : "bg-[var(--warning)]")} style={{ width: `${w}%`, animationDelay: `${i * 30}ms` }} />
                             </div>

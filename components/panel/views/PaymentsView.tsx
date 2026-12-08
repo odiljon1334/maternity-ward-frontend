@@ -69,9 +69,9 @@ function AddPayment({ items, debtors, pre, onClose }: { items: any[]; debtors: M
   const bad = (x: boolean) => cn("input-field", x && "!border-[var(--danger)]");
   return (
     <Modal wide title={t("m.pv1.13")} sub={t("m.pv1.14")} onClose={onClose}
-      footer={<><button type="button" className="btn-secondary" onClick={onClose}>{t("m.pv1.15")}</button><button type="button" className="btn-primary" disabled={m.isPending} onClick={submit}><Check className="h-4 w-4" />{m.isPending ? "Saqlanmoqda..." : t("m.pv1.16")}</button></>}>
+      footer={<><button type="button" className="btn-secondary" onClick={onClose}>{t("m.pv1.15")}</button><button type="button" className="btn-primary" disabled={m.isPending} onClick={submit}><Check className="h-4 w-4" />{m.isPending ? t("m.q25.1") : t("m.pv1.16")}</button></>}>
       <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.17")}<select value={hid} onChange={(e) => setHid(e.target.value)} className={cn(bad(!!errs.hid), "font-normal")}>
-          <option value="">Tanlang...</option>{items.filter((x) => n(x.expectedAmount) > 0).map((x) => <option key={x.id} value={x.id}>{x.name} ({x.code})</option>)}
+          <option value="">{t("m.q25.2")}</option>{items.filter((x) => n(x.expectedAmount) > 0).map((x) => <option key={x.id} value={x.id}>{x.name} ({x.code})</option>)}
         </select>
         {errs.hid && <span className="text-xs font-normal text-[var(--danger-strong)]">{t("m.pv1.18")}</span>}
       </label>
@@ -97,7 +97,7 @@ function AddPayment({ items, debtors, pre, onClose }: { items: any[]; debtors: M
         <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.28")}<input inputMode="numeric" value={amount} onChange={(e) => setAmount(num(e.target.value) ? groupThousands(num(e.target.value)) : "")} placeholder="599 000" className={cn(bad(!!errs.amount), "font-normal tabular-nums")} />
           {errs.amount && <span className="text-xs font-normal text-[var(--danger-strong)]">{t("m.pv1.29")}</span>}
         </label>
-        <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.30")} <span className="font-normal text-[var(--text-muted)]">(ixtiyoriy)</span>
+        <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.30")} <span className="font-normal text-[var(--text-muted)]">{t("m.q25.3")}</span>
           <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} className="input-field font-normal" />
         </label>
       </div>
@@ -111,7 +111,7 @@ function AddPayment({ items, debtors, pre, onClose }: { items: any[]; debtors: M
         <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.34")}<input value={payer} onChange={(e) => setPayer(e.target.value)} placeholder={t("m.pv1.35")} className={cn(bad(!!errs.payer), "font-normal")} />
           {errs.payer && <span className="text-xs font-normal text-[var(--danger-strong)]">{t("m.pv1.36")}</span>}
         </label>
-        <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.37")} <span className="font-normal text-[var(--text-muted)]">(ixtiyoriy)</span>
+        <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.37")} <span className="font-normal text-[var(--text-muted)]">{t("m.q25.3")}</span>
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("m.pv1.38")} className="input-field font-normal" />
         </label>
       </div>
@@ -131,7 +131,7 @@ function EditPayment({ p, onClose }: { p: any; onClose: () => void }) {
   });
   return (
     <Modal title={t("m.pv1.40")} sub={`${p.hospital?.name ?? ""} · ${p.payerName}`} onClose={onClose}
-      footer={<><button type="button" className="btn-secondary" onClick={onClose}>{t("m.pv1.15")}</button><button type="button" className="btn-primary" disabled={m.isPending || !num(amount)} onClick={() => m.mutate()}>{m.isPending ? "Saqlanmoqda..." : t("m.pv1.16")}</button></>}>
+      footer={<><button type="button" className="btn-secondary" onClick={onClose}>{t("m.pv1.15")}</button><button type="button" className="btn-primary" disabled={m.isPending || !num(amount)} onClick={() => m.mutate()}>{m.isPending ? t("m.q25.1") : t("m.pv1.16")}</button></>}>
       <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.28")}<input inputMode="numeric" value={amount} onChange={(e) => setAmount(num(e.target.value) ? groupThousands(num(e.target.value)) : "")} className="input-field font-normal tabular-nums" />
       </label>
       <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv1.37")}<input value={note} onChange={(e) => setNote(e.target.value)} className="input-field font-normal" />
@@ -251,7 +251,7 @@ export function PaymentsView() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead><tr className="border-y border-[var(--border)] text-xs font-semibold text-[var(--text-muted)]">
-                <th className="px-[18px] py-3">{t("m.pv1.17")}</th>{periods.map((p: string) => <th key={p} className="px-1 py-3 text-center">{perLabel(p)}</th>)}<th className="px-3 py-3 text-center">Ketma-ket</th><th className="px-[18px] py-3 text-right">{t("m.pv1.66")}</th>
+                <th className="px-[18px] py-3">{t("m.pv1.17")}</th>{periods.map((p: string) => <th key={p} className="px-1 py-3 text-center">{perLabel(p)}</th>)}<th className="px-3 py-3 text-center">{t("m.q25.4")}</th><th className="px-[18px] py-3 text-right">{t("m.pv1.66")}</th>
               </tr></thead>
               <tbody>
                 {dQ.isLoading ? <tr><td colSpan={periods.length + 3} className="px-[18px] py-3"><div className="h-24 animate-pulse rounded-[10px] bg-[var(--bg-soft)]" /></td></tr>
@@ -261,7 +261,7 @@ export function PaymentsView() {
                       {ms.map((m: any) => (
                         <td key={m.period} className="px-1 py-2.5 text-center">
                           <button type="button" disabled={m.status === "PAID"} onClick={() => setAdd({ hid: h.id, period: m.period })}
-                            title={t("m.pv1.68", { v1: perFull(m.period), v2: ST()[m.status]?.[0], v3: m.prepaid ? " · yillik to‘lovdan" : "", v4: money(n(m.expectedAmount)), v5: money(n(m.paidAmount)), v6: m.status !== "PAID" ? "\nBosing — to‘lov qo‘shish" : "" })}
+                            title={t("m.pv1.68", { v1: perFull(m.period), v2: ST()[m.status]?.[0], v3: m.prepaid ? t("m.pv1.x.prepaid") : "", v4: money(n(m.expectedAmount)), v5: money(n(m.paidAmount)), v6: m.status !== "PAID" ? "\n" + t("m.pv1.x.clickAdd") : "" })}
                             className={cn("h-7 w-9 rounded-[8px] transition-transform hover:scale-110 disabled:cursor-default disabled:hover:scale-100", m.prepaid && "ring-2 ring-inset ring-white/50")} style={{ background: ST()[m.status]?.[2] }} />
                         </td>
                       ))}

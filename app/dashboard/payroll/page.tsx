@@ -390,7 +390,7 @@ export default function PayrollPage() {
 
       {showCalc && (
         <Modal title={t("m.py.66")} sub={`${period}${deptFilter ? ` · ${(departments as any[]).find((d) => d.id === deptFilter)?.name ?? ""}` : ""}`} onClose={() => setShowCalc(false)}
-          footer={<><Button variant="secondary" onClick={() => setShowCalc(false)} disabled={generateMutation.isPending}>{t("m.py.67")}</Button><Button onClick={() => generateMutation.mutate()} loading={generateMutation.isPending} loadingLabel="Hisoblanmoqda..."><Calculator className="h-4 w-4" />{t("m.py.45")}</Button></>}>
+          footer={<><Button variant="secondary" onClick={() => setShowCalc(false)} disabled={generateMutation.isPending}>{t("m.py.67")}</Button><Button onClick={() => generateMutation.mutate()} loading={generateMutation.isPending} loadingLabel={t("m.q10.1")}><Calculator className="h-4 w-4" />{t("m.py.45")}</Button></>}>
           <div className="flex flex-col gap-3.5">
             {records.length ? (
               <div className="flex gap-2.5 rounded-[14px] bg-[var(--warning-soft)] px-3.5 py-3 text-[12.5px] text-[var(--warning-strong)]">

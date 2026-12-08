@@ -341,7 +341,7 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
                   </p>
                   {row.claimedBy && (
                     <p className="mt-1 text-xs font-semibold text-[var(--warning-strong)]">
-                      {row.claimedBy.fullName} {row.status === "FILLED" ? "ishlaydi" : "oldi"}{row.claimedAt ? ` · ${dayjs(row.claimedAt).format("HH:mm")}` : ""}
+                      {row.claimedBy.fullName} {row.status === "FILLED" ? t("m.q22.1") : t("m.r6.1")}{row.claimedAt ? ` · ${dayjs(row.claimedAt).format("HH:mm")}` : ""}
                     </p>
                   )}
                 </div>

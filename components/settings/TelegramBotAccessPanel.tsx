@@ -130,7 +130,7 @@ export function TelegramBotAccessPanel({
           placeholder={full ? t("m.s6.10", { limit }) : t("m.s6.11")} aria-label={t("m.s6.12")} />
         {term.length >= 2 && !full && (
           <div className={cn("max-h-[260px] overflow-auto rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] p-1.5 shadow-lg", bare ? "mt-1.5" : "absolute inset-x-0 top-[calc(100%+6px)] z-10")}>
-            {searching && found.length === 0 ? <p className="p-2 text-[13px] text-[var(--text-muted)]">Qidirilmoqda...</p>
+            {searching && found.length === 0 ? <p className="p-2 text-[13px] text-[var(--text-muted)]">{t("m.q29.1")}</p>
               : found.length === 0 ? <p className="p-2 text-[13px] text-[var(--text-muted)]">{t("m.s6.13")}</p>
               : found.map((e) => {
                 const already = grantedIds.has(e.id);
@@ -157,10 +157,10 @@ export function TelegramBotAccessPanel({
         <div className="flex flex-col">
           {granted.map((g) => {
             const linked = g.linkedChats.length > 0;
-            const pill = g.isFired ? ["Ishdan bo‘shagan", "bg-[var(--danger-soft)] text-[var(--danger-strong)]"]
-              : !g.hasValidPhone ? ["Raqam noto‘g‘ri", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]
-              : linked ? [`Ulangan${g.linkedChats[0].username ? ` · @${g.linkedChats[0].username}` : ""}`, "bg-[var(--success-soft)] text-[var(--success-strong)]"]
-              : ["Hali ulanmagan", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"];
+            const pill = g.isFired ? [t("m.r10.1"), "bg-[var(--danger-soft)] text-[var(--danger-strong)]"]
+              : !g.hasValidPhone ? [t("m.r10.2"), "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]
+              : linked ? [(g.linkedChats[0].username ? t("m.x.linkedAt", { u: g.linkedChats[0].username }) : t("m.x.linked")), "bg-[var(--success-soft)] text-[var(--success-strong)]"]
+              : [t("m.r10.3"), "bg-[var(--warning-soft)] text-[var(--warning-strong)]"];
             return (
               <div key={g.employeeId} className="grid grid-cols-[34px_minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-[var(--border)] px-1 py-2.5 first:border-t-0">
                 {ava(g.fullName)}

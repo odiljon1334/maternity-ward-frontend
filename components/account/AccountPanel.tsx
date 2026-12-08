@@ -179,14 +179,13 @@ export function AccountPanel() {
         <div className="flex flex-col gap-3.5 border-t border-[var(--border)] pt-4">
           <h3 className="flex items-center gap-2 text-[14px] font-semibold"><UserRound className="h-4 w-4 text-[var(--brand-strong)]" />{t("m.s2.30")}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Ism-familiya
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={cn("input-field font-normal", !name.trim() && "!border-[var(--danger)]")} placeholder={t("m.s2.31")} />
+            <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.q18.1")}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={cn("input-field font-normal", !name.trim() && "!border-[var(--danger)]")} placeholder={t("m.s2.31")} />
             </label>
             <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.s2.32")}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className="input-field font-normal tabular-nums" placeholder="+998 90 123 45 67" />
             </label>
           </div>
           <div className="flex justify-end">
-            <button type="button" className="btn-primary" disabled={!dirty || !name.trim() || save.isPending} onClick={() => save.mutate()}><Save className="h-4 w-4" />{save.isPending ? "Saqlanmoqda..." : t("m.s2.33")}</button>
+            <button type="button" className="btn-primary" disabled={!dirty || !name.trim() || save.isPending} onClick={() => save.mutate()}><Save className="h-4 w-4" />{save.isPending ? t("m.q18.2") : t("m.s2.33")}</button>
           </div>
         </div>
 
@@ -229,7 +228,7 @@ export function AccountPanel() {
           <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (emailOk) setEmail.mutate(); }}>
             <div className="flex gap-2">
               <input type="email" value={emailIn} onChange={(e) => setEmailIn(e.target.value)} autoComplete="email" aria-label={t("m.s2.42")} className="input-field flex-1" placeholder="email@masalan.uz" />
-              <button type="submit" className="btn-primary" disabled={!emailOk || setEmail.isPending}><Mail className="h-4 w-4" />{setEmail.isPending ? "Yuborilmoqda..." : t("m.s2.43")}</button>
+              <button type="submit" className="btn-primary" disabled={!emailOk || setEmail.isPending}><Mail className="h-4 w-4" />{setEmail.isPending ? t("m.q18.3") : t("m.s2.43")}</button>
             </div>
             {editEmail && email && <button type="button" onClick={() => setEditEmail(false)} className="w-fit text-[12.5px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]">{t("m.s2.44")}</button>}
             <p className="text-xs text-[var(--text-muted)]">{t("m.s2.45")}</p>
@@ -255,7 +254,7 @@ export function AccountPanel() {
             <PwInput id="pw-n2" label={t("m.s2.53")} value={n2} onChange={setN2} auto="new-password" invalid={(tried || n2.length >= n1.length) && !!n2 && pwErr.n2}
               hint={n2 && pwErr.n2 && (tried || n2.length >= n1.length) ? t("m.s2.54") : undefined} />
           </div>
-          <div className="flex justify-end"><button type="submit" className="btn-primary" disabled={pw.isPending}><KeyRound className="h-4 w-4" />{pw.isPending ? "Saqlanmoqda..." : t("m.s2.55")}</button></div>
+          <div className="flex justify-end"><button type="submit" className="btn-primary" disabled={pw.isPending}><KeyRound className="h-4 w-4" />{pw.isPending ? t("m.q18.2") : t("m.s2.55")}</button></div>
         </form>
       </Card>
 

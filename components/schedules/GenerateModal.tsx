@@ -71,9 +71,9 @@ function presetKey(p: ShiftPreset): string {
   ].join("|");
 }
 
-function toMin(t: string) {
-  if (!t || !t.includes(":")) return 0;
-  const [h, m] = t.split(":").map(Number);
+function toMin(tx: string) {
+  if (!tx || !tx.includes(":")) return 0;
+  const [h, m] = tx.split(":").map(Number);
   return h * 60 + m;
 }
 
@@ -162,9 +162,9 @@ const ShiftCard = memo(function ShiftCard({
       {!isOff && (
         <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
           {/* DIQQAT: style={{ colorScheme: "dark" }} qo'shilmasin (osilish sababi edi) */}
-          <input type="time" aria-label={`${title} boshlanishi`} value={safeStart} onChange={(e) => onChange({ startTime: e.target.value })} className={timeInput} />
+          <input type="time" aria-label={t("m.x.start", { title })} value={safeStart} onChange={(e) => onChange({ startTime: e.target.value })} className={timeInput} />
           <span className="text-[var(--text-muted)]">–</span>
-          <input type="time" aria-label={`${title} tugashi`} value={safeEnd} onChange={(e) => onChange({ endTime: e.target.value })} className={timeInput} />
+          <input type="time" aria-label={t("m.x.end", { title })} value={safeEnd} onChange={(e) => onChange({ endTime: e.target.value })} className={timeInput} />
           <label className="ml-1 flex cursor-pointer items-center gap-1.5 px-1.5 text-xs font-semibold text-[var(--text-muted)]">
             <input
               type="checkbox"

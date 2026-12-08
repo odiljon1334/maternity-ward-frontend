@@ -154,7 +154,7 @@ export function LocationPicker({
             ) : (
               <Crosshair className="w-3.5 h-3.5" />
             )}
-            {locating ? "Aniqlanmoqda..." : t("m.s4.5")}
+            {locating ? t("m.q28.1") : t("m.s4.5")}
           </button>
         )}
       </div>

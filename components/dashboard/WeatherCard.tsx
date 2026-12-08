@@ -87,7 +87,7 @@ export function WeatherCard({ onData }: { onData?: (d: WxChip) => void } = {}) {
   const skel = "animate-pulse rounded-lg bg-[var(--bg-soft)] text-transparent";
 
   return (
-    <section className="card relative flex flex-wrap items-center gap-x-7 gap-y-3.5 overflow-hidden px-5 py-3.5" aria-label="Ob-havo">
+    <section className="card relative flex flex-wrap items-center gap-x-7 gap-y-3.5 overflow-hidden px-5 py-3.5" aria-label={t("m.q20.1")}>
       <span aria-hidden className="pointer-events-none absolute -left-[50px] -top-[60px] h-40 w-40 rounded-full transition-[background] duration-500" style={{ background: `radial-gradient(circle, ${glow}, transparent 70%)` }} />
       <div className="relative flex items-center gap-3">
         <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[var(--bg-soft)]"><MainIcon className="h-6 w-6" aria-hidden /></span>

@@ -134,7 +134,7 @@ export default function LoginPage() {
         </div>
         <button type="submit" disabled={loading} className="btn-primary !h-[50px] w-full justify-center !rounded-[14px] text-[15px]">
           {loading ? <span className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-white/35 border-t-white" /> : <LogIn className="h-[18px] w-[18px]" />}
-          {loading ? "Kirilmoqda..." : t("m.h24.13")}
+          {loading ? t("m.q15.1") : t("m.h24.13")}
         </button>
       </form>
 

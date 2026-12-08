@@ -649,7 +649,7 @@ export default function CompensationPage() {
       <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 lg:p-6">
         <section className="card flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3">
           <div className="flex gap-1 rounded-[14px] bg-[var(--bg-soft)] p-1" role="tablist" aria-label={t("m.cp.160")}>
-            {([["adj", "Hisob-kitob", Scale, pendAdj], ["adv", t("m.cp.161"), HandCoins, reqAdv]] as const).map(([k, l, Icon, c]) => (
+            {([["adj", t("m.q5.1"), Scale, pendAdj], ["adv", t("m.cp.161"), HandCoins, reqAdv]] as const).map(([k, l, Icon, c]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
                 className={cn("flex h-[34px] items-center gap-[7px] rounded-[10px] px-3.5 text-[13px] font-semibold transition-colors",
                   tab === k ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-card" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>

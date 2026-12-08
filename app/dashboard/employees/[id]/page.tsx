@@ -273,7 +273,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
             {[0, 1, 2].map((i) => <option key={i} value={now.getFullYear() - i}>{now.getFullYear() - i}</option>)}
           </select>
           <button type="button" onClick={downloadYear} disabled={downloading} className="btn-primary !min-h-9 !px-3 text-[13px]">
-            <Download className="h-4 w-4" aria-hidden /> {downloading ? "Tayyorlanmoqda..." : t("m.ep.9")}
+            <Download className="h-4 w-4" aria-hidden /> {downloading ? t("m.q6.1") : t("m.ep.9")}
           </button>
         </div>
       </div>

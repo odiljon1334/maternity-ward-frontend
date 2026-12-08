@@ -110,7 +110,7 @@ export function NewAccountView({ backHref = "/panel/users" }: { backHref?: strin
       {backHref && <Link href={backHref} className="oc-row inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"><ArrowLeft className="h-4 w-4" />{t("m.pv2.53")}</Link>}
       <form onSubmit={submit} noValidate className="grid grid-cols-1 items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1.3fr)_minmax(280px,1fr)]">
         <div className="flex flex-col gap-4">
-          <Sec n={1} tx={t("m.pv2.54")} d="Hisob nima qila olishi shu tanlovga bog‘liq" delay={40}>
+          <Sec n={1} tx={t("m.pv2.54")} d={t("m.q24.1")} delay={40}>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2.5" role="radiogroup" aria-label={t("m.pv2.54")}>
               {(Object.keys(RC()) as Role[]).map((k) => {
                 const r = RC()[k], on = role === k;
@@ -134,16 +134,16 @@ export function NewAccountView({ backHref = "/panel/users" }: { backHref?: strin
                 </select><Err m={errs.h} />
               </label>
               <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">
-                <span>{t("m.pv2.33")} {!req && <span className="font-normal text-[var(--text-muted)]">(ixtiyoriy)</span>}</span>
+                <span>{t("m.pv2.33")} {!req && <span className="font-normal text-[var(--text-muted)]">{t("m.q24.2")}</span>}</span>
                 <select value={eid} disabled={!hid || empQ.isLoading} onChange={(e) => { setEid(e.target.value); clr("e"); }} className={cn("input-field font-normal", errs.e && "!border-[var(--danger)]")}>
-                  <option value="">{!hid ? t("m.pv2.59") : empQ.isLoading ? "Yuklanmoqda..." : req ? t("m.pv2.60") : t("m.pv2.61")}</option>
+                  <option value="">{!hid ? t("m.pv2.59") : empQ.isLoading ? t("m.q24.3") : req ? t("m.pv2.60") : t("m.pv2.61")}</option>
                   {emps.map((e) => <option key={e.id} value={e.id} disabled={!!e.user}>{e.fullName} — {e.position?.name || t("m.pv2.62")}{e.user ? t("m.pv2.63") : ""}</option>)}
                 </select>
                 {errs.e ? <Err m={errs.e} /> : hid && !empQ.isLoading && <span className="text-[11.5px] font-normal text-[var(--text-muted)]">{emps.filter((e) => !e.user).length} {t("m.pv2.64")}</span>}
               </label>
             </Sec>
           )}
-          <Sec n={ten ? 3 : 2} tx={t("m.pv2.65")} d="Login keyin o‘zgartirilmaydi" delay={120}>
+          <Sec n={ten ? 3 : 2} tx={t("m.pv2.65")} d={t("m.q24.4")} delay={120}>
             <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.pv2.66")}<div className="relative">
                 <AtSign className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input value={u} onChange={(e) => { setU(e.target.value.toLowerCase().replace(/\s/g, "")); clr("u"); }} placeholder={RC()[role].ph} autoComplete="off" autoCapitalize="none" spellCheck={false} className={cn("input-field !pl-10 font-normal", errs.u && "!border-[var(--danger)]")} />
@@ -181,7 +181,7 @@ export function NewAccountView({ backHref = "/panel/users" }: { backHref?: strin
             ))}
           </div>
           <button type="submit" disabled={busy} className="btn-primary !min-h-[46px]">
-            {busy ? <span className="h-[15px] w-[15px] animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <UserPlus className="h-4 w-4" />}{busy ? "Yaratilmoqda..." : t("m.pv2.77")}
+            {busy ? <span className="h-[15px] w-[15px] animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <UserPlus className="h-4 w-4" />}{busy ? t("m.q24.5") : t("m.pv2.77")}
           </button>
           <p className="text-center text-[11.5px] text-[var(--text-muted)]">{t("m.pv2.78")}</p>
         </aside>

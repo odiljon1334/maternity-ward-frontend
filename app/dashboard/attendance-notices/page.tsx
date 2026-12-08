@@ -120,7 +120,7 @@ function NoticeCard({ n, index, canReview, targetHospitalId }: { n: any; index: 
       <div className="grid grid-cols-[auto_1fr] items-center gap-3.5 rounded-[16px] bg-[var(--bg-soft)] px-3.5 py-3">
         <div className="flex items-baseline gap-1">
           <b className="text-[30px] font-bold leading-none tabular-nums text-[var(--warning-strong)]"><CountUp value={n.delayMinutes} /></b>
-          <span className="text-xs font-semibold text-[var(--text-muted)]">daqiqa</span>
+          <span className="text-xs font-semibold text-[var(--text-muted)]">{t("m.q3.1")}</span>
         </div>
         <div className="flex min-w-0 flex-col gap-[3px] border-l border-[var(--border-hover)] pl-3.5 text-[13px]">
           <span className="flex items-center gap-[7px] font-semibold"><RIcon className="h-4 w-4 text-[var(--text-muted)]" aria-hidden />{r.label}</span>

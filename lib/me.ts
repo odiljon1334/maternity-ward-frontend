@@ -13,7 +13,7 @@ export const roleUz = (r?: string) => (r ? ROLE_UZ[r] ?? r : "");
 export function meView(profile: any, username?: string, role?: string) {
   const emp = profile?.employee;
   const empName = emp?.fullName || (emp && `${emp.lastName || ""} ${emp.firstName || ""}`.trim());
-  const name: string = profile?.fullName || empName || username || "Foydalanuvchi";
+  const name: string = profile?.fullName || empName || username || t("m.x.user");
   const raw = profile?.avatarUrl || emp?.photoUrl;
   return { name, photo: raw ? photoUrl(raw) : null, roleLabel: emp?.position?.name || roleUz(role ?? profile?.role) };
 }

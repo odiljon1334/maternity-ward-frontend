@@ -492,7 +492,7 @@ function EmployeeModal({
           <div className="flex gap-3 pt-3">
             <button type="button" onClick={onClose} className="btn-secondary flex-1 py-2.5 font-bold">{t("m.em.35")}</button>
             <button type="submit" disabled={mutation.isPending} className="btn-primary flex-1 py-2.5 font-bold">
-              {mutation.isPending ? "Saqlanmoqda..." : (employee ? t("m.em.36") : t("m.em.37"))}
+              {mutation.isPending ? t("m.q7.1") : (employee ? t("m.em.36") : t("m.em.37"))}
             </button>
           </div>
         </form>
@@ -679,7 +679,7 @@ function FireModal({
             disabled={mutation.isPending}
             className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--warning-strong)] hover:opacity-90 text-[var(--bg-card)] text-sm font-bold transition-colors disabled:opacity-50"
           >
-            {mutation.isPending ? "Saqlanmoqda..." : t("m.em.42")}
+            {mutation.isPending ? t("m.q7.1") : t("m.em.42")}
           </button>
         </div>
       </div>
@@ -821,9 +821,9 @@ function ImportMenu({ importing, fixing, onImport, onTemplate, onFixNumbers }: {
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
   }, [open]);
   const items = [
-    { icon: <Upload className="h-4 w-4" />, title: importing ? "Import..." : t("m.em.46"), hint: t("m.em.47"), run: onImport, disabled: importing },
+    { icon: <Upload className="h-4 w-4" />, title: importing ? t("m.q7.2") : t("m.em.46"), hint: t("m.em.47"), run: onImport, disabled: importing },
     { icon: <Download className="h-4 w-4" />, title: t("m.em.48"), hint: t("m.em.49"), run: onTemplate, disabled: false },
-    { icon: <b className="w-4 text-center font-mono text-sm">#</b>, title: fixing ? "Tuzatilmoqda..." : t("m.em.50"), hint: t("m.em.51"), run: onFixNumbers, disabled: fixing },
+    { icon: <b className="w-4 text-center font-mono text-sm">#</b>, title: fixing ? t("m.q7.3") : t("m.em.50"), hint: t("m.em.51"), run: onFixNumbers, disabled: fixing },
   ];
   return (
     <div ref={ref} className="relative">

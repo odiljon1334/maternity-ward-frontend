@@ -105,7 +105,7 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
             <div>
               <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">{t("m.g9.6")}</label>
               <select value={form.hospitalId} onChange={e => setForm(f => ({ ...f, hospitalId: e.target.value }))} className="input-field">
-                <option value="">Tanlang...</option>
+                <option value="">{t("m.q4.1")}</option>
                 {hospitals.map((h: any) => <option key={h.id} value={h.id}>{h.name}</option>)}
               </select>
             </div>
@@ -133,7 +133,7 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
               disabled={isPending || !form.name || (!camera && isSuper && !form.hospitalId)}
               className="btn-primary flex-1"
             >
-              {isPending ? "Saqlanmoqda..." : camera ? t("m.g9.12") : t("m.g9.13")}
+              {isPending ? t("m.q4.2") : camera ? t("m.g9.12") : t("m.g9.13")}
             </button>
           </div>
         </div>
@@ -222,7 +222,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
                 )}
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                {loading ? "Ulanmoqda..." : cam.isActive ? t("m.g9.18") : t("m.g9.19")}
+                {loading ? t("m.q4.3") : cam.isActive ? t("m.g9.18") : t("m.g9.19")}
               </button>
             )}
           </div>
@@ -320,7 +320,7 @@ export default function CamerasPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <Topbar title={t("m.g9.22")} subtitle={isLoading ? "yuklanmoqda..." : t("m.g9.23", { length: camList.length })} />
+      <Topbar title={t("m.g9.22")} subtitle={isLoading ? t("m.q4.4") : t("m.g9.23", { length: camList.length })} />
 
       <div className="flex-1 overflow-auto p-4 lg:p-6">
         {/* Controls */}

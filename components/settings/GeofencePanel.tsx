@@ -81,7 +81,7 @@ export function GeofencePanel({
   const accuracyTooLow = point?.accuracy !== undefined && point.accuracy > MAX_PICK_ACCURACY_M;
   const radiusValid = radius >= 50 && radius <= 2000;
 
-  const status = data ? (data.gpsLat != null ? (saved ? [t("m.s3.3"), "bg-[var(--success-soft)] text-[var(--success-strong)]"] : [t("m.s3.4"), "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]) : ["Belgilanmagan", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]) : null;
+  const status = data ? (data.gpsLat != null ? (saved ? [t("m.s3.3"), "bg-[var(--success-soft)] text-[var(--success-strong)]"] : [t("m.s3.4"), "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]) : [t("m.r9.1"), "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]) : null;
   const setCoord = (k: "lat" | "lng", v: string) => {
     const n = Number(v.replace(",", "."));
     if (!Number.isFinite(n) || !v.trim()) return;

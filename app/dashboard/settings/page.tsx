@@ -93,7 +93,7 @@ function GeneralPanel({ hospitalId }: { hospitalId?: string }) {
           <div className="flex flex-col gap-2.5">
             <b className="font-semibold">{t("m.s1.10")}</b>
             <span className="text-[13px] text-[var(--text-muted)]">{t("m.s1.11")}</span>
-            <div className="flex flex-wrap gap-2"><button type="button" onClick={() => fileRef.current?.click()} disabled={logoMut.isPending} className="btn-secondary !min-h-9 !px-3 !text-[13px]"><Upload className="h-4 w-4" />{logoMut.isPending ? "Yuklanmoqda..." : t("m.s1.9")}</button>
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={() => fileRef.current?.click()} disabled={logoMut.isPending} className="btn-secondary !min-h-9 !px-3 !text-[13px]"><Upload className="h-4 w-4" />{logoMut.isPending ? t("m.q12.1") : t("m.s1.9")}</button>
               {(
                 <button type="button" disabled={!hospital?.logoUrl || !!preview || removeMut.isPending} title={hospital?.logoUrl ? undefined : t("m.s1.13")}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-semibold text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)] disabled:opacity-50"
@@ -107,7 +107,7 @@ function GeneralPanel({ hospitalId }: { hospitalId?: string }) {
         </label>
         <div className="flex flex-wrap items-center justify-between gap-3">
           {dirty ? <span className="flex items-center gap-[5px] text-xs text-[var(--warning-strong)]"><CircleDot className="h-3.5 w-3.5" />{t("m.s1.17")}</span> : <span />}
-          <button type="button" className="btn-primary" disabled={!dirty || !name.trim() || nameMut.isPending} onClick={() => nameMut.mutate()}>{nameMut.isPending ? "Saqlanmoqda..." : t("m.s1.18")}</button>
+          <button type="button" className="btn-primary" disabled={!dirty || !name.trim() || nameMut.isPending} onClick={() => nameMut.mutate()}>{nameMut.isPending ? t("m.q12.2") : t("m.s1.18")}</button>
         </div>
       </div>
       <div className="card flex flex-col gap-4 p-5">
@@ -254,7 +254,7 @@ function TerminalsPanel({ hospitalId }: { hospitalId?: string }) {
     <div className="card flex flex-col gap-4 p-5">
       <SectionHead title={t("m.s1.48")} desc={t("m.s1.49")} />
       <div className="flex flex-wrap gap-x-[18px] gap-y-2 text-[13px] text-[var(--text-muted)]">
-        {([["on", "onlayn", "bg-[var(--success)]"], ["off", t("m.s1.50"), "bg-[var(--danger)]"], ["dis", "nofaol", "bg-[var(--border-strong)]"]] as const).map(([k, l, d]) => (
+        {([["on", t("m.r3.1"), "bg-[var(--success)]"], ["off", t("m.s1.50"), "bg-[var(--danger)]"], ["dis", t("m.r3.2"), "bg-[var(--border-strong)]"]] as const).map(([k, l, d]) => (
           <span key={k}><i className={cn("mr-1.5 inline-block h-2 w-2 rounded-full align-[1px]", d)} /><b className="font-semibold tabular-nums text-[var(--text-primary)]">{c(k)}</b> {l}</span>
         ))}
       </div>

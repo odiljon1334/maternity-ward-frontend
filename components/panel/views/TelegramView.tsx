@@ -145,7 +145,7 @@ export function TelegramView() {
           <section className="card oc-row px-[18px] py-4" style={{ animationDelay: "120ms" }}>
             <h3 className="mb-2.5 text-[13.5px] font-semibold">{t("m.pv4.32")}</h3>
             <ol className="flex flex-col gap-2">
-              {[<>{t("m.pv4.33")} <b>{t("m.pv4.35")}</b> {t("m.pv4.34")}</>, <>{t("m.pv4.36")} <code className="rounded-md bg-[var(--bg-soft)] px-1.5 font-mono">/start</code> yuboradi</>, <>{t("m.pv4.37")}</>].map((tx, i) => (
+              {[<>{t("m.pv4.33")} <b>{t("m.pv4.35")}</b> {t("m.pv4.34")}</>, <>{t("m.pv4.36")} <code className="rounded-md bg-[var(--bg-soft)] px-1.5 font-mono">/start</code> {t("m.q26.1")}</>, <>{t("m.pv4.37")}</>].map((tx, i) => (
                 <li key={i} className="flex gap-2.5 text-[13px] leading-snug"><span className="grid h-[22px] w-[22px] flex-shrink-0 place-items-center rounded-full bg-[var(--brand-soft)] text-[11.5px] font-bold text-[var(--brand-strong)]">{i + 1}</span><span>{tx}</span></li>
               ))}
             </ol>
@@ -169,7 +169,7 @@ export function TelegramView() {
                       <input type="checkbox" disabled={!ok} checked={sel.has(h.hospitalId)} className="accent-[var(--brand)]"
                         onChange={(e) => { const n = new Set(sel); if (e.target.checked) n.add(h.hospitalId); else n.delete(h.hospitalId); setSel(n); setErrs((x) => ({ ...x, pick: false })); }} />
                       <span className="truncate">{h.hospitalName}</span>
-                      <small className="ml-auto whitespace-nowrap text-[11.5px] text-[var(--text-muted)]">{h.blocked ? "bloklangan" : h.active.length ? `${h.active.length} chat` : "ulanmagan"}</small>
+                      <small className="ml-auto whitespace-nowrap text-[11.5px] text-[var(--text-muted)]">{h.blocked ? t("m.q26.2") : h.active.length ? t("m.x.chats", { n: h.active.length }) : t("m.q26.3")}</small>
                     </label>
                   );
                 })}
@@ -199,7 +199,7 @@ export function TelegramView() {
             </div>
           )}
           <button type="button" className="btn-primary" disabled={send.isPending} onClick={submit}>
-            {send.isPending ? <span className="h-[15px] w-[15px] animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Send className="h-4 w-4" />}{send.isPending ? "Yuborilmoqda..." : t("m.pv4.52")}
+            {send.isPending ? <span className="h-[15px] w-[15px] animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Send className="h-4 w-4" />}{send.isPending ? t("m.q26.4") : t("m.pv4.52")}
           </button>
         </section>
       </div>

@@ -102,7 +102,7 @@ export function AuditView() {
                 : isError ? <tr><td colSpan={6} className="px-5 py-12 text-center text-[13px] text-[var(--danger-strong)]">{t("m.pv3.45")} <button type="button" className="font-semibold underline" onClick={() => void refetch()}>{t("m.pv3.46")}</button></td></tr>
                 : R.length ? R.map((r, i) => {
                   const A = AL()[r.action] ?? [r.action, History, ""], AIcon = A[1], u = r.user, h = r.hospital; // backend nomlar bilan qaytaradi
-                  const name = u?.fullName || u?.username || (r.details?.username as string) || (r.userId ? `${r.userId.slice(0, 8)}…` : "Tizim");
+                  const name = u?.fullName || u?.username || (r.details?.username as string) || (r.userId ? `${r.userId.slice(0, 8)}…` : t("m.x.system"));
                   const isOpen = open === r.id, det = r.details && Object.keys(r.details).length > 0;
                   return (
                     <Fragment key={r.id}>

@@ -330,11 +330,11 @@ export default function ToolResultCard({ toolName, result }: ToolResult) {
         <div className="space-y-1 text-xs">
           {result?.summary ? (
             <>
-              <p className="text-[var(--text-muted)]">{t("m.h8.12")} <span className="text-[var(--success-strong)] font-semibold">{result.summary.total}</span> xodim</p>
+              <p className="text-[var(--text-muted)]">{t("m.h8.12")} <span className="text-[var(--success-strong)] font-semibold">{result.summary.total}</span> {t("m.q19.1")}</p>
               <p className="text-[var(--text-muted)]">{t("m.h8.31")} <span className="text-[var(--success-strong)]">{result.summary.success}</span> {t("m.h8.32")} <span className="text-[var(--danger-strong)]">{result.summary.failed}</span></p>
             </>
           ) : (
-            <p className="text-[var(--text-muted)]">{t("m.h8.33")} <span className="text-[var(--success-strong)] font-semibold">{result?.created}</span> kun</p>
+            <p className="text-[var(--text-muted)]">{t("m.h8.33")} <span className="text-[var(--success-strong)] font-semibold">{result?.created}</span> {t("m.r4.1")}</p>
           )}
         </div>
       </CardWrapper>

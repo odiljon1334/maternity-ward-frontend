@@ -38,7 +38,7 @@ export default function OfflinePage() {
         {!on && (
           <>
             <button type="button" onClick={retry} disabled={busy} className="btn-primary min-w-[180px] justify-center">
-              <RefreshCw className={cn("h-4 w-4", busy && "animate-spin")} />{busy ? "Tekshirilmoqda..." : t("m.h22.5")}
+              <RefreshCw className={cn("h-4 w-4", busy && "animate-spin")} />{busy ? t("m.q16.1") : t("m.h22.5")}
             </button>
             <p className={cn("text-[13px]", note ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]")}>{note ? t("m.h22.6") : t("m.h22.7")}</p>
           </>

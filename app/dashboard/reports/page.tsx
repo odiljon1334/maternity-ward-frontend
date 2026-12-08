@@ -165,7 +165,7 @@ export default function ReportsPage() {
                 </div>
                 <button type="button" disabled={busy !== null} onClick={(e) => { e.stopPropagation(); void download(k); }}
                   className={cn("relative mt-auto w-full overflow-hidden", on ? "btn-primary" : "btn-secondary")}>
-                  <Download className="h-4 w-4" aria-hidden />{busy === k ? "Yuklanmoqda..." : t("m.rp.53")}
+                  <Download className="h-4 w-4" aria-hidden />{busy === k ? t("m.q11.1") : t("m.rp.53")}
                   {busy === k && <span className="absolute bottom-0 left-0 h-[3px] w-full animate-pulse bg-current opacity-40" aria-hidden />}
                 </button>
               </article>

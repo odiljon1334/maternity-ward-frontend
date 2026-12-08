@@ -132,7 +132,7 @@ export default function MinistryPage() {
         {tab === "ov" && (ovQ.isLoading ? <div className="h-96 animate-pulse rounded-[var(--radius-card)] bg-[var(--bg-soft)]" /> : (
           <>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
-              {([[Building2, t("m.g10.23"), o.activeHospitals, t("m.g10.24", { v1: o.totalHospitals ?? 0 })], [Users, t("m.g10.25"), o.totalEmployees, t("m.g10.26")], [UserCheck, t("m.g10.5"), o.todayPresent, "bugun"], [UserX, t("m.g10.6"), o.todayAbsent, t("m.g10.27")], [Clock3, t("m.g10.7"), o.todayLate, "bugun"], [Hourglass, t("m.g10.28"), o.todayIncomplete, t("m.g10.29")]] as const).map(([I, l, v, s], k) => (
+              {([[Building2, t("m.g10.23"), o.activeHospitals, t("m.g10.24", { v1: o.totalHospitals ?? 0 })], [Users, t("m.g10.25"), o.totalEmployees, t("m.g10.26")], [UserCheck, t("m.g10.5"), o.todayPresent, t("m.r2.1")], [UserX, t("m.g10.6"), o.todayAbsent, t("m.g10.27")], [Clock3, t("m.g10.7"), o.todayLate, t("m.r2.1")], [Hourglass, t("m.g10.28"), o.todayIncomplete, t("m.g10.29")]] as const).map(([I, l, v, s], k) => (
                 <div key={l} className="card oc-row px-4 py-3.5" style={{ animationDelay: `${40 + k * 30}ms` }}>
                   <small className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]"><I className="h-3.5 w-3.5" />{l}</small>
                   <b className="mt-1 block text-[24px] font-bold tabular-nums">{fmtN(v ?? 0)}</b><p className="text-[11.5px] text-[var(--text-muted)]">{s}</p>

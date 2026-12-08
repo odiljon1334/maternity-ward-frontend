@@ -51,7 +51,7 @@ export function Pager({ page, pages, total, onGo }: { page: number; pages: numbe
 export const relTime = (v?: string | null) => {
   if (!v) return "—";
   const m = (Date.now() - new Date(v).getTime()) / 6e4;
-  return m < 60 ? t("m.pv6.5", { v1: Math.max(1, Math.round(m)) }) : m < 1440 ? t("m.pv6.6", { v1: Math.round(m / 60) }) : m < 2880 ? "kecha" : m < 43200 ? t("m.pv6.7", { v1: Math.round(m / 1440) }) : new Date(v).toLocaleDateString("ru-RU");
+  return m < 60 ? t("m.pv6.5", { v1: Math.max(1, Math.round(m)) }) : m < 1440 ? t("m.pv6.6", { v1: Math.round(m / 60) }) : m < 2880 ? t("m.q23.1") : m < 43200 ? t("m.pv6.7", { v1: Math.round(m / 1440) }) : new Date(v).toLocaleDateString("ru-RU");
 };
 export const fmtDT = (v?: string | null) => (v ? new Date(v).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 

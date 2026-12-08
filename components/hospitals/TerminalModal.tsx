@@ -204,7 +204,7 @@ export function TerminalModal({ open, onClose, hospital }: { open: boolean; onCl
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap gap-x-[18px] gap-y-2 text-[13px] text-[var(--text-muted)]">
                 <span><b className="font-semibold tabular-nums text-[var(--text-primary)]">{T.length}</b> terminal</span>
-                {([["on", "onlayn", "bg-[var(--success)]"], ["off", "uzilgan", "bg-[var(--danger)]"], ["dis", "nofaol", "bg-[var(--border-strong)]"]] as const).map(([k, l, c]) => (
+                {([["on", t("m.r5.1"), "bg-[var(--success)]"], ["off", t("m.q21.1"), "bg-[var(--danger)]"], ["dis", t("m.r5.2"), "bg-[var(--border-strong)]"]] as const).map(([k, l, c]) => (
                   <span key={k}><i className={cn("mr-1.5 inline-block h-2 w-2 rounded-full align-[1px]", c)} /><b className="font-semibold tabular-nums text-[var(--text-primary)]">{cnt(k)}</b> {l}</span>
                 ))}
                 {job?.finishedAt && <span>{t("m.h2.38")} <b className="font-semibold text-[var(--text-primary)]">{dt(job.finishedAt)}</b></span>}
@@ -234,7 +234,7 @@ export function TerminalModal({ open, onClose, hospital }: { open: boolean; onCl
                 <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.h2.47")}<input value={form.dev} onChange={(e) => setForm({ ...form, dev: e.target.value })} placeholder="8F3A21C4-0D9E-4B7A-9C11-…" className={cn("input-field font-mono font-normal", errs.dev && "!border-[var(--danger)]")} />
                   {errs.dev ? <span className="text-xs font-normal text-[var(--danger-strong)]">{errs.dev}</span> : <span className="text-[11.5px] font-normal text-[var(--text-muted)]">{t("m.h2.48")}</span>}
                 </label>
-                <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.h2.49")} <span className="font-normal text-[var(--text-muted)]">(ixtiyoriy)</span>
+                <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.h2.49")} <span className="font-normal text-[var(--text-muted)]">{t("m.q21.2")}</span>
                   <input type="password" autoComplete="new-password" value={form.pw} onChange={(e) => setForm({ ...form, pw: e.target.value })} className="input-field font-normal" />
                 </label>
                 <div className="flex items-end justify-end">
@@ -260,7 +260,7 @@ export function TerminalModal({ open, onClose, hospital }: { open: boolean; onCl
                             <span className="block truncate font-mono text-[11.5px] text-[var(--text-muted)]">{tx.devIndex}</span>
                             <div className={cn("mt-0.5 truncate text-xs", TXT[s])}>{s === "dis" ? t("m.h2.52") : formatTerminalConnectivity(tx)}</div>
                           </div>
-                          <Switch on={!!tx.isActive} label={`${tx.name} faol`} disabled={toggle.isPending} onClick={() => toggle.mutate({ id: tx.id, on: !tx.isActive })} />
+                          <Switch on={!!tx.isActive} label={t("m.x.isActive", { name: tx.name })} disabled={toggle.isPending} onClick={() => toggle.mutate({ id: tx.id, on: !tx.isActive })} />
                           <ChevronDown className={cn("h-4 w-4 text-[var(--text-muted)] transition-transform duration-200", op && "rotate-180")} />
                         </div>
                         {op && (

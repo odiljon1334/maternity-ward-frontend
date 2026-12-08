@@ -187,7 +187,7 @@ export default function AdminUsersPage() {
       {/* Jadval */}
       <div className="card overflow-hidden">
         {isLoading ? (
-          <div className="p-10 text-center text-sm text-[var(--text-muted)]">Yuklanmoqda...</div>
+          <div className="p-10 text-center text-sm text-[var(--text-muted)]">{t("m.q1.1")}</div>
         ) : isError ? (
           <div className="p-10 text-center text-sm text-[var(--danger-strong)]">{t("m.h3.21")}</div>
         ) : users.length === 0 ? (
