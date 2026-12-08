@@ -1,5 +1,7 @@
 import { useQueries } from "@tanstack/react-query";
 import { attendanceApi } from "@/lib/api";
+import { t, type PlainKey } from "@/lib/i18n";
+import { weekday } from "@/lib/i18n/format";
 
 /** Davomat yozuvi (profil sahifasidagi AttendanceRecord bilan mos, kerakli maydonlar) */
 export interface DayRecord {
@@ -13,7 +15,6 @@ export interface DayRecord {
   netWorkMin?: number;
 }
 
-export const OY = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
 export const dayKey = (r: { workDate?: string; date?: string }) => (r.workDate ?? r.date ?? "").slice(0, 10);
 export const hhmm = (iso?: string | null) => {
   if (!iso) return "";
@@ -59,18 +60,18 @@ export const CAT_OF: Record<string, Cat> = {
   PLANNED: "F",
 };
 export const CAT_META: Record<Exclude<Cat, "F">, { label: string; cls: string }> = {
-  P: { label: "Keldi", cls: "bg-[var(--success)]" },
-  L: { label: "Kech keldi", cls: "bg-[var(--warning)]" },
-  A: { label: "Kelmadi", cls: "bg-[var(--danger)]" },
-  V: { label: "Ta'til", cls: "bg-[var(--cal-vacation)]" },
-  S: { label: "Kasallik", cls: "bg-[var(--cal-sick)]" },
-  H: { label: "Bayram", cls: "bg-[var(--cal-holiday)]" },
-  O: { label: "Dam olish", cls: "bg-[var(--bg-soft)]" },
+  P: { get label() { return t("attendance.present"); }, cls: "bg-[var(--success)]" },
+  L: { get label() { return t("attendance.late"); }, cls: "bg-[var(--warning)]" },
+  A: { get label() { return t("attendance.absent"); }, cls: "bg-[var(--danger)]" },
+  V: { get label() { return t("attendance.vacation"); }, cls: "bg-[var(--cal-vacation)]" },
+  S: { get label() { return t("leave.sick"); }, cls: "bg-[var(--cal-sick)]" },
+  H: { get label() { return t("schedule.holiday"); }, cls: "bg-[var(--cal-holiday)]" },
+  O: { get label() { return t("attendance.dayOff"); }, cls: "bg-[var(--bg-soft)]" },
 };
 
-const LEAVE_LABEL: Record<string, string> = {
-  VACATION: "Mehnat ta'tili", SICK: "Kasallik varaqasi", MATERNITY_LEAVE: "Tug'ruq ta'tili",
-  TRAINING: "Malaka oshirish", OTHER_ABSENCE: "Boshqa yo'qlik",
+const LEAVE_LABEL: Record<string, PlainKey> = {
+  VACATION: "m.ya.vacation", SICK: "m.ya.sick", MATERNITY_LEAVE: "leave.maternity",
+  TRAINING: "attendance.training", OTHER_ABSENCE: "w.att.other",
 };
 
 /**
@@ -91,23 +92,22 @@ export function leavePeriods(records: DayRecord[]) {
     if (last && last.status === d.status && gap <= 3) {
       last.end = d.key;
       last.days += 1;
-    } else out.push({ status: d.status, label: LEAVE_LABEL[d.status], start: d.key, end: d.key, days: 1 });
+    } else out.push({ status: d.status, get label() { return t(LEAVE_LABEL[this.status]); }, start: d.key, end: d.key, days: 1 });
   }
   return out.reverse();
 }
 
-const DWN = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 
 /** Yillik davomatni CSV (Excel ochadi) qilib yuklab beradi — dizayndagi format */
 export function downloadYearCsv(name: string, year: number, records: DayRecord[], labelOf: (s: string) => string) {
-  const rows = [["Sana", "Hafta kuni", "Holat", "Keldi", "Ketdi", "Ish vaqti", "Kechikish (daq)"]];
+  const rows = [t("m.ya.csvHead").split(";")];
   const sorted = [...records].filter((r) => dayKey(r).startsWith(String(year))).sort((a, b) => dayKey(a).localeCompare(dayKey(b)));
   for (const r of sorted) {
     const k = dayKey(r);
     const d = new Date(`${k}T00:00:00`);
     const w = r.netWorkMin ?? 0;
     rows.push([
-      `${k.slice(8, 10)}.${k.slice(5, 7)}.${k.slice(0, 4)}`, DWN[d.getDay()], labelOf(r.status),
+      `${k.slice(8, 10)}.${k.slice(5, 7)}.${k.slice(0, 4)}`, weekday(d.getDay()), labelOf(r.status),
       hhmm(r.checkIn), hhmm(r.checkOut), w ? `${Math.floor(w / 60)}:${String(w % 60).padStart(2, "0")}` : "", String(r.lateMinutes ?? 0),
     ]);
   }
@@ -115,7 +115,7 @@ export function downloadYearCsv(name: string, year: number, records: DayRecord[]
   const csv = "﻿" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = `${name} — davomat ${year}.csv`;
+  a.download = `${t("m.ya.file", { name, year })}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

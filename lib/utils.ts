@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { t } from "@/lib/i18n";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -34,16 +35,16 @@ export function groupThousands(n: number): string {
 
 export function formatMoney(amount: number | string | null | undefined): string {
   const n = Number(amount);
-  if (amount === null || amount === undefined || isNaN(n)) return "0 so'm";
-  return groupThousands(n) + " so'm";
+  if (amount === null || amount === undefined || isNaN(n)) return "0 " + t("unit.som");
+  return groupThousands(n) + " " + t("unit.som");
 }
 
 export function formatMinutes(min: number): string {
-  if (!min || min <= 0) return "0 daqiqa";
-  if (min < 60) return `${min} daqiqa`;
+  if (!min || min <= 0) return t("m.u.min", { n: 0 });
+  if (min < 60) return t("m.u.min", { n: min });
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return m > 0 ? `${h} soat ${m} daqiqa` : `${h} soat`;
+  return m > 0 ? t("m.u.hm", { h, m }) : t("m.u.h", { h });
 }
 
 function formatTashkentDateTime(value: string | Date): string {

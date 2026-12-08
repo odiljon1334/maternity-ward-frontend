@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { ArchivedBioModal } from "@/components/employees/ArchivedBioModal";
@@ -19,11 +20,11 @@ import dayjs from "dayjs";
 const LIMIT = 20;
 
 const FIRE_REASON_LABELS: Record<string, { label: string; color: string; bg: string; border: string; icon: string }> = {
-  RESIGNED:    { label: "O'z xohishi bilan", color: "text-[var(--brand-strong)]",    bg: "bg-[var(--brand-soft)]",    border: "border-[var(--brand)]",    icon: "🚶" },
-  FIRED:       { label: "Bo'shatildi",       color: "text-[var(--danger-strong)]",   bg: "bg-[var(--danger-soft)]",   border: "border-[var(--danger)]",   icon: "❌" },
-  RETIRED:     { label: "Pensiyada",         color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]", icon: "🎖" },
-  TRANSFERRED: { label: "O'tkazildi",        color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]",  icon: "🔄" },
-  OTHER:       { label: "Boshqa sabab",      color: "text-[var(--text-primary)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]", icon: "📋" },
+  RESIGNED:    { get label() { return t("m.ar.resignedS"); }, color: "text-[var(--brand-strong)]",    bg: "bg-[var(--brand-soft)]",    border: "border-[var(--brand)]",    icon: "🚶" },
+  FIRED:       { get label() { return t("m.em.12"); }, color: "text-[var(--danger-strong)]",   bg: "bg-[var(--danger-soft)]",   border: "border-[var(--danger)]",   icon: "❌" },
+  RETIRED:     { get label() { return t("m.ar.retiredS"); }, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]", icon: "🎖" },
+  TRANSFERRED: { get label() { return t("m.em.14"); }, color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]",  icon: "🔄" },
+  OTHER:       { get label() { return t("m.em.fireOther"); },      color: "text-[var(--text-primary)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]", icon: "📋" },
 };
 
 function calcDuration(hiredAt: string, firedAt: string): string {
@@ -33,14 +34,15 @@ function calcDuration(hiredAt: string, firedAt: string): string {
   const months = end.diff(start, "month");
   const years  = Math.floor(months / 12);
   const rem    = months % 12;
-  if (years > 0 && rem > 0) return `${years} yil ${rem} oy`;
-  if (years > 0) return `${years} yil`;
-  if (months > 0) return `${months} oy`;
-  return `${end.diff(start, "day")} kun`;
+  if (years > 0 && rem > 0) return t("m.ar.ym", { y: years, m: rem });
+  if (years > 0) return t("m.ar.y", { y: years });
+  if (months > 0) return t("m.ar.m", { m: months });
+  return t("m.ar.d", { d: end.diff(start, "day") });
 }
 
 // ── Improved Glassmorphic Archive Card ──────────────────────────────────
 function ArchiveCard({ emp, onClick }: { emp: any; onClick: () => void }) {
+  useT();
   const reason = FIRE_REASON_LABELS[emp.fireReason] ?? FIRE_REASON_LABELS.OTHER;
   const duration = emp.firedAt ? calcDuration(emp.hiredAt, emp.firedAt) : "—";
   const lastSalary = emp.payrolls?.[0]?.netSalary ?? emp.baseSalary;
@@ -84,7 +86,7 @@ function ArchiveCard({ emp, onClick }: { emp: any; onClick: () => void }) {
             </div>
 
             <p className="text-xs text-[var(--text-muted)] truncate">
-              {[emp.department?.name, emp.position?.name].filter(Boolean).join(" · ") || "Lavozim ko'rsatilmagan"}
+              {[emp.department?.name, emp.position?.name].filter(Boolean).join(" · ") || t("m.arc.1")}
             </p>
 
             {emp.hospital?.name && (
@@ -126,6 +128,7 @@ function ArchiveCard({ emp, onClick }: { emp: any; onClick: () => void }) {
 
 // ── Main Page ─────────────────────────────────────
 export default function ArchivePage() {
+  useT();
   const router = useRouter();
   const { user, selectedHospital } = useAuthStore();
 
@@ -187,8 +190,8 @@ export default function ArchivePage() {
   return (
     <div className="min-h-screen bg-[var(--bg-soft)] dark:bg-[#0b0d17] text-[var(--text-primary)] p-4 lg:p-6 space-y-6 font-sans">
       <Topbar
-        title="Xodimlar arxivi"
-        subtitle={`${total} nafar ketgan xodim hisobda`}
+        title={t("m.arc.2")}
+        subtitle={t("m.arc.x.sub", { n: total })}
       />
 
       {/* Top Header & Actions */}
@@ -197,7 +200,7 @@ export default function ArchivePage() {
           onClick={() => router.push("/dashboard/employees")}
           className="flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:hover:text-white bg-[var(--bg-card)] hover:bg-[var(--bg-soft)] px-3.5 py-2 rounded-xl border border-[var(--border)] transition-all w-fit shadow-sm"
         >
-          <ArrowLeft className="w-4 h-4 text-[var(--brand-strong)]" /> Active xodimlarga qaytish
+          <ArrowLeft className="w-4 h-4 text-[var(--brand-strong)]" /> {t("m.arc.x.back")}
         </button>
 
         {/* Modern Search Field */}
@@ -205,7 +208,7 @@ export default function ArchivePage() {
           <input
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Ism yoki telefon raqam..."
+            placeholder={t("m.arc.3")}
             className="w-full bg-[var(--bg-card)] border border-[var(--border)] focus:border-[var(--brand)] rounded-xl py-2.5 pl-3.5 pr-9 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-[var(--brand)] transition-all shadow-sm dark:shadow-inner"
           />
           {searchInput ? (
@@ -225,8 +228,7 @@ export default function ArchivePage() {
       <div className="flex items-start gap-3 p-4 rounded-2xl bg-[var(--brand-soft)] border border-[var(--brand)] backdrop-blur-md text-xs text-[var(--brand-strong)] shadow-sm dark:shadow-lg">
         <Archive className="w-4 h-4 flex-shrink-0 mt-0.5 text-[var(--brand-strong)]" />
         <p className="leading-relaxed">
-          Bu yerda ilgari ishlagan va bo&apos;shatilgan xodimlarning to&apos;liq tarixi saqlanadi.
-          Yangi xodim qo&apos;shilayotganda, kiritilgan telefon raqami orqali uning o&apos;tmishdagi faoliyat tarixi avtomatik ko&apos;rsatiladi.
+          {t("m.arc.x.info")}
         </p>
       </div>
 
@@ -273,7 +275,7 @@ export default function ArchivePage() {
           <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-12 text-center backdrop-blur-md shadow-sm">
             <UserX className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-3" />
             <p className="text-xs font-medium text-[var(--text-muted)]">
-              {search ? "Qidiruv so'rovi bo'yicha hech qanday arxiv yozuvi topilmadi" : "Arxivda hech qanday xodim mavjud emas"}
+              {search ? t("m.arc.4") : t("m.arc.5")}
             </p>
           </div>
         )}
@@ -296,7 +298,7 @@ export default function ArchivePage() {
       )}
       {!hasNextPage && employees.length > 0 && !isLoading && (
         <p className="text-center text-xs text-[var(--text-muted)] font-medium py-3">
-          Barcha {total} ta arxiv yozuvi yuklab bo&apos;lindi ✓
+          {t("m.arc.x.all", { n: total })}
         </p>
       )}
 

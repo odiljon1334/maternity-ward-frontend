@@ -1,18 +1,22 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import dayjs from "dayjs";
+import { t, useT } from "@/lib/i18n";
+import { dayMonth, monthName } from "@/lib/i18n/format";
 
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarOff, ImageOff, RefreshCw } from "lucide-react";
 import { hikvisionApi, photoThumbUrl } from "@/lib/api";
 import { cn, getAvatarColor, getInitials } from "@/lib/utils";
-import { CAT_META, CAT_OF, OY, dayKey, hhmm, leavePeriods, useMonthsAttendance, yearMonths, type Cat, type DayRecord } from "./year-attendance";
+import { CAT_META, CAT_OF, dayKey, hhmm, leavePeriods, useMonthsAttendance, yearMonths, type Cat, type DayRecord } from "./year-attendance";
 
 const card = "card flex min-w-0 flex-col gap-3.5 px-[22px] py-5";
-const fmtDay = (k: string) => `${Number(k.slice(8, 10))}-${OY[Number(k.slice(5, 7)) - 1].toLowerCase()}`;
+const fmtDay = (k: string) => dayMonth(dayjs(k));
 
 // ─── Yillik davomat: har bir katak — bitta kun ────────────────────────────────
 export function YearCalendar({ employeeId, year }: { employeeId: string; year: number }) {
+  useT();
   const { records, isLoading } = useMonthsAttendance(employeeId, yearMonths(year));
 
   const { weeks, monthCols, counts, lateMin } = useMemo(() => {
@@ -33,7 +37,7 @@ export function YearCalendar({ employeeId, year }: { employeeId: string; year: n
         const date = new Date(d);
         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
         const inYear = date.getFullYear() === year;
-        if (inYear && date.getDate() === 1) monthCols.push({ col: w, label: OY[date.getMonth()].slice(0, 3) });
+        if (inYear && date.getDate() === 1) monthCols.push({ col: w, label: monthName(date.getMonth() + 1).slice(0, 3) });
         const rec = inYear ? byDay.get(key) : undefined;
         const cat = rec ? CAT_OF[rec.status] : undefined;
         if (cat) counts[cat] = (counts[cat] ?? 0) + 1;
@@ -48,19 +52,19 @@ export function YearCalendar({ employeeId, year }: { employeeId: string; year: n
   const c = (k: Cat) => counts[k] ?? 0;
   const onTime = Math.round((c("P") / (c("P") + c("L") + c("A") || 1)) * 100);
   const summary = [
-    ["Keldi", c("P") + c("L")],
-    ["Kech keldi", `${c("L")} · ${lateMin} daq`],
-    ["Kelmadi", c("A")],
-    ["Ta'til / kasallik", c("V") + c("S")],
-    ["O'z vaqtida", `${onTime}%`],
+    [t("attendance.present"), c("P") + c("L")],
+    [t("attendance.late"), `${c("L")} · ${t("m.pf.lateMin", { n: lateMin })}`],
+    [t("attendance.absent"), c("A")],
+    [t("m.pf2.1"), c("V") + c("S")],
+    [t("m.pf.onTime"), `${onTime}%`],
   ] as const;
 
   return (
     <section className={card}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold">Yillik davomat</h3>
-          <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">Har bir katak — bitta kun</p>
+          <h3 className="text-base font-semibold">{t("m.pf.yearTitle")}</h3>
+          <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{t("m.pf.cellHint")}</p>
         </div>
         <span className="text-[12.5px] text-[var(--text-muted)]">{year}-yil</span>
       </div>
@@ -89,7 +93,7 @@ export function YearCalendar({ employeeId, year }: { employeeId: string; year: n
             {weeks.flat().map((d) => {
               const meta = d.cat && d.cat !== "F" ? CAT_META[d.cat] : null;
               const tip = d.inYear
-                ? `${d.date.getDate()}-${OY[d.date.getMonth()]} · ${meta ? meta.label : d.cat === "F" ? "Rejada" : d.future ? "Kelajak" : "Ma'lumot yo'q"}${d.rec?.checkIn ? ` · ${hhmm(d.rec.checkIn)}–${hhmm(d.rec.checkOut) || "…"}` : ""}${d.rec?.lateMinutes ? ` · +${d.rec.lateMinutes} daq` : ""}`
+                ? `${dayMonth(dayjs(d.date))} · ${meta ? meta.label : d.cat === "F" ? t("m.att.scheduled") : d.future ? t("m.ya.future") : t("m.ya.noData")}${d.rec?.checkIn ? ` · ${hhmm(d.rec.checkIn)}–${hhmm(d.rec.checkOut) || "…"}` : ""}${d.rec?.lateMinutes ? ` · ${t("m.ya.lateMin", { n: d.rec.lateMinutes })}` : ""}`
                 : undefined;
               return (
                 <i
@@ -118,20 +122,21 @@ export function YearCalendar({ employeeId, year }: { employeeId: string; year: n
 
 // ─── Ta'tillar ────────────────────────────────────────────────────────────────
 export function LeavesSection({ employeeId, year }: { employeeId: string; year: number }) {
+  useT();
   const { records, isLoading } = useMonthsAttendance(employeeId, yearMonths(year));
   const periods = useMemo(() => leavePeriods(records), [records]);
   return (
     <section className={card}>
       <div>
-        <h3 className="text-base font-semibold">Ta&apos;tillar</h3>
-        <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{year}-yil · davomatga yozilgan ta&apos;til va kasallik kunlari</p>
+        <h3 className="text-base font-semibold">{t("m.pf.leaves")}</h3>
+        <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{t("m.pf.leavesSub", { year })}</p>
       </div>
       {isLoading ? (
         <div className="h-16 animate-pulse rounded-[14px] bg-[var(--bg-soft)]" />
       ) : periods.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-8 text-center text-[13px] text-[var(--text-muted)]">
           <CalendarOff className="h-6 w-6" aria-hidden />
-          Bu yil ta&apos;til yoki kasallik qayd etilmagan
+          {t("m.pf.noLeaves")}
         </div>
       ) : (
         <div className="flex flex-col">
@@ -141,7 +146,7 @@ export function LeavesSection({ employeeId, year }: { employeeId: string; year: 
                 <b className="block font-semibold">{p.label}</b>
                 <span className="text-[12.5px] text-[var(--text-muted)]">{fmtDay(p.start)} — {fmtDay(p.end)}</span>
               </span>
-              <span className="whitespace-nowrap rounded-full bg-[var(--bg-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold tabular-nums text-[var(--text-muted)]">{p.days} kun</span>
+              <span className="whitespace-nowrap rounded-full bg-[var(--bg-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold tabular-nums text-[var(--text-muted)]">{t("m.pf.days", { n: p.days })}</span>
             </div>
           ))}
         </div>
@@ -152,13 +157,14 @@ export function LeavesSection({ employeeId, year }: { employeeId: string; year: 
 
 // ─── Terminal rasmlari: har bir terminalga yuborilgan rasm holati ──────────────
 const STATE: Record<string, { label: string; cls: string }> = {
-  DELIVERED: { label: "Yuborilgan", cls: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
-  ERROR: { label: "Xato", cls: "bg-[var(--danger-soft)] text-[var(--danger-strong)]" },
-  WAITING: { label: "Navbatda", cls: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
-  ACTIVE: { label: "Yuborilmoqda", cls: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+  DELIVERED: { get label() { return t("m.pf.delivered"); }, cls: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
+  ERROR: { get label() { return t("m.pf.error"); }, cls: "bg-[var(--danger-soft)] text-[var(--danger-strong)]" },
+  WAITING: { get label() { return t("m.pf.waiting"); }, cls: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+  ACTIVE: { get label() { return t("m.pf.active"); }, cls: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
 };
 
 export function TerminalPhotosSection({ employeeId, hospitalId, fullName }: { employeeId: string; hospitalId: string; fullName: string }) {
+  useT();
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["person-delivery-errors", hospitalId, employeeId],
@@ -180,17 +186,17 @@ export function TerminalPhotosSection({ employeeId, hospitalId, fullName }: { em
   return (
     <section className={card}>
       <div>
-        <h3 className="text-base font-semibold">Terminal rasmlari</h3>
-        <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">Yuz tanish terminallariga yuborilgan profil rasmi holati</p>
+        <h3 className="text-base font-semibold">{t("m.pf.photos")}</h3>
+        <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{t("m.pf.photosSub")}</p>
       </div>
       {q.isLoading ? (
         <div className="h-24 animate-pulse rounded-[14px] bg-[var(--bg-soft)]" />
       ) : q.isError ? (
-        <p className="text-[13px] text-[var(--danger-strong)]">Terminal ma&apos;lumotlarini olib bo&apos;lmadi.</p>
+        <p className="text-[13px] text-[var(--danger-strong)]">{t("m.pf.loadFail")}</p>
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-8 text-center text-[13px] text-[var(--text-muted)]">
           <ImageOff className="h-6 w-6" aria-hidden />
-          {emp?.photoUrl ? "Muassasada faol terminal yo'q" : "Xodimning profil rasmi yo'q — terminalga yuboriladigan rasm yo'q"}
+          {emp?.photoUrl ? t("m.pf.noTerm") : t("m.pf.noPhoto")}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
@@ -208,7 +214,7 @@ export function TerminalPhotosSection({ employeeId, hospitalId, fullName }: { em
                 )}
                 <div className="flex min-w-0 flex-col gap-1">
                   <b className="truncate text-[13.5px] font-semibold">{d.terminalName}</b>
-                  <span className="text-xs text-[var(--text-muted)]">Terminal ID: {d.employeeNo || "—"}</span>
+                  <span className="text-xs text-[var(--text-muted)]">{t("m.pf.termId", { id: d.employeeNo || "—" })}</span>
                   <span className={cn("self-start rounded-full px-2 py-0.5 text-[11px] font-semibold", st.cls)}>{st.label}</span>
                   {d.state === "ERROR" && (
                     <>
@@ -219,7 +225,7 @@ export function TerminalPhotosSection({ employeeId, hospitalId, fullName }: { em
                         disabled={retry.isPending}
                         className="inline-flex items-center gap-1 self-start text-xs font-semibold text-[var(--brand-strong)] hover:underline disabled:opacity-50"
                       >
-                        <RefreshCw className={cn("h-3 w-3", retry.isPending && retry.variables === d.id && "animate-spin")} aria-hidden /> Qayta yuborish
+                        <RefreshCw className={cn("h-3 w-3", retry.isPending && retry.variables === d.id && "animate-spin")} aria-hidden /> {t("m.pf.resend")}
                       </button>
                     </>
                   )}

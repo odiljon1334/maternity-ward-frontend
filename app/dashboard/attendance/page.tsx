@@ -372,7 +372,7 @@ export default function AttendancePage() {
 
         {(searchQuery || deptFilter || statusFilter !== "ALL" || shiftFilter !== "ALL") && (
           <Button onClick={handleResetFilters} variant="ghost" size="sm">
-            <RotateCcw className="h-3.5 w-3.5" /> Tozalash
+            <RotateCcw className="h-3.5 w-3.5" /> {t("m.att.x.reset")}
           </Button>
         )}
       </section>
@@ -527,7 +527,7 @@ export default function AttendancePage() {
                     <td className="px-4 py-3 whitespace-nowrap">
                       {isNoSchedule ? (
                         <span className="inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
-                          <CalendarOff className="w-3 h-3" /> Grafik yo&apos;q
+                          <CalendarOff className="w-3 h-3" /> {t("m.att.noSchedule")}
                         </span>
                       ) : isOffDuty ? (
                         // Grafigi BOR, lekin bugun ishlamaydi — sababini ko'rsatamiz
@@ -625,7 +625,7 @@ export default function AttendancePage() {
               {!isLoading && filteredRecords.length === 0 && (
                 <tr>
                   <td colSpan={9} className="px-4 py-12 text-center text-[var(--text-muted)]">
-                    Kiritilgan filtrlar bo&apos;yicha hech qanday ma&apos;lumot topilmadi.
+                    {t("m.att.x.empty")}
                   </td>
                 </tr>
               )}

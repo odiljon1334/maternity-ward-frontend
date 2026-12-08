@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import { t, useT } from "@/lib/i18n";
+import { monthYear } from "@/lib/i18n/format";
 
 import { useQuery } from "@tanstack/react-query";
 import { employeesApi, payrollApi, photoUrl as buildPhotoUrl } from "@/lib/api";
@@ -13,11 +15,11 @@ import {
 import dayjs from "dayjs";
 
 const FIRE_REASON_LABELS: Record<string, { label: string; color: string; bg: string; border: string; icon: string }> = {
-  RESIGNED:    { label: "O'z xohishi bilan ketgan", color: "text-[var(--brand-strong)]",    bg: "bg-[var(--brand-soft)]",    border: "border-[var(--brand)]",    icon: "🚶" },
-  FIRED:       { label: "Ishdan bo'shatilgan",       color: "text-[var(--danger-strong)]",   bg: "bg-[var(--danger-soft)]",   border: "border-[var(--danger)]",   icon: "❌" },
-  RETIRED:     { label: "Pensiyaga chiqqan",         color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]", icon: "🎖" },
-  TRANSFERRED: { label: "Boshqa joyga o'tkazilgan",  color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]",  icon: "🔄" },
-  OTHER:       { label: "Boshqa sabab",             color: "text-[var(--text-primary)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]", icon: "📋" },
+  RESIGNED:    { get label() { return t("m.ar.resigned"); }, color: "text-[var(--brand-strong)]",    bg: "bg-[var(--brand-soft)]",    border: "border-[var(--brand)]",    icon: "🚶" },
+  FIRED:       { get label() { return t("m.ar.fired"); }, color: "text-[var(--danger-strong)]",   bg: "bg-[var(--danger-soft)]",   border: "border-[var(--danger)]",   icon: "❌" },
+  RETIRED:     { get label() { return t("m.ar.retired"); }, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]", icon: "🎖" },
+  TRANSFERRED: { get label() { return t("m.ar.transferred"); }, color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]",  icon: "🔄" },
+  OTHER:       { get label() { return t("m.em.fireOther"); },             color: "text-[var(--text-primary)]", bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]", icon: "📋" },
 };
 
 function calcDuration(hiredAt: string, firedAt: string): string {
@@ -27,13 +29,12 @@ function calcDuration(hiredAt: string, firedAt: string): string {
   const months  = end.diff(start, "month");
   const years   = Math.floor(months / 12);
   const rem     = months % 12;
-  if (years > 0 && rem > 0) return `${years} yil ${rem} oy`;
-  if (years > 0) return `${years} yil`;
-  if (months > 0) return `${months} oy`;
-  return `${end.diff(start, "day")} kun`;
+  if (years > 0 && rem > 0) return t("m.ar.ym", { y: years, m: rem });
+  if (years > 0) return t("m.ar.y", { y: years });
+  if (months > 0) return t("m.ar.m", { m: months });
+  return t("m.ar.d", { d: end.diff(start, "day") });
 }
 
-const UZ_MONTHS = ["", "Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
 
 interface ArchivedBioModalProps {
   empId:   string;
@@ -41,6 +42,7 @@ interface ArchivedBioModalProps {
 }
 
 export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
+  useT();
   const { data: emp, isLoading } = useQuery({
     queryKey: ["archived-employee", empId],
     queryFn:  () => employeesApi.getArchived(empId),
@@ -72,7 +74,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
       <div className="absolute inset-0 bg-[var(--bg-soft)] backdrop-blur-md animate-in fade-in" onClick={onClose} />
       <div className="relative bg-[var(--bg-card)] border border-[var(--border)] rounded-3xl p-10 flex flex-col items-center justify-center gap-3 shadow-2xl z-10">
         <div className="w-10 h-10 border-3 border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs font-medium text-[var(--text-muted)]">Arxiv ma&apos;lumotlari yuklanmoqda...</p>
+        <p className="text-xs font-medium text-[var(--text-muted)]">{t("m.bio.x.loading")}</p>
       </div>
     </div>
   );
@@ -102,8 +104,8 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
               <Archive className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[var(--text-primary)]">Arxiv xodim fayli</h3>
-              <p className="text-[11px] text-[var(--text-muted)]">Tafsilotlar va faoliyat tarixi</p>
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">{t("m.bio.1")}</h3>
+              <p className="text-[11px] text-[var(--text-muted)]">{t("m.bio.2")}</p>
             </div>
           </div>
           
@@ -145,10 +147,10 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
               
               <div className="flex items-center gap-2 flex-wrap text-xs font-medium">
                 <span className="bg-[var(--brand-soft)] text-[var(--brand-strong)] px-2.5 py-0.5 rounded-md border border-[var(--brand)]">
-                  {emp.position?.name || "Lavozim yo'q"}
+                  {emp.position?.name || t("m.bio.3")}
                 </span>
                 <span className="text-[var(--text-muted)]">•</span>
-                <span className="text-[var(--text-muted)]">{emp.department?.name || "Bo'lim ko'rsatilmadi"}</span>
+                <span className="text-[var(--text-muted)]">{emp.department?.name || t("m.bio.4")}</span>
               </div>
 
               <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs">
@@ -174,7 +176,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
           {/* Oldingi Ish Joyi (Hospital Info) */}
           <div className="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1.5">
             <p className="text-[11px] font-bold text-[var(--brand-strong)] uppercase tracking-wider flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5" /> Ishlagan kasalxonasi
+              <Building2 className="w-3.5 h-3.5" /> {t("m.bio.x.hospital")}
             </p>
             <p className="font-semibold text-[var(--text-primary)] text-sm">{emp.hospital?.name || "—"}</p>
             {emp.hospital?.address && (
@@ -188,7 +190,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1">
               <p className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> Ishga kirgan
+                <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> {t("m.bio.x.hired")}
               </p>
               <p className="font-bold text-[var(--text-primary)] font-mono text-sm">
                 {dayjs(emp.hiredAt).format("DD.MM.YYYY")}
@@ -197,7 +199,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
 
             <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-1">
               <p className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1.5">
-                <UserX className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> Ketgan sana
+                <UserX className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> {t("m.bio.x.left")}
               </p>
               <p className="font-bold text-[var(--text-primary)] font-mono text-sm">
                 {dayjs(emp.firedAt).format("DD.MM.YYYY")}
@@ -205,7 +207,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[var(--brand-soft)] border border-[var(--brand)] flex flex-col justify-center space-y-0.5">
-              <span className="text-[11px] text-[var(--brand-strong)] font-medium">Ishlagan muddati</span>
+              <span className="text-[11px] text-[var(--brand-strong)] font-medium">{t("m.bio.5")}</span>
               <span className="font-semibold text-[var(--brand-strong)] text-base">{duration}</span>
             </div>
           </div>
@@ -218,7 +220,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
               {emp.fireNote ? (
                 <p className="text-xs text-[var(--text-primary)] leading-relaxed pt-0.5">{emp.fireNote}</p>
               ) : (
-                <p className="text-[11px] text-[var(--text-muted)] italic">Qo&apos;shimcha izoh kiritilmagan</p>
+                <p className="text-[11px] text-[var(--text-muted)] italic">{t("m.bio.x.noNote")}</p>
               )}
             </div>
           </div>
@@ -229,7 +231,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
               <div className="w-8 h-8 rounded-xl bg-[var(--success-soft)] border border-[var(--success)] flex items-center justify-center text-[var(--success-strong)]">
                 <DollarSign className="w-4 h-4" />
               </div>
-              <span className="text-xs font-semibold text-[var(--text-primary)]">Oxirgi tayinlangan maoshi</span>
+              <span className="text-xs font-semibold text-[var(--text-primary)]">{t("m.bio.6")}</span>
             </div>
             <span className="font-semibold text-[var(--success-strong)] text-lg font-mono">{formatMoney(emp.baseSalary)}</span>
           </div>
@@ -237,15 +239,15 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
           {/* Davomat Statistikasi */}
           <div className="space-y-3">
             <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> Davomat statistikasi (Umumiy)
+              <TrendingUp className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> {t("m.bio.x.stats")}
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { label: "Keldi",      value: att.present    ?? 0, icon: <CheckCircle2 className="w-4 h-4" />, color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]", border: "border-[var(--success)]" },
-                { label: "Kech keldi", value: att.late       ?? 0, icon: <Clock className="w-4 h-4" />,        color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]",   border: "border-[var(--warning)]" },
-                { label: "Kelmadi",    value: att.absent     ?? 0, icon: <XCircle className="w-4 h-4" />,      color: "text-[var(--danger-strong)]",    bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
-                { label: "Erta ketdi", value: att.earlyLeave ?? 0, icon: <AlertTriangle className="w-4 h-4" />,color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]" },
+                { label: t("m.bio.7"),      value: att.present    ?? 0, icon: <CheckCircle2 className="w-4 h-4" />, color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]", border: "border-[var(--success)]" },
+                { label: t("m.bio.8"), value: att.late       ?? 0, icon: <Clock className="w-4 h-4" />,        color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]",   border: "border-[var(--warning)]" },
+                { label: t("m.bio.9"),    value: att.absent     ?? 0, icon: <XCircle className="w-4 h-4" />,      color: "text-[var(--danger-strong)]",    bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
+                { label: t("m.bio.10"), value: att.earlyLeave ?? 0, icon: <AlertTriangle className="w-4 h-4" />,color: "text-[var(--warning-strong)]",  bg: "bg-[var(--warning-soft)]",  border: "border-[var(--warning)]" },
               ].map((s) => (
                 <div key={s.label} className={cn("p-3 rounded-2xl border text-center backdrop-blur-md shadow-sm", s.bg, s.border)}>
                   <div className={cn("flex justify-center mb-1", s.color)}>{s.icon}</div>
@@ -258,7 +260,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
             {totalAtt > 0 && (
               <div className="p-3.5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border)] space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-[var(--text-muted)] font-medium">Umumiy davomat intizomi</span>
+                  <span className="text-[var(--text-muted)] font-medium">{t("m.bio.11")}</span>
                   <span className="font-bold text-[var(--text-primary)] font-mono">{attendancePct}%</span>
                 </div>
                 <div className="h-2 bg-[var(--bg-soft)] rounded-full overflow-hidden p-0.5">
@@ -275,7 +277,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
           {(payrollHistory as any[]).length > 0 && (
             <div className="space-y-3">
               <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
-                <DollarSign className="w-3.5 h-3.5 text-[var(--success-strong)]" /> Maosh tarixi (so&apos;nggi 6 oy)
+                <DollarSign className="w-3.5 h-3.5 text-[var(--success-strong)]" /> {t("m.bio.x.salary")}
               </p>
               
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] divide-y divide-[var(--border)] overflow-hidden shadow-sm">
@@ -285,7 +287,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
                     <div key={i} className="flex items-center justify-between p-3.5 hover:bg-[var(--bg-soft)] transition-colors">
                       <div>
                         <p className="text-xs font-semibold text-[var(--text-primary)]">
-                          {UZ_MONTHS[h.month]} {h.year}
+                          {monthYear(h.month, h.year)}
                         </p>
                         {totalDed > 0 && (
                           <p className="text-[11px] text-[var(--danger-strong)] font-mono mt-0.5">−{formatMoney(totalDed)} jarima</p>
@@ -294,7 +296,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
                       <div className="text-right">
                         <p className="text-xs font-bold text-[var(--success-strong)] font-mono">{formatMoney(h.netSalary)}</p>
                         {h.status === "APPROVED" && (
-                          <p className="text-[10px] text-[var(--success-strong)] font-medium">✓ Tasdiqlangan</p>
+                          <p className="text-[10px] text-[var(--success-strong)] font-medium">{t("m.bio.12")}</p>
                         )}
                       </div>
                     </div>
@@ -308,7 +310,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
           {(emp.leaveRequests ?? []).length > 0 && (
             <div className="space-y-3">
               <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> Ta&apos;til va mehnat ta&apos;tillari
+                <Calendar className="w-3.5 h-3.5 text-[var(--brand-strong)]" /> {t("m.bio.x.leaves")}
               </p>
               
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] divide-y divide-[var(--border)] overflow-hidden shadow-sm">
@@ -327,7 +329,7 @@ export function ArchivedBioModal({ empId, onClose }: ArchivedBioModalProps) {
                       l.status === "REJECTED"  ? "bg-[var(--danger-soft)] text-[var(--danger-strong)] border-[var(--danger)]"         :
                       "bg-[var(--bg-soft)] text-[var(--text-muted)] border-[var(--border)]"
                     )}>
-                      {l.daysCount} kun
+                      {t("m.pf.days", { n: l.daysCount })}
                     </span>
                   </div>
                 ))}

@@ -1,5 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import dayjs from "dayjs";
+import { t, useT } from "@/lib/i18n";
+import { monthName, monthYear, dayMonth } from "@/lib/i18n/format";
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -91,25 +94,23 @@ function fmtDate(date: string | Date | null | undefined): string {
   return d.toLocaleDateString("uz-UZ", { day: "2-digit", month: "2-digit" });
 }
 
-const UZ_MONTHS = ["", "Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
-const MONTH_LABELS_SHORT = ["", "Yan", "Fev", "Mar", "Apr", "May", "Iyun", "Iyul", "Avg", "Sen", "Okt", "Noy", "Dek"];
 
 const STATUS_LABELS: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  PRESENT:     { label: "Keldi",      color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]", border: "border-[var(--success)]" },
-  LATE:        { label: "Kech keldi", color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]",   border: "border-[var(--warning)]" },
-  LATE_EARLY:  { label: "Kech+Erta",  color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
-  INCOMPLETE: { label: "Kirish qaydi yo‘q", color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
-  ABSENT:      { label: "Kelmadi",    color: "text-[var(--danger-strong)]",     bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
-  EARLY_LEAVE: { label: "Erta ketdi", color: "text-[var(--brand-strong)]",      bg: "bg-[var(--brand-soft)]",     border: "border-[var(--brand)]" },
+  PRESENT:     { get label() { return t("attendance.present"); }, color: "text-[var(--success-strong)]", bg: "bg-[var(--success-soft)]", border: "border-[var(--success)]" },
+  LATE:        { get label() { return t("attendance.late"); }, color: "text-[var(--warning-strong)]",   bg: "bg-[var(--warning-soft)]",   border: "border-[var(--warning)]" },
+  LATE_EARLY:  { get label() { return t("w.att.lateEarly"); }, color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
+  INCOMPLETE: { get label() { return t("w.att.incomplete"); }, color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
+  ABSENT:      { get label() { return t("attendance.absent"); }, color: "text-[var(--danger-strong)]",     bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
+  EARLY_LEAVE: { get label() { return t("attendance.earlyLeave"); }, color: "text-[var(--brand-strong)]",      bg: "bg-[var(--brand-soft)]",     border: "border-[var(--brand)]" },
   // ─── Davomat yozuvi yo'q, faqat grafik bor bo'lgan kunlar ──────────────────
-  PLANNED:     { label: "Rejada",     color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
-  DAY_OFF:     { label: "Dam olish",  color: "text-[var(--text-muted)]",   bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]" },
-  VACATION:    { label: "Ta'til",     color: "text-[var(--success-strong)]",     bg: "bg-[var(--success-soft)]",    border: "border-[var(--success)]" },
-  SICK:        { label: "Kasallik",   color: "text-[var(--danger-strong)]",     bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
-  HOLIDAY:     { label: "Bayram",     color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
-  MATERNITY_LEAVE: { label: "Tug‘ruq ta’tili", color: "text-[var(--accent-strong)]", bg: "bg-[var(--accent-soft)]", border: "border-[var(--accent-soft)]" },
-  TRAINING: { label: "Malaka oshirish", color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
-  OTHER_ABSENCE: { label: "Boshqa yo‘qlik", color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
+  PLANNED:     { get label() { return t("m.att.scheduled"); }, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
+  DAY_OFF:     { get label() { return t("attendance.dayOff"); }, color: "text-[var(--text-muted)]",   bg: "bg-[var(--bg-soft)]", border: "border-[var(--border)]" },
+  VACATION:    { get label() { return t("attendance.vacation"); }, color: "text-[var(--success-strong)]",     bg: "bg-[var(--success-soft)]",    border: "border-[var(--success)]" },
+  SICK:        { get label() { return t("leave.sick"); }, color: "text-[var(--danger-strong)]",     bg: "bg-[var(--danger-soft)]",    border: "border-[var(--danger)]" },
+  HOLIDAY:     { get label() { return t("schedule.holiday"); }, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
+  MATERNITY_LEAVE: { get label() { return t("leave.maternity"); }, color: "text-[var(--accent-strong)]", bg: "bg-[var(--accent-soft)]", border: "border-[var(--accent-soft)]" },
+  TRAINING: { get label() { return t("attendance.training"); }, color: "text-[var(--brand-strong)]", bg: "bg-[var(--brand-soft)]", border: "border-[var(--brand)]" },
+  OTHER_ABSENCE: { get label() { return t("w.att.other"); }, color: "text-[var(--warning-strong)]", bg: "bg-[var(--warning-soft)]", border: "border-[var(--warning)]" },
 };
 
 /** Ishlamaydigan kunlar — jadvalda xiraroq ko'rsatiladi */
@@ -117,6 +118,7 @@ const NON_WORK_STATUSES = new Set(["DAY_OFF", "VACATION", "SICK", "HOLIDAY", "MA
 
 // ─── Attendance Tab ───────────────────────────────────────────────────────────
 function AttendanceTab({ employeeId, employeeName }: { employeeId: string; employeeName: string }) {
+  useT();
   const now = new Date();
   const [view, setView] = useState<"w" | "m">("m");
   const [month, setMonth] = useState(now.getMonth() + 1);
@@ -201,7 +203,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
       },
       { rootMargin: "120px" },
     );
-    targets.forEach((t) => io.observe(t));
+    targets.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [hasMore, arr.length, visibleCount]);
 
@@ -213,8 +215,8 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
   const totalNetWorkMin = arr.reduce((s, r) => s + (r.netWorkMin ?? 0), 0);
 
   const periodName = view === "m"
-    ? `${UZ_MONTHS[month]} ${year}`
-    : `${week.start.getDate()}-${UZ_MONTHS[week.start.getMonth() + 1].toLowerCase()} — ${week.end.getDate()}-${UZ_MONTHS[week.end.getMonth() + 1].toLowerCase()} ${week.end.getFullYear()}`;
+    ? monthYear(month, year)
+    : `${dayMonth(dayjs(week.start))} — ${dayMonth(dayjs(week.end))} ${week.end.getFullYear()}`;
   const atLatest = view === "m" ? year === now.getFullYear() && month === now.getMonth() + 1 : weekOffset >= 0;
   const prev = () => {
     if (view === "w") return setWeekOffset((w) => w - 1);
@@ -233,7 +235,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
       const recs = (raws as (AttendanceResponse | AttendanceRecord[])[]).flatMap((d) => (Array.isArray(d) ? d : d?.records ?? []));
       downloadYearCsv(employeeName, dlYear, recs, (st) => STATUS_LABELS[st]?.label ?? st);
     } catch {
-      toast.error("Yillik davomatni yuklab bo'lmadi");
+      toast.error(t("m.ep.1"));
     } finally {
       setDownloading(false);
     }
@@ -246,12 +248,12 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
     <div className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 px-[22px] py-[18px]">
         <div>
-          <h3 className="text-base font-semibold">Davomat Tarixi</h3>
+          <h3 className="text-base font-semibold">{t("m.ep.2")}</h3>
           <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">{periodName}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label="Ko'rinish">
-            {([["w", "Haftalik"], ["m", "Oylik"]] as const).map(([v, l]) => (
+          <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label={t("m.ep.3")}>
+            {([["w", t("m.ep.4")], ["m", t("m.ep.5")]] as const).map(([v, l]) => (
               <button
                 key={v}
                 type="button"
@@ -264,26 +266,26 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
               </button>
             ))}
           </div>
-          <button type="button" onClick={prev} className={iconBtn} aria-label="Oldingi davr"><ChevronLeft className="h-4 w-4" /></button>
-          <button type="button" onClick={next} disabled={atLatest} className={iconBtn} aria-label="Keyingi davr"><ChevronRight className="h-4 w-4" /></button>
+          <button type="button" onClick={prev} className={iconBtn} aria-label={t("m.ep.6")}><ChevronLeft className="h-4 w-4" /></button>
+          <button type="button" onClick={next} disabled={atLatest} className={iconBtn} aria-label={t("m.ep.7")}><ChevronRight className="h-4 w-4" /></button>
           <span className="mx-1 hidden h-7 w-px bg-[var(--border)] sm:block" aria-hidden />
-          <select value={dlYear} onChange={(e) => setDlYear(Number(e.target.value))} aria-label="Yil" className="input-field !min-h-9 w-[92px] !py-1">
+          <select value={dlYear} onChange={(e) => setDlYear(Number(e.target.value))} aria-label={t("m.ep.8")} className="input-field !min-h-9 w-[92px] !py-1">
             {[0, 1, 2].map((i) => <option key={i} value={now.getFullYear() - i}>{now.getFullYear() - i}</option>)}
           </select>
           <button type="button" onClick={downloadYear} disabled={downloading} className="btn-primary !min-h-9 !px-3 text-[13px]">
-            <Download className="h-4 w-4" aria-hidden /> {downloading ? "Tayyorlanmoqda..." : "Yillik davomatni yuklab olish"}
+            <Download className="h-4 w-4" aria-hidden /> {downloading ? "Tayyorlanmoqda..." : t("m.ep.9")}
           </button>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2 px-[22px] pb-4">
         <span className={chip}>Keldi: <b className="font-semibold text-[var(--text-primary)]">{present + late} kun</b></span>
-        <span className={chip}>Ish vaqti: <b className="font-semibold text-[var(--text-primary)]">{Math.floor(totalNetWorkMin / 60)} soat</b></span>
+        <span className={chip}>{t("m.ep.10")} <b className="font-semibold text-[var(--text-primary)]">{Math.floor(totalNetWorkMin / 60)} soat</b></span>
         <span className={chip}>Kechikish: <b className="font-semibold text-[var(--text-primary)]">{late} marta · {totalLateMin} daq</b></span>
         <span className={chip}>Kelmadi: <b className="font-semibold text-[var(--text-primary)]">{absent} kun</b></span>
         {totalLunchLate > 0 && (
           <span className={cn(chip, "flex items-center gap-1.5 bg-[var(--warning-soft)] text-[var(--warning-strong)]")}>
-            <Coffee className="h-3.5 w-3.5" aria-hidden /> Tushlik kechikishi: <b className="font-semibold">{totalLunchLate} daq</b>
+            <Coffee className="h-3.5 w-3.5" aria-hidden /> {t("m.ep.11")} <b className="font-semibold">{totalLunchLate} daq</b>
           </span>
         )}
       </div>
@@ -296,7 +298,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
           <table className="w-full text-left text-xs text-[var(--text-primary)] min-w-[700px]">
             <thead>
               <tr className="sticky top-0 z-10 border-b border-[var(--border)] text-[var(--text-muted)] font-semibold bg-[var(--bg-soft)] uppercase tracking-wider text-[11px]">
-                {["Sana", "Kelishi kerak", "Ketishi kerak", "Keldi", "Ketdi", "Tushlik", "Ish vaqti", "Kechikish", "Holat"].map((h, idx) => (
+                {[t("m.ep.12"), t("m.ep.13"), t("m.ep.14"), t("m.ep.15"), t("m.ep.16"), t("m.ep.17"), t("m.ep.18"), t("m.ep.19"), t("m.ep.20")].map((h, idx) => (
                   <th key={h} className={cn("px-4 py-3.5", idx === 8 && "text-right")}>{h}</th>
                 ))}
               </tr>
@@ -390,7 +392,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
               {!isLoading && arr.length === 0 && (
                 <tr>
                   <td colSpan={9} className="px-4 py-12 text-center text-[var(--text-muted)]">
-                    Bu davr uchun davomat ma&apos;lumoti topilmadi
+                    {t("m.ep.x.noData")}
                   </td>
                 </tr>
               )}
@@ -429,17 +431,17 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
                 {/* Reja va haqiqat */}
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <div className="rounded-lg bg-[var(--bg-soft)] p-2">
-                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mb-0.5">Kelishi kerak</p>
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mb-0.5">{t("m.ep.13")}</p>
                     <p className="text-xs font-mono text-[var(--text-primary)]">{shiftStart ?? "—"}</p>
-                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mt-1.5 mb-0.5">Keldi</p>
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mt-1.5 mb-0.5">{t("m.ep.15")}</p>
                     <p className={cn("text-xs font-mono font-semibold", isLate ? "text-[var(--warning-strong)]" : "text-[var(--success-strong)]")}>
                       {r.checkIn ? fmt(r.checkIn) : "—"}
                     </p>
                   </div>
                   <div className="rounded-lg bg-[var(--bg-soft)] p-2">
-                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mb-0.5">Ketishi kerak</p>
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mb-0.5">{t("m.ep.14")}</p>
                     <p className="text-xs font-mono text-[var(--text-primary)]">{shiftEnd ?? "—"}</p>
-                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mt-1.5 mb-0.5">Ketdi</p>
+                    <p className="text-[9px] uppercase tracking-wide text-[var(--text-muted)] mt-1.5 mb-0.5">{t("m.ep.16")}</p>
                     <p className="text-xs font-mono text-[var(--text-muted)]">
                       {r.checkOut ? fmt(r.checkOut) : "—"}
                     </p>
@@ -467,7 +469,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
 
           {!isLoading && arr.length === 0 && (
             <div className="py-12 text-center text-xs text-[var(--text-muted)]">
-              Bu oy uchun davomat ma&apos;lumoti topilmadi
+              {t("m.ep.x.noMonth")}
             </div>
           )}
 
@@ -490,6 +492,7 @@ function AttendanceTab({ employeeId, employeeName }: { employeeId: string; emplo
 
 // ─── Salary Tab ───────────────────────────────────────────────────────────────
 function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary: number }) {
+  useT();
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
@@ -528,7 +531,7 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
     staleTime: 5 * 60 * 1000,
   });
 
-  const monthName = `${UZ_MONTHS[month]} ${year}`;
+  const monthTitle = monthYear(month, year);
   const prevMonth = () => { if (month === 1) { setMonth(12); setYear(y => y - 1); } else setMonth(m => m - 1); };
   const nextMonth = () => { if (month === 12) { setMonth(1); setYear(y => y + 1); } else setMonth(m => m + 1); };
 
@@ -542,7 +545,7 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
           <ChevronLeft className="w-4 h-4" />
         </button>
         <span className="text-xs font-semibold text-[var(--text-primary)] capitalize min-w-[120px] text-center tracking-wide">
-          {monthName}
+          {monthTitle}
         </span>
         <button onClick={nextMonth} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors">
           <ChevronRight className="w-4 h-4" />
@@ -560,13 +563,13 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
           {/* Payroll Breakdown Card */}
           <div className="card overflow-hidden shadow-sm flex flex-col justify-between">
             <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--bg-soft)]">
-              <h3 className="font-semibold text-[var(--text-primary)] text-sm capitalize">{monthName} Hisob-kitobi</h3>
+              <h3 className="font-semibold text-[var(--text-primary)] text-sm capitalize">{t("m.ep.calc", { month: monthTitle })}</h3>
               {isSaved ? (
                 <span className={cn(
                   "text-xs font-semibold px-3 py-1 rounded-full border",
                   data.status === "APPROVED" ? "bg-[var(--success-soft)] text-[var(--success-strong)] border-[var(--success)]" : "bg-[var(--warning-soft)] text-[var(--warning-strong)] border-[var(--warning)]"
                 )}>
-                  {data.status === "APPROVED" ? "✓ Tasdiqlangan" : "⏳ Kutilmoqda"}
+                  {data.status === "APPROVED" ? t("m.ep.22") : t("m.ep.23")}
                 </span>
               ) : (
                 <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)] border border-[var(--brand)]">
@@ -577,14 +580,14 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
 
             <div className="p-5 space-y-3 text-xs">
               <div className="flex justify-between py-1.5 text-[var(--text-primary)]">
-                <span className="text-[var(--text-muted)]">Asosiy maosh</span>
+                <span className="text-[var(--text-muted)]">{t("m.ep.24")}</span>
                 <span className="font-semibold">{formatMoney(data.baseSalary ?? baseSalary)}</span>
               </div>
 
               {Number(data.lateDeduction ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
                   <span className="text-[var(--text-muted)] flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-[var(--warning-strong)]" /> Kechikish kesimi
+                    <AlertTriangle className="w-3.5 h-3.5 text-[var(--warning-strong)]" /> {t("m.ep.x.lateCut")}
                   </span>
                   <span className="text-[var(--danger-strong)] font-medium">−{formatMoney(data.lateDeduction)}</span>
                 </div>
@@ -592,32 +595,32 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
               {Number(data.absenceDeduction ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
                   <span className="text-[var(--text-muted)] flex items-center gap-1.5">
-                    <XCircle className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> Yo&apos;qlik kesimi
+                    <XCircle className="w-3.5 h-3.5 text-[var(--danger-strong)]" /> {t("m.ep.x.absCut")}
                   </span>
                   <span className="text-[var(--danger-strong)] font-medium">−{formatMoney(data.absenceDeduction)}</span>
                 </div>
               )}
               {Number(data.earlyLeaveDeduction ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-[var(--text-muted)]">Erta ketish kesimi</span>
+                  <span className="text-[var(--text-muted)]">{t("m.ep.25")}</span>
                   <span className="text-[var(--danger-strong)] font-medium">−{formatMoney(data.earlyLeaveDeduction)}</span>
                 </div>
               )}
               {Number(data.overtimeBonus ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-[var(--text-muted)]">Ortiqcha vaqt bonusi</span>
+                  <span className="text-[var(--text-muted)]">{t("m.ep.26")}</span>
                   <span className="text-[var(--success-strong)] font-medium">+{formatMoney(data.overtimeBonus)}</span>
                 </div>
               )}
               {Number(data.manualBonus ?? 0) > 0 && (
                 <div className="flex justify-between py-1.5">
-                  <span className="text-[var(--text-muted)]">Qo&apos;shimcha bonus</span>
+                  <span className="text-[var(--text-muted)]">{t("m.ep.x.bonus")}</span>
                   <span className="text-[var(--success-strong)] font-medium">+{formatMoney(data.manualBonus)}</span>
                 </div>
               )}
 
               <div className="border-t border-[var(--border)] pt-4 mt-2 flex justify-between items-baseline">
-                <span className="font-semibold text-[var(--text-primary)] text-sm">Net Maosh (Qo&apos;lga)</span>
+                <span className="font-semibold text-[var(--text-primary)] text-sm">{t("m.ep.x.net")}</span>
                 <span className="font-semibold text-[var(--success-strong)] text-2xl tracking-tight">
                   {formatMoney(data.netSalary)}
                 </span>
@@ -628,24 +631,24 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
           {/* Quick Metrics Grid */}
           <div className="grid grid-cols-2 gap-3.5">
             <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-[var(--text-muted)] mb-1">Ish kunlari</p>
+              <p className="text-xs text-[var(--text-muted)] mb-1">{t("m.ep.27")}</p>
               <p className="text-2xl font-bold text-[var(--text-primary)]">{data.totalWorkDays ?? data.workDays ?? "—"}</p>
-              <p className="text-[10px] text-[var(--text-muted)]">kun</p>
+              <p className="text-[10px] text-[var(--text-muted)]">{t("m.ep.x.days")}</p>
             </div>
             <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-[var(--text-muted)] mb-1">Yo&apos;qliklar</p>
+              <p className="text-xs text-[var(--text-muted)] mb-1">{t("m.ep.x.absences")}</p>
               <p className="text-2xl font-bold text-[var(--danger-strong)]">{data.totalAbsences ?? 0}</p>
-              <p className="text-[10px] text-[var(--text-muted)]">kun</p>
+              <p className="text-[10px] text-[var(--text-muted)]">{t("m.ep.x.days")}</p>
             </div>
             <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-[var(--text-muted)] mb-1">Jami kechikish</p>
+              <p className="text-xs text-[var(--text-muted)] mb-1">{t("m.ep.28")}</p>
               <p className="text-2xl font-bold text-[var(--warning-strong)]">{data.totalLateMinutes ?? data.totalLateMin ?? 0}</p>
-              <p className="text-[10px] text-[var(--text-muted)]">daqiqa</p>
+              <p className="text-[10px] text-[var(--text-muted)]">{t("m.ep.x.min")}</p>
             </div>
             <div className="card p-4 text-center flex flex-col justify-center shadow-sm">
-              <p className="text-xs text-[var(--text-muted)] mb-1">Overtime</p>
+              <p className="text-xs text-[var(--text-muted)] mb-1">{t("m.ep.29")}</p>
               <p className="text-2xl font-bold text-[var(--brand-strong)]">{data.totalOvertimeMinutes ?? data.totalOvertimeMin ?? 0}</p>
-              <p className="text-[10px] text-[var(--text-muted)]">daqiqa</p>
+              <p className="text-[10px] text-[var(--text-muted)]">{t("m.ep.x.min")}</p>
             </div>
           </div>
         </div>
@@ -655,7 +658,7 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
       {history.length > 0 && (
         <div className="card overflow-hidden shadow-sm">
           <div className="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--bg-soft)]">
-            <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">6 oylik maosh tarixi</h3>
+            <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">{t("m.ep.30")}</h3>
           </div>
           <div className="divide-y divide-[var(--border)] text-xs">
             {history.map((h: any) => {
@@ -663,12 +666,12 @@ function SalaryTab({ employeeId, baseSalary }: { employeeId: string; baseSalary:
               return (
                 <div key={`${h.year}-${h.month}`} className="flex items-center justify-between px-5 py-3.5 hover:bg-[var(--bg-soft)] transition-colors">
                   <div>
-                    <p className="text-[var(--text-primary)] font-semibold">{UZ_MONTHS[h.month]} {h.year}</p>
+                    <p className="text-[var(--text-primary)] font-semibold">{monthYear(h.month, h.year)}</p>
                     {totalDed > 0 && <p className="text-[11px] text-[var(--danger-strong)] mt-0.5">−{formatMoney(totalDed)} kesim</p>}
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-[var(--success-strong)] text-sm">{formatMoney(h.netSalary)}</p>
-                    {h.status === "APPROVED" && <p className="text-[10px] text-[var(--success-strong)]">Tasdiqlangan</p>}
+                    {h.status === "APPROVED" && <p className="text-[10px] text-[var(--success-strong)]">{t("m.ep.31")}</p>}
                   </div>
                 </div>
               );
@@ -685,6 +688,7 @@ const SECTION_KEYS = ["year", "attendance", "salary", "leaves", "photos", "gps"]
 type SectionKey = (typeof SECTION_KEYS)[number];
 
 export default function EmployeeProfilePage() {
+  useT();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   // Bo'limlar bitta sahifada ketma-ket; yuqoridagi navigatsiya kerakli joyga scroll qiladi (dizayn)
@@ -748,8 +752,8 @@ export default function EmployeeProfilePage() {
     );
     els.forEach((el) => io.observe(el));
     // Ro'yxatdagi ish joyi belgisidan kelinsa (?tab=gps) — o'sha bo'limga
-    const t = new URLSearchParams(window.location.search).get("tab");
-    if (t && (SECTION_KEYS as readonly string[]).includes(t)) {
+    const qt = new URLSearchParams(window.location.search).get("tab");
+    if (qt && (SECTION_KEYS as readonly string[]).includes(qt)) {
       setTimeout(() => document.getElementById(`sec-${t}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
     }
     return () => io.disconnect();
@@ -763,7 +767,7 @@ export default function EmployeeProfilePage() {
   if (empLoading) {
     return (
       <div className="min-h-screen">
-        <Topbar title="Xodim profili" />
+        <Topbar title={t("m.ep.34")} />
         <div className="space-y-4 p-4 lg:p-6">
           <div className="card h-40 animate-pulse bg-[var(--bg-soft)]" />
           <div className="card h-20 animate-pulse bg-[var(--bg-soft)]" />
@@ -775,8 +779,8 @@ export default function EmployeeProfilePage() {
   if (!employee) {
     return (
       <div className="min-h-screen">
-        <Topbar title="Xodim topilmadi" />
-        <div className="py-20 text-center text-[var(--text-muted)]">Xodim topilmadi</div>
+        <Topbar title={t("m.ep.35")} />
+        <div className="py-20 text-center text-[var(--text-muted)]">{t("m.ep.35")}</div>
       </div>
     );
   }
@@ -784,12 +788,12 @@ export default function EmployeeProfilePage() {
   const avatarColor = getAvatarColor(employee.fullName);
   const initials = getInitials(employee.fullName);
   const tabs = [
-    { key: "year" as const, label: "Yillik davomat", short: "Yillik", icon: CalendarRange },
-    { key: "attendance" as const, label: "Davomat Tarixi", short: "Davomat", icon: Calendar },
-    { key: "salary" as const, label: "Maosh", short: "Maosh", icon: DollarSign },
-    { key: "leaves" as const, label: "Ta'tillar", short: "Ta'til", icon: Palmtree },
-    ...(canSeeTerminals ? [{ key: "photos" as const, label: "Terminal rasmlari", short: "Rasmlar", icon: ScanFace }] : []),
-    ...(canManageGps ? [{ key: "gps" as const, label: "GPS / Ish joylari", short: "GPS", icon: MapPin }] : []),
+    { key: "year" as const, label: t("m.ep.36"), short: t("m.ep.37"), icon: CalendarRange },
+    { key: "attendance" as const, label: t("m.ep.2"), short: t("m.ep.38"), icon: Calendar },
+    { key: "salary" as const, label: t("m.ep.39"), short: t("m.ep.39"), icon: DollarSign },
+    { key: "leaves" as const, label: t("m.ep.40"), short: t("m.ep.41"), icon: Palmtree },
+    ...(canSeeTerminals ? [{ key: "photos" as const, label: t("m.ep.42"), short: t("m.ep.43"), icon: ScanFace }] : []),
+    ...(canManageGps ? [{ key: "gps" as const, label: t("m.ep.44"), short: "GPS", icon: MapPin }] : []),
   ];
   const tag = "flex items-center gap-1.5 rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]";
 
@@ -808,14 +812,14 @@ export default function EmployeeProfilePage() {
             onClick={() => router.back()}
             className="flex items-center gap-1.5 text-[13px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden /> Orqaga qaytish
+            <ArrowLeft className="h-4 w-4" aria-hidden /> {t("m.ep.x.back")}
           </button>
           <span className={cn(
             "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
             employee.firedAt ? "bg-[var(--danger-soft)] text-[var(--danger-strong)]" : "bg-[var(--success-soft)] text-[var(--success-strong)]",
           )}>
             <span className={cn("h-2 w-2 rounded-full", employee.firedAt ? "bg-[var(--danger)]" : "bg-[var(--success)] motion-safe:animate-pulse")} />
-            {employee.firedAt ? "Ishdan ketgan" : "Aktiv xodim"}
+            {employee.firedAt ? t("m.ep.46") : t("m.ep.47")}
           </span>
         </div>
 
@@ -865,7 +869,7 @@ export default function EmployeeProfilePage() {
             </div>
 
             <div className="relative flex min-w-[200px] flex-col gap-0.5 rounded-[16px] bg-[var(--bg-soft)] px-4 py-3">
-              <span className="text-[12.5px] text-[var(--text-muted)]">Asosiy maosh</span>
+              <span className="text-[12.5px] text-[var(--text-muted)]">{t("m.ep.24")}</span>
               <b className="text-xl font-semibold tabular-nums tracking-tight">
                 {employee.baseSalary == null ? "—" : formatMoney(employee.baseSalary)}
               </b>
@@ -880,7 +884,7 @@ export default function EmployeeProfilePage() {
               {trendData.map((d, i) => (
                 <div key={i} className="flex flex-1 flex-col items-center gap-2">
                   <span className={cn("text-[11.5px] font-semibold tabular-nums", d.lateMin > 0 ? "text-[var(--warning-strong)]" : "text-[var(--text-muted)]")}>
-                    {d.lateMin > 0 ? `${d.lateMin} daq` : "—"}
+                    {d.lateMin > 0 ? t("m.ep.x.lateMin", { n: d.lateMin }) : "—"}
                   </span>
                   <div className="flex h-16 w-full items-end overflow-hidden rounded-[10px] bg-[var(--bg-soft)]">
                     <div
@@ -888,7 +892,7 @@ export default function EmployeeProfilePage() {
                       style={{ height: `${d.lateMin > 0 ? Math.max((d.lateMin / maxLate) * 100, 12) : 0}%` }}
                     />
                   </div>
-                  <span className="text-xs text-[var(--text-muted)]">{MONTH_LABELS_SHORT[d.month]}</span>
+                  <span className="text-xs text-[var(--text-muted)]">{monthName(d.month).slice(0, 3)}</span>
                 </div>
               ))}
             </div>
@@ -897,35 +901,35 @@ export default function EmployeeProfilePage() {
 
         {/* Bo'limlar navigatsiyasi — yopishqoq, bosilganda bo'limga scroll */}
         <nav
-          aria-label="Profil bo'limlari"
+          aria-label={t("m.ep.48")}
           style={{ top: navTop + 8 }}
           className="sticky z-20 -mx-1 flex gap-1 overflow-x-auto rounded-[16px] bg-[color-mix(in_srgb,var(--bg-primary)_85%,transparent)] p-1.5 backdrop-blur-[10px]"
         >
-          {tabs.map((t) => (
+          {tabs.map((tb) => (
             <button
-              key={t.key}
+              key={tb.key}
               type="button"
-              onClick={() => goTo(t.key)}
-              aria-current={active === t.key ? "true" : undefined}
+              onClick={() => goTo(tb.key)}
+              aria-current={active === tb.key ? "true" : undefined}
               className={cn(
                 "flex flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-[11px] px-3.5 py-2 text-[13px] font-semibold transition-colors",
-                active === t.key ? "bg-[var(--bg-card)] text-[var(--brand-strong)] shadow-card" : "text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]",
+                active === tb.key ? "bg-[var(--bg-card)] text-[var(--brand-strong)] shadow-card" : "text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]",
               )}
             >
-              <t.icon className="h-4 w-4" aria-hidden />
-              {t.label}
+              <tb.icon className="h-4 w-4" aria-hidden />
+              {tb.label}
             </button>
           ))}
         </nav>
 
-        {tabs.map((t) => (
-          <div key={t.key} id={`sec-${t.key}`} style={{ scrollMarginTop: navTop + 70 }}>
-            {t.key === "year"       && <YearCalendar employeeId={id} year={now.getFullYear()} />}
-            {t.key === "attendance" && <AttendanceTab employeeId={id} employeeName={employee.fullName} />}
-            {t.key === "salary"     && <SalaryTab employeeId={id} baseSalary={Number(employee.baseSalary) || 0} />}
-            {t.key === "leaves"     && <LeavesSection employeeId={id} year={now.getFullYear()} />}
-            {t.key === "photos"     && <TerminalPhotosSection employeeId={id} hospitalId={employee.hospitalId} fullName={employee.fullName} />}
-            {t.key === "gps"        && <EmployeeWorkSitesPanel employeeId={id} hospitalId={employee.hospitalId} canManage={canManageGps} />}
+        {tabs.map((tb) => (
+          <div key={tb.key} id={`sec-${tb.key}`} style={{ scrollMarginTop: navTop + 70 }}>
+            {tb.key === "year"       && <YearCalendar employeeId={id} year={now.getFullYear()} />}
+            {tb.key === "attendance" && <AttendanceTab employeeId={id} employeeName={employee.fullName} />}
+            {tb.key === "salary"     && <SalaryTab employeeId={id} baseSalary={Number(employee.baseSalary) || 0} />}
+            {tb.key === "leaves"     && <LeavesSection employeeId={id} year={now.getFullYear()} />}
+            {tb.key === "photos"     && <TerminalPhotosSection employeeId={id} hospitalId={employee.hospitalId} fullName={employee.fullName} />}
+            {tb.key === "gps"        && <EmployeeWorkSitesPanel employeeId={id} hospitalId={employee.hospitalId} canManage={canManageGps} />}
           </div>
         ))}
       </div>

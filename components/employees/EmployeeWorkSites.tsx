@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -29,18 +30,19 @@ export function WorkSiteChips({
   /** Profil sarlavhasidagi boshqa belgilar bilan bir xil ko'rinish */
   variant?: "line" | "tag";
 }) {
+  useT();
   const active = (sites ?? []).map((s) => s.workSite).filter((s) => s?.isActive);
   if (!active.length && !legacy) return null;
   const label = active.length
     ? active.length === 1
       ? active[0].name
       : `${active.length} ta ish joyi`
-    : "Shaxsiy GPS markaz";
+    : t("m.ws.1");
   return (
     <Link
       href={href}
       onClick={(e) => e.stopPropagation()}
-      title={active.length ? `Ish joylari: ${active.map((s) => s.name).join(", ")}` : "Xodimning eski shaxsiy GPS markazi — ko'rib chiqing"}
+      title={active.length ? `Ish joylari: ${active.map((s) => s.name).join(", ")}` : t("m.ws.2")}
       className={cn(
         variant === "tag"
           ? "flex max-w-[280px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-soft)] px-2.5 py-1 hover:border-[var(--brand)]"
@@ -81,6 +83,7 @@ export function EmployeeWorkSitesPanel({
   hospitalId?: string | null;
   canManage: boolean;
 }) {
+  useT();
   const qc = useQueryClient();
   const { confirm } = useConfirmation();
   const role = useAuthStore((s) => s.user?.role);
@@ -119,9 +122,9 @@ export function EmployeeWorkSitesPanel({
     },
     onError: (e: { response?: { data?: { message?: string } } }, _ids, ctx) => {
       if (ctx?.prev) qc.setQueryData(key, ctx.prev);
-      toast.error(e?.response?.data?.message || "Saqlab bo'lmadi");
+      toast.error(e?.response?.data?.message || t("m.ws.5"));
     },
-    onSuccess: () => toast.success("Ish joylari yangilandi"),
+    onSuccess: () => toast.success(t("m.ws.6")),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: key });
       void qc.invalidateQueries({ queryKey: ["employee", employeeId] });
@@ -134,20 +137,20 @@ export function EmployeeWorkSitesPanel({
   const resetLegacy = useMutation({
     mutationFn: () => attendanceApi.resetEmployeeGps(employeeId, target),
     onSuccess: () => {
-      toast.success("Shaxsiy markaz tozalandi");
+      toast.success(t("m.ws.7"));
       void qc.invalidateQueries({ queryKey: key });
       void qc.invalidateQueries({ queryKey: ["work-sites-legacy"] });
       void qc.invalidateQueries({ queryKey: ["employee", employeeId] });
       void qc.invalidateQueries({ queryKey: ["employees"] });
     },
     onError: (e: { response?: { data?: { message?: string } } }) =>
-      toast.error(e?.response?.data?.message || "Tozalab bo'lmadi"),
+      toast.error(e?.response?.data?.message || t("m.ws.8")),
   });
 
   if (!canManage) {
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 text-sm text-[var(--text-muted)]">
-        GPS sozlamalarini faqat direktor yoki administrator ko&apos;radi.
+        {t("m.ws.x.noAccess")}
       </div>
     );
   }
@@ -157,7 +160,7 @@ export function EmployeeWorkSitesPanel({
   if (isError || !data) {
     return (
       <div className="rounded-2xl border border-[var(--danger-soft)] bg-[var(--danger-soft)] p-5 text-sm text-[var(--danger-strong)]" role="alert">
-        Ish joylarini yuklab bo&apos;lmadi.
+        {t("m.ws.x.loadFail")}
       </div>
     );
   }
@@ -174,9 +177,9 @@ export function EmployeeWorkSitesPanel({
     <div className="space-y-4">
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-6">
         <div className="mb-5">
-          <h3 className="text-base font-bold text-[var(--text-primary)]">Check-in joylari</h3>
+          <h3 className="text-base font-bold text-[var(--text-primary)]">{t("m.ws.9")}</h3>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Xodim shu joylarning istalganida (radius ichida) kelish va ketishni belgilay oladi.
+            {t("m.ws.x.checkinHint")}
           </p>
         </div>
 
@@ -191,11 +194,11 @@ export function EmployeeWorkSitesPanel({
             <Building2 className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-[var(--text-primary)]">Asosiy bino</p>
+            <p className="text-sm font-semibold text-[var(--text-primary)]">{t("m.ws.11")}</p>
             <p className="text-xs text-[var(--text-muted)]">
               {data.hospitalCenter
                 ? `Xodimga avtomatik biriktirilgan · radius ${data.hospitalCenter.radius ?? "—"} m`
-                : "Belgilanmagan — hozircha faqat biriktirilgan ish joylarida check-in qilinadi"}
+                : t("m.ws.12")}
             </p>
           </div>
           {data.hospitalCenter && (
@@ -205,7 +208,7 @@ export function EmployeeWorkSitesPanel({
               rel="noreferrer"
               className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--brand-strong)] hover:bg-[var(--brand-soft)]"
             >
-              <ExternalLink className="h-3.5 w-3.5" /> Xarita
+              <ExternalLink className="h-3.5 w-3.5" /> {t("m.ws.x.map")}
             </a>
           )}
           {canSetMainHere ? (
@@ -214,7 +217,7 @@ export function EmployeeWorkSitesPanel({
               onClick={() => setMainOpen(true)}
               className="inline-flex h-9 items-center rounded-xl border border-[var(--border)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
             >
-              {data.hospitalCenter ? "Binoni tahrirlash" : "Binoni belgilash"}
+              {data.hospitalCenter ? t("m.ws.13") : t("m.ws.14")}
             </button>
           ) : (
             <Link
@@ -229,12 +232,11 @@ export function EmployeeWorkSitesPanel({
         {/* Biriktirilgan ish joylari */}
         <div className="pt-5">
           <div className="mb-4 rounded-xl border border-[var(--brand-soft)] bg-[var(--brand-soft)] px-3.5 py-3 text-xs leading-relaxed text-[var(--text-muted)]">
-            Asosiy bino barcha xodimlarga avtomatik amal qiladi. Xodim maktab, filial yoki boshqa hududda ham
-            ishlasa, muassasada avval yaratilgan GPS joyini quyidan tanlang.
+            {t("m.ws.x.mainHint")}
           </div>
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-sm font-semibold text-[var(--text-primary)]">
-              Qo&apos;shimcha ish joylari
+              {t("m.ws.x.extra")}
               <span className="ml-2 rounded-full bg-[var(--bg-hover)] px-2 py-0.5 text-xs font-bold text-[var(--text-muted)]">
                 {assigned.length}
               </span>
@@ -246,7 +248,7 @@ export function EmployeeWorkSitesPanel({
                 disabled={available.length === 0}
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--brand)] px-3.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-40"
               >
-                <Plus className="h-4 w-4" /> Mavjud GPSdan tanlash
+                <Plus className="h-4 w-4" /> {t("m.ws.x.pickGps")}
               </button>
             )}
           </div>
@@ -254,9 +256,9 @@ export function EmployeeWorkSitesPanel({
           {sorted.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[var(--border)] px-4 py-8 text-center">
               <MapPinned className="mx-auto mb-2 h-7 w-7 text-[var(--text-muted)] opacity-40" />
-              <p className="text-sm text-[var(--text-muted)]">Muassasada hali qo&apos;shimcha ish joyi yo&apos;q</p>
+              <p className="text-sm text-[var(--text-muted)]">{t("m.ws.x.noneYet")}</p>
               <Link href="/dashboard/settings?tab=location" className="mt-2 inline-block text-xs font-semibold text-[var(--brand-strong)] hover:underline">
-                Ish joyi qo&apos;shish
+                {t("m.ws.x.addSite")}
               </Link>
             </div>
           ) : assigned.length === 0 ? (
@@ -266,9 +268,9 @@ export function EmployeeWorkSitesPanel({
               className="w-full rounded-2xl border border-dashed border-[var(--border)] px-4 py-8 text-center transition hover:border-[var(--brand)] hover:bg-[var(--brand-soft)]"
             >
               <MapPinned className="mx-auto mb-2 h-7 w-7 text-[var(--brand-strong)] opacity-60" />
-              <p className="text-sm font-medium text-[var(--text-primary)]">Ish joyi biriktirilmagan</p>
+              <p className="text-sm font-medium text-[var(--text-primary)]">{t("m.ws.15")}</p>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                Mavjud maktab, bog&apos;cha yoki filial GPSini tanlash uchun bosing
+                {t("m.ws.x.pickHint")}
               </p>
             </button>
           ) : (
@@ -289,15 +291,15 @@ export function EmployeeWorkSitesPanel({
                       {s.name}
                     </p>
                     <p className="truncate text-xs text-[var(--text-muted)]">
-                      {!s.isActive && <span className="font-semibold text-[var(--warning-strong)]">nofaol · </span>}
-                      radius {s.gpsRadius} m{s.address ? ` · ${s.address}` : ""}
+                      {!s.isActive && <span className="font-semibold text-[var(--warning-strong)]">{t("m.ws.16")} </span>}
+                      {t("m.ws.x.radius", { r: s.gpsRadius })}{s.address ? ` · ${s.address}` : ""}
                     </p>
                   </div>
                   <a
                     href={mapLink(s.gpsLat, s.gpsLng)}
                     target="_blank"
                     rel="noreferrer"
-                    title="Xaritada ko'rish"
+                    title={t("m.ws.17")}
                     aria-label={`${s.name} — xaritada`}
                     className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-strong)]"
                   >
@@ -307,7 +309,7 @@ export function EmployeeWorkSitesPanel({
                     type="button"
                     onClick={() => remove(s.id)}
                     disabled={save.isPending}
-                    title="Olib tashlash"
+                    title={t("m.ws.18")}
                     aria-label={`${s.name} — olib tashlash`}
                     className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]"
                   >
@@ -325,32 +327,30 @@ export function EmployeeWorkSitesPanel({
           <div className="flex items-start gap-3">
             <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--warning-strong)]" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-[var(--text-primary)]">Eski shaxsiy markaz</p>
+              <p className="text-sm font-bold text-[var(--text-primary)]">{t("m.ws.19")}</p>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Xodim o&apos;zi (eski tartibda) belgilagan nuqta · radius {data.legacyCenter.radius ?? "—"} m. U hali ham
-                check-in uchun hisoblanadi. To&apos;g&apos;ri bo&apos;lsa — Sozlamalar → Joylashuv&apos;da ish joyi sifatida
-                tasdiqlang, noto&apos;g&apos;ri bo&apos;lsa — tozalang.
+                {t("m.ws.x.legacy", { r: data.legacyCenter.radius ?? "—" })}
               </p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <a href={mapLink(data.legacyCenter.lat, data.legacyCenter.lng)} target="_blank" rel="noreferrer" className="btn-secondary py-1.5 px-3 text-xs gap-1.5">
-              <ExternalLink className="h-3.5 w-3.5" /> Xaritada ko&apos;rish
+              <ExternalLink className="h-3.5 w-3.5" /> {t("m.ws.17")}
             </a>
             <button
               type="button"
               disabled={resetLegacy.isPending}
               onClick={() =>
                 void confirm({
-                  title: "Shaxsiy markaz tozalansinmi?",
-                  description: "Xodim endi faqat asosiy bino va biriktirilgan ish joylarida check-in qila oladi.",
-                  confirmLabel: "Tozalash",
+                  title: t("m.ws.20"),
+                  description: t("m.ws.21"),
+                  confirmLabel: t("m.ws.22"),
                   tone: "warning",
                 }).then((ok) => ok && resetLegacy.mutate())
               }
               className="btn-secondary py-1.5 px-3 text-xs gap-1.5 text-[var(--warning-strong)]"
             >
-              <Trash2 className="h-3.5 w-3.5" /> Tozalash
+              <Trash2 className="h-3.5 w-3.5" /> {t("m.ws.22")}
             </button>
           </div>
         </div>
@@ -374,8 +374,8 @@ export function EmployeeWorkSitesPanel({
             setMainOpen(false);
             void qc.invalidateQueries({ queryKey: key });
           }}
-          title="Muassasaning asosiy binosi"
-          description="Bu umumiy sozlama: o'zgartirish shu muassasadagi barcha xodimlarga ta'sir qiladi."
+          title={t("m.ws.23")}
+          description={t("m.ws.24")}
           className="sm:!w-[min(100%,44rem)]"
         >
           <GeofencePanel
@@ -401,6 +401,7 @@ function SitePicker({
   onClose: () => void;
   onAdd: (ids: string[]) => void;
 }) {
+  useT();
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const visible = sites.filter((s) => !query.trim() || matchesSearch(query, [s.name, s.address]));
@@ -416,12 +417,12 @@ function SitePicker({
     <Dialog
       open
       onClose={onClose}
-      title="Mavjud GPS joyidan tanlash"
-      description="Muassasada yaratilgan ish joylaridan bir yoki bir nechtasini xodimga biriktiring."
+      title={t("m.ws.25")}
+      description={t("m.ws.26")}
       footer={
         <>
           <button type="button" onClick={onClose} className="btn-secondary px-4 py-2 text-sm">
-            Bekor qilish
+            {t("m.ws.x.cancel")}
           </button>
           <button
             type="button"
@@ -442,13 +443,13 @@ function SitePicker({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Nomi yoki manzili bo'yicha qidirish..."
+            placeholder={t("m.ws.27")}
             className="input-field w-full !pl-9"
           />
         </div>
         <div className="max-h-[50vh] overflow-y-auto rounded-xl border border-[var(--border)] divide-y divide-[var(--border)]">
           {visible.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">Hech narsa topilmadi</p>
+            <p className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">{t("m.ws.28")}</p>
           ) : (
             visible.map((s) => {
               const on = picked.has(s.id);
@@ -475,7 +476,7 @@ function SitePicker({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-[var(--text-primary)]">{s.name}</span>
                     <span className="block truncate text-xs text-[var(--text-muted)]">
-                      {!s.isActive && "nofaol · "}radius {s.gpsRadius} m{s.address ? ` · ${s.address}` : ""}
+                      {!s.isActive && "nofaol · "}{t("m.ws.x.radius", { r: s.gpsRadius })}{s.address ? ` · ${s.address}` : ""}
                     </span>
                   </span>
                 </button>

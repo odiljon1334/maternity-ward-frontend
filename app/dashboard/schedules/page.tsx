@@ -241,7 +241,7 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
           <span className="rounded-full bg-[var(--bg-soft)] px-[9px] py-[3px] text-[11.5px] font-semibold tabular-nums text-[var(--text-muted)]">{(shifts as any[]).length}</span>
         </div>
         <Button onClick={() => setShiftModal({ open: true })} size="sm">
-          <Plus className="h-4 w-4" /> Yangi smena
+          <Plus className="h-4 w-4" /> {t("m.sc.x.newShift")}
         </Button>
       </div>
 
@@ -333,7 +333,7 @@ function ShiftsView({ targetHospitalId }: { targetHospitalId?: string }) {
             onClick={() => setShiftModal({ open: true })}
             className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border-2 border-dashed border-[var(--border-hover)] text-[13.5px] font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-strong)]"
           >
-            <Plus className="h-6 w-6" aria-hidden /> Yangi smena yaratish
+            <Plus className="h-6 w-6" aria-hidden /> {t("m.sc.x.createShift")}
           </button>
         </div>
       )}
@@ -634,7 +634,7 @@ function ImportModal({
           {result && (
             <div className="rounded-xl bg-[var(--success-soft)] border border-[var(--success-soft)] p-3 text-xs space-y-1">
               <p className="text-[var(--success-strong)] font-semibold flex items-center gap-1.5">
-                <Check className="w-4 h-4" /> Muvaffaqiyatli import qilindi
+                <Check className="w-4 h-4" /> {t("m.sc.x.imported")}
               </p>
             </div>
           )}

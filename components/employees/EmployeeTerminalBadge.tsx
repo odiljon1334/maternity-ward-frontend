@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useEffect, useState } from "react";
 import { Dialog } from "@/components/ui/Dialog";
@@ -19,6 +20,7 @@ export function EmployeeTerminalBadge({
   employeeId: string;
   photoUrl?: string | null;
 }) {
+  useT();
   const query = useQuery({
     queryKey: [
       "person-deliveries",
@@ -79,20 +81,21 @@ export function EmployeeTerminalBadgeIcon({
   hospitalId?: string;
   employeeId?: string;
 }) {
+  useT();
   const [open, setOpen] = useState(false);
   if (status === "NO_PHOTO") return null;
   const uploaded = status === "DELIVERED";
   const failed = status === "ERROR";
   const waiting = status === "WAITING";
   const label = uploaded
-    ? "Surat barcha tegishli terminallarga yuklangan"
+    ? t("m.tb.1")
     : failed
-      ? "Suratni terminalga yuklashda xatolik"
+      ? t("m.tb.2")
       : waiting
-        ? "Surat terminalga yuklanmoqda"
+        ? t("m.tb.3")
         : loading
-          ? "Terminal holati tekshirilmoqda"
-          : "Surat terminalga yuklangani tasdiqlanmagan";
+          ? t("m.tb.4")
+          : t("m.tb.5");
   const Icon = uploaded
     ? Check
     : failed
@@ -130,7 +133,7 @@ export function EmployeeTerminalBadgeIcon({
         aria-haspopup={clickable ? "dialog" : undefined}
         aria-label={
           clickable
-            ? `${label}. ${failed ? "Sababini" : "Holatini"} ko‘rish`
+            ? `${label}. ${failed ? t("m.tb.6") : t("m.tb.7")}`
             : label
         }
         title={label}
@@ -164,6 +167,7 @@ function TerminalErrorDetails({
   showAll: boolean;
   onClose: () => void;
 }) {
+  useT();
   const qc = useQueryClient();
   const [retried, setRetried] = useState<string[]>([]);
   const details = useQuery({
@@ -186,7 +190,7 @@ function TerminalErrorDetails({
     mutationFn: async (id: string) => {
       const result = await hikvisionApi.retryPersonDelivery(hospitalId, id);
       if (!result?.queued)
-        throw new Error("Holat o‘zgargan. Oynani qayta ochib tekshiring.");
+        throw new Error(t("m.tb.8"));
       return id;
     },
     onSuccess: (id) => {
@@ -201,9 +205,9 @@ function TerminalErrorDetails({
   const replacePhoto = useMutation({
     mutationFn: async ({ file }: { file: File; deliveryId: string }) => {
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
-        throw new Error("JPG, PNG yoki WebP formatidagi suratni tanlang.");
+        throw new Error(t("m.tb.9"));
       if (file.size > 10 * 1024 * 1024)
-        throw new Error("Surat hajmi 10 MB dan oshmasin.");
+        throw new Error(t("m.tb.10"));
       // Server validates exactly one face before saving; the atomic outbox trigger queues the new photo.
       return employeesApi.uploadPhoto(employeeId, file, {
         targetHospitalId: hospitalId,
@@ -242,16 +246,15 @@ function TerminalErrorDetails({
         onClose={onClose}
         title={
           showAll
-            ? "Terminalga yuklash holati"
-            : "Terminalga yuklashdagi xatolik"
+            ? t("m.tb.11")
+            : t("m.tb.12")
         }
-        description="Har bir terminal bo‘yicha joriy holat va suratni yangilash."
+        description={t("m.tb.13")}
       >
         <div className="max-h-[60vh] overflow-y-auto space-y-3 text-sm">
           {(replacePhoto.isPaused || retry.isPaused) && (
             <p role="status" className="text-[var(--warning-strong)]">
-              Internet uzilgan. So‘rov hali serverga yuborilmadi; sahifa ochiq
-              tursa, aloqa tiklanganda davom etadi.
+              {t("m.tb.x.pausedSend")}
             </p>
           )}
           {details.fetchStatus === "paused" &&
@@ -259,35 +262,32 @@ function TerminalErrorDetails({
             !replacePhoto.isPaused &&
             !retry.isPaused && (
               <p role="status" className="text-[var(--warning-strong)]">
-                Internet uzilgan. Hozir oldingi holat ko‘rsatilmoqda; aloqa
-                tiklanganda yangilanadi.
+                {t("m.tb.x.pausedFetch")}
               </p>
             )}
 
           {replacePhoto.isSuccess && (
             <p role="status" className="text-[var(--success-strong)]">
-              Yangi surat yuz tekshiruvidan o‘tdi va saqlandi. Terminal
-              tasdig‘ini quyida kuzating.
+              {t("m.tb.x.saved")}
             </p>
           )}
           {details.isPending ? (
             <p role="status">
               {details.fetchStatus === "paused"
-                ? "Internet uzilgan. Tafsilotlarni olish uchun aloqa tiklanishini kutyapmiz."
-                : "Tafsilotlar yuklanmoqda…"}
+                ? t("m.tb.14")
+                : t("m.tb.15")}
             </p>
           ) : details.isError ? (
             <div role="alert">
               <p>
-                Tafsilotlarni olib bo‘lmadi. Ulanishni tekshirib, qayta urinib
-                ko‘ring.
+                {t("m.tb.x.detailsFail")}
               </p>
               <button
                 type="button"
                 className="underline mt-2"
                 onClick={() => void details.refetch()}
               >
-                Qayta tekshirish
+                {t("m.tb.x.recheck")}
               </button>
             </div>
           ) : failedTasks.length ? (
@@ -315,10 +315,10 @@ function TerminalErrorDetails({
                     ? explainTerminalError(d.lastError)
                     : d.state === "DELIVERED" &&
                         d.revision === d.deliveredRevision
-                      ? "Shu terminalga yuklangani tasdiqlandi."
+                      ? t("m.tb.16")
                       : d.state === "ACTIVE"
-                        ? "Shu terminalga yuborilmoqda…"
-                        : "Shu terminalga qayta yuborish navbatda. Bu hali yuklanganini bildirmaydi."}
+                        ? t("m.tb.17")
+                        : t("m.tb.18")}
                 </p>
                 {d.action === "UPSERT" &&
                   ["ERROR", "DELIVERED"].includes(d.state) && (
@@ -326,13 +326,11 @@ function TerminalErrorDetails({
                       {d.state === "ERROR" && (
                         <>
                           <p className="text-xs text-[var(--text-muted)]">
-                            Avval sababni tuzating. Qayta yuborishda xodimning
-                            hozir saqlangan surati ishlatiladi.
+                            {t("m.tb.x.fixFirst")}
                           </p>
                           {d.currentPhotoUrl !== d.photoUrl && (
                             <p className="text-xs text-[var(--warning-strong)]">
-                              Profil surati o‘zgargan. Yuqorida navbatda
-                              saqlangan surat ko‘rsatilgan.
+                              {t("m.tb.x.photoChanged")}
                             </p>
                           )}
                           <button
@@ -347,9 +345,9 @@ function TerminalErrorDetails({
                           >
                             {retry.isPending && retry.variables === d.id
                               ? retry.isPaused
-                                ? "Internet kutilmoqda…"
-                                : "Navbatga qo‘shilmoqda…"
-                              : "Shu terminalga qayta yuborish"}
+                                ? t("m.tb.19")
+                                : t("m.tb.20")
+                              : t("m.tb.21")}
                           </button>
                         </>
                       )}
@@ -375,8 +373,7 @@ function TerminalErrorDetails({
                       />
                       {retry.isError && retry.variables === d.id && (
                         <p role="alert" className="text-[var(--danger-strong)] text-xs">
-                          Qayta yuborishni navbatga qo‘shib bo‘lmadi. Ulanish va
-                          joriy holatni tekshirib, qayta urinib ko‘ring.
+                          {t("m.tb.x.retryFail")}
                         </p>
                       )}
                     </div>
@@ -384,7 +381,7 @@ function TerminalErrorDetails({
                 {d.lastError && (
                   <details className="text-xs text-[var(--text-muted)]">
                     <summary className="cursor-pointer">
-                      Texnik tafsilot
+                      {t("m.tb.x.tech")}
                     </summary>
                     <p className="mt-2 whitespace-pre-wrap break-words">
                       {d.lastError.replace(/^(ERROR|WAIT):/, "")}
@@ -395,8 +392,7 @@ function TerminalErrorDetails({
             ))
           ) : (
             <p>
-              Hozir xatolik qayd etilmagan. Terminal holati o‘zgargan bo‘lishi
-              mumkin.
+              {t("m.tb.x.noError")}
             </p>
           )}
         </div>
@@ -425,6 +421,7 @@ function PhotoReplacementForm({
   error: string | null;
   onSave: (file: File) => void;
 }) {
+  useT();
   const [file, setFile] = useState<File | null>(null);
   const [checkAttempt, setCheckAttempt] = useState(0);
   const [preview, setPreview] = useState<string | null>(null);
@@ -449,7 +446,7 @@ function PhotoReplacementForm({
           setCheck({
             valid: result.valid === true,
             pending: false,
-            error: result.valid ? null : "Yuz tekshiruvi tasdiqlanmadi.",
+            error: result.valid ? null : t("m.tb.22"),
           });
       })
       .catch((err) => {
@@ -471,7 +468,7 @@ function PhotoReplacementForm({
         className="block text-xs font-semibold"
         htmlFor={`replace-photo-${deliveryId}`}
       >
-        Yangi xodim surati
+        {t("m.tb.x.newPhoto")}
       </label>
       <input
         id={`replace-photo-${deliveryId}`}
@@ -489,7 +486,7 @@ function PhotoReplacementForm({
             setCheck({
               valid: false,
               pending: false,
-              error: "JPG, PNG yoki WebP formatidagi suratni tanlang.",
+              error: t("m.tb.9"),
             });
             return;
           }
@@ -497,7 +494,7 @@ function PhotoReplacementForm({
             setCheck({
               valid: false,
               pending: false,
-              error: "Surat hajmi 10 MB dan oshmasin.",
+              error: t("m.tb.10"),
             });
             return;
           }
@@ -514,18 +511,18 @@ function PhotoReplacementForm({
             className="h-36 w-28 rounded-lg object-contain bg-[var(--bg-hover)]"
           />
           <figcaption className="text-xs text-[var(--text-muted)]">
-            Yangi surat — hali saqlanmagan
+            {t("m.tb.x.unsaved")}
           </figcaption>
         </figure>
       )}
       {check.pending && (
         <p role="status" className="text-[var(--warning-strong)] text-xs">
-          Yuz borligi tekshirilmoqda…
+          {t("m.tb.x.checking")}
         </p>
       )}
       {check.valid && (
         <p role="status" className="text-[var(--success-strong)] text-xs">
-          Bitta yuz aniqlandi. Suratni saqlash mumkin.
+          {t("m.tb.x.oneFace")}
         </p>
       )}
       {check.error && (
@@ -543,7 +540,7 @@ function PhotoReplacementForm({
                 setCheckAttempt((n) => n + 1);
               }}
             >
-              Yuzni qayta tekshirish
+              {t("m.tb.x.recheckFace")}
             </button>
           )}
         </div>
@@ -558,9 +555,9 @@ function PhotoReplacementForm({
       >
         {saving
           ? waitingNetwork
-            ? "Internet kutilmoqda…"
+            ? t("m.tb.19")
             : "Saqlanmoqda…"
-          : "Saqlash va terminalga yuborish"}
+          : t("m.tb.23")}
       </button>
       {error && (
         <p role="alert" className="text-[var(--danger-strong)] text-xs">
@@ -568,20 +565,20 @@ function PhotoReplacementForm({
         </p>
       )}
       <p className="text-xs text-[var(--text-muted)]">
-        Surat faqat tugma bosilganda saqlanadi va yuborish navbatiga qo‘shiladi.
-        Profil surati boshqa tegishli terminallarda ham yangilanadi.
+        {t("m.tb.x.saveHint")}
       </p>
     </div>
   );
 }
 
 function RejectedDeliveryPhoto({ src }: { src: string }) {
+  useT();
   const [failed, setFailed] = useState(false);
   return (
     <figure className="space-y-1">
       {failed ? (
         <p className="text-xs text-[var(--text-muted)]">
-          Surat fayli topilmadi yoki ochilmadi.
+          {t("m.tb.x.fileMissing")}
         </p>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
@@ -595,7 +592,7 @@ function RejectedDeliveryPhoto({ src }: { src: string }) {
         />
       )}
       <figcaption className="text-xs text-[var(--text-muted)]">
-        Terminalga yuborish uchun saqlangan surat
+        {t("m.tb.x.savedPhoto")}
       </figcaption>
     </figure>
   );
@@ -604,20 +601,20 @@ function RejectedDeliveryPhoto({ src }: { src: string }) {
 function explainTerminalError(error: string | null): string {
   const text = error?.replace(/^(ERROR|WAIT):/, "").trim();
   if (!text)
-    return "Terminal surat yuklanganini tasdiqlamadi. Aniq sabab qayd etilmagan.";
+    return t("m.tb.24");
   if (/yuz aniqlanmadi|no.face|face.not.found/i.test(text))
-    return "Rasmda yuz topilmadi. Xodimning yuzi aniq ko‘rinadigan, old tomondan olingan suratni yuklang.";
+    return t("m.tb.25");
   if (/bir nechta yuz|multiple.face/i.test(text))
-    return "Rasmda bir nechta yuz bor. Faqat shu xodimning bitta yuzi tushirilgan suratni yuklang.";
+    return t("m.tb.26");
   if (/offline|timeout|timed out|ECONN|unreachable/i.test(text))
-    return "Terminal bilan aloqa o‘rnatilmadi yoki javob kechikdi. Qurilmaning elektr va internet ulanishini tekshiring.";
+    return t("m.tb.27");
   if (/unauthorized|forbidden|401|403|password/i.test(text))
-    return "Gateway yoki terminal kirishni rad etdi. Ulanish hisobining ruxsatlarini tekshirish kerak.";
+    return t("m.tb.28");
   if (/Content Error|badParameters|invalid.*(content|parameter)/i.test(text))
-    return "Terminal yuborilgan ma’lumotni qabul qilmadi. Surat formati va xodim ma’lumotlarini tekshirish kerak. Aniq terminal javobi texnik tafsilotda berilgan.";
+    return t("m.tb.29");
   if (/face|picture|image|surat|rasm|yuz/i.test(text))
-    return `Suratni yuklash tasdiqlanmadi: ${text}`;
-  return `Terminal amalni bajara olmadi: ${text}`;
+    return t("m.tb.x.notConfirmed", { text });
+  return t("m.tb.x.failed", { text });
 }
 
 function photoReplacementError(
@@ -631,12 +628,12 @@ function photoReplacementError(
   };
   if (err.code === "ECONNABORTED" || (!err.response && err.code))
     return stage === "validate"
-      ? "Yuz tekshiruvi uchun serverga ulanib bo‘lmadi yoki javob kechikdi. Surat saqlanmadi va terminalga yuborilmadi. Aloqa tiklangach yuzni qayta tekshiring."
-      : "Javob olinmadi. Surat saqlangan bo‘lishi mumkin; oynani qayta ochib joriy holatni tekshiring.";
+      ? t("m.tb.30")
+      : t("m.tb.31");
   const message = err.response?.data?.message;
   return Array.isArray(message)
     ? message.join(" ")
     : message ||
         err.message ||
-        "Suratni almashtirib bo‘lmadi. Qayta urinib ko‘ring.";
+        t("m.tb.32");
 }

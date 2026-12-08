@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, tn, useT } from "@/lib/i18n";
 import { EmployeeTerminalBadge, EmployeeTerminalBadgeIcon } from "@/components/employees/EmployeeTerminalBadge";
 import { useState, useEffect, useRef, useCallback, memo, useMemo, useTransition } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,11 +38,11 @@ function normalizeStr(str: string): string {
 }
 
 const LEAVE_LABELS: Record<string, { label: string; emoji: string }> = {
-  VACATION:  { label: "Yillik ta'til",  emoji: "🏖" },
-  SICK:      { label: "Kasallik",        emoji: "🤒" },
-  PERSONAL:  { label: "Shaxsiy sabab",   emoji: "🏠" },
-  MATERNITY: { label: "Tug'ruq ta'tili", emoji: "🤱" },
-  UNPAID:    { label: "Haqsiz ta'til",   emoji: "📋" },
+  VACATION:  { get label() { return t("leave.vacation"); },  emoji: "🏖" },
+  SICK:      { get label() { return t("leave.sick"); }, emoji: "🤒" },
+  PERSONAL:  { get label() { return t("leave.personal"); }, emoji: "🏠" },
+  MATERNITY: { get label() { return t("leave.maternity"); }, emoji: "🤱" },
+  UNPAID:    { get label() { return t("leave.unpaid"); }, emoji: "📋" },
 };
 
 type EmpForm = {
@@ -74,6 +75,7 @@ function EmployeeModal({
   targetHospitalId?: string;
   currentUserRole?: string;
 }) {
+  useT();
   const { register, handleSubmit, reset, watch, setValue, formState: { errors, dirtyFields } } = useForm<EmpForm>({
     defaultValues: { gender: "FEMALE" },
   });
@@ -216,7 +218,7 @@ function EmployeeModal({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["employees"] });
       qc.invalidateQueries({ queryKey: ["employee-detail"] });
-      toast.success(employee ? "Xodim yangilandi" : "Xodim qo'shildi");
+      toast.success(employee ? t("m.em.1") : t("m.em.2"));
       onClose();
       reset();
     },
@@ -232,7 +234,7 @@ function EmployeeModal({
       <div className="relative card w-full sm:max-w-lg max-h-[92vh] sm:max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[var(--border)] shadow-2xl bg-[var(--bg-card)] text-[var(--text-primary)]">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--bg-card)]/90 backdrop-blur-md z-10">
           <h2 className="font-bold text-lg text-[var(--text-primary)]">
-            {employee ? "Xodimni tahrirlash" : "Yangi xodim qo'shish"}
+            {employee ? t("m.em.3") : t("m.em.4")}
           </h2>
           <button onClick={onClose} className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors">
             <X className="w-5 h-5" />
@@ -258,17 +260,17 @@ function EmployeeModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-sm font-bold text-[var(--text-primary)]">Profil rasmi</p>
+                <p className="text-sm font-bold text-[var(--text-primary)]">{t("m.em.5")}</p>
                 {employee?.id && !photoPreview && ["SUPER_ADMIN", "ASSISTANT_ADMIN", "DIRECTOR", "ADMIN"].includes(user?.role ?? "") && <EmployeeTerminalBadge hospitalId={targetHospitalId || employee.hospitalId || user?.hospitalId || undefined} employeeId={employee.id} photoUrl={employee.photoUrl} />}
               </div>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">JPG yoki PNG formatda</p>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">{t("m.em.6")}</p>
               <button
                 type="button"
                 onClick={() => setShowPhotoMenu(true)}
                 className="btn-secondary text-xs px-3 py-1 mt-2 inline-flex items-center gap-1.5"
               >
                 <ImageIcon className="w-3.5 h-3.5" />
-                {photoFile ? photoFile.name.substring(0, 16) + "..." : "Rasm tanlash"}
+                {photoFile ? photoFile.name.substring(0, 16) + "..." : t("m.em.7")}
               </button>
             </div>
             <input ref={photoRef}       type="file" accept="image/*"                    className="hidden" onChange={handlePhotoSelect} />
@@ -279,9 +281,9 @@ function EmployeeModal({
             <div className="col-span-2">
               <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">F.I.O *</label>
               <input
-                {...register("fullName", { required: "Ism kiritish shart", minLength: { value: 2, message: "Kamida 2 harf" } })}
+                {...register("fullName", { required: t("m.em.8"), minLength: { value: 2, message: t("m.em.9") } })}
                 className="input-field w-full text-[var(--text-primary)] font-medium"
-                placeholder="Masalan: Aziza Karimova"
+                placeholder={t("m.em.10")}
               />
               {errors.fullName && <p className="text-xs text-[var(--danger-strong)] mt-1 font-semibold">{errors.fullName.message}</p>}
             </div>
@@ -291,14 +293,14 @@ function EmployeeModal({
                 {lookupLoading && (
                   <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--bg-hover)] text-xs text-[var(--text-muted)]">
                     <div className="w-3 h-3 border border-[var(--brand)] border-t-transparent rounded-full animate-spin" />
-                    Arxivdan mos keluvchi xodimlar qidirilmoqda...
+                    {t("m.em.x.lookup")}
                   </div>
                 )}
 
                 {showLookup && lookupResults.length > 0 && (
                   <div className="space-y-2.5 p-3 rounded-xl border border-[var(--warning-soft)] bg-[var(--warning-soft)]">
                     <p className="text-xs font-bold text-[var(--warning-strong)] flex items-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4" /> Mos keluvchi arxiv yozuvlari topildi:
+                      <AlertTriangle className="w-4 h-4" /> {t("m.em.x.found")}
                     </p>
                     {lookupResults.map((r) => {
                       const confidenceColor =
@@ -306,9 +308,9 @@ function EmployeeModal({
                         r.confidence === 'MEDIUM' ? 'border-[var(--warning-soft)] bg-[var(--warning-soft)]' :
                                           'border-[var(--border)] bg-[var(--bg-soft)]';
                       const confidenceLabel =
-                        r.confidence === 'HIGH'   ? '🔴 Yuqori moslik' :
-                        r.confidence === 'MEDIUM' ? '🟡 O\'rta moslik'  :
-                                          '⚪ Past moslik';
+                        r.confidence === 'HIGH'   ? t("m.em.x.confHigh") :
+                        r.confidence === 'MEDIUM' ? t("m.em.x.confMid")  :
+                                          t("m.em.x.confLow");
 
                       return (
                         <div key={r.id} className={`rounded-xl border p-3 space-y-2 ${confidenceColor}`}>
@@ -340,10 +342,10 @@ function EmployeeModal({
                             <span>💰 {formatMoney(r.lastSalary)}</span>
                             {r.fireReason && (
                             <span>🚪 {
-                              r.fireReason === 'RESIGNED'    ? "O'z xohishi" :
-                              r.fireReason === 'FIRED'       ? "Bo'shatildi"  :
-                              r.fireReason === 'RETIRED'     ? "Pensiya"      :
-                              r.fireReason === 'TRANSFERRED' ? "O'tkazildi"   : "Boshqa"
+                              r.fireReason === 'RESIGNED'    ? t("m.em.11") :
+                              r.fireReason === 'FIRED'       ? t("m.em.12")  :
+                              r.fireReason === 'RETIRED'     ? t("m.em.13")      :
+                              r.fireReason === 'TRANSFERRED' ? t("m.em.14")   : t("m.em.15")
                             }</span>
                           )}
                           {r.hospital?.phone && <span>📞 {r.hospital.phone}</span>}
@@ -353,7 +355,7 @@ function EmployeeModal({
                           onClick={() => setBioEmpId(r.id)} 
                           className="w-full mt-2 text-xs text-[var(--brand-strong)] hover:underline font-bold py-1.5 rounded-lg bg-[var(--brand-soft)] hover:bg-[var(--brand-soft)] transition-colors flex items-center justify-center gap-1"
                         >
-                          Batafsil bio ko&apos;rish <ChevronRight className="w-3.5 h-3.5" />
+                          {t("m.em.x.bio")} <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     );
@@ -364,45 +366,45 @@ function EmployeeModal({
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">Jinsi</label>
+              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">{t("m.em.16")}</label>
               <select {...register("gender")} className="input-field w-full font-medium">
-                <option value="FEMALE">Ayol</option>
-                <option value="MALE">Erkak</option>
+                <option value="FEMALE">{t("m.em.17")}</option>
+                <option value="MALE">{t("m.em.18")}</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">Terminal ID</label>
-              <input {...register("employeeNo")} className="input-field w-full font-mono font-medium" placeholder="Avtomatik" />
+              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">{t("m.em.19")}</label>
+              <input {...register("employeeNo")} className="input-field w-full font-mono font-medium" placeholder={t("m.em.20")} />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">Telefon</label>
+              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">{t("m.em.21")}</label>
               <input {...register("phone")} className="input-field w-full font-medium" placeholder="+998901234567" />
             </div>
 
             {canSeePinfl && (
               <div>
                 <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">
-                  JSHSHIR <span className="normal-case font-medium text-[var(--text-muted)]">(ixtiyoriy)</span>
+                  {t("m.em.x.pinfl")} <span className="normal-case font-medium text-[var(--text-muted)]">{t("m.em.x.optional")}</span>
                 </label>
                 <input
                   {...register("pinfl", {
                     validate: (value) =>
-                      !value || /^\d{14}$/.test(value.replace(/[\s-]/g, "")) || "JSHSHIR 14 ta raqamdan iborat bo‘lishi kerak",
+                      !value || /^\d{14}$/.test(value.replace(/[\s-]/g, "")) || t("m.em.22"),
                   })}
                   inputMode="numeric"
                   autoComplete="off"
                   maxLength={20}
                   className="input-field w-full font-mono font-medium"
-                  placeholder="14 ta raqam"
+                  placeholder={t("m.em.23")}
                 />
                 {errors.pinfl && <p className="mt-1 text-xs text-[var(--danger-strong)]">{errors.pinfl.message}</p>}
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">Tug&apos;ilgan sana</label>
+              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">{t("m.em.x.birth")}</label>
               <input
                 {...register("birthDate")}
                 type="date"
@@ -412,7 +414,7 @@ function EmployeeModal({
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">Asosiy maosh</label>
+              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">{t("m.em.24")}</label>
               <input
                 {...register("baseSalary", { valueAsNumber: true })}
                 type="number"
@@ -422,18 +424,18 @@ function EmployeeModal({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">Bo&apos;lim *</label>
-              <select {...register("departmentId", { required: "Bo'lim tanlash shart" })} className="input-field w-full font-medium">
-                <option value="">Tanlang</option>
+              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">{t("m.em.x.dept")}</label>
+              <select {...register("departmentId", { required: t("m.em.25") })} className="input-field w-full font-medium">
+                <option value="">{t("m.em.26")}</option>
                 {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
               {errors.departmentId && <p className="text-xs text-[var(--danger-strong)] mt-1 font-semibold">{errors.departmentId.message}</p>}
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">Lavozim *</label>
-              <select {...register("positionId", { required: "Lavozim tanlash shart" })} className="input-field w-full font-medium">
-                <option value="">Tanlang</option>
+              <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">{t("m.em.27")}</label>
+              <select {...register("positionId", { required: t("m.em.28") })} className="input-field w-full font-medium">
+                <option value="">{t("m.em.26")}</option>
                 {positions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
               {errors.positionId && <p className="text-xs text-[var(--danger-strong)] mt-1 font-semibold">{errors.positionId.message}</p>}
@@ -444,7 +446,7 @@ function EmployeeModal({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-[var(--brand-strong)]" />
-                <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">Mobil Kirish (Login)</span>
+                <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">{t("m.em.29")}</span>
               </div>
               {hasAccount && (
                 <span className="text-[10px] bg-[var(--success-soft)] text-[var(--success-strong)] px-2 py-0.5 rounded-full font-bold">
@@ -454,12 +456,12 @@ function EmployeeModal({
             </div>
             <p className="text-xs text-[var(--text-muted)] font-medium">
               {hasAccount
-                ? "Username yoki parolni o'zgartirish uchun kiriting (aks holda o'zgarmaydi)"
-                : "Xodim mobil ilovaga kirishi uchun login ma'lumotlarini yarating"}
+                ? t("m.em.30")
+                : t("m.em.31")}
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Username</label>
+                <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5">{t("m.em.32")}</label>
                 <input
                   {...register("username")}
                   className="input-field w-full font-medium"
@@ -468,13 +470,13 @@ function EmployeeModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Parol</label>
+                <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5">{t("m.em.33")}</label>
                 <div className="relative">
                   <input
                     {...register("password")}
                     type={showPassword ? "text" : "password"}
                     className="input-field w-full pr-9 font-medium"
-                    placeholder={hasAccount ? "••••••••" : "min 6 belgi"}
+                    placeholder={hasAccount ? "••••••••" : t("m.em.34")}
                     autoComplete="new-password"
                   />
                   <button
@@ -490,9 +492,9 @@ function EmployeeModal({
           </div>
 
           <div className="flex gap-3 pt-3">
-            <button type="button" onClick={onClose} className="btn-secondary flex-1 py-2.5 font-bold">Bekor</button>
+            <button type="button" onClick={onClose} className="btn-secondary flex-1 py-2.5 font-bold">{t("m.em.35")}</button>
             <button type="submit" disabled={mutation.isPending} className="btn-primary flex-1 py-2.5 font-bold">
-              {mutation.isPending ? "Saqlanmoqda..." : (employee ? "Yangilash" : "Qo'shish")}
+              {mutation.isPending ? "Saqlanmoqda..." : (employee ? t("m.em.36") : t("m.em.37"))}
             </button>
           </div>
         </form>
@@ -506,13 +508,13 @@ function EmployeeModal({
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-bold transition-colors"
               onClick={() => { setShowPhotoMenu(false); photoRefCamera.current?.click(); }}>
               <Camera className="w-5 h-5 text-[var(--brand-strong)]" />
-              <span>Kameradan rasmga olish</span>
+              <span>{t("m.em.38")}</span>
             </button>
             <button type="button"
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-bold transition-colors"
               onClick={() => { setShowPhotoMenu(false); photoRef.current?.click(); }}>
               <ImageIcon className="w-5 h-5 text-[var(--brand-strong)]" />
-              <span>Galereyadan tanlash</span>
+              <span>{t("m.em.39")}</span>
             </button>
           </div>
         </div>
@@ -528,11 +530,11 @@ function EmployeeModal({
 }
 
 const FIRE_REASONS = [
-  { value: "RESIGNED",    label: "O'z xohishi bilan ketdi" },
-  { value: "FIRED",       label: "Ishdan bo'shatildi"       },
-  { value: "RETIRED",     label: "Pensiyaga chiqdi"         },
-  { value: "TRANSFERRED", label: "Boshqa joyga o'tdi"       },
-  { value: "OTHER",       label: "Boshqa sabab"             },
+  { value: "RESIGNED",    get label() { return t("m.em.fireResigned"); } },
+  { value: "FIRED",       get label() { return t("m.em.fireFired"); } },
+  { value: "RETIRED",     get label() { return t("m.em.fireRetired"); } },
+  { value: "TRANSFERRED", get label() { return t("m.em.fireTransferred"); } },
+  { value: "OTHER",       get label() { return t("m.em.fireOther"); } },
 ];
 
 function FireModal({
@@ -546,6 +548,7 @@ function FireModal({
   employee: any;
   targetHospitalId?: string;
 }) {
+  useT();
   const qc = useQueryClient();
   const [reason,  setReason]  = useState("RESIGNED");
   const [note,    setNote]    = useState("");
@@ -568,10 +571,10 @@ function FireModal({
       ),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["employees"] });
-      toast.success(`${employee.fullName} ishdan bo'shatildi`);
+      toast.success(t("m.em.x.fired", { name: employee.fullName }));
       onClose();
     },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.em.40")),
   });
 
   if (!open || !employee) return null;
@@ -587,7 +590,7 @@ function FireModal({
               <UserX className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-bold text-[var(--text-primary)] text-base">Ishdan bo&apos;shatish</h2>
+              <h2 className="font-bold text-[var(--text-primary)] text-base">{t("m.em.x.fireTitle")}</h2>
               <p className="text-xs text-[var(--text-muted)] font-medium">{employee.fullName}</p>
             </div>
           </div>
@@ -614,14 +617,14 @@ function FireModal({
                 {employee.department?.name} · {employee.position?.name}
               </p>
               <p className="text-[11px] text-[var(--text-muted)] font-semibold opacity-90 mt-0.5">
-                Ishga kirgan: {dayjs(employee.hiredAt).format("DD.MM.YYYY")}
+                {t("m.em.x.hired", { date: dayjs(employee.hiredAt).format("DD.MM.YYYY") })}
               </p>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">
-              Ketish sababi *
+              {t("m.em.x.reason")}
             </label>
             <select
               value={reason}
@@ -636,7 +639,7 @@ function FireModal({
 
           <div>
             <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">
-              Ketgan sana *
+              {t("m.em.x.leftDate")}
             </label>
             <input
               type="date"
@@ -649,22 +652,21 @@ function FireModal({
 
           <div>
             <label className="block text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1.5">
-              Qo&apos;shimcha izoh <span className="normal-case opacity-60 font-normal">(ixtiyoriy)</span>
+              {t("m.em.x.note")} <span className="normal-case opacity-60 font-normal">{t("m.em.x.optional")}</span>
             </label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className="input-field w-full resize-none font-medium"
               rows={3}
-              placeholder="Masalan: Shaxsiy sabablarga ko'ra..."
+              placeholder={t("m.em.41")}
             />
           </div>
 
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-soft)] text-[var(--warning-strong)] font-medium">
             <AlertTriangle className="w-4 h-4 text-[var(--warning-strong)] flex-shrink-0 mt-0.5" />
             <p className="text-xs leading-relaxed">
-              Xodim ishdan bo&apos;shatilgach arxivga o&apos;tkaziladi. 
-              Barcha tarixi (davomat, maosh) saqlanadi.
+              {t("m.em.x.archNote")}
             </p>
           </div>
         </div>
@@ -681,7 +683,7 @@ function FireModal({
             disabled={mutation.isPending}
             className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--warning-strong)] hover:opacity-90 text-[var(--bg-card)] text-sm font-bold transition-colors disabled:opacity-50"
           >
-            {mutation.isPending ? "Saqlanmoqda..." : "Bo'shatishni tasdiqlash"}
+            {mutation.isPending ? "Saqlanmoqda..." : t("m.em.42")}
           </button>
         </div>
       </div>
@@ -758,7 +760,7 @@ const EmpRow = memo(function EmpRow({
                   className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--success-soft)] text-[var(--success-strong)] whitespace-nowrap cursor-help"
                 >
                   <Palmtree className="w-3 h-3" />
-                  {LEAVE_LABELS[onLeave.type]?.emoji} Ta&apos;tilda
+                  {LEAVE_LABELS[onLeave.type]?.emoji} {t("m.em.x.onLeave")}
                 </span>
               )}
             </div>
@@ -778,10 +780,10 @@ const EmpRow = memo(function EmpRow({
       <td className="px-5 py-3.5 font-semibold text-[var(--text-primary)]">{emp.baseSalary == null ? "—" : formatMoney(emp.baseSalary)}</td>
       <td className="px-5 py-3.5">
       {emp.firedAt || emp.status === 'FIRED'
-        ? <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--danger-soft)] text-[var(--danger-strong)]">Ketgan</span>
+        ? <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--danger-soft)] text-[var(--danger-strong)]">{t("m.em.43")}</span>
         : emp.status === 'ON_LEAVE'
-        ? <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)]">Ta&apos;tilda</span>
-        : <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--success-soft)] text-[var(--success-strong)]">Faol</span>
+        ? <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)]">{t("m.em.x.onLeave")}</span>
+        : <span className="inline-flex items-center text-[11.5px] font-semibold px-[9px] py-[3px] rounded-full bg-[var(--success-soft)] text-[var(--success-strong)]">{t("m.em.44")}</span>
       }
       </td>
       <td className="px-5 py-3.5">
@@ -794,8 +796,8 @@ const EmpRow = memo(function EmpRow({
             <button
               onClick={() => onFire(emp)}
               className="px-2.5 py-1 rounded-lg text-xs font-bold text-[var(--warning-strong)] hover:text-[var(--warning-strong)] hover:bg-[var(--warning-soft)] transition-colors"
-              title="Ishdan bo'shatish">
-              Bo&apos;shatish
+              title={t("m.em.45")}>
+              {t("m.em.x.fire")}
             </button>
           )}
           <button
@@ -813,6 +815,7 @@ const EmpRow = memo(function EmpRow({
 function ImportMenu({ importing, fixing, onImport, onTemplate, onFixNumbers }: {
   importing: boolean; fixing: boolean; onImport: () => void; onTemplate: () => void; onFixNumbers: () => void;
 }) {
+  useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -824,15 +827,15 @@ function ImportMenu({ importing, fixing, onImport, onTemplate, onFixNumbers }: {
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
   }, [open]);
   const items = [
-    { icon: <Upload className="h-4 w-4" />, title: importing ? "Import..." : "CSV import", hint: "Ko'p xodimni bir vaqtda qo'shish", run: onImport, disabled: importing },
-    { icon: <Download className="h-4 w-4" />, title: "CSV shablon", hint: "Import uchun namuna fayl", run: onTemplate, disabled: false },
-    { icon: <b className="w-4 text-center font-mono text-sm">#</b>, title: fixing ? "Tuzatilmoqda..." : "Terminal ID tuzatish", hint: "Eski EMP-XXXXXX ID'larni raqamli formatga o'tkazish", run: onFixNumbers, disabled: fixing },
+    { icon: <Upload className="h-4 w-4" />, title: importing ? "Import..." : t("m.em.46"), hint: t("m.em.47"), run: onImport, disabled: importing },
+    { icon: <Download className="h-4 w-4" />, title: t("m.em.48"), hint: t("m.em.49"), run: onTemplate, disabled: false },
+    { icon: <b className="w-4 text-center font-mono text-sm">#</b>, title: fixing ? "Tuzatilmoqda..." : t("m.em.50"), hint: t("m.em.51"), run: onFixNumbers, disabled: fixing },
   ];
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} className="btn-secondary min-h-10 px-3 text-[13px]">
         <FolderInput className="h-4 w-4" aria-hidden />
-        <span className="hidden sm:inline">Import</span>
+        <span className="hidden sm:inline">{t("m.em.52")}</span>
         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
@@ -863,7 +866,7 @@ function ImportMenu({ importing, fixing, onImport, onTemplate, onFixNumbers }: {
 function PhotoRing({ pct, loading }: { pct: number; loading: boolean }) {
   const C = 2 * Math.PI * 22;
   return (
-    <svg viewBox="0 0 54 54" className={cn("h-[54px] w-[54px] flex-shrink-0", loading && "animate-pulse")} role="img" aria-label={`${pct}% xodimning rasmi bor`}>
+    <svg viewBox="0 0 54 54" className={cn("h-[54px] w-[54px] flex-shrink-0", loading && "animate-pulse")} role="img" aria-label={t("m.em.x.photoPct", { pct })}>
       <circle cx="27" cy="27" r="22" fill="none" stroke="var(--bg-soft)" strokeWidth="6" />
       <circle
         cx="27" cy="27" r="22" fill="none" stroke="var(--success)" strokeWidth="6" strokeLinecap="round"
@@ -885,7 +888,7 @@ function PhotoRing({ pct, loading }: { pct: number; loading: boolean }) {
  * keyinroq Muassasalar sahifasidagi "Sync" tugmasi bilan yuboriladi.
  */
 function showPhotoResult(_updatedEmp: any, toastId: string | number) {
-  toast.success("Rasm saqlandi", { id: toastId });
+  toast.success(t("m.em.53"), { id: toastId });
 }
 
 /** Yuklash umuman o'tmagan holat uchun tushunarli izoh */
@@ -894,18 +897,19 @@ function describeUploadError(err: any): string {
   if (serverMsg) return serverMsg;
 
   if (err?.code === "ECONNABORTED") {
-    return "Rasm yuklash juda uzoq davom etdi. Rasm saqlangan bo'lishi mumkin — sahifani yangilab tekshiring.";
+    return t("m.em.54");
   }
   if (err?.response?.status === 413) {
-    return "Rasm hajmi juda katta. Kichikroq rasm tanlang.";
+    return t("m.em.55");
   }
   if (!err?.response) {
-    return "Serverga ulanib bo'lmadi. Internet aloqasini tekshiring.";
+    return t("m.em.56");
   }
-  return "Rasm yuklashda xatolik. Qayta urinib ko'ring.";
+  return t("m.em.57");
 }
 
 export default function EmployeesPage() {
+  useT();
   const qc = useQueryClient();
   const router = useRouter();
   const { confirm } = useConfirmation();
@@ -1106,37 +1110,37 @@ export default function EmployeesPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => employeesApi.delete(id, params),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["employees"] }); toast.success("Xodim o'chirildi"); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "O'chirishda xatolik"),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["employees"] }); toast.success(t("m.em.58")); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.em.59")),
   });
 
   const bulkDeleteMutation = useMutation({
     mutationFn: () => employeesApi.bulkDelete(selectedIds, params),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["employees"] });
-      toast.success(`${selectedIds.length} ta xodim o'chirildi`);
+      toast.success(t("m.em.x.bulkDeleted", { n: selectedIds.length }));
       setSelectedIds([]);
     },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "O'chirishda xatolik"),
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.em.59")),
   });
 
   const bulkDeptMutation = useMutation({
     mutationFn: (deptId: string) => employeesApi.bulkMoveDepartment(selectedIds, deptId, params),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["employees"] });
-      toast.success(`${selectedIds.length} ta xodim bo'limi o'zgartirildi`);
+      toast.success(t("m.em.x.bulkMoved", { n: selectedIds.length }));
       setSelectedIds([]);
       setShowBulkDept(false);
       setBulkDeptId("");
     },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.em.40")),
   });
 
   const handleDeleteEmployee = async (id: string) => {
     const approved = await confirm({
-      title: "Xodim o‘chirilsinmi?",
-      description: "Tanlangan xodimni o‘chirishni tasdiqlang. Bog‘liq ma’lumot bo‘lsa tizim amalni rad etishi mumkin.",
-      confirmLabel: "O‘chirish",
+      title: t("m.em.60"),
+      description: t("m.em.61"),
+      confirmLabel: t("m.em.62"),
       tone: "danger",
     });
     if (approved) deleteMutation.mutate(id);
@@ -1144,9 +1148,9 @@ export default function EmployeesPage() {
 
   const handleBulkDelete = async () => {
     const approved = await confirm({
-      title: `${selectedIds.length} ta xodim o‘chirilsinmi?`,
-      description: "Bu amalni qaytarib bo‘lmaydi. Tanlangan xodimlar va ularga bog‘liq ruxsat etilgan ma’lumotlar o‘chiriladi.",
-      confirmLabel: "Barchasini o‘chirish",
+      title: t("m.em.x.bulkConfirm", { n: selectedIds.length }),
+      description: t("m.em.63"),
+      confirmLabel: t("m.em.64"),
       tone: "danger",
     });
     if (approved) bulkDeleteMutation.mutate();
@@ -1164,7 +1168,7 @@ export default function EmployeesPage() {
     try {
       const res = await employeesApi.exportExcel(params);
       downloadBlob(res.data, "xodimlar.xlsx");
-    } catch { toast.error("Export xatoligi"); }
+    } catch { toast.error(t("m.em.65")); }
   };
 
   const handleFixNumbers = async () => {
@@ -1173,9 +1177,9 @@ export default function EmployeesPage() {
       const res = await employeesApi.fixEmployeeNumbers(params);
       const result = res?.data ?? res;
       qc.invalidateQueries({ queryKey: ["employees"] });
-      toast.success(`Terminal ID tuzatildi: ${result?.fixed ?? 0} ta | o'tkazildi: ${result?.skipped ?? 0} ta`);
+      toast.success(t("m.em.x.fixed", { fixed: result?.fixed ?? 0, skipped: result?.skipped ?? 0 }));
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Xatolik");
+      toast.error(err?.response?.data?.message || t("m.em.40"));
     } finally { setFixing(false); }
   };
 
@@ -1198,29 +1202,29 @@ export default function EmployeesPage() {
 
       if (imported > 0) {
         const extras: string[] = [];
-        if (newDepts.length > 0) extras.push(`${newDepts.length} yangi bo'lim`);
-        if (newPos.length > 0)   extras.push(`${newPos.length} yangi lavozim`);
-        toast.success(`${imported} ta xodim import qilindi${extras.length ? ` (${extras.join(", ")} yaratildi)` : ""}`);
+        if (newDepts.length > 0) extras.push(t("m.em.x.newDepts", { n: newDepts.length }));
+        if (newPos.length > 0)   extras.push(t("m.em.x.newPos", { n: newPos.length }));
+        toast.success(t("m.em.x.imported", { n: imported }) + (extras.length ? t("m.em.x.created", { list: extras.join(", ") }) : ""));
       } else if (duplicates.length > 0) {
         toast.warning(
-          `Yangi xodim qo'shilmadi — ${duplicates.length} tasi allaqachon bazada bor`,
+          t("m.em.x.noneNew", { n: duplicates.length }),
         );
       } else {
-        toast.warning("Hech qanday xodim import qilinmadi");
+        toast.warning(t("m.em.66"));
       }
 
       // Dublikatlar — xato emas, lekin ko'rinishi kerak
       if (duplicates.length > 0 && imported > 0) {
         toast.warning(
-          `${duplicates.length} ta xodim o'tkazib yuborildi (allaqachon bazada bor): ` +
+          t("m.em.x.skipped", { n: duplicates.length }) +
             `${duplicates.slice(0, 2).join("; ")}${duplicates.length > 2 ? " ..." : ""}`,
           { duration: 10000 },
         );
       }
 
-      if (errs.length > 0) toast.error(`${errs.length} ta xatolik: ${errs.slice(0, 2).join("; ")}${errs.length > 2 ? " ..." : ""}`);
+      if (errs.length > 0) toast.error(t("m.em.x.errs", { n: errs.length }) + errs.slice(0, 2).join("; ") + (errs.length > 2 ? " ..." : ""));
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Import xatoligi");
+      toast.error(err?.response?.data?.message || t("m.em.67"));
     } finally { setImporting(false); }
   };
 
@@ -1233,7 +1237,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !uploadingEmpId) return;
     e.target.value = "";
-    const toastId = toast.loading("Rasm tayyorlanmoqda...");
+    const toastId = toast.loading(t("m.em.68"));
     try {
       // ⚠️ Xom kamera fayli 3-10 MB bo'ladi va sekin internetda yuklash
       //    1-2 daqiqa davom etardi. Server uni baribir 800x800 ga siqadi,
@@ -1242,11 +1246,11 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
       const prepared = await compressImage(file);
       if (prepared.size < original.size) {
         console.info(
-          `Rasm siqildi: ${formatBytes(original.size)} → ${formatBytes(prepared.size)}`,
+          t("m.em.x.compressed", { from: formatBytes(original.size), to: formatBytes(prepared.size) }),
         );
       }
 
-      toast.loading("Rasm yuklanmoqda...", { id: toastId });
+      toast.loading(t("m.em.69"), { id: toastId });
       const updatedEmp = await employeesApi.uploadPhoto(uploadingEmpId, prepared, params);
   
       qc.setQueriesData({ queryKey: ["employees"] }, (old: any) => {
@@ -1273,7 +1277,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
   return (
     <div className="min-h-screen">
-      <Topbar title="Xodimlar" subtitle={`Jami ${total} nafar xodim`} clock />
+      <Topbar title={t("m.em.70")} subtitle={t("m.em.x.total", { n: total })} clock />
 
       <input ref={csvInputRef}         type="file" accept=".csv"    className="hidden" onChange={handleCsvChange} />
       <input ref={photoInputRef}       type="file" accept="image/*"                    className="hidden" onChange={handlePhotoChange} />
@@ -1283,7 +1287,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         {isSuperLike(user?.role) && !selectedHospital && (
           <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-soft)] text-[var(--warning-strong)] text-sm font-semibold shadow-sm">
             <AlertTriangle className="w-5 h-5 flex-shrink-0 text-[var(--warning-strong)]" />
-            <span>Kasalxona tanlanmagan. <a href="/dashboard/hospitals" className="underline font-bold hover:text-[var(--warning-strong)]">Tanlash →</a></span>
+            <span>{t("m.em.71")} <a href="/dashboard/hospitals" className="underline font-bold hover:text-[var(--warning-strong)]">{t("m.em.72")}</a></span>
           </div>
         )}
 
@@ -1294,15 +1298,15 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             <input
               value={searchInput}
               onChange={(e) => handleSearchChange(e.target.value)}
-              placeholder="Ism, familiya, ID..."
-              aria-label="Xodim qidirish"
+              placeholder={t("m.em.73")}
+              aria-label={t("m.em.74")}
               className="input-field w-full !pl-10 !pr-9"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={() => handleSearchChange("")}
-                aria-label="Qidiruvni tozalash"
+                aria-label={t("m.em.75")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
@@ -1310,16 +1314,16 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             )}
           </div>
 
-          <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} aria-label="Bo'lim" className="input-field w-full sm:w-48">
-            <option value="">Barcha bo&apos;limlar</option>
+          <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} aria-label={t("m.em.76")} className="input-field w-full sm:w-48">
+            <option value="">{t("m.em.x.allDepts")}</option>
             {(departments as any[]).map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
 
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Holat" className="input-field w-full sm:w-40">
-            <option value="">Barcha holat</option>
-            <option value="ACTIVE">Faol</option>
-            <option value="ON_LEAVE">Ta&apos;tilda</option>
-            <option value="FIRED">Ketgan</option>
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label={t("m.em.77")} className="input-field w-full sm:w-40">
+            <option value="">{t("m.em.78")}</option>
+            <option value="ACTIVE">{t("m.em.44")}</option>
+            <option value="ON_LEAVE">{t("m.em.x.onLeave")}</option>
+            <option value="FIRED">{t("m.em.43")}</option>
           </select>
 
           <span className="hidden h-7 w-px bg-[var(--border)] lg:block" aria-hidden />
@@ -1327,7 +1331,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
           <div className="flex items-center gap-2">
             <button type="button" onClick={handleExcel} className="btn-secondary min-h-10 px-3 text-[13px]">
               <FileSpreadsheet className="h-4 w-4 text-[var(--success-strong)]" aria-hidden />
-              <span className="hidden sm:inline">Excel</span>
+              <span className="hidden sm:inline">{t("m.em.79")}</span>
             </button>
 
             <ImportMenu
@@ -1338,14 +1342,14 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 try {
                   const res = await employeesApi.csvTemplate();
                   downloadBlob(res.data, "hodimlar_shablon.csv");
-                } catch { toast.error("Shablon yuklab bo'lmadi"); }
+                } catch { toast.error(t("m.em.80")); }
               }}
               onFixNumbers={handleFixNumbers}
             />
 
             <button type="button" onClick={() => { setEditEmp(null); setModalOpen(true); }} className="btn-primary min-h-10 whitespace-nowrap px-3.5 text-[13px]">
               <Plus className="h-4 w-4" aria-hidden />
-              <span className="hidden sm:inline">Xodim</span> qo&apos;shish
+              <span className="hidden sm:inline">{t("m.em.81")}</span> {t("m.em.x.addSuffix")}
             </button>
           </div>
         </section>
@@ -1355,18 +1359,18 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
           <section className="card flex flex-wrap items-center gap-4 px-[18px] py-3.5">
             <PhotoRing pct={statsLoading ? 0 : photoStats.pct} loading={statsLoading} />
             <div className="min-w-0 flex-1">
-              <b className="block text-sm font-semibold">Profil rasmi holati</b>
+              <b className="block text-sm font-semibold">{t("m.em.82")}</b>
               <span className="text-[12.5px] text-[var(--text-muted)] tabular-nums">
                 {statsLoading
-                  ? "yuklanmoqda..."
-                  : `${photoStats.withPhoto} ta rasmli (${photoStats.pct}%) · ${photoStats.withoutPhoto} ta rasmsiz`}
+                  ? t("m.em.x.loading")
+                  : t("m.em.x.photoStats", { a: photoStats.withPhoto, pct: photoStats.pct, b: photoStats.withoutPhoto })}
               </span>
             </div>
-            <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label="Rasm bo'yicha filtr">
+            <div className="flex rounded-[12px] bg-[var(--bg-soft)] p-1" role="radiogroup" aria-label={t("m.em.83")}>
               {([
-                { v: "all", l: "Barchasi", count: photoStats.total },
-                { v: "with", l: "Rasmli", count: photoStats.withPhoto },
-                { v: "without", l: "Rasmsiz", count: photoStats.withoutPhoto },
+                { v: "all", l: t("m.em.84"), count: photoStats.total },
+                { v: "with", l: t("m.em.85"), count: photoStats.withPhoto },
+                { v: "without", l: t("m.em.86"), count: photoStats.withoutPhoto },
               ] as const).map((pf) => (
                 <button
                   key={pf.v}
@@ -1401,7 +1405,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             </div>
           ))}
           {!isLoading && !isPending && employees.length === 0 && (
-            <div className="card p-8 text-center text-[var(--text-muted)] font-medium text-sm border border-[var(--border)]">Xodimlar topilmadi</div>
+            <div className="card p-8 text-center text-[var(--text-muted)] font-medium text-sm border border-[var(--border)]">{t("m.em.87")}</div>
           )}
           {employees.map((emp: any) => (
             <div key={emp.id} className={cn("card p-4 transition-all", selectedIds.includes(emp.id) && "ring-2 ring-[var(--brand)]")}>
@@ -1443,7 +1447,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                         className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--success-soft)] text-[var(--success-strong)]"
                       >
                         <Palmtree className="w-2.5 h-2.5" />
-                        {LEAVE_LABELS[onLeaveMap.get(emp.id)?.type]?.emoji} Ta&apos;tilda
+                        {LEAVE_LABELS[onLeaveMap.get(emp.id)?.type]?.emoji} {t("m.em.x.onLeave")}
                       </span>
                     )}
                   </div>
@@ -1451,10 +1455,10 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 </button>
 
                 {emp.firedAt || emp.status === 'FIRED'
-                  ? <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--danger-soft)] text-[var(--danger-strong)] flex-shrink-0">Ketgan</span>
+                  ? <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--danger-soft)] text-[var(--danger-strong)] flex-shrink-0">{t("m.em.43")}</span>
                   : emp.status === 'ON_LEAVE'
-                  ? <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)] flex-shrink-0">Ta&apos;tilda</span>
-                  : <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--success-soft)] text-[var(--success-strong)] flex-shrink-0">Faol</span>
+                  ? <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-strong)] flex-shrink-0">{t("m.em.x.onLeave")}</span>
+                  : <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--success-soft)] text-[var(--success-strong)] flex-shrink-0">{t("m.em.44")}</span>
                 }
               </div>
 
@@ -1482,7 +1486,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                       onClick={() => { setFireEmp(emp); setFireModalOpen(true); }}
                       className="text-[var(--warning-strong)] hover:text-[var(--warning-strong)] px-2 py-1 rounded text-xs font-bold"
                     >
-                      Bo&apos;shatish
+                      {t("m.em.x.fire")}
                     </button>
                   )}
                   <button
@@ -1519,7 +1523,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                         : <Square className="w-4 h-4" />}
                     </button>
                   </th>
-                  {["Xodim", "Bo'lim", "Lavozim", "Terminal ID", "Asosiy maosh", "Holat", ""].map((h) => (
+                  {[t("m.em.81"), t("m.em.76"), t("m.em.88"), t("m.em.19"), t("m.em.24"), t("m.em.77"), ""].map((h) => (
                     <th key={h} className="text-left px-5 py-[11px] text-[11.5px] font-semibold text-[var(--text-muted)] whitespace-nowrap">
                       {h}
                     </th>
@@ -1557,7 +1561,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 {!isLoading && !isPending && employees.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-5 py-12 text-center text-[var(--text-muted)] text-sm font-bold">
-                      Xodimlar topilmadi
+                      {t("m.em.87")}
                     </td>
                   </tr>
                 )}
@@ -1572,14 +1576,14 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
             )}
             {!hasNextPage && employees.length > 0 && !isLoading && (
               <p className="text-center text-xs text-[var(--text-muted)] font-bold py-3 border-t border-[var(--border)]">
-                Barcha {total} ta xodim yuklandi ✓
+                {t("m.em.x.allLoaded", { n: total })}
               </p>
             )}
           </div>
 
           {employees.length > 0 && (
             <div className="px-5 py-3 border-t border-[var(--border)] bg-[var(--bg-card)]/50 text-xs font-bold text-[var(--text-muted)]">
-              {employees.length} / {total} ta ko&apos;rsatilmoqda
+              {t("m.em.x.shown", { a: employees.length, b: total })}
             </div>
           )}
         </div>
@@ -1606,14 +1610,14 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         <div className="fixed bottom-6 inset-x-4 z-50 max-w-xl mx-auto animate-in slide-in-from-bottom-5 duration-200">
           {showBulkDept && (
             <div className="mb-2 bg-[var(--bg-card)] rounded-2xl border border-[var(--border)] p-3.5 shadow-2xl space-y-2">
-              <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">O&apos;tkaziladigan bo&apos;limni tanlang</p>
+              <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">{t("m.em.x.pickDept")}</p>
               <div className="flex gap-2">
                 <select
                   className="input-field flex-1 text-sm font-medium"
                   value={bulkDeptId}
                   onChange={(e) => setBulkDeptId(e.target.value)}
                 >
-                  <option value="">Bo&apos;lim tanlang</option>
+                  <option value="">{t("m.em.x.chooseDept")}</option>
                   {(departments as any[]).map((d: any) => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
@@ -1623,14 +1627,14 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                   disabled={!bulkDeptId || bulkDeptMutation.isPending}
                   className="btn-primary text-sm px-4 whitespace-nowrap font-bold"
                 >
-                  {bulkDeptMutation.isPending ? "..." : "Saqlash"}
+                  {bulkDeptMutation.isPending ? "..." : t("m.em.89")}
                 </button>
               </div>
             </div>
           )}
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--text-primary)] px-4 py-2.5 text-[var(--bg-card)] shadow-dialog">
             <span className="text-sm font-semibold tabular-nums">
-              {selectedIds.length} ta xodim tanlandi
+              {t("m.em.x.selected", { n: selectedIds.length })}
             </span>
             <div className="flex items-center gap-1.5">
               <button
@@ -1640,7 +1644,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 className="flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-semibold hover:bg-white/10 dark:hover:bg-black/10"
               >
                 <Building2 className="h-4 w-4" aria-hidden />
-                <span>Bo&apos;lim</span>
+                <span>{t("m.em.x.deptShort")}</span>
               </button>
               <button
                 type="button"
@@ -1649,12 +1653,12 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                 className="flex items-center gap-1.5 rounded-[10px] bg-[var(--danger)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
               >
                 <Trash2 className="h-4 w-4" aria-hidden />
-                {bulkDeleteMutation.isPending ? "..." : <span>O&apos;chirish</span>}
+                {bulkDeleteMutation.isPending ? "..." : <span>{t("m.em.x.del")}</span>}
               </button>
               <button
                 type="button"
                 onClick={() => { setSelectedIds([]); setShowBulkDept(false); }}
-                aria-label="Tanlovni bekor qilish"
+                aria-label={t("m.em.90")}
                 className="rounded-[10px] p-1.5 hover:bg-white/10 dark:hover:bg-black/10"
               >
                 <X className="h-4 w-4" />
@@ -1672,13 +1676,13 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-bold transition-colors"
               onClick={() => { setShowPhotoMenuMain(false); photoInputCameraRef.current?.click(); }}>
               <Camera className="w-5 h-5 text-[var(--brand-strong)]" />
-              <span>Kameradan rasmga olish</span>
+              <span>{t("m.em.38")}</span>
             </button>
             <button type="button"
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-bold transition-colors"
               onClick={() => { setShowPhotoMenuMain(false); photoInputRef.current?.click(); }}>
               <ImageIcon className="w-5 h-5 text-[var(--brand-strong)]" />
-              <span>Galereyadan tanlash</span>
+              <span>{t("m.em.39")}</span>
             </button>
           </div>
         </div>

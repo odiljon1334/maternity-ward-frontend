@@ -31,7 +31,7 @@ export default function TopLateCard({ topLate }: { topLate?: any[] }) {
               Ko&apos;p kechikkanlar
             </h3>
             <p className="mt-0.5 text-[12.5px] text-[var(--text-muted)]">
-              Shu oy bo&apos;yicha eng ko&apos;p kechikkan xodimlar
+              {t("m.tl.x.sub")}
             </p>
           </div>
         </div>

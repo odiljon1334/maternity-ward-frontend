@@ -108,7 +108,7 @@ function LeaveGantt({ leaves, onOpen }: { leaves: any[]; onOpen: (l: any) => voi
         {rows.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-12 text-center text-[var(--text-muted)]">
             <CalendarCheck className="h-8 w-8 opacity-60" aria-hidden />
-            Bu oyda ta&apos;til yo‘q
+            {t("m.lv.x.none")}
           </div>
         ) : (
           <div className="grid min-w-[760px] gap-[2px] text-[11px]" style={{ gridTemplateColumns: `180px repeat(${n}, minmax(20px, 1fr))` }}>
