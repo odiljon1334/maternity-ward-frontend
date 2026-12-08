@@ -535,6 +535,12 @@ export interface TerminalDeliveryEmployee {
 export interface PersonDeliveryPeople {
   employees: TerminalDeliveryEmployee[]; counts: Record<PersonDeliveryFilter,number>; total:number; page:number; pageSize:number;
 }
+export type TerminalInfo = { ok: boolean; online: string; error?: string; latencyMs?: number; model?: string | null; serialNumber?: string | null; firmwareVersion?: string | null; deviceTime?: string | null; driftSec?: number | null; persons?: number | null };
+export type TerminalIssue = { employeeNo: string; name: string; employeeId: string | null };
+export type TerminalCompare = { onTerminal: number; expected: number; rights: TerminalIssue[]; missing: TerminalIssue[]; missingNoPhoto: TerminalIssue[]; noface: TerminalIssue[]; extra: TerminalIssue[]; checkedAt: string };
+export type TerminalRepairKind = "rights" | "missing" | "noface" | "extra";
+export type TerminalLog = { id: string; action: string; ok: boolean; message: string | null; userId: string | null; createdAt: string };
+
 export const hikvisionApi = {
   personDeliveryPeople: (hospitalId:string, employeeId?:string, filter:PersonDeliveryFilter="ALL", page=1, summary=false) =>
     api.get(`/hikvision/person-delivery-people/${hospitalId}`, {params:{employeeId,filter,page,summary}}).then(r=>r.data.data as PersonDeliveryPeople),
@@ -555,6 +561,19 @@ export const hikvisionApi = {
   getTerminalsWithStatus: (hospitalId: string) =>
     api.get(`/hikvision/terminals?hospitalId=${hospitalId}`),
   
+  // Terminal boshqaruvi (backend: /hikvision/terminals/:id/…, SUPER_ADMIN va ASSISTANT_ADMIN)
+  terminalInfo: (id: string, hospitalId: string) =>
+    api.get(`/hikvision/terminals/${id}/info`, { params: { hospitalId }, timeout: 45_000 }).then((r) => r.data.data as TerminalInfo),
+  terminalSyncTime: (id: string, hospitalId: string) =>
+    api.post(`/hikvision/terminals/${id}/time`, { hospitalId }).then((r) => r.data.data as { ok: boolean; driftSec: number | null }),
+  terminalCompare: (id: string, hospitalId: string) =>
+    api.get(`/hikvision/terminals/${id}/compare`, { params: { hospitalId }, timeout: 120_000 }).then((r) => r.data.data as TerminalCompare),
+  terminalRepair: (id: string, hospitalId: string, kind: TerminalRepairKind) =>
+    api.post(`/hikvision/terminals/${id}/repair`, { hospitalId, kind }, { timeout: 120_000 }).then((r) => r.data.data as { kind: string; total: number; queued: number; removed: number; failed: { employeeNo: string; reason: string }[] }),
+  terminalBackfill: (id: string, hospitalId: string, range?: { from?: string; to?: string }) =>
+    api.post(`/hikvision/terminals/${id}/backfill`, { hospitalId, ...range }, { timeout: 180_000 }).then((r) => r.data.data as { found: number; imported: number; duplicate: number; skipped: number; from: string; to: string }),
+  terminalLogs: (id: string, hospitalId: string, limit = 20) =>
+    api.get(`/hikvision/terminals/${id}/logs`, { params: { hospitalId, limit } }).then((r) => r.data.data as TerminalLog[]),
   // Qayta yoqish — faqat SUPER_ADMIN (backend: POST /hikvision/devices/:devIndex/reboot)
   rebootTerminal: (devIndex: string) => api.post(`/hikvision/devices/${encodeURIComponent(devIndex)}/reboot`).then((r) => r.data),
   // Sync — fon vazifasi: POST darhol qaytadi, holat GET bilan kuzatiladi

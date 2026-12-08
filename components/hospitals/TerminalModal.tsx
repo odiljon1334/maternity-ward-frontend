@@ -5,9 +5,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { toast } from "sonner";
 import {
-  Activity, AlertCircle, CheckCircle2, ChevronDown, Copy, Cpu, DoorOpen, GitCompare, Loader2, Plus, PlugZap, Power, RefreshCw, ScanFace, Send, Trash2, X,
+  Activity, AlertCircle, Check, CheckCircle2, ChevronDown, Clock3, Copy, Cpu, Download, GitCompare, History, Loader2, Plus, PlugZap, Power, RefreshCw, ScanFace, Send, Trash2, X,
 } from "lucide-react";
-import { hikvisionApi } from "@/lib/api";
+import { hikvisionApi, type TerminalCompare, type TerminalInfo, type TerminalRepairKind } from "@/lib/api";
 import { cn, formatTerminalConnectivity } from "@/lib/utils";
 import { useConfirmation } from "@/components/ui";
 import { useTerminalSync } from "@/components/settings/TerminalSync";
@@ -37,6 +37,46 @@ const SmBtn = ({ children, className, ...p }: React.ButtonHTMLAttributes<HTMLBut
   <button type="button" {...p} className={cn("inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-[var(--border)] bg-[var(--bg-card)] px-3 text-[12.5px] font-semibold transition-colors hover:bg-[var(--bg-soft)] disabled:cursor-not-allowed disabled:opacity-45", className)}>{children}</button>
 );
 
+const fmtDrift = (sec: number) => {
+  const a = Math.abs(sec), sign = sec > 0 ? "+" : sec < 0 ? "−" : "";
+  return a < 60 ? `${sign}${a} s` : a < 3600 ? `${sign}${Math.round(a / 60)} daq` : `${sign}${(a / 3600).toFixed(1)} soat`;
+};
+const LOG_ICON: Record<string, React.ElementType> = { INFO: Activity, TIME_SYNC: Clock3, COMPARE: GitCompare, REPAIR: RefreshCw, BACKFILL: Download };
+
+// Solishtiruv qatorlari: kalit, ogohlantiruvchimi, sarlavha, izoh, tuzatish tugmasi
+const CMP_ROWS: [TerminalRepairKind, boolean, string, string, string][] = [
+  ["rights", true, "Huquqlari yo‘q (doorRight / RightPlan)", "Terminalda bor, lekin yuz tanilmaydi — eshik huquqi va jadval shabloni berilmagan", "Huquqlarni tiklash"],
+  ["missing", true, "Terminalda yo‘q", "Tizimda faol, lekin terminalga yetkazilmagan", "Yuborish"],
+  ["noface", true, "Yuz rasmi yuklanmagan", "Shaxs bor, yuz yozuvi (FaceDataRecord) yo‘q", "Rasmlarni yuborish"],
+  ["extra", false, "Ortiqcha yozuvlar", "Terminalda bor, tizimda yo‘q yoki bo‘shagan", "Terminaldan o‘chirish"],
+];
+
+/** Terminal jurnali — oxirgi amallar */
+function TerminalLogList({ id, hid }: { id: string; hid: string }) {
+  const q = useQuery({ queryKey: ["terminal-logs", id], queryFn: () => hikvisionApi.terminalLogs(id, hid, 8), staleTime: 10_000 });
+  const L = q.data ?? [];
+  return (
+    <div className="rounded-[14px] border border-[var(--border)] px-3.5 py-3">
+      <h4 className="mb-2 flex items-center gap-2 text-[13px] font-semibold"><History className="h-4 w-4" />Jurnal</h4>
+      {q.isLoading ? <div className="h-10 animate-pulse rounded-lg bg-[var(--bg-soft)]" />
+        : L.length ? (
+          <div className="flex flex-col gap-1.5 text-[12.5px]">
+            {L.map((l) => {
+              const I = LOG_ICON[l.action] ?? Activity;
+              return (
+                <div key={l.id} className="grid grid-cols-[88px_16px_minmax(0,1fr)] items-start gap-2">
+                  <time className="tabular-nums text-[var(--text-muted)]">{dt(l.createdAt)}</time>
+                  <I className={cn("mt-px h-4 w-4", l.ok ? "text-[var(--text-muted)]" : "text-[var(--danger-strong)]")} />
+                  <span className={cn(!l.ok && "text-[var(--danger-strong)]")}>{l.message}{!l.userId && <em className="ml-1.5 not-italic text-[var(--text-muted)]">· avtomatik</em>}</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : <p className="text-[12.5px] text-[var(--text-muted)]">Hali amal bajarilmagan</p>}
+    </div>
+  );
+}
+
 // Terminal ulash/boshqarish — SUPER/ASSISTANT admin (Muassasalar). Dizayn: spp-terminal.js (TermUI)
 export function TerminalModal({ open, onClose, hospital }: { open: boolean; onClose: () => void; hospital: any }) {
   const qc = useQueryClient();
@@ -47,6 +87,8 @@ export function TerminalModal({ open, onClose, hospital }: { open: boolean; onCl
   const [errs, setErrs] = useState<{ name?: string; dev?: string }>({});
   const [openId, setOpenId] = useState<string | null>(null);
   const [res, setRes] = useState<Record<string, Res>>({});
+  const [info, setInfo] = useState<Record<string, TerminalInfo>>({});
+  const [cmp, setCmp] = useState<Record<string, TerminalCompare>>({});
   const sync = useTerminalSync(hid);
   const job = sync.job;
 
@@ -75,14 +117,61 @@ export function TerminalModal({ open, onClose, hospital }: { open: boolean; onCl
     onSuccess: (_r, t) => { setR(t.id, { k: "ok", m: "Buyruq qabul qilindi · terminal qayta ulanishi kutilmoqda" }); setTimeout(inv, 60_000); },
     onError: (e: any, t) => setR(t.id, { k: "bad", m: e?.response?.data?.message || "Qayta yoqib bo‘lmadi" }),
   });
+  const logsInv = (id: string) => qc.invalidateQueries({ queryKey: ["terminal-logs", id] });
+  const msg = (e: any, fb: string) => e?.response?.data?.message || fb;
   const ping = async (t: any) => {
-    setR(t.id, { k: "run", m: "Gateway orqali holat so‘ralmoqda…" });
-    const r = await tq.refetch();
-    const fresh = ((r.data as any[]) ?? []).find((x) => x.id === t.id);
-    if (!fresh) return setR(t.id, null);
-    setR(t.id, fresh.gatewayReachable === false ? { k: "bad", m: "Gateway bilan aloqa yo‘q · terminal holati noma’lum" }
-      : fresh.onlineStatus === "online" ? { k: "ok", m: `Javob berdi · ${formatTerminalConnectivity(fresh)}` }
-      : { k: "bad", m: `Javob yo‘q · ${formatTerminalConnectivity(fresh)}` });
+    setR(t.id, { k: "run", m: "Gateway orqali terminal so‘ralmoqda…" });
+    try {
+      const i = await hikvisionApi.terminalInfo(t.id, hid as string);
+      setInfo((p) => ({ ...p, [t.id]: i }));
+      setR(t.id, i.ok ? { k: "ok", m: `Javob berdi · ${i.latencyMs} ms${i.driftSec != null ? ` · vaqt farqi ${fmtDrift(i.driftSec)}` : ""}` }
+        : { k: "bad", m: `Javob yo‘q · ${i.error ?? "terminal javob bermadi"}` });
+      inv();
+    } catch (e) { setR(t.id, { k: "bad", m: msg(e, "Tekshirib bo‘lmadi") }); }
+    logsInv(t.id);
+  };
+  const fixTime = async (t: any) => {
+    setR(t.id, { k: "run", m: "Terminal vaqti server bilan tenglanmoqda…" });
+    try {
+      const r = await hikvisionApi.terminalSyncTime(t.id, hid as string);
+      setInfo((p) => ({ ...p, [t.id]: { ...p[t.id], driftSec: r.driftSec } as TerminalInfo }));
+      setR(t.id, { k: "ok", m: `Vaqt to‘g‘rilandi${r.driftSec != null ? ` · farq ${fmtDrift(r.driftSec)}` : ""}` });
+    } catch (e) { setR(t.id, { k: "bad", m: msg(e, "Vaqtni o‘zgartirib bo‘lmadi") }); }
+    logsInv(t.id);
+  };
+  const compare = async (t: any) => {
+    setR(t.id, { k: "run", m: "Terminaldagi ro‘yxat o‘qilmoqda va tizim bilan solishtirilmoqda…" });
+    try {
+      const c = await hikvisionApi.terminalCompare(t.id, hid as string);
+      setCmp((p) => ({ ...p, [t.id]: c }));
+      const n = c.rights.length + c.missing.length + c.noface.length + c.extra.length;
+      setR(t.id, n ? { k: "bad", m: `${n} ta nomuvofiqlik topildi — quyida tuzating` } : { k: "ok", m: "Terminal tizim bilan to‘liq mos" });
+    } catch (e) { setR(t.id, { k: "bad", m: msg(e, "Solishtirib bo‘lmadi") }); }
+    logsInv(t.id);
+  };
+  const repair = async (t: any, kind: TerminalRepairKind) => {
+    if (kind === "extra") {
+      const ok = await confirm({ title: "Ortiqcha yozuvlar o‘chirilsinmi?", description: `«${t.name}» terminalidan tizimda faol bo‘lmagan ${cmp[t.id]?.extra.length ?? 0} ta yozuv olib tashlanadi. Bu odamlar terminaldan o‘ta olmaydi.`, confirmLabel: "O‘chirish", tone: "danger" });
+      if (!ok) return;
+    }
+    setR(t.id, { k: "run", m: "Tuzatish yuborilmoqda…" });
+    try {
+      const r = await hikvisionApi.terminalRepair(t.id, hid as string, kind);
+      setR(t.id, { k: r.failed.length ? "bad" : "ok", m: `${r.queued} ta navbatga qo‘yildi${r.removed ? `, ${r.removed} ta o‘chirildi` : ""}${r.failed.length ? `, ${r.failed.length} ta xato` : ""} · yetkazilishi quyidagi «yuklash holati»da` });
+      setCmp((p) => { const c = p[t.id]; return c ? { ...p, [t.id]: { ...c, [kind]: [] } } : p; });
+      qc.invalidateQueries({ queryKey: ["person-deliveries", hid] });
+    } catch (e) { setR(t.id, { k: "bad", m: msg(e, "Tuzatib bo‘lmadi") }); }
+    logsInv(t.id);
+  };
+  const backfill = async (t: any) => {
+    const ok = await confirm({ title: "O‘tishlar terminal xotirasidan yuklansinmi?", description: `«${t.name}» terminalida oxirgi 24 soatda qayd etilgan, lekin tizimga yetib kelmagan kelish-ketishlar davomatga qo‘shiladi. Avval kelganlari takrorlanmaydi.`, confirmLabel: "Yuklash", tone: "primary" });
+    if (!ok) return;
+    setR(t.id, { k: "run", m: "Terminal jurnali o‘qilmoqda…" });
+    try {
+      const r = await hikvisionApi.terminalBackfill(t.id, hid as string);
+      setR(t.id, { k: "ok", m: `${r.found} ta o‘tish topildi: ${r.imported} tasi davomatga qo‘shildi, ${r.duplicate} tasi avval bor edi${r.skipped ? `, ${r.skipped} tasi o‘tkazib yuborildi` : ""}` });
+    } catch (e) { setR(t.id, { k: "bad", m: msg(e, "Yuklab bo‘lmadi") }); }
+    logsInv(t.id);
   };
   const submit = () => {
     const e: typeof errs = {};
@@ -180,6 +269,10 @@ export function TerminalModal({ open, onClose, hospital }: { open: boolean; onCl
                               <div><span className="block text-[11.5px] text-[var(--text-muted)]">Oxirgi aloqa</span><b className="font-semibold">{dt(t.lastSeenAt)}</b></div>
                               <div><span className="block text-[11.5px] text-[var(--text-muted)]">Tekshirilgan</span><b className="font-semibold">{dt(t.statusCheckedAt)}</b></div>
                               <div><span className="block text-[11.5px] text-[var(--text-muted)]">Qo‘shilgan</span><b className="font-semibold">{dt(t.createdAt)}</b></div>
+                              <div><span className="block text-[11.5px] text-[var(--text-muted)]">Model</span><b className="font-semibold">{info[t.id]?.model ?? t.model ?? "—"}</b></div>
+                              <div><span className="block text-[11.5px] text-[var(--text-muted)]">Seriya raqami</span><b className="break-all font-mono font-semibold">{info[t.id]?.serialNumber ?? t.serialNumber ?? "—"}</b></div>
+                              <div><span className="block text-[11.5px] text-[var(--text-muted)]">Proshivka</span><b className="font-semibold">{info[t.id]?.firmwareVersion ?? t.firmwareVersion ?? "—"}</b></div>
+                              <div><span className="block text-[11.5px] text-[var(--text-muted)]">O‘tishlar yuklangan</span><b className="font-semibold">{dt(t.lastBackfillAt)}</b></div>
                               <div className="col-span-full"><span className="block text-[11.5px] text-[var(--text-muted)]">devIndex (Gateway UUID)</span>
                                 <b className="break-all font-mono font-semibold">{t.devIndex}</b>
                                 <button type="button" aria-label="Nusxa olish" className="ml-1 align-[-2px] text-[var(--text-muted)] hover:text-[var(--text-primary)]" onClick={() => { void navigator.clipboard?.writeText(t.devIndex); toast.success("devIndex nusxalandi"); }}><Copy className="h-[13px] w-[13px]" /></button>
@@ -194,10 +287,27 @@ export function TerminalModal({ open, onClose, hospital }: { open: boolean; onCl
                                 </ul>
                               </div>
                             )}
+                            {info[t.id]?.ok && (() => {
+                              const i = info[t.id], c = cmp[t.id], warn = Math.abs(i.driftSec ?? 0) >= 60;
+                              return (
+                                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
+                                  <div className="rounded-[14px] border border-[var(--border)] px-3.5 py-3"><small className="block text-[11.5px] text-[var(--text-muted)]">Xodimlar terminalda</small><b className="text-[17px] font-semibold tabular-nums">{i.persons ?? "—"}{c && <em className="ml-1 text-[13px] font-medium not-italic text-[var(--text-muted)]">/ {c.expected} faol</em>}</b></div>
+                                  <div className="rounded-[14px] border border-[var(--border)] px-3.5 py-3"><small className="block text-[11.5px] text-[var(--text-muted)]">Javob vaqti</small><b className="text-[17px] font-semibold tabular-nums">{i.latencyMs} ms</b></div>
+                                  <div className={cn("rounded-[14px] border px-3.5 py-3", warn ? "border-[var(--warning)] bg-[var(--warning-soft)]" : "border-[var(--border)]")}>
+                                    <small className="block text-[11.5px] text-[var(--text-muted)]">Vaqt farqi (server bilan)</small>
+                                    <b className={cn("text-[17px] font-semibold tabular-nums", warn && "text-[var(--warning-strong)]")}>{i.driftSec == null ? "—" : fmtDrift(i.driftSec)}</b>
+                                    {i.driftSec != null && (warn && online
+                                      ? <button type="button" onClick={() => void fixTime(t)} className="block text-[12px] font-semibold text-[var(--brand-strong)] hover:underline">To‘g‘rilash →</button>
+                                      : <small className="block text-[11.5px] text-[var(--text-muted)]">me’yorda</small>)}
+                                  </div>
+                                </div>
+                              );
+                            })()}
                             <div className="flex flex-wrap items-center gap-2">
                               <SmBtn onClick={() => void ping(t)} disabled={!t.isActive || r?.k === "run"}><Activity className="h-4 w-4" />Aloqani tekshirish</SmBtn>
-                              <SmBtn disabled title="Serverda hali yo‘q — tez orada"><GitCompare className="h-4 w-4" />Tizim bilan solishtirish</SmBtn>
-                              <SmBtn disabled title="Serverda hali yo‘q — tez orada"><DoorOpen className="h-4 w-4" />Eshikni ochish</SmBtn>
+                              <SmBtn onClick={() => void compare(t)} disabled={!online || r?.k === "run"}><GitCompare className="h-4 w-4" />Tizim bilan solishtirish</SmBtn>
+                              <SmBtn onClick={() => void fixTime(t)} disabled={!online || r?.k === "run"}><Clock3 className="h-4 w-4" />Vaqtni to‘g‘rilash</SmBtn>
+                              <SmBtn onClick={() => void backfill(t)} disabled={!online || r?.k === "run"} title="Uzilish paytida terminal saqlagan o‘tishlarni davomatga qo‘shish"><Download className="h-4 w-4" />O‘tishlarni yuklash</SmBtn>
                               <span className="flex-1" />
                               <SmBtn disabled={!online || reboot.isPending}
                                 onClick={() => void confirm({ title: "Terminal qayta yoqilsinmi?", description: `«${t.name}» taxminan 1–2 daqiqa ishlamaydi. Bu vaqtdagi o‘tishlar terminal xotirasida saqlanadi.`, confirmLabel: "Qayta yoqish", tone: "warning" }).then((ok) => ok && reboot.mutate(t))}>
@@ -214,6 +324,35 @@ export function TerminalModal({ open, onClose, hospital }: { open: boolean; onCl
                                 {r.k === "ok" ? <CheckCircle2 className="h-4 w-4 flex-shrink-0" /> : r.k === "bad" ? <AlertCircle className="h-4 w-4 flex-shrink-0" /> : <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin" />}{r.m}
                               </div>
                             )}
+                            {cmp[t.id] && (() => {
+                              const c = cmp[t.id];
+                              return (
+                                <div className="rounded-[14px] border border-[var(--border)] px-3.5 py-3">
+                                  <h4 className="mb-2.5 flex flex-wrap items-center gap-2 text-[13px] font-semibold"><GitCompare className="h-4 w-4" />Tizim ↔ terminal solishtiruvi
+                                    <span className="ml-auto text-[12px] font-normal text-[var(--text-muted)]">{dt(c.checkedAt)} · {c.expected} faol xodim · terminalda {c.onTerminal}</span></h4>
+                                  <div className="flex flex-col">
+                                    {CMP_ROWS.map(([k, w, h, d, a]) => {
+                                      const n = c[k].length;
+                                      return (
+                                        <div key={k} className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-3 border-t border-[var(--border)] py-2.5 first:border-t-0">
+                                          <span className={cn("grid h-[30px] w-[30px] place-items-center rounded-[10px] text-[13px] font-bold tabular-nums",
+                                            !n ? "bg-[var(--success-soft)] text-[var(--success-strong)]" : w ? "bg-[var(--warning-soft)] text-[var(--warning-strong)]" : "bg-[var(--bg-soft)]")}>{n || <Check className="h-4 w-4" />}</span>
+                                          <div className="min-w-0"><b className="block text-[13px] font-semibold">{h}</b>
+                                            <p className="truncate text-[12px] text-[var(--text-muted)]" title={n ? c[k].map((x) => x.name || x.employeeNo).join(", ") : undefined}>{n ? `${d} · ${c[k].slice(0, 3).map((x) => x.name || x.employeeNo).join(", ")}${n > 3 ? ` va yana ${n - 3}` : ""}` : "Muammo yo‘q"}</p></div>
+                                          {n > 0 && <SmBtn onClick={() => void repair(t, k)} disabled={r?.k === "run"} className={cn(k === "rights" && "!border-[var(--brand)] !bg-[var(--brand)] !text-white")}>{a}</SmBtn>}
+                                        </div>
+                                      );
+                                    })}
+                                    {c.missingNoPhoto.length > 0 && (
+                                      <p className="border-t border-[var(--border)] pt-2.5 text-[12px] text-[var(--text-muted)]">
+                                        Yana <b className="text-[var(--text-primary)]">{c.missingNoPhoto.length}</b> faol xodimning profil rasmi yo‘q — terminalga yuborish uchun avval rasm yuklang: {c.missingNoPhoto.slice(0, 3).map((x) => x.name).join(", ")}{c.missingNoPhoto.length > 3 ? "…" : ""}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })()}
+                            {hid && <TerminalLogList id={t.id} hid={hid} />}
                           </div>
                         )}
                       </div>
