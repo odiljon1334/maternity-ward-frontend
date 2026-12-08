@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
@@ -16,7 +17,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useConfirmation } from "@/components/ui";
 
 const msg = (e: any, fb: string) =>
-  e?.response?.status === 404 ? "Bu amal serverda hali yoqilmagan" : e?.response?.data?.message || fb;
+  e?.response?.status === 404 ? t("m.s2.1") : e?.response?.data?.message || fb;
 
 function Card({ icon: I, tone, title, sub, children, className }: { icon: React.ElementType; tone: string; title: string; sub?: string; children: React.ReactNode; className?: string }) {
   return (
@@ -31,6 +32,7 @@ function Card({ icon: I, tone, title, sub, children, className }: { icon: React.
 }
 
 function PwInput({ id, label, value, onChange, auto, invalid, hint }: { id: string; label: string; value: string; onChange: (v: string) => void; auto: string; invalid?: boolean; hint?: string }) {
+  useT();
   const [show, setShow] = useState(false);
   return (
     <label htmlFor={id} className="flex flex-col gap-1.5 text-[12.5px] font-semibold">
@@ -38,7 +40,7 @@ function PwInput({ id, label, value, onChange, auto, invalid, hint }: { id: stri
       <span className="relative">
         <input id={id} type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={auto}
           className={cn("input-field !pr-11 font-normal", invalid && "!border-[var(--danger)]")} placeholder="••••••••" />
-        <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Parolni yashirish" : "Parolni ko‘rsatish"}
+        <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? t("m.s2.2") : t("m.s2.3")}
           className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-[9px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]">
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
@@ -56,10 +58,11 @@ const strength = (p: string) => {
   if (/[^A-Za-z0-9]/.test(p)) s++;
   return p.length < 6 ? 0 : Math.max(1, s);
 };
-const ST = [["", ""], ["Zaif", "bg-[var(--danger)]"], ["O‘rtacha", "bg-[var(--warning)]"], ["Yaxshi", "bg-[var(--brand)]"], ["Kuchli", "bg-[var(--success)]"]] as const;
+const ST = [["m.ac.pw0", ""], ["m.ac.pw1", "bg-[var(--danger)]"], ["m.ac.pw2", "bg-[var(--warning)]"], ["m.ac.pw3", "bg-[var(--brand)]"], ["m.ac.pw4", "bg-[var(--success)]"]] as const;
 
 /** "Mening hisobim": har qanday rol o'z ma'lumotlari, navbar rasmi, email va parolini boshqaradi. */
 export function AccountPanel() {
+  useT();
   const qc = useQueryClient();
   const { confirm } = useConfirmation();
   const user = useAuthStore((s) => s.user);
@@ -78,25 +81,25 @@ export function AccountPanel() {
   const dirty = !!profile && (name.trim() !== (profile.fullName || me.name || "") || phone.trim() !== (profile.phone || emp?.phone || ""));
   const save = useMutation({
     mutationFn: () => authApi.updateProfile({ fullName: name.trim(), phone: phone.trim() || undefined }),
-    onSuccess: () => { refresh(); toast.success("Ma’lumotlar saqlandi"); },
-    onError: (e) => toast.error(msg(e, "Saqlab bo‘lmadi")),
+    onSuccess: () => { refresh(); toast.success(t("m.s2.4")); },
+    onError: (e) => toast.error(msg(e, t("m.s2.5"))),
   });
 
   // ── Navbar rasmi (turniket rasmi emas)
   const up = useMutation({
     mutationFn: (f: File) => authApi.uploadAvatar(f),
-    onSuccess: () => { refresh(); toast.success("Rasm yangilandi"); },
-    onError: (e) => toast.error(msg(e, "Rasmni yuklab bo‘lmadi")),
+    onSuccess: () => { refresh(); toast.success(t("m.s2.6")); },
+    onError: (e) => toast.error(msg(e, t("m.s2.7"))),
   });
   const rm = useMutation({
     mutationFn: () => authApi.removeAvatar(),
-    onSuccess: () => { refresh(); toast.success("Rasm olib tashlandi"); },
-    onError: (e) => toast.error(msg(e, "Rasmni o‘chirib bo‘lmadi")),
+    onSuccess: () => { refresh(); toast.success(t("m.s2.8")); },
+    onError: (e) => toast.error(msg(e, t("m.s2.9"))),
   });
   const pick = (f?: File) => {
     if (!f) return;
-    if (!f.type.startsWith("image/")) return toast.error("Faqat rasm fayli (JPG, PNG, WEBP)");
-    if (f.size > 5 * 1024 * 1024) return toast.error("Rasm 5 MB dan oshmasin");
+    if (!f.type.startsWith("image/")) return toast.error(t("m.s2.10"));
+    if (f.size > 5 * 1024 * 1024) return toast.error(t("m.s2.11"));
     up.mutate(f);
   };
 
@@ -109,14 +112,14 @@ export function AccountPanel() {
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailIn.trim());
   const setEmail = useMutation({
     mutationFn: () => authApi.updateEmail({ email: emailIn.trim() }),
-    onSuccess: () => { setEditEmail(false); setCode(""); refresh(); toast.success("Tasdiqlash kodi emailga yuborildi"); },
-    onError: (e) => toast.error(msg(e, "Xatolik yuz berdi")),
+    onSuccess: () => { setEditEmail(false); setCode(""); refresh(); toast.success(t("m.s2.12")); },
+    onError: (e) => toast.error(msg(e, t("m.s2.13"))),
   });
-  const resend = useMutation({ mutationFn: () => authApi.resendEmailOtp(), onSuccess: () => toast.success("Kod qayta yuborildi"), onError: (e) => toast.error(msg(e, "Xatolik yuz berdi")) });
+  const resend = useMutation({ mutationFn: () => authApi.resendEmailOtp(), onSuccess: () => toast.success(t("m.s2.14")), onError: (e) => toast.error(msg(e, t("m.s2.13"))) });
   const verify = useMutation({
     mutationFn: () => authApi.verifyEmailOtp({ code }),
-    onSuccess: () => { setCode(""); refresh(); toast.success("Email tasdiqlandi"); },
-    onError: (e) => toast.error(msg(e, "Kod noto‘g‘ri yoki muddati o‘tgan")),
+    onSuccess: () => { setCode(""); refresh(); toast.success(t("m.s2.15")); },
+    onError: (e) => toast.error(msg(e, t("m.s2.16"))),
   });
   const emailMode: "add" | "verify" | "done" = editEmail || !email ? "add" : verified ? "done" : "verify";
 
@@ -129,18 +132,18 @@ export function AccountPanel() {
   const pwErr = { cur: !cur, n1: n1.length < 6, n2: n2 !== n1 || !n2, same: !!cur && cur === n1 };
   const pw = useMutation({
     mutationFn: () => authApi.changePassword({ currentPassword: cur, newPassword: n1 }),
-    onSuccess: () => { setCur(""); setN1(""); setN2(""); setTried(false); toast.success("Parol o‘zgartirildi"); },
-    onError: (e) => toast.error(msg(e, "Joriy parol noto‘g‘ri bo‘lishi mumkin")),
+    onSuccess: () => { setCur(""); setN1(""); setN2(""); setTried(false); toast.success(t("m.s2.17")); },
+    onError: (e) => toast.error(msg(e, t("m.s2.18"))),
   });
   const submitPw = () => { setTried(true); if (!pwErr.cur && !pwErr.n1 && !pwErr.n2 && !pwErr.same) pw.mutate(); };
 
   if (isLoading) return <div className="grid gap-4 min-[1100px]:grid-cols-2">{[0, 1, 2, 3].map((i) => <div key={i} className="card h-56 animate-pulse" />)}</div>;
 
   const facts: [React.ElementType, string, string][] = [
-    [AtSign, "Login", user?.username ? `@${user.username}` : "—"],
-    [ShieldCheck, "Rol", roleUz(user?.role)],
-    ...(profile?.hospital?.name ? [[Building2, "Muassasa", profile.hospital.name] as [React.ElementType, string, string]] : []),
-    ...(emp ? [[Building2, "Bo‘lim", emp.department?.name || "—"], [Briefcase, "Lavozim", emp.position?.name || "—"], [Hash, "Xodim №", emp.employeeNo || "—"]] as [React.ElementType, string, string][] : []),
+    [AtSign, t("m.s2.19"), user?.username ? `@${user.username}` : "—"],
+    [ShieldCheck, t("m.s2.20"), roleUz(user?.role)],
+    ...(profile?.hospital?.name ? [[Building2, t("m.s2.21"), profile.hospital.name] as [React.ElementType, string, string]] : []),
+    ...(emp ? [[Building2, t("m.s2.22"), emp.department?.name || "—"], [Briefcase, t("m.s2.23"), emp.position?.name || "—"], [Hash, t("m.s2.24"), emp.employeeNo || "—"]] as [React.ElementType, string, string][] : []),
   ];
 
   return (
@@ -151,7 +154,7 @@ export function AccountPanel() {
           <div className="relative">
             {me.photo ? <img src={me.photo} alt="" className="h-[88px] w-[88px] rounded-[26px] object-cover" />
               : <span className={cn("grid h-[88px] w-[88px] place-items-center rounded-[26px] text-[30px] font-semibold text-white", getAvatarColor(me.name))}>{getInitials(me.name)}</span>}
-            <button type="button" onClick={() => fileRef.current?.click()} disabled={up.isPending} aria-label="Rasm yuklash"
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={up.isPending} aria-label={t("m.s2.25")}
               className="absolute -bottom-1.5 -right-1.5 grid h-9 w-9 place-items-center rounded-full border-[3px] border-[var(--bg-card)] bg-[var(--brand)] text-white hover:bg-[var(--brand-strong)]">
               {up.isPending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Camera className="h-4 w-4" />}
             </button>
@@ -161,31 +164,29 @@ export function AccountPanel() {
             <h2 className="truncate text-[20px] font-semibold tracking-[-.015em]">{me.name}</h2>
             <p className="text-[13px] text-[var(--text-muted)]">{me.roleLabel}{profile?.hospital?.name ? ` · ${profile.hospital.name}` : ""}</p>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => fileRef.current?.click()} disabled={up.isPending} className="btn-secondary !min-h-8 gap-1.5 !px-3 text-[12.5px]"><Camera className="h-3.5 w-3.5" />Rasm yuklash</button>
+              <button type="button" onClick={() => fileRef.current?.click()} disabled={up.isPending} className="btn-secondary !min-h-8 gap-1.5 !px-3 text-[12.5px]"><Camera className="h-3.5 w-3.5" />{t("m.s2.25")}</button>
               {profile?.avatarUrl && (
                 <button type="button" disabled={rm.isPending}
-                  onClick={() => void confirm({ title: "Rasm olib tashlansinmi?", description: "Navbarda bosh harflar ko‘rinadi. Turniket rasmi o‘zgarmaydi.", confirmLabel: "Olib tashlash", tone: "danger" }).then((ok) => ok && rm.mutate())}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[12.5px] font-semibold text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]"><Trash2 className="h-3.5 w-3.5" />Olib tashlash</button>
+                  onClick={() => void confirm({ title: t("m.s2.27"), description: t("m.s2.28"), confirmLabel: t("m.s2.26"), tone: "danger" }).then((ok) => ok && rm.mutate())}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[12.5px] font-semibold text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]"><Trash2 className="h-3.5 w-3.5" />{t("m.s2.26")}</button>
               )}
             </div>
           </div>
         </div>
         <p className="flex gap-2 rounded-[12px] bg-[var(--bg-soft)] px-3 py-2.5 text-[12.5px] leading-snug text-[var(--text-muted)]">
-          <Info className="mt-px h-4 w-4 flex-none" />Bu rasm faqat navbar va profilda ko‘rinadi. Turniket (yuz tanish) uchun yuklangan rasm o‘zgarmaydi.
-        </p>
+          <Info className="mt-px h-4 w-4 flex-none" />{t("m.s2.29")}</p>
 
         <div className="flex flex-col gap-3.5 border-t border-[var(--border)] pt-4">
-          <h3 className="flex items-center gap-2 text-[14px] font-semibold"><UserRound className="h-4 w-4 text-[var(--brand-strong)]" />Shaxsiy ma’lumotlar</h3>
+          <h3 className="flex items-center gap-2 text-[14px] font-semibold"><UserRound className="h-4 w-4 text-[var(--brand-strong)]" />{t("m.s2.30")}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Ism-familiya
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={cn("input-field font-normal", !name.trim() && "!border-[var(--danger)]")} placeholder="Familiya Ism" />
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={cn("input-field font-normal", !name.trim() && "!border-[var(--danger)]")} placeholder={t("m.s2.31")} />
             </label>
-            <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">Telefon
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className="input-field font-normal tabular-nums" placeholder="+998 90 123 45 67" />
+            <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">{t("m.s2.32")}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className="input-field font-normal tabular-nums" placeholder="+998 90 123 45 67" />
             </label>
           </div>
           <div className="flex justify-end">
-            <button type="button" className="btn-primary" disabled={!dirty || !name.trim() || save.isPending} onClick={() => save.mutate()}><Save className="h-4 w-4" />{save.isPending ? "Saqlanmoqda..." : "Saqlash"}</button>
+            <button type="button" className="btn-primary" disabled={!dirty || !name.trim() || save.isPending} onClick={() => save.mutate()}><Save className="h-4 w-4" />{save.isPending ? "Saqlanmoqda..." : t("m.s2.33")}</button>
           </div>
         </div>
 
@@ -201,70 +202,69 @@ export function AccountPanel() {
       </section>
 
       {/* Email */}
-      <Card icon={Mail} tone="bg-[var(--brand-soft)] text-[var(--brand-strong)]" title="Email tasdiqlash" sub="Parolni unutsangiz, tiklash havolasi shu emailga yuboriladi">
+      <Card icon={Mail} tone="bg-[var(--brand-soft)] text-[var(--brand-strong)]" title={t("m.s2.34")} sub={t("m.s2.35")}>
         {emailMode === "done" && (
           <div className="flex flex-wrap items-center gap-3 rounded-[14px] bg-[var(--success-soft)] px-3.5 py-3 text-[var(--success-strong)]">
             <BadgeCheck className="h-5 w-5 flex-none" />
-            <div className="min-w-0 flex-1"><b className="block truncate text-[13.5px] font-semibold">{email}</b><span className="text-xs">Tasdiqlangan</span></div>
-            <button type="button" onClick={() => { setEmailIn(email ?? ""); setEditEmail(true); }} className="inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[12.5px] font-semibold hover:bg-white/40 dark:hover:bg-black/20"><Pencil className="h-3.5 w-3.5" />O‘zgartirish</button>
+            <div className="min-w-0 flex-1"><b className="block truncate text-[13.5px] font-semibold">{email}</b><span className="text-xs">{t("m.s2.36")}</span></div>
+            <button type="button" onClick={() => { setEmailIn(email ?? ""); setEditEmail(true); }} className="inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-[12.5px] font-semibold hover:bg-white/40 dark:hover:bg-black/20"><Pencil className="h-3.5 w-3.5" />{t("m.s2.37")}</button>
           </div>
         )}
         {emailMode === "verify" && (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2 rounded-[14px] bg-[var(--warning-soft)] px-3.5 py-3 text-[13px] text-[var(--warning-strong)]">
-              <Mail className="h-4 w-4 flex-none" /><span className="min-w-0 flex-1"><b className="font-semibold">{email}</b> — 6 xonali kod yuborildi</span>
-              <button type="button" onClick={() => { setEmailIn(email ?? ""); setEditEmail(true); }} className="text-[12.5px] font-semibold underline underline-offset-2">O‘zgartirish</button>
+              <Mail className="h-4 w-4 flex-none" /><span className="min-w-0 flex-1"><b className="font-semibold">{email}</b> {t("m.s2.38")}</span>
+              <button type="button" onClick={() => { setEmailIn(email ?? ""); setEditEmail(true); }} className="text-[12.5px] font-semibold underline underline-offset-2">{t("m.s2.37")}</button>
             </div>
             <div className="flex gap-2">
-              <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" aria-label="Tasdiqlash kodi"
+              <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" aria-label={t("m.s2.39")}
                 className="input-field flex-1 text-center font-mono text-[18px] tracking-[.4em]" placeholder="••••••" />
-              <button type="button" className="btn-primary" disabled={code.length !== 6 || verify.isPending} onClick={() => verify.mutate()}><Check className="h-4 w-4" />Tasdiqlash</button>
+              <button type="button" className="btn-primary" disabled={code.length !== 6 || verify.isPending} onClick={() => verify.mutate()}><Check className="h-4 w-4" />{t("m.s2.40")}</button>
             </div>
             <button type="button" disabled={resend.isPending} onClick={() => resend.mutate()} className="inline-flex w-fit items-center gap-1.5 text-[12.5px] font-semibold text-[var(--brand-strong)] hover:underline">
-              <RefreshCw className={cn("h-3.5 w-3.5", resend.isPending && "animate-spin")} />Kodni qayta yuborish
-            </button>
+              <RefreshCw className={cn("h-3.5 w-3.5", resend.isPending && "animate-spin")} />{t("m.s2.41")}</button>
           </div>
         )}
         {emailMode === "add" && (
           <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (emailOk) setEmail.mutate(); }}>
             <div className="flex gap-2">
-              <input type="email" value={emailIn} onChange={(e) => setEmailIn(e.target.value)} autoComplete="email" aria-label="Email" className="input-field flex-1" placeholder="email@masalan.uz" />
-              <button type="submit" className="btn-primary" disabled={!emailOk || setEmail.isPending}><Mail className="h-4 w-4" />{setEmail.isPending ? "Yuborilmoqda..." : "Kod yuborish"}</button>
+              <input type="email" value={emailIn} onChange={(e) => setEmailIn(e.target.value)} autoComplete="email" aria-label={t("m.s2.42")} className="input-field flex-1" placeholder="email@masalan.uz" />
+              <button type="submit" className="btn-primary" disabled={!emailOk || setEmail.isPending}><Mail className="h-4 w-4" />{setEmail.isPending ? "Yuborilmoqda..." : t("m.s2.43")}</button>
             </div>
-            {editEmail && email && <button type="button" onClick={() => setEditEmail(false)} className="w-fit text-[12.5px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]">Bekor qilish</button>}
-            <p className="text-xs text-[var(--text-muted)]">Kod kiritilgach email tasdiqlanadi. Email o‘zgarsa, qayta tasdiqlash kerak bo‘ladi.</p>
+            {editEmail && email && <button type="button" onClick={() => setEditEmail(false)} className="w-fit text-[12.5px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]">{t("m.s2.44")}</button>}
+            <p className="text-xs text-[var(--text-muted)]">{t("m.s2.45")}</p>
           </form>
         )}
       </Card>
 
       {/* Parol */}
-      <Card icon={Lock} tone="bg-[var(--warning-soft)] text-[var(--warning-strong)]" title="Parolni o‘zgartirish" sub="O‘zgargach boshqa qurilmalardagi sessiyalar yopiladi">
+      <Card icon={Lock} tone="bg-[var(--warning-soft)] text-[var(--warning-strong)]" title={t("m.s2.46")} sub={t("m.s2.47")}>
         <form className="flex flex-col gap-3.5" onSubmit={(e) => { e.preventDefault(); submitPw(); }}>
-          <PwInput id="pw-cur" label="Joriy parol" value={cur} onChange={setCur} auto="current-password" invalid={tried && pwErr.cur} hint={tried && pwErr.cur ? "Joriy parolni kiriting" : undefined} />
+          <PwInput id="pw-cur" label={t("m.s2.48")} value={cur} onChange={setCur} auto="current-password" invalid={tried && pwErr.cur} hint={tried && pwErr.cur ? t("m.s2.49") : undefined} />
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <PwInput id="pw-n1" label="Yangi parol" value={n1} onChange={setN1} auto="new-password" invalid={tried && (pwErr.n1 || pwErr.same)}
-                hint={tried && pwErr.n1 ? "Kamida 6 ta belgi" : tried && pwErr.same ? "Joriy paroldan farq qilsin" : undefined} />
+              <PwInput id="pw-n1" label={t("m.s2.50")} value={n1} onChange={setN1} auto="new-password" invalid={tried && (pwErr.n1 || pwErr.same)}
+                hint={tried && pwErr.n1 ? t("m.s2.51") : tried && pwErr.same ? t("m.s2.52") : undefined} />
               {n1 && (
                 <div className="flex items-center gap-2">
                   <div className="grid flex-1 grid-cols-4 gap-1">{[1, 2, 3, 4].map((i) => <i key={i} className={cn("h-1 rounded-full", i <= sc ? ST[sc][1] : "bg-[var(--bg-soft)]")} />)}</div>
-                  <span className="w-16 text-right text-[11.5px] font-semibold text-[var(--text-muted)]">{sc ? ST[sc][0] : "Juda qisqa"}</span>
+                  <span className="w-16 text-right text-[11.5px] font-semibold text-[var(--text-muted)]">{t(ST[sc][0])}</span>
                 </div>
               )}
             </div>
-            <PwInput id="pw-n2" label="Yangi parolni tasdiqlang" value={n2} onChange={setN2} auto="new-password" invalid={(tried || n2.length >= n1.length) && !!n2 && pwErr.n2}
-              hint={n2 && pwErr.n2 && (tried || n2.length >= n1.length) ? "Parollar mos emas" : undefined} />
+            <PwInput id="pw-n2" label={t("m.s2.53")} value={n2} onChange={setN2} auto="new-password" invalid={(tried || n2.length >= n1.length) && !!n2 && pwErr.n2}
+              hint={n2 && pwErr.n2 && (tried || n2.length >= n1.length) ? t("m.s2.54") : undefined} />
           </div>
-          <div className="flex justify-end"><button type="submit" className="btn-primary" disabled={pw.isPending}><KeyRound className="h-4 w-4" />{pw.isPending ? "Saqlanmoqda..." : "Parolni saqlash"}</button></div>
+          <div className="flex justify-end"><button type="submit" className="btn-primary" disabled={pw.isPending}><KeyRound className="h-4 w-4" />{pw.isPending ? "Saqlanmoqda..." : t("m.s2.55")}</button></div>
         </form>
       </Card>
 
       {/* Mavzu */}
       <section className="card flex flex-wrap items-center gap-3 px-5 py-4 min-[1100px]:col-span-2">
         <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-[var(--bg-soft)]"><Moon className="h-[18px] w-[18px]" /></span>
-        <div className="min-w-0 flex-1"><b className="block text-[14px] font-semibold">Ko‘rinish</b><span className="text-[12.5px] text-[var(--text-muted)]">Faqat shu brauzerda saqlanadi</span></div>
-        <div role="radiogroup" aria-label="Mavzu" className="flex gap-1 rounded-[12px] bg-[var(--bg-soft)] p-1">
-          {([["light", "Yorug‘", Sun], ["dark", "Qorong‘i", Moon], ["system", "Tizim", Laptop]] as const).map(([v, l, I]) => (
+        <div className="min-w-0 flex-1"><b className="block text-[14px] font-semibold">{t("m.s2.56")}</b><span className="text-[12.5px] text-[var(--text-muted)]">{t("m.s2.57")}</span></div>
+        <div role="radiogroup" aria-label={t("m.s2.58")} className="flex gap-1 rounded-[12px] bg-[var(--bg-soft)] p-1">
+          {([["light", t("m.s2.59"), Sun], ["dark", t("m.s2.60"), Moon], ["system", t("m.s2.61"), Laptop]] as const).map(([v, l, I]) => (
             <button key={v} type="button" role="radio" aria-checked={theme === v} onClick={() => setTheme(v)}
               className={cn("flex h-8 items-center gap-1.5 rounded-[9px] px-3 text-[12.5px] font-semibold", theme === v ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-card" : "text-[var(--text-muted)]")}><I className="h-3.5 w-3.5" />{l}</button>
           ))}

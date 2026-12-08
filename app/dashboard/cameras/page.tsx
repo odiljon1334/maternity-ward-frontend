@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -45,6 +46,7 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
   open: boolean; onClose: () => void; camera?: any;
   hospitals: any[]; targetHospitalId?: string; isSuper: boolean;
 }) {
+  useT();
   const qc = useQueryClient();
   const [form, setForm] = useState({ hospitalId: "", name: "", streamPath: "", deviceSerial: "" });
 
@@ -66,8 +68,8 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
       streamPath: form.streamPath || undefined,
       deviceSerial: form.deviceSerial || undefined,
     }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["cameras"] }); toast.success("Kamera qo'shildi"); onClose(); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["cameras"] }); toast.success(t("m.g9.1")); onClose(); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.g9.2")),
   });
 
   const updateMut = useMutation({
@@ -80,8 +82,8 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
       },
       camera.hospitalId || targetHospitalId,
     ),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["cameras"] }); toast.success("Yangilandi"); onClose(); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["cameras"] }); toast.success(t("m.g9.3")); onClose(); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.g9.2")),
   });
 
   const isPending = createMut.isPending || updateMut.isPending;
@@ -94,14 +96,14 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--bg-card)] z-10">
           <h2 className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
             <Camera className="w-4 h-4 text-[var(--danger-strong)]" />
-            {camera ? "Kamerani tahrirlash" : "Yangi kamera"}
+            {camera ? t("m.g9.4") : t("m.g9.5")}
           </h2>
           <button onClick={onClose} className="btn-ghost p-1.5"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-5 space-y-4">
           {isSuper && !camera && (
             <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Kasalxona *</label>
+              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">{t("m.g9.6")}</label>
               <select value={form.hospitalId} onChange={e => setForm(f => ({ ...f, hospitalId: e.target.value }))} className="input-field">
                 <option value="">Tanlang...</option>
                 {hospitals.map((h: any) => <option key={h.id} value={h.id}>{h.name}</option>)}
@@ -109,12 +111,11 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
             </div>
           )}
           <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">Kamera nomi *</label>
-            <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="input-field" placeholder="Qabul xonasi" />
+            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">{t("m.g9.7")}</label>
+            <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="input-field" placeholder={t("m.g9.8")} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">
-              Stream Path <span className="text-[var(--success-strong)]">(MediaMTX)</span>
+            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">{t("m.g9.9")} <span className="text-[var(--success-strong)]">(MediaMTX)</span>
             </label>
             <input value={form.streamPath} onChange={e => setForm(f => ({ ...f, streamPath: e.target.value }))} className="input-field font-mono" placeholder="hospital1/cam1" />
             <p className="text-xs text-[var(--text-muted)] mt-1">
@@ -122,17 +123,17 @@ function CameraModal({ open, onClose, camera, hospitals, targetHospitalId, isSup
             </p>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">RTSP URL (ixtiyoriy)</label>
+            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">{t("m.g9.10")}</label>
             <input value={form.deviceSerial} onChange={e => setForm(f => ({ ...f, deviceSerial: e.target.value }))} className="input-field font-mono" placeholder="rtsp://admin:pass@192.168.1.3:554/..." />
           </div>
           <div className="flex gap-3 pt-2">
-            <button onClick={onClose} className="btn-secondary flex-1">Bekor</button>
+            <button onClick={onClose} className="btn-secondary flex-1">{t("m.g9.11")}</button>
             <button
               onClick={() => camera ? updateMut.mutate() : createMut.mutate()}
               disabled={isPending || !form.name || (!camera && isSuper && !form.hospitalId)}
               className="btn-primary flex-1"
             >
-              {isPending ? "Saqlanmoqda..." : camera ? "Yangilash" : "Qo'shish"}
+              {isPending ? "Saqlanmoqda..." : camera ? t("m.g9.12") : t("m.g9.13")}
             </button>
           </div>
         </div>
@@ -147,6 +148,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
   onEdit: (cam: any) => void; onDelete: (id: string) => void;
   onToggle: (id: string, isActive: boolean) => void; isSuper: boolean;
 }) {
+  useT();
   const [liveUrl, setLiveUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -158,7 +160,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
       const result = await hikconnectApi.liveUrl(cam.id, cam.hospitalId);
       setLiveUrl(result.url); setPlaying(true);
     } catch (e: any) {
-      setError(e?.response?.data?.message || "Stream yuklab bo'lmadi");
+      setError(e?.response?.data?.message || t("m.g9.14"));
     } finally { setLoading(false); }
   };
 
@@ -177,7 +179,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
         </div>
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           {playing && liveUrl && (
-            <button onClick={() => onExpand({ ...cam, liveUrl })} className="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-white" title="To'liq ekran">
+            <button onClick={() => onExpand({ ...cam, liveUrl })} className="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-white" title={t("m.g9.15")}>
               <Maximize2 className="w-4 h-4" />
             </button>
           )}
@@ -197,7 +199,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
       {/* Video area */}
       <div className="relative bg-[#0a0a0a] aspect-video flex items-center justify-center overflow-hidden">
         {playing && liveUrl ? (
-          <HlsPlayer url={liveUrl} onError={() => { setPlaying(false); setError("Stream to'xtatildi"); }} />
+          <HlsPlayer url={liveUrl} onError={() => { setPlaying(false); setError(t("m.g9.16")); }} />
         ) : (
           <div className="flex flex-col items-center gap-3 py-6">
             <div className="w-14 h-14 rounded-full bg-[var(--bg-hover)] flex items-center justify-center">
@@ -209,8 +211,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
                   <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" /><span>{error}</span>
                 </div>
                 <button onClick={loadStream} className="btn-secondary py-1 px-3 text-xs flex items-center gap-1.5">
-                  <RefreshCw className="w-3 h-3" /> Qayta urinish
-                </button>
+                  <RefreshCw className="w-3 h-3" /> {t("m.g9.17")}</button>
               </>
             ) : (
               <button
@@ -221,7 +222,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
                 )}
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                {loading ? "Ulanmoqda..." : cam.isActive ? "Jonli ko'rish" : "Nofaol"}
+                {loading ? "Ulanmoqda..." : cam.isActive ? t("m.g9.18") : t("m.g9.19")}
               </button>
             )}
           </div>
@@ -239,6 +240,7 @@ function CameraTile({ cam, onExpand, onEdit, onDelete, onToggle, isSuper }: {
 
 // ─── Fullscreen Modal ─────────────────────────────────────────────────────────
 function FullscreenModal({ cam, onClose }: { cam: any; onClose: () => void }) {
+  useT();
   useEffect(() => {
     const fn = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", fn);
@@ -256,7 +258,7 @@ function FullscreenModal({ cam, onClose }: { cam: any; onClose: () => void }) {
           <span className="text-xs bg-[var(--danger-soft)] text-[var(--danger-strong)] border border-[var(--danger-soft)] px-2 py-0.5 rounded font-mono">LIVE</span>
         </div>
         <button onClick={onClose} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-colors text-sm">
-          <Minimize2 className="w-4 h-4" /><span>Yopish</span>
+          <Minimize2 className="w-4 h-4" /><span>{t("m.g9.20")}</span>
         </button>
       </div>
       <div className="flex-1 overflow-hidden">
@@ -270,6 +272,7 @@ function FullscreenModal({ cam, onClose }: { cam: any; onClose: () => void }) {
 const GRID_OPTIONS = [{ cols: 1 }, { cols: 2 }, { cols: 3 }, { cols: 4 }];
 
 export default function CamerasPage() {
+  useT();
   const { user, selectedHospital } = useAuthStore();
   const qc = useQueryClient();
   const { confirm } = useConfirmation();
@@ -302,14 +305,14 @@ export default function CamerasPage() {
     mutationFn: ({ id, isActive, hospitalId }: { id: string; isActive: boolean; hospitalId: string }) =>
       hikconnectApi.updateCamera(id, { isActive }, hospitalId),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["cameras"] }),
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.g9.2")),
   });
 
   const deleteMut = useMutation({
     mutationFn: ({ id, hospitalId }: { id: string; hospitalId: string }) =>
       hikconnectApi.deleteCamera(id, hospitalId),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["cameras"] }); toast.success("Kamera o'chirildi"); },
-    onError: (e: any) => toast.error(e?.response?.data?.message || "Xatolik"),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["cameras"] }); toast.success(t("m.g9.21")); },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.g9.2")),
   });
 
   const camList = cameras as any[];
@@ -317,7 +320,7 @@ export default function CamerasPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <Topbar title="Video Kuzatuv" subtitle={isLoading ? "yuklanmoqda..." : `${camList.length} ta kamera`} />
+      <Topbar title={t("m.g9.22")} subtitle={isLoading ? "yuklanmoqda..." : t("m.g9.23", { length: camList.length })} />
 
       <div className="flex-1 overflow-auto p-4 lg:p-6">
         {/* Controls */}
@@ -328,7 +331,7 @@ export default function CamerasPage() {
             {isPlatformManager && (
               <select value={filterHospital} onChange={e => setFilterHospital(e.target.value)} className="input-field text-xs py-1.5 w-48">
                 <option value="">
-                  {isSuperAdmin ? "Barcha kasalxonalar" : "Muassasani tanlang"}
+                  {isSuperAdmin ? t("m.g9.24") : t("m.g9.25")}
                 </option>
                 {(hospitals as any[]).map((h: any) => <option key={h.id} value={h.id}>{h.name}</option>)}
               </select>
@@ -347,12 +350,10 @@ export default function CamerasPage() {
               ))}
             </div>
             <button onClick={() => refetch()} disabled={isFetching} className="btn-secondary py-1.5 px-3 text-xs flex items-center gap-1.5">
-              <RefreshCw className={cn("w-3.5 h-3.5", isFetching && "animate-spin")} /> Yangilash
-            </button>
+              <RefreshCw className={cn("w-3.5 h-3.5", isFetching && "animate-spin")} /> {t("m.g9.12")}</button>
             {isPlatformManager && effectiveHospitalId && (
               <button onClick={() => setModal({ open: true })} className="btn-primary py-1.5 px-3 text-xs flex items-center gap-1.5">
-                <Plus className="w-3.5 h-3.5" /> Kamera qo&apos;shish
-              </button>
+                <Plus className="w-3.5 h-3.5" /> {t("m.g9.26")}</button>
             )}
           </div>
         </div>
@@ -361,18 +362,17 @@ export default function CamerasPage() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <Loader2 className="w-8 h-8 animate-spin text-[var(--brand-strong)]" />
-            <p className="text-sm text-[var(--text-muted)]">Kameralar yuklanmoqda...</p>
+            <p className="text-sm text-[var(--text-muted)]">{t("m.g9.27")}</p>
           </div>
         ) : camList.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <div className="w-16 h-16 rounded-2xl bg-[var(--bg-hover)] flex items-center justify-center mb-4">
               <Video className="w-8 h-8 text-[var(--text-muted)]" />
             </div>
-            <p className="font-medium text-[var(--text-primary)] mb-1">Kameralar yo&apos;q</p>
+            <p className="font-medium text-[var(--text-primary)] mb-1">{t("m.g9.28")}</p>
             {isPlatformManager && effectiveHospitalId && (
               <button onClick={() => setModal({ open: true })} className="btn-primary mt-4 mx-auto">
-                <Plus className="w-4 h-4" /> Kamera qo&apos;shish
-              </button>
+                <Plus className="w-4 h-4" /> {t("m.g9.26")}</button>
             )}
           </div>
         ) : (
@@ -386,9 +386,9 @@ export default function CamerasPage() {
                 onEdit={(c) => setModal({ open: true, camera: c })}
                 onDelete={async (id) => {
                   const approved = await confirm({
-                    title: "Kamera o‘chirilsinmi?",
-                    description: `${cam.name} kamerasi ro‘yxatdan o‘chiriladi. Video qurilmaning o‘zi o‘zgarmaydi.`,
-                    confirmLabel: "O‘chirish",
+                    title: t("m.g9.29"),
+                    description: t("m.g9.30", { name: cam.name }),
+                    confirmLabel: t("m.g9.31"),
                     tone: "danger",
                   });
                   if (approved) deleteMut.mutate({ id, hospitalId: cam.hospitalId });

@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -12,21 +13,21 @@ import {
 import { toast } from "sonner";
 
 const states: Record<string, string> = {
-  WAITING: "Kutmoqda",
-  ACTIVE: "Yuborilmoqda",
-  DELIVERED: "Tasdiqlandi",
-  ERROR: "Xatolik",
+  get WAITING() { return t("m.s5.1"); },
+  get ACTIVE() { return t("m.s5.2"); },
+  get DELIVERED() { return t("m.s5.3"); },
+  get ERROR() { return t("m.s5.4"); },
 };
 const actions: Record<string, string> = {
-  UPSERT: "Qo‘shish / yangilash",
-  BLOCK: "Bloklash",
-  DELETE: "O‘chirish",
+  get UPSERT() { return t("m.s5.5"); },
+  get BLOCK() { return t("m.s5.6"); },
+  get DELETE() { return t("m.s5.7"); },
 };
 const filters: { key: PersonDeliveryFilter; label: string; color: string }[] = [
-  { key: "DELIVERED", label: "Yuklangan", color: "bg-[var(--success)]" },
-  { key: "WAITING", label: "Kutmoqda", color: "bg-[var(--warning)]" },
-  { key: "ERROR", label: "Xatolik", color: "bg-[var(--danger)]" },
-  { key: "NO_PHOTO", label: "Rasmsiz", color: "bg-[var(--border-strong)]" },
+  { key: "DELIVERED", get label() { return t("m.s5.8"); }, color: "bg-[var(--success)]" },
+  { key: "WAITING", get label() { return t("m.s5.1"); }, color: "bg-[var(--warning)]" },
+  { key: "ERROR", get label() { return t("m.s5.4"); }, color: "bg-[var(--danger)]" },
+  { key: "NO_PHOTO", get label() { return t("m.s5.9"); }, color: "bg-[var(--border-strong)]" },
 ];
 
 function DeliveryPhoto({
@@ -38,19 +39,18 @@ function DeliveryPhoto({
   name: string;
   sent: boolean;
 }) {
+  useT();
   const [failed, setFailed] = useState(false);
   if (failed)
     return (
-      <p className="text-[var(--text-muted)]">
-        Surat fayli topilmadi yoki ochilmadi.
-      </p>
+      <p className="text-[var(--text-muted)]">{t("m.s5.10")}</p>
     );
   return (
     <figure className="space-y-1">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
-        alt={`${name} — profil surati`}
+        alt={t("m.s5.11", { name })}
         loading="lazy"
         referrerPolicy="no-referrer"
         className="h-40 w-32 object-contain rounded-lg bg-[var(--bg-hover)]"
@@ -58,8 +58,8 @@ function DeliveryPhoto({
       />
       <figcaption className="text-[var(--text-muted)]">
         {sent
-          ? "Yuborishda ishlatilgan profil surati"
-          : "Hozirgi profil surati"}
+          ? t("m.s5.12")
+          : t("m.s5.13")}
       </figcaption>
     </figure>
   );
@@ -74,6 +74,7 @@ export function PersonDeliveryStatus({
   employeeId?: string;
   job?: TerminalSyncJob | null;
 }) {
+  useT();
   const [filter, setFilter] = useState<PersonDeliveryFilter>("ALL");
   const [page, setPage] = useState(1);
   const [opened, setOpened] = useState<string | null>(null);
@@ -97,7 +98,7 @@ export function PersonDeliveryStatus({
         queryKey: ["person-deliveries", hospitalId],
       });
     },
-    onError: () => toast.error("Qayta yuborib bo‘lmadi"),
+    onError: () => toast.error(t("m.s5.14")),
   });
   if (!hospitalId) return null;
   const data = query.data;
@@ -107,24 +108,23 @@ export function PersonDeliveryStatus({
     setOpened(null);
   };
   return (
-    <section className="flex flex-col gap-3" aria-label="Terminalga yuklash holati">
+    <section className="flex flex-col gap-3" aria-label={t("m.s5.15")}>
       {job?.state === "RUNNING" && (
-        <p role="status" className="text-xs text-[var(--text-muted)]">Vazifalar tayyorlanmoqda. Oynani yopish mumkin.</p>
+        <p role="status" className="text-xs text-[var(--text-muted)]">{t("m.s5.16")}</p>
       )}
       {job?.state === "FAILED" && (
-        <p role="alert" className="text-xs text-[var(--danger-strong)]">{job.message || "Sinxronlashni boshlab bo‘lmadi."}</p>
+        <p role="alert" className="text-xs text-[var(--danger-strong)]">{job.message || t("m.s5.17")}</p>
       )}
       {query.isLoading && <div className="h-8 w-2/3 animate-pulse rounded-full bg-[var(--bg-soft)]" />}
       {query.isError && (
-        <p role="alert" className="text-xs text-[var(--danger-strong)]">
-          Natijani olib bo‘lmadi.{" "}
-          <button type="button" className="underline" onClick={() => void query.refetch()}>Qayta tekshirish</button>
+        <p role="alert" className="text-xs text-[var(--danger-strong)]">{t("m.s5.18")}{" "}
+          <button type="button" className="underline" onClick={() => void query.refetch()}>{t("m.s5.19")}</button>
         </p>
       )}
       {data && (
         <>
           <div className="flex flex-wrap gap-1.5">
-            {([{ key: "ALL" as PersonDeliveryFilter, label: "Hammasi", color: "" }, ...filters]).map((f) => (
+            {([{ key: "ALL" as PersonDeliveryFilter, label: t("m.s5.20"), color: "" }, ...filters]).map((f) => (
               <button type="button" key={f.key} aria-pressed={filter === f.key} onClick={() => select(f.key)}
                 className={`flex h-8 items-center gap-1.5 rounded-full border px-[11px] text-[12.5px] font-semibold transition-colors ${filter === f.key ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-card)]" : "border-[var(--border)] bg-[var(--bg-card)] hover:bg-[var(--bg-soft)]"}`}>
                 {f.color && <i className={`h-2 w-2 rounded-full ${f.color}`} />}{f.label}
@@ -133,19 +133,13 @@ export function PersonDeliveryStatus({
             ))}
           </div>
           <p className="text-xs text-[var(--text-muted)]">
-            {data.counts.DELIVERED} ta xodim muvaffaqiyatli yuklandi.{" "}
-            {data.counts.NO_PHOTO} ta xodim rasmsiz.
-          </p>
+            {t("m.s5.21", { DELIVERED: data.counts.DELIVERED })}{" "}
+            {t("m.s5.22", { NO_PHOTO: data.counts.NO_PHOTO })}</p>
           {filter === "NO_PHOTO" && (
-            <p className="text-xs text-[var(--warning-strong)]">
-              Rasmsizlar yuborilmaydi. Surat qo‘shilgach avtomatik navbatga
-              tushadi.
-            </p>
+            <p className="text-xs text-[var(--warning-strong)]">{t("m.s5.23")}</p>
           )}
           {!data.employees.length && (
-            <p className="text-xs text-[var(--text-muted)]">
-              Bu filtr bo‘yicha xodim yo‘q.
-            </p>
+            <p className="text-xs text-[var(--text-muted)]">{t("m.s5.24")}</p>
           )}
           <div className="max-h-80 overflow-y-auto space-y-2">
             {data.employees.map((employee) => {
@@ -168,7 +162,7 @@ export function PersonDeliveryStatus({
                       {employee.fullName}
                     </span>
                     <span className="block text-[var(--text-muted)] mt-1">
-                      Bo‘lim: {employee.department || "—"} · Lavozim:{" "}
+                      Bo‘lim: {employee.department || "—"} {t("m.s5.25")}{" "}
                       {employee.position || "—"}
                     </span>
                     {filter !== "NO_PHOTO" && (
@@ -176,13 +170,13 @@ export function PersonDeliveryStatus({
                         className={`block mt-1 ${failed ? "text-[var(--danger-strong)]" : "text-[var(--text-muted)]"}`}
                       >
                         {!employee.photoUrl && !employee.deliveries.length
-                          ? "Rasmsiz"
+                          ? t("m.s5.9")
                           : failed
-                            ? "Xatolik — sababini ko‘rish"
+                            ? t("m.s5.26")
                             : employee.deliveries
                                 .map(
                                   (d) =>
-                                    `${d.terminalName}: ${d.state === "DELIVERED" && d.action === "UPSERT" ? "Yuklandi" : (states[d.state] ?? d.state)}`,
+                                    `${d.terminalName}: ${d.state === "DELIVERED" && d.action === "UPSERT" ? t("m.s5.27") : (states[d.state] ?? d.state)}`,
                                 )
                                 .join(" · ")}
                       </span>
@@ -193,9 +187,7 @@ export function PersonDeliveryStatus({
                       <Link
                         href={`/dashboard/employees/${employee.id}`}
                         className="inline-block underline"
-                      >
-                        Xodim profili
-                        {employee.employeeNo ? ` · ${employee.employeeNo}` : ""}
+                      >{t("m.s5.28")}{employee.employeeNo ? ` · ${employee.employeeNo}` : ""}
                       </Link>
                       {employee.deliveries.map((d) => {
                         const image = d.photoUrl || employee.photoUrl;
@@ -223,9 +215,7 @@ export function PersonDeliveryStatus({
                                     sent={!!d.photoUrl}
                                   />
                                 ) : (
-                                  <p className="text-[var(--text-muted)]">
-                                    Yuborilgan suratni ko‘rsatish imkoni yo‘q.
-                                  </p>
+                                  <p className="text-[var(--text-muted)]">{t("m.s5.29")}</p>
                                 )}
                               </>
                             )}
@@ -235,9 +225,7 @@ export function PersonDeliveryStatus({
                                 className="underline"
                                 disabled={retry.isPending}
                                 onClick={() => retry.mutate(d.id)}
-                              >
-                                Qayta yuborish
-                              </button>
+                              >{t("m.s5.30")}</button>
                             )}
                           </div>
                         );
@@ -257,9 +245,7 @@ export function PersonDeliveryStatus({
                   setPage(page - 1);
                   setOpened(null);
                 }}
-              >
-                Oldingi
-              </button>
+              >{t("m.s5.31")}</button>
               <span>
                 {page} / {Math.ceil(data.total / 30)}
               </span>
@@ -270,9 +256,7 @@ export function PersonDeliveryStatus({
                   setPage(page + 1);
                   setOpened(null);
                 }}
-              >
-                Keyingi
-              </button>
+              >{t("m.s5.32")}</button>
             </div>
           )}
         </>

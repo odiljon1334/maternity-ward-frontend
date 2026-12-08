@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,7 +32,7 @@ export function useTerminalSync(hospitalId?: string) {
     mutationFn: () => hikvisionApi.syncHospital(hospitalId as string),
     onSuccess: (job) => { qc.setQueryData(key, job); void qc.invalidateQueries({ queryKey: ["person-deliveries", hospitalId] }); },
     onError: (e: { response?: { data?: { message?: string } } }) =>
-      toast.error(e?.response?.data?.message || "Sinxronlashni boshlab bo'lmadi"),
+      toast.error(e?.response?.data?.message || t("m.s7.1")),
   });
 
   const job = status.data ?? null;
@@ -46,10 +47,10 @@ export function useTerminalSync(hospitalId?: string) {
     }
     if (seenRunning.current === job.id) {
       seenRunning.current = null;
-      if (job.state === "FAILED") toast.error(job.message || "Sinxronlash xato bilan to'xtadi");
+      if (job.state === "FAILED") toast.error(job.message || t("m.s7.2"));
       else if (job.failed > 0)
-        toast.warning(`Sync tugadi: ${job.created} yangi, ${job.skipped} mavjud, ${job.failed} xato`);
-      else toast.success(job.message || `Sync tugadi: ${job.created} yangi, ${job.skipped} mavjud`);
+        toast.warning(t("m.s7.3", { created: job.created, skipped: job.skipped, failed: job.failed }));
+      else toast.success(job.message || t("m.s7.4", { created: job.created, skipped: job.skipped }));
       void qc.invalidateQueries({ queryKey: ["person-deliveries", hospitalId] });
       // Terminal holatlari (online/offline) ham yangilansin
       void qc.invalidateQueries({ queryKey: ["settings-terminals", hospitalId] });

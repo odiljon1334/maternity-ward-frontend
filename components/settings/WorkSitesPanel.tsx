@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ interface EmployeeHit {
  * uchun backend muassasani JWT'dan oladi).
  */
 export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string }) {
+  useT();
   const qc = useQueryClient();
   const { confirm } = useConfirmation();
   const key = ["work-sites", targetHospitalId ?? "me"];
@@ -79,17 +81,17 @@ export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string
 
   const toggleMut = useMutation({
     mutationFn: (s: WorkSite) => workSitesApi.update(s.id, { isActive: !s.isActive }, targetHospitalId),
-    onSuccess: () => { invalidate(); toast.success("Yangilandi"); },
+    onSuccess: () => { invalidate(); toast.success(t("m.s8.1")); },
     onError,
   });
   const removeMut = useMutation({
     mutationFn: (id: string) => workSitesApi.remove(id, targetHospitalId),
-    onSuccess: () => { invalidate(); toast.success("Ish joyi o'chirildi"); },
+    onSuccess: () => { invalidate(); toast.success(t("m.s8.2")); },
     onError,
   });
   const rejectMut = useMutation({
     mutationFn: (employeeId: string) => workSitesApi.rejectLegacy(employeeId, targetHospitalId),
-    onSuccess: () => { invalidate(); toast.success("Shaxsiy markaz o'chirildi"); },
+    onSuccess: () => { invalidate(); toast.success(t("m.s8.3")); },
     onError,
   });
 
@@ -97,16 +99,16 @@ export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string
     <div className="card flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-[-.01em]">Ish joylari</h2>
-          <p className="mt-[3px] text-[13px] text-[var(--text-muted)]">Maktab, bog‘cha va boshqa joylarga biriktirilgan xodimlar u yerda ham check-in qiladi; davomatda qaysi joyda kelgani saqlanadi</p>
+          <h2 className="text-lg font-semibold tracking-[-.01em]">{t("m.s8.4")}</h2>
+          <p className="mt-[3px] text-[13px] text-[var(--text-muted)]">{t("m.s8.5")}</p>
         </div>
-        <button type="button" onClick={() => setEditing("new")} className="btn-primary"><Plus className="h-4 w-4" />Yangi ish joyi qo‘shish</button>
+        <button type="button" onClick={() => setEditing("new")} className="btn-primary"><Plus className="h-4 w-4" />{t("m.s8.6")}</button>
       </div>
 
       {sites.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-1 rounded-[14px] bg-[var(--bg-soft)] p-1" role="group" aria-label="Holat">
-            {([["all", "Hammasi"], ["active", "Faol"], ["inactive", "Nofaol"], ["empty", "Xodimsiz"]] as const).map(([v, label]) => (
+          <div className="flex gap-1 rounded-[14px] bg-[var(--bg-soft)] p-1" role="group" aria-label={t("m.s8.7")}>
+            {([["all", t("m.s8.8")], ["active", t("m.s8.9")], ["inactive", t("m.s8.10")], ["empty", t("m.s8.11")]] as const).map(([v, label]) => (
               <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}
                 className={cn("h-8 whitespace-nowrap rounded-[10px] px-3 text-[13px] font-semibold transition-colors",
                   filter === v ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-card" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
@@ -117,7 +119,7 @@ export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string
           {sites.length > 5 && (
             <div className="relative min-w-[200px] flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nomi yoki manzili bo‘yicha qidirish..." className="input-field !pl-10" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("m.s8.12")} className="input-field !pl-10" />
             </div>
           )}
         </div>
@@ -127,7 +129,7 @@ export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string
         <div className="flex flex-col gap-2.5">{[1, 2, 3].map((i) => <div key={i} className="h-[74px] animate-pulse rounded-2xl bg-[var(--bg-soft)]" />)}</div>
       ) : visible.length === 0 ? (
         <div className="flex flex-col items-center px-5 py-12 text-center text-[13px] text-[var(--text-muted)]">
-          <MapPinned className="mb-2 h-8 w-8 opacity-60" />{sites.length ? "Hech narsa topilmadi" : "Ish joyi yo‘q"}
+          <MapPinned className="mb-2 h-8 w-8 opacity-60" />{sites.length ? t("m.s8.13") : t("m.s8.14")}
         </div>
       ) : (
         <div className="flex flex-col gap-2.5">
@@ -139,25 +141,25 @@ export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string
               </span>
               <div className="min-w-0">
                 <b className="flex items-center gap-2 font-semibold"><span className="truncate" title={s.name}>{s.name}</span>
-                  {!s.isActive && <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)]">Nofaol</span>}</b>
-                <small className="block truncate text-[12.5px] text-[var(--text-muted)]">{s.address || "Manzil kiritilmagan"} · radius {s.gpsRadius} m</small>
+                  {!s.isActive && <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)]">{t("m.s8.10")}</span>}</b>
+                <small className="block truncate text-[12.5px] text-[var(--text-muted)]">{s.address || t("m.s8.16")} {t("m.s8.15", { gpsRadius: s.gpsRadius })}</small>
                 <button type="button" onClick={() => setAssigning(s)} className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--brand-strong)]">
-                  <Users className="h-3.5 w-3.5" />{s.employeeCount > 0 ? `${s.employeeCount} xodim` : "Xodimsiz — biriktirish"}
+                  <Users className="h-3.5 w-3.5" />{s.employeeCount > 0 ? `${s.employeeCount} xodim` : t("m.s8.17")}
                 </button>
               </div>
               <div className="flex gap-0.5">
-                <a href={`https://yandex.uz/maps/?pt=${s.gpsLng},${s.gpsLat}&z=17&l=map`} target="_blank" rel="noopener noreferrer" aria-label="Xaritada ko‘rish" title="Xaritada ko‘rish"
+                <a href={`https://yandex.uz/maps/?pt=${s.gpsLng},${s.gpsLat}&z=17&l=map`} target="_blank" rel="noopener noreferrer" aria-label={t("m.s8.18")} title={t("m.s8.18")}
                   className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><MapIcon className="h-4 w-4" /></a>
-                <button type="button" onClick={() => toggleMut.mutate(s)} disabled={toggleMut.isPending} aria-label={s.isActive ? "Nofaol qilish" : "Faollashtirish"} title={s.isActive ? "Nofaol qilish" : "Faollashtirish"}
+                <button type="button" onClick={() => toggleMut.mutate(s)} disabled={toggleMut.isPending} aria-label={s.isActive ? t("m.s8.19") : t("m.s8.20")} title={s.isActive ? t("m.s8.19") : t("m.s8.20")}
                   className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]">
                   {s.isActive ? <PauseCircle className="h-4 w-4" /> : <PlayCircle className="h-4 w-4" />}
                 </button>
-                <button type="button" onClick={() => setEditing(s)} aria-label="Tahrirlash" title="Tahrirlash" className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><Pencil className="h-4 w-4" /></button>
-                <button type="button" aria-label="O‘chirish" title="O‘chirish" className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--danger-strong)]"
+                <button type="button" onClick={() => setEditing(s)} aria-label={t("m.s8.21")} title={t("m.s8.21")} className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"><Pencil className="h-4 w-4" /></button>
+                <button type="button" aria-label={t("m.s8.22")} title={t("m.s8.22")} className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--danger-strong)]"
                   onClick={() => void confirm({
-                    title: "Ish joyi o‘chirilsinmi?",
-                    description: `«${s.name}»${s.employeeCount ? ` — ${s.employeeCount} xodim endi bu yerda check-in qila olmaydi` : ""}. O‘tgan davomat yozuvlari saqlanadi.`,
-                    confirmLabel: "O‘chirish", tone: "danger",
+                    title: t("m.ws2.delTitle"),
+                    description: s.employeeCount ? t("m.ws2.delDescN", { name: s.name, n: s.employeeCount }) : t("m.ws2.delDesc", { name: s.name }),
+                    confirmLabel: t("m.s8.22"), tone: "danger",
                   }).then((ok) => ok && removeMut.mutate(s.id))}>
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -169,23 +171,23 @@ export function WorkSitesPanel({ targetHospitalId }: { targetHospitalId?: string
 
       {legacy.length > 0 && (
         <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-4">
-          <p className="text-[13px] font-semibold">Tasdiqlanmagan shaxsiy markazlar ({legacy.length})</p>
-          <p className="text-xs text-[var(--text-muted)]">Bu markazlarni xodimlar ilgari o‘zlari belgilagan. Ko‘rib chiqilguncha ular ishlashda davom etadi. To‘g‘ri joy bo‘lsa — ish joyi sifatida saqlang, aks holda o‘chiring.</p>
+          <p className="text-[13px] font-semibold">{t("m.s8.23", { length: legacy.length })}</p>
+          <p className="text-xs text-[var(--text-muted)]">{t("m.s8.24")}</p>
           {legacy.map((l) => (
             <div key={l.employeeId} className="flex items-center gap-3 rounded-[14px] border border-[var(--border)] px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{l.fullName}{l.position && <span className="font-normal text-[var(--text-muted)]"> · {l.position}</span>}</p>
                 <p className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
-                  {l.distanceFromMain != null ? `Asosiy binodan ${l.distanceFromMain >= 1000 ? `${(l.distanceFromMain / 1000).toFixed(1)} km` : `${l.distanceFromMain} m`}` : "Asosiy bino belgilanmagan"}
-                  <a href={`https://yandex.uz/maps/?pt=${l.gpsLng},${l.gpsLat}&z=17`} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-0.5 text-[var(--brand-strong)] hover:underline">xaritada <ExternalLink className="h-3 w-3" /></a>
+                  {l.distanceFromMain != null ? (l.distanceFromMain >= 1000 ? t("m.ws2.fromMainKm", { d: (l.distanceFromMain / 1000).toFixed(1) }) : t("m.ws2.fromMainM", { d: l.distanceFromMain })) : t("m.ws2.noMain")}
+                  <a href={`https://yandex.uz/maps/?pt=${l.gpsLng},${l.gpsLat}&z=17`} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-0.5 text-[var(--brand-strong)] hover:underline">{t("m.ws2.onMap")} <ExternalLink className="h-3 w-3" /></a>
                 </p>
               </div>
-              <button type="button" onClick={() => setApproving(l)} className="btn-secondary !min-h-8 !px-2.5 !text-xs"><Check className="h-3.5 w-3.5" />Saqlash</button>
-              <button type="button" aria-label="Rad etish" className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]"
+              <button type="button" onClick={() => setApproving(l)} className="btn-secondary !min-h-8 !px-2.5 !text-xs"><Check className="h-3.5 w-3.5" />{t("m.s8.25")}</button>
+              <button type="button" aria-label={t("m.s8.26")} className="grid h-8 w-8 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-strong)]"
                 onClick={() => void confirm({
-                  title: "Shaxsiy markaz o‘chirilsinmi?",
-                  description: `${l.fullName} endi faqat asosiy bino va biriktirilgan ish joylarida check-in qila oladi.`,
-                  confirmLabel: "O‘chirish", tone: "warning",
+                  title: t("m.s8.27"),
+                  description: t("m.s8.28", { fullName: l.fullName }),
+                  confirmLabel: t("m.s8.22"), tone: "warning",
                 }).then((ok) => ok && rejectMut.mutate(l.employeeId))}>
                 <X className="h-4 w-4" />
               </button>
@@ -231,6 +233,7 @@ function WorkSiteDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  useT();
   const [name, setName] = useState(site?.name ?? "");
   const [address, setAddress] = useState(site?.address ?? "");
   const [radius, setRadius] = useState(site?.gpsRadius ?? 200);
@@ -254,7 +257,7 @@ function WorkSiteDialog({
     },
     onSuccess: () => {
       onSaved();
-      toast.success(site ? "Ish joyi yangilandi" : "Ish joyi qo'shildi");
+      toast.success(site ? t("m.s8.29") : t("m.s8.30"));
       onClose();
     },
     onError: (e: ApiError) => toast.error(apiErrorText(e)),
@@ -268,25 +271,24 @@ function WorkSiteDialog({
     <Dialog
       open
       onClose={onClose}
-      title={site ? "Ish joyini tahrirlash" : "Yangi ish joyi"}
+      title={site ? t("m.s8.31") : t("m.s8.32")}
       className="max-w-2xl"
       footer={
         <>
-          <button onClick={onClose} className="btn-secondary py-2 px-4 text-sm">Bekor</button>
+          <button onClick={onClose} className="btn-secondary py-2 px-4 text-sm">{t("m.s8.33")}</button>
           <button
             onClick={() => mut.mutate()}
             disabled={!canSave || mut.isPending}
             className="btn-primary py-2 px-4 text-sm gap-1.5"
           >
-            {mut.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Saqlash
-          </button>
+            {mut.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {t("m.s8.25")}</button>
         </>
       }
     >
       <div className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-xs text-[var(--text-muted)] space-y-1">
-            <span>Nomi *</span>
+            <span>{t("m.s8.34")}</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -296,12 +298,12 @@ function WorkSiteDialog({
             />
           </label>
           <label className="text-xs text-[var(--text-muted)] space-y-1">
-            <span>Manzil</span>
+            <span>{t("m.s8.35")}</span>
             <input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               className="input-field text-sm"
-              placeholder="Ixtiyoriy"
+              placeholder={t("m.s8.36")}
               maxLength={255}
             />
           </label>
@@ -322,7 +324,7 @@ function WorkSiteDialog({
           }}
         />
         <label className="text-xs text-[var(--text-muted)] space-y-1 block max-w-[200px]">
-          <span>Radius (m): 50–2000</span>
+          <span>{t("m.s8.37")}</span>
           <input
             type="number"
             min={50}
@@ -347,6 +349,7 @@ function AssignEmployeesDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  useT();
   const [selected, setSelected] = useState<Map<string, string>>(new Map());
   const [search, setSearch] = useState("");
 
@@ -381,7 +384,7 @@ function AssignEmployeesDialog({
     mutationFn: () => workSitesApi.setEmployees(site.id, Array.from(selected.keys()), targetHospitalId),
     onSuccess: () => {
       onSaved();
-      toast.success("Xodimlar saqlandi");
+      toast.success(t("m.s8.38"));
       onClose();
     },
     onError: (e: ApiError) => toast.error(apiErrorText(e)),
@@ -396,19 +399,18 @@ function AssignEmployeesDialog({
     <Dialog
       open
       onClose={onClose}
-      title={`${site.name} — xodimlar`}
-      description="Bu xodimlar shu joyda ham check-in qila oladi (asosiy binodan tashqari)."
+      title={t("m.s8.39", { name: site.name })}
+      description={t("m.s8.40")}
       className="max-w-lg"
       footer={
         <>
-          <button onClick={onClose} className="btn-secondary py-2 px-4 text-sm">Bekor</button>
+          <button onClick={onClose} className="btn-secondary py-2 px-4 text-sm">{t("m.s8.33")}</button>
           <button
             onClick={() => mut.mutate()}
             disabled={isLoading || mut.isPending}
             className="btn-primary py-2 px-4 text-sm gap-1.5"
           >
-            {mut.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Saqlash ({selected.size})
-          </button>
+            {mut.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {t("m.s8.41", { size: selected.size })}</button>
         </>
       }
     >
@@ -419,7 +421,7 @@ function AssignEmployeesDialog({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="input-field text-sm pl-9"
-            placeholder="Xodim ismi bo'yicha qidiring"
+            placeholder={t("m.s8.42")}
             autoFocus
           />
         </div>
@@ -429,7 +431,7 @@ function AssignEmployeesDialog({
             {isFetching && found.length === 0 ? (
               <p className="text-xs text-[var(--text-muted)] p-2">Qidirilmoqda...</p>
             ) : found.length === 0 ? (
-              <p className="text-xs text-[var(--text-muted)] p-2">Xodim topilmadi</p>
+              <p className="text-xs text-[var(--text-muted)] p-2">{t("m.s8.43")}</p>
             ) : (
               found.map((e) => (
                 <label
@@ -450,13 +452,11 @@ function AssignEmployeesDialog({
         )}
 
         <div>
-          <p className="text-xs font-semibold text-[var(--text-primary)] mb-1.5">
-            Biriktirilganlar ({selected.size})
-          </p>
+          <p className="text-xs font-semibold text-[var(--text-primary)] mb-1.5">{t("m.s8.44", { size: selected.size })}</p>
           {isLoading ? (
             <Loader2 className="w-4 h-4 animate-spin text-[var(--text-muted)]" />
           ) : selectedList.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">Hali hech kim biriktirilmagan</p>
+            <p className="text-xs text-[var(--text-muted)]">{t("m.s8.45")}</p>
           ) : (
             <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
               {selectedList.map(([id, fullName]) => (
@@ -465,7 +465,7 @@ function AssignEmployeesDialog({
                   className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-hover)] px-2.5 py-1 text-xs text-[var(--text-primary)]"
                 >
                   {fullName}
-                  <button onClick={() => toggle(id, fullName)} aria-label={`${fullName}ni olib tashlash`}>
+                  <button onClick={() => toggle(id, fullName)} aria-label={t("m.s8.46", { fullName })}>
                     <X className="w-3 h-3 text-[var(--text-muted)] hover:text-[var(--danger-strong)]" />
                   </button>
                 </span>
@@ -487,13 +487,14 @@ function ApproveLegacyDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  useT();
   const [name, setName] = useState("");
   const [radius, setRadius] = useState(Math.max(100, center.gpsRadius));
   const mut = useMutation({
     mutationFn: () => workSitesApi.approveLegacy(center.employeeId, { name: name.trim(), radius }, targetHospitalId),
     onSuccess: () => {
       onSaved();
-      toast.success("Ish joyi yaratildi va xodimga biriktirildi");
+      toast.success(t("m.s8.47"));
       onClose();
     },
     onError: (e: ApiError) => toast.error(apiErrorText(e)),
@@ -504,19 +505,18 @@ function ApproveLegacyDialog({
     <Dialog
       open
       onClose={onClose}
-      title="Ish joyi sifatida saqlash"
-      description={`${center.fullName} belgilagan nuqta yangi ish joyiga aylanadi va xodim unga biriktiriladi. Keyin bu joyga boshqa xodimlarni ham biriktirish mumkin.`}
+      title={t("m.s8.48")}
+      description={t("m.s8.49", { fullName: center.fullName })}
       className="max-w-lg"
       footer={
         <>
-          <button onClick={onClose} className="btn-secondary py-2 px-4 text-sm">Bekor</button>
+          <button onClick={onClose} className="btn-secondary py-2 px-4 text-sm">{t("m.s8.33")}</button>
           <button
             onClick={() => mut.mutate()}
             disabled={name.trim().length < 2 || !radiusValid || mut.isPending}
             className="btn-primary py-2 px-4 text-sm gap-1.5"
           >
-            {mut.isPending && <Loader2 className="w-4 h-4 animate-spin" />} Saqlash
-          </button>
+            {mut.isPending && <Loader2 className="w-4 h-4 animate-spin" />} {t("m.s8.25")}</button>
         </>
       }
     >
@@ -530,7 +530,7 @@ function ApproveLegacyDialog({
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-xs text-[var(--text-muted)] space-y-1">
-            <span>Ish joyi nomi *</span>
+            <span>{t("m.s8.50")}</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -541,7 +541,7 @@ function ApproveLegacyDialog({
             />
           </label>
           <label className="text-xs text-[var(--text-muted)] space-y-1">
-            <span>Radius (m)</span>
+            <span>{t("m.s8.51")}</span>
             <input
               type="number"
               min={50}

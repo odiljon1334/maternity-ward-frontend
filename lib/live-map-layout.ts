@@ -1,3 +1,4 @@
+import { t, useT } from "@/lib/i18n";
 export type LiveMapLayoutPoint = {
   userId: string;
   latitude: number;
@@ -56,7 +57,7 @@ export function getLiveTrackingStatus(
 }
 
 export function getEmployeePositionLabel(info: EmployeeWorkplaceInfo) {
-  return info.positionName?.trim() || "Lavozim ko‘rsatilmagan";
+  return info.positionName?.trim() || t("m.g6.1");
 }
 
 type LiveMapEmployeeListItem = LiveTrackingStatusInput & {

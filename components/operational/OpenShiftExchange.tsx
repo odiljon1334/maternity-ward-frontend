@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,10 +48,10 @@ function errorMessage(error: unknown, fallback: string) {
 }
 
 const STATUS_META: Record<OpenShiftRow["status"], { label: string; className: string }> = {
-  OPEN: { label: "Kutilmoqda", className: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
-  CLAIMED: { label: "Tasdiq kutmoqda", className: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
-  FILLED: { label: "To‘ldirildi", className: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
-  CANCELLED: { label: "Bekor qilingan", className: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
+  OPEN: { get label() { return t("m.g8.1"); }, className: "bg-[var(--brand-soft)] text-[var(--brand-strong)]" },
+  CLAIMED: { get label() { return t("m.g8.2"); }, className: "bg-[var(--warning-soft)] text-[var(--warning-strong)]" },
+  FILLED: { get label() { return t("m.g8.3"); }, className: "bg-[var(--success-soft)] text-[var(--success-strong)]" },
+  CANCELLED: { get label() { return t("m.g8.4"); }, className: "bg-[var(--bg-soft)] text-[var(--text-muted)]" },
 };
 
 /**
@@ -72,6 +73,7 @@ export function OpenShiftDialog({
   /** Post rejali muassasa: "kim o'rniga" majburiy, smena post rejadan olinadi */
   postCoverage?: boolean;
 }) {
+  useT();
   const qc = useQueryClient();
   const [departmentId, setDepartmentId] = useState("");
   const [date, setDate] = useState(dayjs().format("YYYY-MM-DD"));
@@ -133,11 +135,11 @@ export function OpenShiftDialog({
   const create = useMutation({
     mutationFn: () => openShiftsApi.create({ ...input!, employeeIds: Array.from(selected), note: note.trim() || undefined }, params),
     onSuccess: () => {
-      toast.success(`Bo‘sh smena ${selected.size} xodimga yuborildi`);
+      toast.success(t("m.g8.5", { size: selected.size }));
       qc.invalidateQueries({ queryKey: ["open-shifts"] });
       onClose();
     },
-    onError: (error) => toast.error(errorMessage(error, "Bo‘sh smena e’lon qilinmadi"), { duration: 8000 }),
+    onError: (error) => toast.error(errorMessage(error, t("m.g8.6")), { duration: 8000 }),
   });
 
   const linkedCount = candidates.filter((c) => selected.has(c.employeeId) && c.telegramLinked).length;
@@ -158,52 +160,51 @@ export function OpenShiftDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Bo‘sh smenani birjaga chiqarish"
-      description="Taklif shu bo‘limdagi bo‘sh xodimlarga yuboriladi. Birinchi rozi bo‘lgan xodim band qiladi, siz tasdiqlagach grafikka yoziladi."
+      title={t("m.g8.7")}
+      description={t("m.g8.8")}
       className="max-w-2xl"
       footer={
         <>
           {selectedNames.length > 0 && (
-            <span className="mr-auto min-w-0 truncate text-xs text-[var(--text-secondary)]" title={selectedNames.join(", ")}>
-              Kimga: <b className="text-[var(--text-primary)]">{selectedNames.join(", ")}</b>
+            <span className="mr-auto min-w-0 truncate text-xs text-[var(--text-secondary)]" title={selectedNames.join(", ")}>{t("m.g8.9")} <b className="text-[var(--text-primary)]">{selectedNames.join(", ")}</b>
             </span>
           )}
-          <Button variant="ghost" onClick={onClose}>Bekor qilish</Button>
+          <Button variant="ghost" onClick={onClose}>{t("m.g8.10")}</Button>
           <Button onClick={() => create.mutate()} loading={create.isPending} disabled={!input || !selected.size}>
-            <Send className="h-4 w-4" /> {selected.size ? `${selected.size} xodimga yuborish` : "Xodim tanlang"}
+            <Send className="h-4 w-4" /> {selected.size ? t("m.g8.11", { size: selected.size }) : t("m.g8.12")}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-3">
-          <Field label="Bo‘lim">
+          <Field label={t("m.g8.13")}>
             <Select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} className="text-xs">
-              <option value="">Tanlang</option>
+              <option value="">{t("m.g8.14")}</option>
               {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
             </Select>
           </Field>
-          <Field label="Sana">
+          <Field label={t("m.g8.15")}>
             <Input type="date" value={date} min={dayjs().format("YYYY-MM-DD")} max={dayjs().add(14, "day").format("YYYY-MM-DD")} onChange={(event) => setDate(event.target.value)} className="text-xs" />
           </Field>
           {postCoverage ? (
-            <Field label="Smena">
+            <Field label={t("m.g8.16")}>
               <div className="flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3 text-xs text-[var(--text-secondary)]">
-                {preview.data?.shift ? `${preview.data.shift.startTime}–${preview.data.shift.endTime} · post rejadan` : "Post rejadan olinadi"}
+                {preview.data?.shift ? t("m.g8.17", { startTime: preview.data.shift.startTime, endTime: preview.data.shift.endTime }) : t("m.g8.18")}
               </div>
             </Field>
           ) : (
-            <Field label="Smena">
+            <Field label={t("m.g8.16")}>
               <Select value={shiftId} onChange={(event) => setShiftId(event.target.value)} className="text-xs">
-                <option value="">Tanlang</option>
+                <option value="">{t("m.g8.14")}</option>
                 {shifts.map((shift) => <option key={shift.id} value={shift.id}>{shift.name} {shift.startTime}–{shift.endTime}</option>)}
               </Select>
             </Field>
           )}
         </div>
-        <Field label={postCoverage ? "Kim o‘rniga — ishga kelmagan xodim (majburiy)" : "Kim o‘rniga — ishga kelmagan xodim (ixtiyoriy)"}>
+        <Field label={postCoverage ? t("m.g8.19") : t("m.g8.20")}>
           <Select value={absentEmployeeId ?? ""} onChange={(event) => setAbsentEmployeeId(event.target.value || undefined)} className="text-xs" disabled={!departmentId}>
-            <option value="">{postCoverage ? "Kelmagan xodimni tanlang" : "Tanlanmagan"}</option>
+            <option value="">{postCoverage ? t("m.g8.21") : t("m.g8.22")}</option>
             {departmentEmployees.map((employee) => <option key={employee.id} value={employee.id}>{employee.fullName}</option>)}
           </Select>
         </Field>
@@ -211,24 +212,23 @@ export function OpenShiftDialog({
           <p className="flex items-center gap-2 rounded-xl bg-[var(--bg-secondary)] px-3 py-2 text-xs text-[var(--text-secondary)]">
             <UserRound className="h-4 w-4" />
             <span>
-              <b className="text-[var(--text-primary)]">{absentName ?? "Bu xodim"}</b> ishga kelmagan deb belgilanadi — taklif unga yuborilmaydi.
-              {postCoverage && " Uning post rejadagi smenasi taklifni olgan xodimga o‘tkaziladi (tasdiqlangan “o‘rnini bosish”), post rejaning o‘zi o‘zgarmaydi."}
+              <b className="text-[var(--text-primary)]">{absentName ?? t("m.g8.24")}</b> {t("m.g8.23")}{postCoverage && t("m.g8.25")}
             </span>
           </p>
         )}
 
         {!input ? (
-          <p className="rounded-xl border border-dashed border-[var(--border)] p-4 text-center text-xs text-[var(--text-muted)]">{postCoverage ? "Bo‘lim, sana va kelmagan xodimni tanlang — mos xodimlar ko‘rsatiladi." : "Bo‘lim, sana va smenani tanlang — mos xodimlar ko‘rsatiladi."}</p>
+          <p className="rounded-xl border border-dashed border-[var(--border)] p-4 text-center text-xs text-[var(--text-muted)]">{postCoverage ? t("m.g8.26") : t("m.g8.27")}</p>
         ) : preview.isLoading ? (
-          <p className="p-4 text-center text-xs text-[var(--text-muted)]">Xodimlar tekshirilmoqda…</p>
+          <p className="p-4 text-center text-xs text-[var(--text-muted)]">{t("m.g8.28")}</p>
         ) : preview.isError ? (
-          <p className="rounded-xl bg-[var(--danger-soft)] p-3 text-xs text-[var(--danger-strong)]">{errorMessage(preview.error, "Xodimlarni tekshirib bo‘lmadi")}</p>
+          <p className="rounded-xl bg-[var(--danger-soft)] p-3 text-xs text-[var(--danger-strong)]">{errorMessage(preview.error, t("m.g8.29"))}</p>
         ) : (
           <div>
-            <p className="mb-1 text-xs font-bold text-[var(--text-primary)]">Taklif kimga yuboriladi — belgilanganlarga</p>
+            <p className="mb-1 text-xs font-bold text-[var(--text-primary)]">{t("m.g8.30")}</p>
             <div className="mb-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-              <span>{candidates.filter((c) => c.eligible).length} ta mos · {candidates.filter((c) => !c.eligible).length} ta band</span>
-              <span>Telegram orqali: {linkedCount} ta · qolganlari web saytda ko‘radi</span>
+              <span>{t("m.g8.31", { length: candidates.filter((c) => c.eligible).length, length1: candidates.filter((c) => !c.eligible).length })}</span>
+              <span>{t("m.g8.32", { linkedCount })}</span>
             </div>
             <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
               {candidates.map((candidate) => (
@@ -249,23 +249,23 @@ export function OpenShiftDialog({
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold text-[var(--text-primary)]">
                       {candidate.fullName}
-                      {candidate.positionMatch && <span className="ml-2 rounded-full bg-[var(--success-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--success-strong)]">Lavozimi mos</span>}
+                      {candidate.positionMatch && <span className="ml-2 rounded-full bg-[var(--success-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--success-strong)]">{t("m.g8.33")}</span>}
                     </span>
                     <span className="block text-[10px] text-[var(--text-muted)]">
-                      {candidate.positionName || "—"}{candidate.telegramLinked ? "" : " · Telegram ulanmagan"}
+                      {candidate.positionName || "—"}{candidate.telegramLinked ? "" : t("m.g8.34")}
                     </span>
                     {candidate.blockers.map((text) => <span key={text} className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--danger-strong)]"><Ban className="h-3 w-3" />{text}</span>)}
                     {candidate.warnings.map((text) => <span key={text} className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--warning-strong)]"><AlertTriangle className="h-3 w-3" />{text}</span>)}
                   </span>
                 </label>
               ))}
-              {!candidates.length && <p className="p-4 text-center text-xs text-[var(--text-muted)]">Bu bo‘limda boshqa faol xodim yo‘q.</p>}
+              {!candidates.length && <p className="p-4 text-center text-xs text-[var(--text-muted)]">{t("m.g8.35")}</p>}
             </div>
           </div>
         )}
 
-        <Field label="Izoh (ixtiyoriy)">
-          <Textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={300} rows={2} placeholder="Masalan: tug‘ruq bloki, doya kerak" className="text-xs" />
+        <Field label={t("m.g8.36")}>
+          <Textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={300} rows={2} placeholder={t("m.g8.37")} className="text-xs" />
         </Field>
       </div>
     </Dialog>
@@ -274,6 +274,7 @@ export function OpenShiftDialog({
 
 /** Operativ markazdagi bo'sh smenalar ro'yxati: holat, tasdiqlash, bekor qilish. */
 export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; onCreate: () => void }) {
+  useT();
   const qc = useQueryClient();
   const { confirm } = useConfirmation();
   const { data: rows = [], isLoading } = useQuery<OpenShiftRow[]>({
@@ -289,18 +290,18 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
   const review = useMutation({
     mutationFn: ({ id, decision }: { id: string; decision: "APPROVED" | "REJECTED" }) => openShiftsApi.review(id, decision, params),
     onSuccess: (_, { decision }) => {
-      toast.success(decision === "APPROVED" ? "Tasdiqlandi — smena grafikka yozildi" : "Rad etildi — smena yana ochiq");
+      toast.success(decision === "APPROVED" ? t("m.g8.38") : t("m.g8.39"));
       refresh();
     },
-    onError: (error) => toast.error(errorMessage(error, "Amal bajarilmadi"), { duration: 8000 }),
+    onError: (error) => toast.error(errorMessage(error, t("m.g8.40")), { duration: 8000 }),
   });
   const cancel = useMutation({
     mutationFn: (id: string) => openShiftsApi.cancel(id, params),
     onSuccess: () => {
-      toast.success("Bo‘sh smena bekor qilindi");
+      toast.success(t("m.g8.41"));
       refresh();
     },
-    onError: (error) => toast.error(errorMessage(error, "Bekor qilinmadi")),
+    onError: (error) => toast.error(errorMessage(error, t("m.g8.42"))),
   });
 
   const active = rows.filter((row) => !row.expired && (row.status === "OPEN" || row.status === "CLAIMED"));
@@ -311,21 +312,20 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
-            <Megaphone className="h-5 w-5 text-[var(--brand-strong)]" /> Bo‘sh smena birjasi
-          </h2>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">Bo‘sh qolgan smenani xodimlarga taklif qiling — birinchi rozi bo‘lgan oladi, siz tasdiqlaysiz.</p>
+            <Megaphone className="h-5 w-5 text-[var(--brand-strong)]" /> {t("m.g8.43")}</h2>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{t("m.g8.44")}</p>
         </div>
-        <Button size="sm" onClick={onCreate}><Megaphone className="h-4 w-4" /> Bo‘sh smena e’lon qilish</Button>
+        <Button size="sm" onClick={onCreate}><Megaphone className="h-4 w-4" /> {t("m.g8.45")}</Button>
       </div>
 
       {isLoading ? (
-        <p className="p-5 text-xs text-[var(--text-muted)]">Yuklanmoqda…</p>
+        <p className="p-5 text-xs text-[var(--text-muted)]">{t("m.g8.46")}</p>
       ) : !rows.length ? (
-        <p className="p-5 text-xs text-[var(--text-muted)]">Hozircha bo‘sh smena e’lon qilinmagan.</p>
+        <p className="p-5 text-xs text-[var(--text-muted)]">{t("m.g8.47")}</p>
       ) : (
         <div className="divide-y divide-[var(--border)]">
           {[...active, ...recent].map((row) => {
-            const meta = row.expired ? { label: "Muddati o‘tdi", className: "bg-[var(--bg-soft)] text-[var(--text-muted)]" } : STATUS_META[row.status];
+            const meta = row.expired ? { label: t("m.g8.48"), className: "bg-[var(--bg-soft)] text-[var(--text-muted)]" } : STATUS_META[row.status];
             const declined = row.offers.filter((offer) => offer.response === "DECLINED").length;
             const notified = row.offers.filter((offer) => offer.notifiedAt).length;
             const canAct = !row.expired && (row.status === "OPEN" || row.status === "CLAIMED");
@@ -336,8 +336,8 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
                     {dayjs(row.date).format("DD.MM")} · {row.shift.startTime}–{row.shift.endTime} · {row.department.name}
                   </p>
                   <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                    {row.absentEmployee ? `${row.absentEmployee.fullName} o‘rniga · ` : ""}
-                    {row.offers.length} xodimga taklif ({notified} tasi Telegramda){declined ? ` · ${declined} rad etdi` : ""}
+                    {row.absentEmployee ? t("m.g8.50", { fullName: row.absentEmployee.fullName }) : ""}
+                    {t("m.g8.49", { length: row.offers.length, notified })}{declined ? t("m.g8.51", { declined }) : ""}
                   </p>
                   {row.claimedBy && (
                     <p className="mt-1 text-xs font-semibold text-[var(--warning-strong)]">
@@ -348,20 +348,20 @@ export function OpenShiftBoard({ params, onCreate }: { params: HospitalParams; o
                 <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold", meta.className)}>{meta.label}</span>
                 {canAct && row.status === "CLAIMED" && (
                   <>
-                    <Button size="sm" variant="success" loading={review.isPending} onClick={() => review.mutate({ id: row.id, decision: "APPROVED" })}><Check className="h-4 w-4" /> Tasdiqlash</Button>
-                    <Button size="sm" variant="secondary" onClick={() => review.mutate({ id: row.id, decision: "REJECTED" })}>Rad etish</Button>
+                    <Button size="sm" variant="success" loading={review.isPending} onClick={() => review.mutate({ id: row.id, decision: "APPROVED" })}><Check className="h-4 w-4" /> {t("m.g8.52")}</Button>
+                    <Button size="sm" variant="secondary" onClick={() => review.mutate({ id: row.id, decision: "REJECTED" })}>{t("m.g8.53")}</Button>
                   </>
                 )}
                 {canAct && (
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label="Bekor qilish"
+                    aria-label={t("m.g8.10")}
                     onClick={async () => {
                       const approved = await confirm({
-                        title: "Bo‘sh smena bekor qilinsinmi?",
-                        description: "Xodimlar endi bu smenani ola olmaydi. Grafik o‘zgarmaydi.",
-                        confirmLabel: "Bekor qilish",
+                        title: t("m.g8.54"),
+                        description: t("m.g8.55"),
+                        confirmLabel: t("m.g8.10"),
                         tone: "danger",
                       });
                       if (approved) cancel.mutate(row.id);

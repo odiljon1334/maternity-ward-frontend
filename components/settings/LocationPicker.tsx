@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -47,6 +48,7 @@ export function LocationPicker({
     onPlace?: (place: ResolvedPlace) => void;
   };
 }) {
+  useT();
   const [locating, setLocating] = useState(false);
   const requestRef = useRef<AccurateLocationRequest | null>(null);
 
@@ -54,7 +56,7 @@ export function LocationPicker({
 
   const useMyLocation = () => {
     if (!navigator.geolocation || !window.isSecureContext) {
-      toast.error("Brauzer joylashuvni aniqlay olmaydi");
+      toast.error(t("m.s4.1"));
       return;
     }
     requestRef.current?.stop();
@@ -66,7 +68,7 @@ export function LocationPicker({
       onPosition: (p) =>
         onChange({ lat: p.lat, lng: p.lng, accuracy: p.accuracy }),
       onIssue: () =>
-        toast.error("Joylashuv aniqlanmadi. GPS ruxsatini tekshiring."),
+        toast.error(t("m.s4.2")),
       onFinished: () => setLocating(false),
     });
   };
@@ -132,14 +134,12 @@ export function LocationPicker({
         <p className="text-[11px] font-mono text-[var(--text-muted)]">
           {value
             ? `${value.lat.toFixed(6)}, ${value.lng.toFixed(6)}`
-            : "Xaritada nuqtani bosing"}
+            : t("m.s4.3")}
           {value?.accuracy !== undefined && (
             <span
               className={accuracyTooLow ? "text-[var(--danger-strong)]" : "text-[var(--success-strong)]"}
             >
-              {" "}
-              · aniqlik ±{Math.round(value.accuracy)}m
-            </span>
+              {" "}{t("m.s4.4", { v1: Math.round(value.accuracy) })}</span>
           )}
         </p>
         {!readOnly && (
@@ -154,24 +154,21 @@ export function LocationPicker({
             ) : (
               <Crosshair className="w-3.5 h-3.5" />
             )}
-            {locating ? "Aniqlanmoqda..." : "Hozirgi joyim"}
+            {locating ? "Aniqlanmoqda..." : t("m.s4.5")}
           </button>
         )}
       </div>
       {accuracyTooLow && (
-        <p className="text-xs text-[var(--danger-strong)]">
-          Aniqlik yetarli emas (±{MAX_PICK_ACCURACY_M}m dan yaxshi bo&apos;lishi
-          kerak). Deraza yoniga chiqib kuting yoki nuqtani xaritadan tanlang.
-        </p>
+        <p className="text-xs text-[var(--danger-strong)]">{t("m.s4.6", { v1: MAX_PICK_ACCURACY_M })}</p>
       )}
     </div>
   );
 }
 
 const SOURCE_LABEL: Record<PlaceResult["source"], string> = {
-  COORDS: "Koordinata",
-  YANDEX_ORG: "Yandex",
-  YANDEX_GEO: "Yandex",
+  get COORDS() { return t("m.s4.7"); },
+  get YANDEX_ORG() { return t("m.s4.8"); },
+  get YANDEX_GEO() { return t("m.s4.8"); },
   OSM: "OpenStreetMap",
 };
 
@@ -196,6 +193,7 @@ function PlaceSearchBox({
   targetHospitalId?: string;
   onPick: (place: ResolvedPlace) => void;
 }) {
+  useT();
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(false);
   /** Koordinatasi aniqlanayotgan natija indeksi */
@@ -241,7 +239,7 @@ function PlaceSearchBox({
       if (res.length === 1 && res[0].source === "COORDS" && hasCoords(res[0])) {
         onPick(res[0]);
         setResults(null);
-        toast.success("Nuqta xaritaga qo'yildi");
+        toast.success(t("m.s4.9"));
       } else {
         setResults(res);
       }
@@ -250,7 +248,7 @@ function PlaceSearchBox({
       const msg = (e as { response?: { data?: { message?: string } } })
         ?.response?.data?.message;
       setError(
-        msg ?? "Qidiruv ishlamadi. Birozdan so'ng qayta urinib ko'ring.",
+        msg ?? t("m.s4.10"),
       );
       setResults(null);
     } finally {
@@ -280,7 +278,7 @@ function PlaceSearchBox({
       const msg = (e as { response?: { data?: { message?: string } } })
         ?.response?.data?.message;
       setError(
-        msg ?? "Joy koordinatasini olib bo'lmadi. Nuqtani xaritadan tanlang.",
+        msg ?? t("m.s4.11"),
       );
     } finally {
       if (id === reqId.current) setResolving(null);
@@ -312,8 +310,8 @@ function PlaceSearchBox({
                 if (e.key === "Escape") setResults(null);
               }}
               className="input-field !pl-9 text-sm"
-              placeholder="Masalan: 1-maktab Andijon — yoki xarita havolasini qo'ying"
-              aria-label="Manzilni qidirish"
+              placeholder={t("m.s4.12")}
+              aria-label={t("m.s4.13")}
               autoComplete="off"
             />
           </div>
@@ -327,9 +325,7 @@ function PlaceSearchBox({
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Search className="h-3.5 w-3.5" />
-            )}
-            Qidirish
-          </button>
+            )}{t("m.s4.14")}</button>
         </div>
 
         {results && (
@@ -337,13 +333,13 @@ function PlaceSearchBox({
             <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-1.5 text-[11px] text-[var(--text-muted)]">
               <span>
                 {results.length
-                  ? `${results.length} ta natija — keraklisini tanlang`
-                  : "Hech narsa topilmadi"}
+                  ? t("m.s4.15", { length: results.length })
+                  : t("m.s4.16")}
               </span>
               <button
                 type="button"
                 onClick={() => setResults(null)}
-                aria-label="Yopish"
+                aria-label={t("m.s4.17")}
                 className="p-1"
               >
                 <X className="h-3.5 w-3.5" />
@@ -382,12 +378,8 @@ function PlaceSearchBox({
               </button>
             ))}
             {!results.length && (
-              <p className="px-3 py-3 text-xs leading-5 text-[var(--text-muted)]">
-                Boshqacha yozib ko&apos;ring (masalan &quot;1-son maktab
-                Andijon&quot;) yoki Yandex/Google xaritada joyni topib,{" "}
-                <b>havolasini shu yerga qo&apos;ying</b> — nuqta avtomatik
-                qo&apos;yiladi.
-              </p>
+              <p className="px-3 py-3 text-xs leading-5 text-[var(--text-muted)]">{t("m.s4.18")}{" "}
+                <b>{t("m.s4.20")}</b> {t("m.s4.19")}</p>
             )}
           </div>
         )}
@@ -397,10 +389,7 @@ function PlaceSearchBox({
           {error}
         </p>
       )}
-      <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-        Topilgach belgini xaritada aniq binoga sudrab to&apos;g&apos;rilashingiz
-        mumkin.
-      </p>
+      <p className="mt-1 text-[11px] text-[var(--text-muted)]">{t("m.s4.21")}</p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -77,43 +78,43 @@ type Overview = {
 
 const MODE_META: Record<ModeKey, { label: string; short: string; description: string; icon: typeof CalendarDays }> = {
   STANDARD: {
-    label: "Grafik",
-    short: "Grafik",
-    description: "Grafik, davomat va smena almashish asosida",
+    get label() { return t("m.g7.1"); },
+    get short() { return t("m.g7.1"); },
+    get description() { return t("m.g7.2"); },
     icon: CalendarDays,
   },
   POST_COVERAGE: {
-    label: "24/7 postlar",
+    get label() { return t("m.g7.3"); },
     short: "24/7",
-    description: "Faqat post rejimi yoqilgan muassasalar uchun",
+    get description() { return t("m.g7.4"); },
     icon: ShieldPlus,
   },
   FLEXIBLE: {
-    label: "Flexible / GPS",
+    get label() { return t("m.g7.5"); },
     short: "GPS",
-    description: "Mobil check-in va joylashuv signallari asosida",
+    get description() { return t("m.g7.6"); },
     icon: Navigation,
   },
 };
 
 const LEVEL_META: Record<RiskLevel, { label: string; group: string; icon: typeof Siren; pill: string; dot: string }> = {
   CRITICAL: {
-    label: "Kritik xavf",
-    group: "Kritik — hozir harakat",
+    get label() { return t("m.g7.7"); },
+    get group() { return t("m.g7.8"); },
     icon: Siren,
     pill: "bg-[var(--danger-soft)] text-[var(--danger-strong)]",
     dot: "oc-crit bg-[var(--danger)]",
   },
   WARNING: {
-    label: "Diqqat talab",
-    group: "Diqqat — tekshirish",
+    get label() { return t("m.g7.9"); },
+    get group() { return t("m.g7.10"); },
     icon: AlertTriangle,
     pill: "bg-[var(--warning-soft)] text-[var(--warning-strong)]",
     dot: "bg-[var(--warning)]",
   },
   SAFE: {
-    label: "Xavfsiz",
-    group: "Xavfsiz",
+    get label() { return t("m.g7.11"); },
+    get group() { return t("m.g7.11"); },
     icon: BadgeCheck,
     pill: "bg-[var(--success-soft)] text-[var(--success-strong)]",
     dot: "bg-[var(--success)]",
@@ -140,11 +141,11 @@ const hhmm = (iso?: string | null) => {
 function useAgo(ts: number) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const tx = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tx);
   }, []);
   const s = Math.max(0, Math.round((now - ts) / 1000));
-  return s < 5 ? "hozir" : s < 60 ? `${s} soniya oldin` : `${Math.round(s / 60)} daqiqa oldin`;
+  return s < 5 ? "hozir" : s < 60 ? t("m.g7.12", { s }) : t("m.g7.13", { v1: Math.round(s / 60) });
 }
 
 const METRIC_TONE = {
@@ -193,6 +194,7 @@ function ModeCard({
   active: boolean;
   onClick: () => void;
 }) {
+  useT();
   const meta = MODE_META[modeKey];
   const Icon = meta.icon;
   const enabled = data?.enabled !== false;
@@ -220,12 +222,12 @@ function ModeCard({
       <small className="hidden text-xs leading-snug text-[var(--text-muted)] sm:block">{meta.description}</small>
       <span className="flex flex-wrap gap-1.5 text-[11.5px] font-bold tabular-nums">
         {!enabled ? (
-          <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[var(--text-muted)]">Yoqilmagan</span>
+          <span className="rounded-full bg-[var(--bg-soft)] px-2 py-0.5 text-[var(--text-muted)]">{t("m.g7.14")}</span>
         ) : (
           <>
             {m?.critical ? <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[var(--danger-strong)]">{m.critical} kritik</span> : null}
             {m?.warning ? <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-[var(--warning-strong)]">{m.warning} diqqat</span> : null}
-            {!m?.critical && !m?.warning ? <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[var(--success-strong)]">Xavfsiz</span> : null}
+            {!m?.critical && !m?.warning ? <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[var(--success-strong)]">{t("m.g7.11")}</span> : null}
           </>
         )}
       </span>
@@ -260,6 +262,7 @@ function RiskRow({ item, active, onClick, index }: { item: RiskItem; active: boo
 }
 
 function DetailPanel({ item, mode, onOpenShift }: { item: RiskItem; mode: ModeKey; onOpenShift?: (prefill: OpenShiftPrefill) => void }) {
+  useT();
   const meta = LEVEL_META[item.level];
   const Icon = meta.icon;
   const canOpenShift = !!(item.openShift && onOpenShift);
@@ -293,8 +296,7 @@ function DetailPanel({ item, mode, onOpenShift }: { item: RiskItem; mode: ModeKe
       {item.candidates?.length ? (
         <div className="flex flex-col gap-1.5">
           <h4 className="flex items-center gap-2 text-[13px] font-bold">
-            <UsersRound className="h-4 w-4 text-[var(--brand-strong)]" aria-hidden /> Ehtimoliy o‘rnini bosuvchilar
-          </h4>
+            <UsersRound className="h-4 w-4 text-[var(--brand-strong)]" aria-hidden /> {t("m.g7.15")}</h4>
           {item.candidates.map((candidate) => (
             <div key={candidate.employeeId} className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[14px] border border-[var(--border)] p-2.5">
               <span className={cn("grid h-[34px] w-[34px] place-items-center rounded-full text-xs font-semibold text-white", getAvatarColor(candidate.fullName))}>
@@ -307,7 +309,7 @@ function DetailPanel({ item, mode, onOpenShift }: { item: RiskItem; mode: ModeKe
                 </b>
                 <small className="block text-xs leading-snug text-[var(--text-muted)]">{candidate.reason}</small>
               </span>
-              <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--success-strong)]">Mos</span>
+              <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--success-strong)]">{t("m.g7.16")}</span>
             </div>
           ))}
         </div>
@@ -315,11 +317,7 @@ function DetailPanel({ item, mode, onOpenShift }: { item: RiskItem; mode: ModeKe
 
       <div className="flex gap-2 rounded-[14px] bg-[var(--bg-soft)] p-3 text-xs leading-relaxed text-[var(--text-muted)]">
         <LockKeyhole className="h-4 w-4 flex-shrink-0 text-[var(--brand-strong)]" aria-hidden />
-        <span>
-          Kadr inspektori (ADMIN) qoralamani tayyorlab, tasdiqlashga yuboradi.
-          Rahbar (DIRECTOR) shu Post reja sahifasida yuborilgan rejani tasdiqlaydi yoki rad etadi.
-          Tasdiqqacha amaldagi grafik va davomat o‘zgarmaydi.
-        </span>
+        <span>{t("m.g7.17")}</span>
       </div>
 
       <div className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-4">
@@ -328,14 +326,11 @@ function DetailPanel({ item, mode, onOpenShift }: { item: RiskItem; mode: ModeKe
         </Link>
         {canOpenShift ? (
           <button type="button" onClick={() => onOpenShift!(item.openShift!)} className="btn-secondary">
-            <Megaphone className="h-4 w-4" aria-hidden /> Bo‘sh smena birjasiga chiqarish
-          </button>
+            <Megaphone className="h-4 w-4" aria-hidden /> {t("m.g7.18")}</button>
         ) : null}
       </div>
       {mode === "FLEXIBLE" ? (
-        <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-          GPS signalining uzilishi xodim ish joyidan ketganini o‘zi tasdiqlamaydi.
-        </p>
+        <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t("m.g7.19")}</p>
       ) : null}
     </aside>
   );
@@ -354,6 +349,7 @@ function EmptyState({ icon: Icon, title, description, radar }: { icon: typeof Si
 }
 
 export default function OperationalCenterPage() {
+  useT();
   const { user, selectedHospital } = useAuthStore();
   const targetHospitalId = isSuperLike(user?.role) ? selectedHospital?.id : undefined;
   const needsHospitalSelection = isSuperLike(user?.role) && !targetHospitalId;
@@ -398,22 +394,22 @@ export default function OperationalCenterPage() {
 
   return (
     <div className="min-h-screen">
-      <Topbar title="Operativ markaz" subtitle="Xavflarni oldindan aniqlang va ish uzluksizligini boshqaring" />
+      <Topbar title={t("m.g7.20")} subtitle={t("m.g7.21")} />
       <div className="mx-auto flex max-w-[1500px] flex-col gap-4 p-4 lg:p-6">
         {needsHospitalSelection ? (
           <StatePanel
-            title="Muassasani tanlang"
-            description="Operativ ma’lumotlarni ko‘rish uchun yuqoridagi paneldan muassasani tanlang."
+            title={t("m.g7.22")}
+            description={t("m.g7.23")}
             icon={Hospital}
           />
         ) : query.isLoading ? (
-          <StatePanel kind="loading" title="Operativ holat tahlil qilinmoqda" description="Grafik, davomat, post reja va GPS signallari tekshirilmoqda." />
+          <StatePanel kind="loading" title={t("m.g7.24")} description={t("m.g7.25")} />
         ) : query.isError || !query.data ? (
           <StatePanel
             kind="error"
-            title="Operativ ma’lumotlarni olib bo‘lmadi"
-            description="Tarmoqni tekshirib, qayta urinib ko‘ring."
-            actionLabel="Qayta urinish"
+            title={t("m.g7.26")}
+            description={t("m.g7.27")}
+            actionLabel={t("m.g7.28")}
             onAction={() => query.refetch()}
             actionLoading={query.isFetching}
           />
@@ -422,8 +418,7 @@ export default function OperationalCenterPage() {
             {/* Holat qatori: jonli tekshiruv, sana oralig'i, yangilash */}
             <section className="card flex flex-wrap items-center gap-x-3.5 gap-y-2 px-[18px] py-3.5">
               <span className="flex items-center gap-2 text-[12.5px] text-[var(--text-muted)]">
-                <i className="h-2 w-2 rounded-full bg-[var(--success)] motion-safe:animate-pulse" aria-hidden />
-                Har daqiqada qayta tekshiriladi · oxirgi: <b className="font-semibold tabular-nums text-[var(--text-primary)]">{ago}</b>
+                <i className="h-2 w-2 rounded-full bg-[var(--success)] motion-safe:animate-pulse" aria-hidden />{t("m.g7.29")} <b className="font-semibold tabular-nums text-[var(--text-primary)]">{ago}</b>
               </span>
               <span className="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]">
                 <CalendarRange className="h-[15px] w-[15px]" aria-hidden />
@@ -436,24 +431,22 @@ export default function OperationalCenterPage() {
                 disabled={query.isFetching}
                 className="btn-secondary min-h-9 rounded-[10px] px-3 text-[13px]"
               >
-                <RefreshCw className={cn("h-4 w-4", query.isFetching && "animate-spin")} aria-hidden />
-                Yangilash
-              </button>
+                <RefreshCw className={cn("h-4 w-4", query.isFetching && "animate-spin")} aria-hidden />{t("m.g7.30")}</button>
             </section>
             {query.isFetching ? <div className="oc-scan" aria-hidden><i /></div> : null}
 
             {/* Rejimlar */}
-            <section className="grid grid-cols-3 gap-2.5" role="tablist" aria-label="Rejimlar">
+            <section className="grid grid-cols-3 gap-2.5" role="tablist" aria-label={t("m.g7.31")}>
               {(Object.keys(MODE_META) as ModeKey[]).map((key) => (
                 <ModeCard key={key} modeKey={key} data={query.data?.modes[key]} active={mode === key} onClick={() => setMode(key)} />
               ))}
             </section>
 
             <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-              <MetricCard label="Kritik" value={modeData?.metrics.critical ?? 0} icon={Siren} tone="danger" alert />
-              <MetricCard label="Diqqat" value={modeData?.metrics.warning ?? 0} icon={AlertTriangle} tone="warning" />
-              <MetricCard label="Xavfsiz" value={modeData?.metrics.safe ?? 0} icon={ShieldCheck} tone="success" />
-              <MetricCard label="Nazoratda" value={modeData?.metrics.monitored ?? 0} icon={Radar} tone="brand" />
+              <MetricCard label={t("m.g7.32")} value={modeData?.metrics.critical ?? 0} icon={Siren} tone="danger" alert />
+              <MetricCard label={t("m.g7.33")} value={modeData?.metrics.warning ?? 0} icon={AlertTriangle} tone="warning" />
+              <MetricCard label={t("m.g7.11")} value={modeData?.metrics.safe ?? 0} icon={ShieldCheck} tone="success" />
+              <MetricCard label={t("m.g7.34")} value={modeData?.metrics.monitored ?? 0} icon={Radar} tone="brand" />
             </section>
 
             {!modeData?.enabled ? (
@@ -461,21 +454,21 @@ export default function OperationalCenterPage() {
                 <div className="card">
                   <EmptyState
                     icon={ShieldOff}
-                    title="24/7 post rejimi yoqilmagan"
-                    description={modeData?.disabledReason || "Bu muassasa oddiy grafikdan foydalanadi. Qolgan Operativ markaz rejimlari ishlashda davom etadi."}
+                    title={t("m.g7.35")}
+                    description={modeData?.disabledReason || t("m.g7.36")}
                   />
                 </div>
                 <div className="card">
-                  <EmptyState icon={Info} description="Ko‘rib chiqish uchun boshqa rejimni tanlang." />
+                  <EmptyState icon={Info} description={t("m.g7.37")} />
                 </div>
               </section>
             ) : !items.length ? (
               <div className="card">
-                <EmptyState radar icon={ShieldCheck} title="Hozircha faol xavf aniqlanmadi" description="Operativ markaz ma’lumotlarni har daqiqada qayta tekshiradi." />
+                <EmptyState radar icon={ShieldCheck} title={t("m.g7.38")} description={t("m.g7.39")} />
               </div>
             ) : (
               <section className="grid items-start gap-4 xl:grid-cols-[minmax(320px,.9fr)_minmax(0,1.3fr)]">
-                <article className="card flex max-h-[640px] flex-col gap-0.5 overflow-auto p-2" aria-label="Xavflar ro'yxati">
+                <article className="card flex max-h-[640px] flex-col gap-0.5 overflow-auto p-2" aria-label={t("m.g7.40")}>
                   {groups.map(({ level, list }) => {
                     const GIcon = LEVEL_META[level].icon;
                     return (

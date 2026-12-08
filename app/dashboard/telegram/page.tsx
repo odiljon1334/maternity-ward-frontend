@@ -1,7 +1,9 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { DashboardFrame } from "@/components/panel/views/DashboardFrame";
 import { TelegramView } from "@/components/panel/views/TelegramView";
 
 export default function TelegramPage() {
-  return <DashboardFrame title="Telegram" subtitle="Muassasalar bot ulanishlari va ommaviy xabar"><TelegramView /></DashboardFrame>;
+  useT();
+  return <DashboardFrame title="Telegram" subtitle={t("m.g12.1")}><TelegramView /></DashboardFrame>;
 }

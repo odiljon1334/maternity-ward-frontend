@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,7 +11,7 @@ import { LocationPicker, MAX_PICK_ACCURACY_M, type PickedLocation } from "./Loca
 type ApiError = { response?: { data?: { message?: string | string[] } } };
 export const apiErrorText = (e: ApiError) => {
   const m = e?.response?.data?.message;
-  return Array.isArray(m) ? m[0] : m || "Xatolik yuz berdi";
+  return Array.isArray(m) ? m[0] : m || t("m.s3.1");
 };
 
 /**
@@ -30,6 +31,7 @@ export function GeofencePanel({
   embedded?: boolean;
   onSaved?: () => void;
 } = {}) {
+  useT();
   const qc = useQueryClient();
   const gpsKey = hospitalId ? ["hospital-gps", hospitalId] : ["hospital-my-gps"];
   const { data, isLoading } = useQuery({
@@ -64,7 +66,7 @@ export function GeofencePanel({
       // Xodim sahifalaridagi "Asosiy bino" holati ham yangilansin
       void qc.invalidateQueries({ queryKey: ["employee-sites"] });
       setPoint((p) => (p ? { lat: p.lat, lng: p.lng } : p));
-      toast.success("Check-in hududi saqlandi");
+      toast.success(t("m.s3.2"));
       onSaved?.();
     },
     onError: (e: ApiError) => toast.error(apiErrorText(e)),
@@ -79,7 +81,7 @@ export function GeofencePanel({
   const accuracyTooLow = point?.accuracy !== undefined && point.accuracy > MAX_PICK_ACCURACY_M;
   const radiusValid = radius >= 50 && radius <= 2000;
 
-  const status = data ? (data.gpsLat != null ? (saved ? ["Belgilangan", "bg-[var(--success-soft)] text-[var(--success-strong)]"] : ["Saqlanmagan", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]) : ["Belgilanmagan", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]) : null;
+  const status = data ? (data.gpsLat != null ? (saved ? [t("m.s3.3"), "bg-[var(--success-soft)] text-[var(--success-strong)]"] : [t("m.s3.4"), "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]) : ["Belgilanmagan", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"]) : null;
   const setCoord = (k: "lat" | "lng", v: string) => {
     const n = Number(v.replace(",", "."));
     if (!Number.isFinite(n) || !v.trim()) return;
@@ -95,31 +97,29 @@ export function GeofencePanel({
   const controls = (
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12.5px] font-semibold">Koordinata</span>
+        <span className="text-[12.5px] font-semibold">{t("m.s3.5")}</span>
         <div className="grid grid-cols-2 gap-2">
           <input key={`la${point?.lat}`} defaultValue={point ? point.lat.toFixed(6) : ""} onBlur={(e) => setCoord("lat", e.target.value)} onKeyDown={(e) => e.key === "Enter" && setCoord("lat", e.currentTarget.value)}
-            inputMode="decimal" placeholder="Kenglik" aria-label="Kenglik" className="input-field tabular-nums" />
+            inputMode="decimal" placeholder={t("m.s3.6")} aria-label={t("m.s3.6")} className="input-field tabular-nums" />
           <input key={`ln${point?.lng}`} defaultValue={point ? point.lng.toFixed(6) : ""} onBlur={(e) => setCoord("lng", e.target.value)} onKeyDown={(e) => e.key === "Enter" && setCoord("lng", e.currentTarget.value)}
-            inputMode="decimal" placeholder="Uzunlik" aria-label="Uzunlik" className="input-field tabular-nums" />
+            inputMode="decimal" placeholder={t("m.s3.7")} aria-label={t("m.s3.7")} className="input-field tabular-nums" />
         </div>
       </div>
       <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold">
-        <span>Radius (m): 50–2000 — <b className="text-[var(--text-primary)]">{radius} m</b></span>
+        <span>{t("m.s3.8")} <b className="text-[var(--text-primary)]">{radius} m</b></span>
         <input type="range" min={50} max={2000} step={10} value={radius} onChange={(e) => setRadius(Number(e.target.value))} className="w-full accent-[var(--brand)]" />
       </label>
       <div className="flex gap-2 rounded-[14px] bg-[var(--bg-soft)] px-3.5 py-3 text-[12.5px] leading-relaxed">
         <Info className="mt-0.5 h-4 w-4 flex-shrink-0" />
-        <span>Shahar ichida 100–200 m yetarli. Juda katta radius uydan check-in qilishga imkon beradi.</span>
+        <span>{t("m.s3.9")}</span>
       </div>
       {data && data.gpsLat == null && (
         <div className="flex gap-2 rounded-[14px] bg-[var(--warning-soft)] px-3.5 py-3 text-[12.5px] leading-relaxed text-[var(--warning-strong)]">
-          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-          Markaz belgilanmaguncha (va xodimga ish joyi biriktirilmaguncha) joylashuv tekshirilmaydi.
-        </div>
+          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />{t("m.s3.10")}</div>
       )}
       <button type="button" onClick={() => saveMut.mutate()} disabled={!point || !radiusValid || accuracyTooLow || saveMut.isPending || saved} className="btn-primary">
         {saveMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-        {saved ? "Saqlangan" : "Saqlash"}
+        {saved ? t("m.s3.11") : t("m.s3.12")}
       </button>
     </div>
   );
@@ -130,8 +130,8 @@ export function GeofencePanel({
     <div className="card flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-[-.01em]">Check-in hududi (asosiy bino)</h2>
-          <p className="mt-[3px] text-[13px] text-[var(--text-muted)]">Xodim mobil check-in qilganda shu doira ichida bo‘lishi kerak. Xaritani bosing, belgini suring yoki bino ichida «Hozirgi joyim»ni bosing.</p>
+          <h2 className="text-lg font-semibold tracking-[-.01em]">{t("m.s3.13")}</h2>
+          <p className="mt-[3px] text-[13px] text-[var(--text-muted)]">{t("m.s3.14")}</p>
         </div>
         {status && <span className={`whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold ${status[1]}`}>{status[0]}</span>}
       </div>

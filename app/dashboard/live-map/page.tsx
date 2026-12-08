@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -16,7 +17,7 @@ import type { LiveMapFocus, LiveMapPoint, LiveMapSite } from "@/components/live-
 
 const YandexLiveMap = dynamic(() => import("@/components/live-map/YandexLiveMap"), {
   ssr: false,
-  loading: () => <div className="grid h-full place-items-center text-sm text-[var(--text-muted)]">Xarita yuklanmoqda...</div>,
+  loading: () => <div className="grid h-full place-items-center text-sm text-[var(--text-muted)]">{t("m.g4.1")}</div>,
 });
 
 export interface EmployeeMarker {
@@ -45,7 +46,7 @@ export interface EmployeeMarker {
 type St = "in" | "out" | "off";
 const ST: Record<LiveTrackingStatus, St> = { ONLINE: "in", OUTSIDE: "out", SIGNAL_LOST: "off" };
 const COL: Record<St, string> = { in: "var(--success)", out: "var(--warning)", off: "var(--text-muted)" };
-const LBL: Record<St, string> = { in: "Hududda", out: "Ish joyidan tashqarida", off: "GPS signali yo‘q" };
+const LBL: Record<St, string> = { get in() { return t("m.g4.2"); }, get out() { return t("m.g4.3"); }, get off() { return t("m.g4.4"); } };
 const PILL: Record<St, string> = {
   in: "bg-[var(--success-soft)] text-[var(--success-strong)]",
   out: "bg-[var(--warning-soft)] text-[var(--warning-strong)]",
@@ -54,9 +55,9 @@ const PILL: Record<St, string> = {
 const ORDER: Record<St, number> = { out: 0, in: 1, off: 2 };
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const ago = (t: string, now: number) => {
-  const m = Math.floor(Math.max(0, now - new Date(t).getTime()) / 60000);
-  return m < 1 ? "hozirgina" : m < 60 ? `${m} daq oldin` : m < 1440 ? `${Math.floor(m / 60)} soat oldin` : `${Math.floor(m / 1440)} kun oldin`;
+const ago = (tx: string, now: number) => {
+  const m = Math.floor(Math.max(0, now - new Date(tx).getTime()) / 60000);
+  return m < 1 ? "hozirgina" : m < 60 ? t("m.g4.5", { m }) : m < 1440 ? t("m.g4.6", { v1: Math.floor(m / 60) }) : t("m.g4.7", { v1: Math.floor(m / 1440) });
 };
 const hm = (v: string | null) => (v ? new Date(v).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" }) : "—");
 const dist = (aLat: number, aLng: number, bLat: number, bLng: number) => {
@@ -72,6 +73,7 @@ function avatarHtml(e: EmployeeMarker, size: number) {
 }
 
 export default function LiveMapPage() {
+  useT();
   const { user, selectedHospital } = useAuthStore();
   const hospitalId = isSuperLike(user?.role) || user?.role === "MINISTRY" ? selectedHospital?.id : user?.hospitalId;
   const targetHospitalId = isSuperLike(user?.role) ? selectedHospital?.id : undefined;
@@ -86,7 +88,7 @@ export default function LiveMapPage() {
   const [site, setSite] = useState("");
   const [f, setF] = useState<"all" | St>("all");
 
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(t); }, []);
+  useEffect(() => { const tx = setInterval(() => setNow(Date.now()), 10_000); return () => clearInterval(tx); }, []);
 
   // Socket: jonli yangilanishlar
   useEffect(() => {
@@ -98,7 +100,7 @@ export default function LiveMapPage() {
     socket.on("location:update", (d: EmployeeMarker) => {
       setMarkers((prev) => {
         if (d.isOutside && !prev.get(d.userId)?.isOutside) {
-          toast.warning(`${d.name} ish joyini tark etdi`, { description: d.distance != null ? `Ish joyidan ${d.distance} m uzoqlikda` : undefined, duration: 8000 });
+          toast.warning(t("m.g4.8", { name: d.name }), { description: d.distance != null ? t("m.g4.9", { distance: d.distance }) : undefined, duration: 8000 });
         }
         return new Map(prev).set(d.userId, d);
       });
@@ -124,12 +126,12 @@ export default function LiveMapPage() {
         setMarkers(new Map((json.data as EmployeeMarker[]).map((e) => [e.userId, e])));
         setUpdated(new Date());
       } catch (e) {
-        console.error("Live lokatsiyalar yuklanmadi:", e);
+        console.error(t("m.g4.10"), e);
       }
     };
     load();
-    const t = setInterval(load, 30_000);
-    return () => { cancelled = true; clearInterval(t); };
+    const tx = setInterval(load, 30_000);
+    return () => { cancelled = true; clearInterval(tx); };
   }, [hospitalId]);
 
   const sitesQ = useQuery({ queryKey: ["work-sites", targetHospitalId], queryFn: () => workSitesApi.list(targetHospitalId), enabled: !!hospitalId });
@@ -163,7 +165,7 @@ export default function LiveMapPage() {
       const batCol = bat == null ? "var(--text-muted)" : bat <= 20 ? "var(--danger-strong)" : bat <= 50 ? "var(--warning-strong)" : "var(--success-strong)";
       const cell = (l: string, v: string, style = "") => `<div class="rounded-[10px] bg-[var(--bg-soft)] px-2 py-1.5"><span class="block text-[9.5px] font-bold uppercase tracking-[.05em] text-[var(--text-muted)]">${l}</span><b class="block truncate text-xs font-semibold" style="${style}">${v}</b></div>`;
       const warn = w.st === "out"
-        ? `<div class="rounded-[10px] bg-[var(--warning-soft)] px-2.5 py-[7px] text-xs font-semibold text-[var(--warning-strong)]">Ish joyidan ${e.distance ?? "?"} m uzoqlikda${e.speed ? ` · ${Math.round(e.speed * 3.6)} km/soat` : ""}</div>`
+        ? `<div class="rounded-[10px] bg-[var(--warning-soft)] px-2.5 py-[7px] text-xs font-semibold text-[var(--warning-strong)]">Ish joyidan ${e.distance ?? "?"} m uzoqlikda${e.speed ? t("m.g4.11", { v1: Math.round(e.speed * 3.6) }) : ""}</div>`
         : w.st === "off" ? `<div class="rounded-[10px] bg-[var(--bg-soft)] px-2.5 py-[7px] text-xs font-semibold text-[var(--text-muted)]">${ago(e.createdAt, now)} signal kelmagan — telefon o‘chgan yoki internet yo‘q</div>` : "";
       return {
         id: e.userId,
@@ -172,9 +174,9 @@ export default function LiveMapPage() {
         z: sel === e.userId ? 50 : 10 - ORDER[w.st],
         html: `<div class="lm-mk lm-${w.st}${sel === e.userId ? " lm-sel" : ""}" style="border-color:${COL[w.st]};animation-delay:${i * 20}ms">${avatarHtml(e, 30)}</div>`,
         balloon: `<div class="flex min-w-[240px] flex-col gap-2 font-[inherit] text-[var(--text-primary)]">
-          <div class="flex items-center gap-2.5">${avatarHtml(e, 40)}<div class="min-w-0"><b class="block text-sm font-semibold">${esc(e.name)}</b><div class="text-xs text-[var(--text-muted)]">${esc(e.positionName ?? "Lavozim ko‘rsatilmagan")}</div></div></div>
+          <div class="flex items-center gap-2.5">${avatarHtml(e, 40)}<div class="min-w-0"><b class="block text-sm font-semibold">${esc(e.name)}</b><div class="text-xs text-[var(--text-muted)]">${esc(e.positionName ?? t("m.g4.13"))}</div></div></div>
           <span class="self-start rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold ${PILL[w.st]}">${LBL[w.st]}</span>${warn}
-          <div class="grid grid-cols-3 gap-1.5">${cell("Ish joyi", esc(w.siteName))}${cell("Keldi", hm(e.checkIn))}${cell("Oxirgi signal", ago(e.createdAt, now))}${cell("Aniqlik", `±${Math.round(e.accuracy || 0)} m`)}${cell("Batareya", bat == null ? "—" : `${bat}%`, `color:${batCol}`)}${cell("Bo‘lim", esc(e.departmentName ?? "—"))}</div>
+          <div class="grid grid-cols-3 gap-1.5">${cell(t("m.g4.14"), esc(w.siteName))}${cell(t("m.g4.15"), hm(e.checkIn))}${cell(t("m.g4.16"), ago(e.createdAt, now))}${cell(t("m.g4.17"), `±${Math.round(e.accuracy || 0)} m`)}${cell(t("m.g4.18"), bat == null ? "—" : `${bat}%`, `color:${batCol}`)}${cell(t("m.g4.19"), esc(e.departmentName ?? "—"))}</div>
         </div>`,
       };
     });
@@ -190,35 +192,35 @@ export default function LiveMapPage() {
 
   return (
     <div className="min-h-screen">
-      <Topbar title="Live Xarita" subtitle="Xodimlarning real vaqtdagi joylashuvi" />
+      <Topbar title={t("m.g4.20")} subtitle={t("m.g4.21")} />
       <div className="mx-auto max-w-[1600px] p-4 lg:p-6">
         <div className="grid grid-cols-1 gap-4 lg:h-[calc(100vh-150px)] lg:min-h-[560px] lg:grid-cols-[360px_minmax(0,1fr)]">
           <section className="card oc-row flex min-h-0 flex-col overflow-hidden">
             <div className="flex flex-col gap-3 border-b border-[var(--border)] p-4">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Xodimni qidirish..." className="input-field !pl-10" aria-label="Xodimni qidirish" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("m.g4.22")} className="input-field !pl-10" aria-label={t("m.g4.23")} />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <select value={dep} onChange={(e) => setDep(e.target.value)} className="input-field min-w-0" aria-label="Bo‘lim">
-                  <option value="">Barcha bo‘limlar</option>
+                <select value={dep} onChange={(e) => setDep(e.target.value)} className="input-field min-w-0" aria-label={t("m.g4.19")}>
+                  <option value="">{t("m.g4.24")}</option>
                   {deps.map((d) => <option key={d}>{d}</option>)}
                 </select>
-                <select value={site} aria-label="Ish joyi" className="input-field min-w-0"
+                <select value={site} aria-label={t("m.g4.14")} className="input-field min-w-0"
                   onChange={(e) => { setSite(e.target.value); const s = sites.find((x) => x.name === e.target.value); if (s) setFocus({ coords: s.coords, zoom: 17, nonce: Date.now() }); }}>
-                  <option value="">Barcha ish joylari</option>
+                  <option value="">{t("m.g4.25")}</option>
                   {sites.map((s) => <option key={s.id}>{s.name}</option>)}
                 </select>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {([["all", "Barchasi", base.length], ["in", "Hududda", cnt("in")], ["out", "Tashqarida", out], ["off", "Signal yo‘q", off]] as const).map(([k, l, c]) => (
+                {([["all", t("m.g4.26"), base.length], ["in", t("m.g4.2"), cnt("in")], ["out", t("m.g4.27"), out], ["off", t("m.g4.28"), off]] as const).map(([k, l, c]) => (
                   <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)} className={chip(f === k)}>{l}<em className="not-italic tabular-nums opacity-70">{c}</em></button>
                 ))}
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-1.5 max-lg:max-h-[60vh]">
               {!hospitalId ? (
-                <div className="px-5 py-14 text-center text-[13px] text-[var(--text-muted)]">Xaritani ko‘rish uchun shifoxonani tanlang</div>
+                <div className="px-5 py-14 text-center text-[13px] text-[var(--text-muted)]">{t("m.g4.29")}</div>
               ) : list.length ? list.map((w, i) => (
                 <button key={w.e.userId} type="button" onClick={() => pick(w)}
                   className={cn("oc-row grid w-full grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[14px] px-2.5 py-[9px] text-left transition-colors",
@@ -238,7 +240,7 @@ export default function LiveMapPage() {
                 </button>
               )) : (
                 <div className="flex flex-col items-center px-5 py-14 text-center text-[13px] text-[var(--text-muted)]">
-                  <SearchX className="mb-2 h-8 w-8 opacity-60" />{markers.size ? "Topilmadi" : "Hozir smenada lokatsiya yuborayotgan xodim yo‘q"}
+                  <SearchX className="mb-2 h-8 w-8 opacity-60" />{markers.size ? t("m.g4.30") : t("m.g4.31")}
                 </div>
               )}
             </div>
@@ -248,7 +250,7 @@ export default function LiveMapPage() {
             <YandexLiveMap points={points} sites={sites} focus={focus} onSelect={setSel} />
             <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex flex-wrap justify-between gap-2.5">
               <div className="pointer-events-auto flex gap-[18px] rounded-2xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg-card)_90%,transparent)] px-3.5 py-2.5 shadow-card backdrop-blur-md">
-                {([["in", "Hududda"], ["out", "Tashqarida"], ["off", "Signal yo‘q"]] as const).map(([k, l]) => (
+                {([["in", t("m.g4.2")], ["out", t("m.g4.27")], ["off", t("m.g4.28")]] as const).map(([k, l]) => (
                   <div key={k} className="flex flex-col">
                     <b className="text-xl font-semibold tabular-nums">{cnt(k)}</b>
                     <span className="flex items-center gap-[5px] text-[11px] text-[var(--text-muted)]"><i className="h-2 w-2 rounded-full" style={{ background: COL[k] }} />{l}</span>
@@ -257,15 +259,15 @@ export default function LiveMapPage() {
               </div>
               <div className="pointer-events-auto flex items-center gap-2.5 self-start rounded-2xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg-card)_90%,transparent)] px-3.5 py-2.5 shadow-card backdrop-blur-md">
                 <span className={cn("inline-flex items-center gap-1.5 text-xs font-semibold", connected ? "text-[var(--success-strong)]" : "text-[var(--danger-strong)]")}>
-                  <b className={cn("h-[7px] w-[7px] rounded-full", connected ? "animate-pulse bg-[var(--success)]" : "bg-[var(--danger)]")} />{connected ? "Jonli" : "Uzilgan"}
+                  <b className={cn("h-[7px] w-[7px] rounded-full", connected ? "animate-pulse bg-[var(--success)]" : "bg-[var(--danger)]")} />{connected ? t("m.g4.32") : t("m.g4.33")}
                 </span>
-                {updated && <span className="text-xs text-[var(--text-muted)]">Yangilandi: {updated.toTimeString().slice(0, 8)}</span>}
+                {updated && <span className="text-xs text-[var(--text-muted)]">{t("m.g4.34", { v1: updated.toTimeString().slice(0, 8) })}</span>}
               </div>
             </div>
             {(out > 0 || off > 0) && (
               <div className="absolute bottom-3.5 left-3.5 z-10 flex max-w-[calc(100%-90px)] items-center gap-2 rounded-2xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg-card)_90%,transparent)] px-3.5 py-2.5 text-[12.5px] font-semibold text-[var(--warning-strong)] shadow-card backdrop-blur-md">
                 <AlertTriangle className="h-4 w-4 flex-shrink-0" />
-                <span>{out > 0 && `${out} xodim ish joyidan tashqarida.`}{out > 0 && off > 0 && " "}{off > 0 && `${off} xodimdan GPS signali kelmayapti.`}</span>
+                <span>{out > 0 && t("m.g4.35", { out })}{out > 0 && off > 0 && " "}{off > 0 && t("m.g4.36", { off })}</span>
               </div>
             )}
           </section>

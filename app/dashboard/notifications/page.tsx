@@ -99,7 +99,7 @@ export default function NotificationsPage() {
                 const k = notifKind(n), I = k.icon;
                 return (
                   <div key={n.id} role="button" tabIndex={0} onClick={() => open(n)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open(n))}
-                    aria-label={`${n.title}${n.isRead ? "" : " — o‘qilmagan"}`}
+                    aria-label={`${n.title}${n.isRead ? "" : t("m.g11.1")}`}
                     className="group relative grid cursor-pointer grid-cols-[38px_minmax(0,1fr)] items-start gap-3.5 rounded-2xl p-3.5 text-left hover:bg-[var(--bg-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--brand)] sm:grid-cols-[42px_minmax(0,1fr)_auto]">
                     {i > 0 && <span className="absolute left-[70px] right-3.5 top-0 h-px bg-[var(--border)]" />}
                     <span className={cn("grid h-[38px] w-[38px] place-items-center rounded-[14px] sm:h-[42px] sm:w-[42px]", TONE_CLS[k.tone])}><I className="h-5 w-5" /></span>
