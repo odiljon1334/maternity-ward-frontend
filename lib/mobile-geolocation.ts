@@ -1,3 +1,4 @@
+import { t, type PlainKey } from "@/lib/i18n";
 export type LocationIssue =
   | "permission-denied"
   | "position-unavailable"
@@ -191,101 +192,15 @@ export function getLocationIssueContent(
   issue: LocationIssue,
   platform: LocationPlatform,
 ): LocationIssueContent {
-  if (issue === "unsupported") {
-    return {
-      title: "GPS qo'llab-quvvatlanmaydi",
-      message: "Ushbu brauzer joylashuvni aniqlash imkonini bermayapti.",
-      details: ["Safari yoki Chrome'ning yangilangan versiyasida qayta oching."],
-      canRetry: false,
-    };
-  }
-
-  if (issue === "secure-context-required") {
-    return {
-      title: "Xavfsiz ulanish kerak",
-      message: "Joylashuv faqat HTTPS orqali ishlaydi.",
-      details: ["Saytni https://clinicuk24.com manzilidan qayta oching."],
-      canRetry: false,
-    };
-  }
-
-  if (issue === "position-unavailable") {
-    return {
-      title: "GPS signali topilmadi",
-      message: "Qurilma hozir aniq joylashuvni bera olmadi.",
-      details: [
-        "Telefonning Location Services/GPS funksiyasini yoqing.",
-        "Deraza yoniga yoki ochiq joyga chiqib qayta urinib ko'ring.",
-      ],
-      canRetry: true,
-    };
-  }
-
-  if (issue === "timeout") {
-    return {
-      title: "Joylashuvni aniqlash cho'zildi",
-      message: "Belgilangan vaqt ichida GPS javobi kelmadi.",
-      details: [
-        "Internet va GPS yoqilganini tekshiring.",
-        "Ochiq joyda «Qayta urinish» tugmasini bosing.",
-      ],
-      canRetry: true,
-    };
-  }
-
-  if (platform === "ios-pwa") {
-    return {
-      title: "MatWard uchun joylashuv ruxsatini yoqing",
-      message: "PWA uchun ruxsat Safari brauzeridagi ruxsatdan alohida ko'rinishi mumkin.",
-      details: [
-        "Sozlamalar → Privacy & Security → Location Services bo'limini oching.",
-        "MatWard uchun «While Using the App» ni tanlang.",
-        "Aniq joylashuv (Precise Location) funksiyasini yoqing.",
-      ],
-      canRetry: true,
-    };
-  }
-
-  if (platform === "ios-browser") {
-    return {
-      title: "Safari uchun joylashuv ruxsatini yoqing",
-      message: "Saytning joylashuv ruxsati rad etilgan.",
-      details: [
-        "Safari'da clinicuk24.com sayt sozlamalarini oching.",
-        "Location uchun «Allow» ni tanlang va Aniq joylashuvni yoqing.",
-      ],
-      canRetry: true,
-    };
-  }
-
-  if (platform === "android-pwa") {
-    return {
-      title: "MatWard uchun joylashuv ruxsatini yoqing",
-      message: "Android ilova yoki sayt darajasida GPS ruxsati yopilgan.",
-      details: [
-        "Sozlamalar → Ilovalar → MatWard/Chrome → Ruxsatlar → Joylashuvni yoqing.",
-        "Chrome → Sayt sozlamalari → Joylashuv → clinicuk24.com uchun «Ruxsat berish»ni tanlang.",
-      ],
-      canRetry: true,
-    };
-  }
-
-  if (platform === "android-browser") {
-    return {
-      title: "Chrome uchun joylashuv ruxsatini yoqing",
-      message: "Qurilma yoki sayt darajasida GPS ruxsati yopilgan.",
-      details: [
-        "Sozlamalar → Ilovalar → Chrome → Ruxsatlar → Joylashuvni yoqing.",
-        "Chrome → Sayt sozlamalari → Joylashuv → clinicuk24.com uchun «Ruxsat berish»ni tanlang.",
-      ],
-      canRetry: true,
-    };
-  }
-
-  return {
-    title: "Joylashuvga ruxsat berilmagan",
-    message: "Brauzer sozlamalarida clinicuk24.com uchun joylashuvga ruxsat bering.",
-    details: ["Ruxsatni yoqqach, ushbu sahifaga qaytib qayta urinib ko'ring."],
-    canRetry: true,
-  };
+  const c = (title: PlainKey, message: PlainKey, details: PlainKey[], canRetry = true): LocationIssueContent =>
+    ({ title: t(title), message: t(message), details: details.map((d) => t(d)), canRetry });
+  if (issue === "unsupported") return c("w.geo.unsupT", "w.geo.unsupM", ["w.geo.unsupD"], false);
+  if (issue === "secure-context-required") return c("w.geo.httpsT", "w.geo.httpsM", ["w.geo.httpsD"], false);
+  if (issue === "position-unavailable") return c("w.geo.unavT", "w.geo.unavM", ["w.geo.unavD1", "w.geo.unavD2"]);
+  if (issue === "timeout") return c("w.geo.toT", "w.geo.toM", ["w.geo.toD1", "w.geo.toD2"]);
+  if (platform === "ios-pwa") return c("w.geo.appT", "w.geo.iosPwaM", ["w.geo.iosPwaD1", "w.geo.iosPwaD2", "w.geo.iosPwaD3"]);
+  if (platform === "ios-browser") return c("w.geo.safariT", "w.geo.safariM", ["w.geo.safariD1", "w.geo.safariD2"]);
+  if (platform === "android-pwa") return c("w.geo.appT", "w.geo.andPwaM", ["w.geo.andPwaD1", "w.geo.chromeSiteD"]);
+  if (platform === "android-browser") return c("w.geo.chromeT", "w.geo.chromeM", ["w.geo.chromeD1", "w.geo.chromeSiteD"]);
+  return c("w.geo.deniedT", "w.geo.deniedM", ["w.geo.deniedD"]);
 }

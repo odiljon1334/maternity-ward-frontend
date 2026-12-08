@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
@@ -30,6 +31,7 @@ function errorMessage(error: unknown, fallback: string) {
  * shu yerda "Olaman" deya oladi. Taklif bo'lmasa hech narsa ko'rinmaydi.
  */
 export function MyOpenShiftOffers() {
+  useT();
   const qc = useQueryClient();
   const { data: offers = [] } = useQuery<Offer[]>({
     queryKey: ["my-open-shifts"],
@@ -41,18 +43,18 @@ export function MyOpenShiftOffers() {
   const claim = useMutation({
     mutationFn: (id: string) => openShiftsApi.claim(id),
     onSuccess: () => {
-      toast.success("Smena siz uchun band qilindi — rahbar tasdig‘i kutilmoqda");
+      toast.success(t("w.os.claimed"));
       refresh();
     },
     onError: (error) => {
-      toast.error(errorMessage(error, "Smenani olib bo‘lmadi"));
+      toast.error(errorMessage(error, t("w.os.claimFail")));
       refresh();
     },
   });
   const decline = useMutation({
     mutationFn: (id: string) => openShiftsApi.decline(id),
     onSuccess: refresh,
-    onError: (error) => toast.error(errorMessage(error, "Amal bajarilmadi")),
+    onError: (error) => toast.error(errorMessage(error, t("common.failed"))),
   });
 
   const visible = offers.filter((offer) => offer.myResponse !== "DECLINED");
@@ -61,7 +63,7 @@ export function MyOpenShiftOffers() {
   return (
     <Surface className="space-y-3 border-[var(--warning-soft)] p-5">
       <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-        <Megaphone className="h-4 w-4 text-[var(--warning-strong)]" /> Bo‘sh smena takliflari
+        <Megaphone className="h-4 w-4 text-[var(--warning-strong)]" /> {t("w.os.title")}
       </h2>
       {visible.map((offer) => (
         <div key={offer.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)] p-3">
@@ -71,23 +73,23 @@ export function MyOpenShiftOffers() {
             </p>
             <p className="text-xs text-[var(--text-muted)]">
               {offer.department.name}
-              {offer.absentEmployee ? ` · ${offer.absentEmployee.fullName} o‘rniga` : ""}
+              {offer.absentEmployee ? ` · ${t("w.os.instead", { name: offer.absentEmployee.fullName })}` : ""}
               {offer.note ? ` · ${offer.note}` : ""}
             </p>
           </div>
           {offer.claimedByMe ? (
-            <span className="rounded-full bg-[var(--warning-soft)] px-3 py-1 text-xs font-bold text-[var(--warning-strong)] ">Siz oldingiz — tasdiq kutilmoqda</span>
+            <span className="rounded-full bg-[var(--warning-soft)] px-3 py-1 text-xs font-bold text-[var(--warning-strong)] ">{t("w.os.mine")}</span>
           ) : (
             <>
               <Button size="sm" loading={claim.isPending && claim.variables === offer.id} onClick={() => claim.mutate(offer.id)}>
-                <Hand className="h-4 w-4" /> Olaman
+                <Hand className="h-4 w-4" /> {t("w.os.take")}
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => decline.mutate(offer.id)}>Yo‘q</Button>
+              <Button size="sm" variant="ghost" onClick={() => decline.mutate(offer.id)}>{t("common.no")}</Button>
             </>
           )}
         </div>
       ))}
-      <p className="text-[11px] text-[var(--text-muted)]">Birinchi rozi bo‘lgan xodim band qiladi. Rahbar tasdiqlagach smena grafigingizga yoziladi.</p>
+      <p className="text-[11px] text-[var(--text-muted)]">{t("w.os.hint")}</p>
     </Surface>
   );
 }

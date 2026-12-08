@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { t, useT } from "@/lib/i18n";
 
 /**
  * PWA Install Prompt
@@ -52,6 +53,7 @@ function saveDismiss() {
 }
 
 export function InstallPrompt() {
+  useT();
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [visible, setVisible]               = useState(false);
   const [platform, setPlatform]             = useState<Platform>(null);
@@ -112,16 +114,15 @@ export function InstallPrompt() {
         {/* Matn */}
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-[var(--text-primary)]">
-            Ilovani o&apos;rnatish
+            {t("w.ip.title")}
           </p>
           {platform === "ios" ? (
             <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
-              <Share className="w-3 h-3 inline -mt-0.5" /> Share →{" "}
-              <strong>&quot;Add to Home Screen&quot;</strong> ni bosing
+              <Share className="w-3 h-3 inline -mt-0.5" /> {t("w.ip.ios")}
             </p>
           ) : (
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              StaffPlusPRO ni telefonga o&apos;rnating
+              {t("w.ip.android")}
             </p>
           )}
 
@@ -133,13 +134,13 @@ export function InstallPrompt() {
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand)] text-white rounded-lg text-xs font-medium transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
-                O&apos;rnatish
+                {t("w.ip.install")}
               </button>
               <button
                 onClick={handleDismiss}
                 className="px-3 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
               >
-                Keyinroq
+                {t("w.perm.later")}
               </button>
             </div>
           )}
@@ -148,7 +149,7 @@ export function InstallPrompt() {
               onClick={handleDismiss}
               className="mt-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
-              Yopish
+              {t("common.close")}
             </button>
           )}
         </div>
@@ -157,7 +158,7 @@ export function InstallPrompt() {
         <button
           onClick={handleDismiss}
           className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors flex-shrink-0"
-          aria-label="Yopish"
+          aria-label={t("common.close")}
         >
           <X className="w-4 h-4" />
         </button>

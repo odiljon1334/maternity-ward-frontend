@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { t, useT, type PlainKey } from "@/lib/i18n";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -23,6 +24,8 @@ import { meView } from "@/lib/me";
 type NavItem = {
   href:   string;
   label:  string;
+  /** Xodim bandlari tarjima kaliti (PWA 3 tilda) */
+  k?:     PlainKey;
   icon:   React.ElementType;
   roles:  string[];
   exact?: boolean;
@@ -38,13 +41,13 @@ const NAV_GROUPS: NavGroup[] = [
     key: "main", title: null, items: [
       { href: "/dashboard/ministry",           label: "Vazirlik Paneli",   icon: Eye,           exact: true,  roles: ["MINISTRY"] },
       { href: "/dashboard/my-checkin",         label: "Check-in",          icon: ScanFace,      exact: true,  roles: ["EMPLOYEE"] },
-      { href: "/dashboard/my-attendance",      label: "Mening davomatim",  icon: ClipboardList, exact: false, roles: ["EMPLOYEE"] },
-      { href: "/dashboard/my-schedule",        label: "Mening grafigim",   icon: CalendarDays,  exact: false, roles: ["EMPLOYEE"] },
-      { href: "/dashboard/my-leaves",          label: "Ta'til so'rovlari", icon: Palmtree,      exact: false, roles: ["EMPLOYEE"] },
-      { href: "/dashboard/my-payroll",         label: "Maoshim",           icon: Wallet,        exact: false, roles: ["EMPLOYEE"] },
-      { href: "/dashboard/my-compensation",    label: "Bonus va avans",    icon: HandCoins,     exact: false, roles: ["EMPLOYEE"] },
-      { href: "/dashboard/labor-law",          label: "Mehnat huquqi",     icon: BookOpen,      exact: false, roles: ["EMPLOYEE"] },
-      { href: "/dashboard/profile",            label: "Profilim",          icon: UserCircle,    exact: false, roles: ["EMPLOYEE"] },
+      { href: "/dashboard/my-attendance",      label: "Mening davomatim",  icon: ClipboardList, exact: false, roles: ["EMPLOYEE"], k: "attendance.title" },
+      { href: "/dashboard/my-schedule",        label: "Mening grafigim",   icon: CalendarDays,  exact: false, roles: ["EMPLOYEE"], k: "schedule.title" },
+      { href: "/dashboard/my-leaves",          label: "Ta'til so'rovlari", icon: Palmtree,      exact: false, roles: ["EMPLOYEE"], k: "w.sb.leaves" },
+      { href: "/dashboard/my-payroll",         label: "Maoshim",           icon: Wallet,        exact: false, roles: ["EMPLOYEE"], k: "pay.title" },
+      { href: "/dashboard/my-compensation",    label: "Bonus va avans",    icon: HandCoins,     exact: false, roles: ["EMPLOYEE"], k: "more.comp" },
+      { href: "/dashboard/labor-law",          label: "Mehnat huquqi",     icon: BookOpen,      exact: false, roles: ["EMPLOYEE"], k: "labor.title" },
+      { href: "/dashboard/profile",            label: "Profilim",          icon: UserCircle,    exact: false, roles: ["EMPLOYEE"], k: "profile.title" },
       { href: "/dashboard",                    label: "Dashboard",         icon: LayoutDashboard, exact: true, roles: STAFF },
       { href: "/dashboard/operational-center", label: "Operativ markaz",   icon: ShieldCheck,   exact: false, roles: STAFF },
     ],
@@ -105,6 +108,7 @@ const isActive = (pathname: string, item: NavItem) =>
   item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
 
 export function Sidebar() {
+  useT();
   const pathname = usePathname();
   const router   = useRouter();
   const { user, logout } = useAuthStore();
@@ -167,7 +171,8 @@ export function Sidebar() {
   };
 
   const renderItem = (item: NavItem, highlight = false) => {
-    const { href, label, icon: Icon } = item;
+    const { href, icon: Icon } = item;
+    const label = item.k ? t(item.k) : item.label;
     const active = isActive(pathname, item);
     return (
       <Link
@@ -209,7 +214,7 @@ export function Sidebar() {
 
       {/* ── Sidebar ──────────────────────────────────────────── */}
       <aside
-        aria-label="Asosiy menyu"
+        aria-label={t("w.menu")}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex h-full flex-col font-ui transition-[transform,width] duration-300",
           "border-r border-[var(--border)] bg-[var(--bg-card)]",
@@ -242,7 +247,7 @@ export function Sidebar() {
           <button
             type="button"
             onClick={close}
-            aria-label="Menyuni yopish"
+            aria-label={t("w.tb.closeMenu")}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] lg:hidden"
           >
             <X className="h-4 w-4" />
@@ -290,7 +295,7 @@ export function Sidebar() {
           <button
             type="button"
             onClick={handleLogout}
-            title={collapsed ? "Chiqish" : undefined}
+            title={collapsed ? t("more.signOut") : undefined}
             className={cn(
               "flex items-center gap-[11px] rounded-[10px] px-2.5 py-[7px] text-[13.5px] text-[var(--danger-strong)] transition-colors hover:bg-[var(--danger-soft)]",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]",
@@ -298,21 +303,21 @@ export function Sidebar() {
             )}
           >
             <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden />
-            <span className={cn(collapsed && "lg:hidden")}>Chiqish</span>
+            <span className={cn(collapsed && "lg:hidden")}>{t("more.signOut")}</span>
           </button>
           {/* Desktop: ixcham rejim */}
           <button
             type="button"
             onClick={toggleCollapsed}
             aria-pressed={collapsed}
-            title={collapsed ? "Kengaytirish" : "Ixchamlash"}
+            title={t(collapsed ? "w.sb.expand" : "w.sb.collapse")}
             className={cn(
               "hidden items-center gap-[11px] rounded-[10px] px-2.5 py-[7px] text-[13px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] lg:flex",
               collapsed && "lg:justify-center lg:px-0",
             )}
           >
             {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" aria-hidden /> : <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden />}
-            <span className={cn(collapsed && "lg:hidden")}>Ixchamlash</span>
+            <span className={cn(collapsed && "lg:hidden")}>{t("w.sb.collapse")}</span>
           </button>
         </div>
 

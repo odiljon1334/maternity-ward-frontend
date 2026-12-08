@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useMobileMenu } from "@/contexts/mobile-menu";
+import { t, useT } from "@/lib/i18n";
 import { notifKind, notifTime, TONE_CLS } from "@/lib/notification-kinds";
 import { Clock } from "@/components/layout/Clock";
 import { meView } from "@/lib/me";
@@ -25,6 +26,7 @@ interface TopbarProps {
 }
 
 function NotificationDropdown({ onClose }: { onClose: () => void }) {
+  useT();
   const qc = useQueryClient();
   const router = useRouter();
 
@@ -48,10 +50,10 @@ function NotificationDropdown({ onClose }: { onClose: () => void }) {
   return (
     <div role="menu" className="tb-pop fixed left-3 right-3 top-[4.25rem] z-50 overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] shadow-dialog sm:absolute sm:left-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[380px]">
       <header className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
-        <b className="text-sm font-semibold">Bildirishnomalar</b>
+        <b className="text-sm font-semibold">{t("notif.title")}</b>
         {unread > 0 && (
           <button type="button" onClick={() => markAllMut.mutate()} disabled={markAllMut.isPending} className="text-xs font-semibold text-[var(--brand-strong)] hover:underline">
-            Barchasini o&apos;qildi
+            {t("w.nt.readAll")}
           </button>
         )}
       </header>
@@ -59,7 +61,7 @@ function NotificationDropdown({ onClose }: { onClose: () => void }) {
         {isLoading ? (
           <div className="flex flex-col gap-2 p-3">{[0, 1, 2].map((i) => <div key={i} className="h-11 animate-pulse rounded-xl bg-[var(--bg-soft)]" />)}</div>
         ) : list.length === 0 ? (
-          <div className="px-4 py-10 text-center text-[13px] text-[var(--text-muted)]"><BellOff className="mx-auto mb-2 h-6 w-6 opacity-60" />Bildirishnomalar yo&apos;q</div>
+          <div className="px-4 py-10 text-center text-[13px] text-[var(--text-muted)]"><BellOff className="mx-auto mb-2 h-6 w-6 opacity-60" />{t("notif.empty")}</div>
         ) : list.map((n) => {
           const k = notifKind(n), I = k.icon;
           return (
@@ -97,6 +99,7 @@ function useDismiss(open: boolean, ref: React.RefObject<HTMLElement>, close: () 
 }
 
 export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
+  useT();
   const { theme, setTheme } = useTheme();
   const { user, selectedHospital, setSelectedHospital, logout } = useAuthStore();
   const { toggle: toggleMenu } = useMobileMenu();
@@ -184,7 +187,7 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
           <button
             onClick={toggleMenu}
             className="lg:hidden grid h-10 w-10 flex-shrink-0 place-items-center rounded-[var(--radius-control)] bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors cursor-pointer"
-            aria-label="Menyuni ochish"
+            aria-label={t("w.tb.openMenu")}
           >
             <Menu className="w-4 h-4" />
           </button>
@@ -218,8 +221,8 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             className="grid h-10 w-10 place-items-center rounded-[var(--radius-control)] bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors cursor-pointer"
-            title="Mavzuni o'zgartirish"
-            aria-label="Mavzuni o'zgartirish"
+            title={t("w.tb.theme")}
+            aria-label={t("w.tb.theme")}
           >
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -230,8 +233,8 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
               <button
                 onClick={() => { setNotifOpen((v) => !v); setUserOpen(false); }}
                 className="relative grid h-10 w-10 place-items-center rounded-[var(--radius-control)] bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors cursor-pointer"
-                title="Bildirishnomalar"
-                aria-label="Bildirishnomalar"
+                title={t("notif.title")}
+                aria-label={t("notif.title")}
                 aria-expanded={notifOpen}
                 aria-haspopup="menu"
               >
@@ -274,17 +277,17 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
                   </div>
                   <div className="py-1">
                     <Link href={user.role === "EMPLOYEE" ? "/dashboard/profile" : "/dashboard/settings?tab=account"} role="menuitem" onClick={closeUser} className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium hover:bg-[var(--bg-soft)]">
-                      <UserCircle className="h-4 w-4 text-[var(--text-muted)]" />Mening hisobim
+                      <UserCircle className="h-4 w-4 text-[var(--text-muted)]" />{t("w.tb.myAccount")}
                     </Link>
                     {user.role !== "EMPLOYEE" && (
                       <Link href="/dashboard/settings" role="menuitem" onClick={closeUser} className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium hover:bg-[var(--bg-soft)]">
-                        <Settings className="h-4 w-4 text-[var(--text-muted)]" />Sozlamalar
+                        <Settings className="h-4 w-4 text-[var(--text-muted)]" />{t("common.settings")}
                       </Link>
                     )}
                   </div>
                   <button type="button" role="menuitem" onClick={() => { closeUser(); logout(); router.push("/login"); }}
                     className="flex h-9 w-full items-center gap-2.5 rounded-[10px] border-t border-[var(--border)] px-2.5 text-[13px] font-semibold text-[var(--danger-strong)] hover:bg-[var(--danger-soft)]">
-                    <LogOut className="h-4 w-4" />Chiqish
+                    <LogOut className="h-4 w-4" />{t("more.signOut")}
                   </button>
                 </div>
               )}

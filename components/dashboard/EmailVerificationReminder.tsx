@@ -1,4 +1,5 @@
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -15,6 +16,7 @@ const DISMISSED_KEY = "email_verify_reminder_dismissed";
 const REMINDER_ROLES = ["SUPER_ADMIN", "DIRECTOR"];
 
 export function EmailVerificationReminder() {
+  useT();
   const user = useAuthStore((s) => s.user);
   const [dismissed, setDismissed] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -55,10 +57,10 @@ export function EmailVerificationReminder() {
       <Mail className="h-4 w-4 shrink-0" />
       <p className="flex-1">
         {profile.email
-          ? "Email manzilingiz hali tasdiqlanmagan."
-          : "Xavfsizlik uchun email manzilingizni qo'shing va tasdiqlang."}{" "}
+          ? t("w.ev.notVerified")
+          : t("w.ev.add")}{" "}
         <Link href="/dashboard/profile" className="font-medium underline underline-offset-2">
-          Hozir tasdiqlash
+          {t("w.ev.now")}
         </Link>
       </p>
       <button

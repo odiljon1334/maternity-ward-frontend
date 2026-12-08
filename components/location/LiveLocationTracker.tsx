@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 
 import { useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -60,8 +61,8 @@ export function LiveLocationTracker() {
         const denied = error.code === error.PERMISSION_DENIED;
         toast.warning(
           denied
-            ? "Ish vaqtida jonli joylashuv uchun GPS ruxsatini yoqing."
-            : "Jonli joylashuv olinmadi. GPS va internetni tekshiring.",
+            ? t("w.lt.perm")
+            : t("w.lt.fail"),
           { duration: 8_000 },
         );
       },
@@ -69,7 +70,7 @@ export function LiveLocationTracker() {
         if (warningShownRef.current) return;
         warningShownRef.current = true;
         toast.warning(
-          "Jonli joylashuv serverga yuborilmadi. Internet tiklanganda avtomatik qayta uriniladi.",
+          t("w.lt.sendFail"),
           { duration: 8_000 },
         );
       },

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
+import { t, useT } from "@/lib/i18n";
 import { useState, useEffect } from "react";
 import { usePushNotification } from "@/hooks/usePushNotification";
 import { Bell, BellOff, X, Loader2 } from "lucide-react";
@@ -8,6 +9,7 @@ import { toast } from "sonner";
 const DISMISSED_KEY = "push_banner_dismissed";
 
 export function PushNotificationBanner() {
+  useT();
   const { supported, permission, subscribed, loading, lastError, subscribe, unsubscribe } =
     usePushNotification();
 
@@ -29,9 +31,9 @@ export function PushNotificationBanner() {
   const handleEnable = async () => {
     const ok = await subscribe();
     if (ok) {
-      toast.success("Push xabarnomalar yoqildi! 🔔");
+      toast.success(t("w.pn.on"));
     } else {
-      toast.error(lastError || "Push xabarnomani yoqib bo'lmadi. Qayta urinib ko'ring.");
+      toast.error(lastError || t("w.pn.fail"));
     }
   };
 
@@ -67,13 +69,12 @@ export function PushNotificationBanner() {
 
             {/* Title */}
             <h2 className="text-xl font-semibold tracking-tight text-white">
-              Push xabarnomalar
+              {t("w.pn.title")}
             </h2>
 
             {/* Description */}
             <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
-              Ta&apos;til tasdiqlanganda, maosh hisoblanganda va muhim
-              yangilanishlarda darhol xabar oling.
+              {t("w.pn.body")}
             </p>
 
             {lastError && (
@@ -94,14 +95,14 @@ export function PushNotificationBanner() {
                 ) : (
                   <Bell className="h-4 w-4" />
                 )}
-                {loading ? "Yuklanmoqda..." : "Bildirishnomalarni yoqish"}
+                {t(loading ? "w.loading" : "w.pn.enable")}
               </button>
 
               <button
                 onClick={handleDismiss}
                 className="w-full rounded-2xl border border-white/25 bg-white/10 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
               >
-                Keyinroq
+                {t("w.perm.later")}
               </button>
             </div>
           </div>
