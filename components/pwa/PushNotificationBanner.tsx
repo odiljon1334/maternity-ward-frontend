@@ -88,7 +88,7 @@ export function PushNotificationBanner() {
               <button
                 onClick={handleEnable}
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3 text-sm font-semibold text-[var(--text-primary)] transition active:scale-[0.98] hover:bg-[var(--bg-soft)]"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3 text-sm font-semibold text-[#172028] transition active:scale-[0.98] hover:bg-[#EEF2F5]"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
