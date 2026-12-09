@@ -58,7 +58,7 @@ const ORDER: Record<St, number> = { out: 0, in: 1, off: 2 };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ago = (tx: string, now: number) => {
   const m = Math.floor(Math.max(0, now - new Date(tx).getTime()) / 60000);
-  return m < 1 ? "hozirgina" : m < 60 ? t("m.g4.5", { m }) : m < 1440 ? t("m.g4.6", { v1: Math.floor(m / 60) }) : t("m.g4.7", { v1: Math.floor(m / 1440) });
+  return m < 1 ? t("rel.justNow") : m < 60 ? t("m.g4.5", { m }) : m < 1440 ? t("m.g4.6", { v1: Math.floor(m / 60) }) : t("m.g4.7", { v1: Math.floor(m / 1440) });
 };
 const hm = (v: string | null) => (v ? new Date(v).toLocaleTimeString(intlLocale(), { hour: "2-digit", minute: "2-digit" }) : "—");
 const dist = (aLat: number, aLng: number, bLat: number, bLng: number) => {
@@ -166,8 +166,8 @@ export default function LiveMapPage() {
       const batCol = bat == null ? "var(--text-muted)" : bat <= 20 ? "var(--danger-strong)" : bat <= 50 ? "var(--warning-strong)" : "var(--success-strong)";
       const cell = (l: string, v: string, style = "") => `<div class="rounded-[10px] bg-[var(--bg-soft)] px-2 py-1.5"><span class="block text-[9.5px] font-bold uppercase tracking-[.05em] text-[var(--text-muted)]">${l}</span><b class="block truncate text-xs font-semibold" style="${style}">${v}</b></div>`;
       const warn = w.st === "out"
-        ? `<div class="rounded-[10px] bg-[var(--warning-soft)] px-2.5 py-[7px] text-xs font-semibold text-[var(--warning-strong)]">Ish joyidan ${e.distance ?? "?"} m uzoqlikda${e.speed ? t("m.g4.11", { v1: Math.round(e.speed * 3.6) }) : ""}</div>`
-        : w.st === "off" ? `<div class="rounded-[10px] bg-[var(--bg-soft)] px-2.5 py-[7px] text-xs font-semibold text-[var(--text-muted)]">${ago(e.createdAt, now)} signal kelmagan — telefon o‘chgan yoki internet yo‘q</div>` : "";
+        ? `<div class="rounded-[10px] bg-[var(--warning-soft)] px-2.5 py-[7px] text-xs font-semibold text-[var(--warning-strong)]">${t("m.g4.9", { distance: e.distance ?? "?" })}${e.speed ? t("m.g4.11", { v1: Math.round(e.speed * 3.6) }) : ""}</div>`
+        : w.st === "off" ? `<div class="rounded-[10px] bg-[var(--bg-soft)] px-2.5 py-[7px] text-xs font-semibold text-[var(--text-muted)]">${t("m.g4.37", { ago: ago(e.createdAt, now) })}</div>` : "";
       return {
         id: e.userId,
         coords: [e.latitude, e.longitude],

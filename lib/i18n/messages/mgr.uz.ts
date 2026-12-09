@@ -1863,6 +1863,7 @@ export const mgrUz = {
   "m.g4.34": "Yangilandi: {v1}",
   "m.g4.35": "{out} xodim ish joyidan tashqarida.",
   "m.g4.36": "{off} xodimdan GPS signali kelmayapti.",
+  "m.g4.37": "{ago} signal kelmagan — telefon o‘chgan yoki internet yo‘q",
   "m.g6.1": "Lavozim ko‘rsatilmagan",
   "m.g7.1": "Grafik",
   "m.g7.2": "Grafik, davomat va smena almashish asosida",
