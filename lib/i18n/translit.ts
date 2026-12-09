@@ -50,6 +50,29 @@ const KEEP = [
   'MB',
   'KB',
   'push',
+  // inglizcha atamalar — kirillda buziladi ("Live" → "Ливе", "Email" → "Эмаил")
+  'Real-time',
+  'real-time',
+  'Live',
+  'live',
+  'Online',
+  'online',
+  'Offline',
+  'offline',
+  'Dashboard',
+  'dashboard',
+  'Enterprise',
+  'Email',
+  'email',
+  'Excel',
+  'CSV',
+  'AI',
+  'Yandex',
+  'Google',
+  'iOS',
+  'macOS',
+  'Dock',
+  'xlsx',
 ];
 
 /**
@@ -202,10 +225,10 @@ export function toCyrillic(input: string): string {
   // 2) Havolalar, pochta, @foydalanuvchi
   work = work.replace(/https?:\/\/\S+|[\w.+-]+@[\w-]+\.[\w.]+|@[A-Za-z0-9_]{3,}/g, freeze);
 
-  // 3) Brend va qisqartmalar — uzunidan boshlab, qism-moslik bo'lmasin
+  // 3) Brend va qisqartmalar — uzunidan boshlab, so'z boshidan ("live" "oliver" ichida emas; "GPSdan" qo'shimchasi bilan qoladi)
   for (const word of [...KEEP].sort((a, b) => b.length - a.length)) {
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    work = work.replace(new RegExp(escaped, 'g'), freeze);
+    work = work.replace(new RegExp(`(?<![A-Za-z])${escaped}`, 'g'), freeze);
   }
 
   work = transliterateWords(work);
