@@ -70,7 +70,7 @@ test("sessiyasiz dashboard login sahifasiga qaytaradi", async ({ page }) => {
   await page.goto("/dashboard");
 
   await expect(page).toHaveURL(/\/login\?redirect=%2Fdashboard$/);
-  await expect(page.getByRole("heading", { name: /Xush kelibsiz/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tizimga kirish" })).toBeVisible();
 });
 
 test("muvaffaqiyatli login dashboardda qoladi", async ({ page }) => {
@@ -91,7 +91,7 @@ test("muvaffaqiyatli login dashboardda qoladi", async ({ page }) => {
     },
   ]);
 
-  await page.getByLabel("Foydalanuvchi nomi").fill("superadmin");
+  await page.getByLabel("Login", { exact: true }).fill("superadmin");
   await page.getByLabel("Parol", { exact: true }).fill("test-password");
   const loginResponse = page.waitForResponse((response) =>
     response.url().endsWith("/api/v1/auth/login"),
@@ -102,9 +102,9 @@ test("muvaffaqiyatli login dashboardda qoladi", async ({ page }) => {
   await expect(response.json()).resolves.toEqual({ data: { user: testUser } });
   expect(pageErrors).toEqual([]);
   await expect(page.getByText("Xush kelibsiz!", { exact: true })).toBeVisible();
-  await expect(page.getByText("Login yoki parol noto'g'ri", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Login yoki parol noto‘g‘ri", { exact: true })).toHaveCount(0);
 
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 45_000 });
-  await expect(page.getByText("Boshqaruv Paneli", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Boshqaruv paneli" })).toBeVisible();
   await expect(page.getByText("Xush kelibsiz 👋", { exact: true })).toHaveCount(0);
 });

@@ -45,7 +45,7 @@ export function AuditView() {
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["panel-audit", action, entity, flt, page],
-    queryFn: () => auditLogsApi.list({ action: action || undefined, entity: entity || undefined, search: flt.search || undefined, ip: flt.ip || undefined, from: flt.from || undefined, to: flt.to || undefined, page, limit: LIMIT }),
+    queryFn: () => auditLogsApi.list({ action: action || undefined, entity: entity || undefined, search: flt.search || undefined, ip: flt.ip || undefined, from: flt.from ? new Date(`${flt.from}T00:00:00+05:00`).toISOString() : undefined, to: flt.to ? new Date(`${flt.to}T23:59:59.999+05:00`).toISOString() : undefined, page, limit: LIMIT }),
     placeholderData: (p) => p,
   });
   // Audit yozuvida faqat ID'lar bor — ism/rol va muassasa kodi ro'yxatlardan ulanadi
