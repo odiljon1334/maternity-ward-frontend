@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 import { useConfirmation } from "@/components/ui";
 import { EmployeeScreen } from "@/components/employee/EmployeeScreen";
 import { ECard, Sheet } from "@/components/employee/ui";
+import { NoticeSheet } from "@/components/employee/NoticeSheet";
+import { RequestsActions, RequestsFeed } from "@/components/employee/RequestsFeed";
 import { t, tn, useT, type PlainKey } from "@/lib/i18n";
 
 const LT: Record<string, [PlainKey, LucideIcon, string]> = {
@@ -117,6 +119,7 @@ function LeavesInner() {
   const hl = useSearchParams().get("highlight");
   const [f, setF] = useState("");
   const [open, setOpen] = useState(false);
+  const [lateOpen, setLateOpen] = useState(false);
   const [fresh, setFresh] = useState<string | null>(hl);
   // Hammasi bitta so'rovda olinadi — tablar soni va "keyingi ta'til" shundan hisoblanadi
   const { data, isLoading } = useQuery({ queryKey: ["my-leaves", "ALL"], queryFn: () => leaveApi.my({ status: "ALL", limit: 100 }) });
@@ -135,7 +138,10 @@ function LeavesInner() {
   );
 
   return (
-    <EmployeeScreen title={t("w.lv.title")} action={addBtn}>
+    <EmployeeScreen title={t("nav.requests")}>
+      <RequestsActions onLate={() => setLateOpen(true)} onLeave={() => setOpen(true)} />
+      <RequestsFeed />
+      <h2 className="-mb-1 px-1 text-[13px] font-semibold text-[var(--text-muted)]">{t("w.lv.title")}</h2>
       <NextLeave list={all} />
       <div role="tablist" aria-label={t("w.lv.byStatus")} className="oc-row -mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" style={{ animationDelay: "80ms" }}>
         {TABS.map(([k, l]) => (
@@ -191,6 +197,7 @@ function LeavesInner() {
             </ECard>
           )}
       </div>
+      <NoticeSheet open={lateOpen} onClose={() => setLateOpen(false)} />
       <NewLeave open={open} onClose={() => setOpen(false)} existing={all} onDone={(id) => { setOpen(false); setF(""); if (id) setFresh(id); qc.invalidateQueries({ queryKey: ["my-leaves"] }); }} />
     </EmployeeScreen>
   );

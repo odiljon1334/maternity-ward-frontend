@@ -11,7 +11,7 @@ import {
   PanelLeftClose, PanelLeftOpen, Building2, Bell, ChevronDown,
   CreditCard, UserPlus, Shield, Send, Eye, X, Video,
   ScanFace, UserCircle, Palmtree, BarChart2, Wallet, Bot, Archive, UserCog,
-  BookOpen, HandCoins, MapPin, Clock3, ArrowLeftRight, ShieldCheck,
+  BookOpen, HandCoins, MapPin, Clock3, ArrowLeftRight, ShieldCheck, Inbox,
 } from "lucide-react";
 import { cn, getInitials, getAvatarColor } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
@@ -43,7 +43,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/dashboard/my-checkin",         label: "Check-in",          icon: ScanFace,      exact: true,  roles: ["EMPLOYEE"] },
       { href: "/dashboard/my-attendance",      label: "Mening davomatim",  icon: ClipboardList, exact: false, roles: ["EMPLOYEE"], k: "attendance.title" },
       { href: "/dashboard/my-schedule",        label: "Mening grafigim",   icon: CalendarDays,  exact: false, roles: ["EMPLOYEE"], k: "schedule.title" },
-      { href: "/dashboard/my-leaves",          label: "Ta'til so'rovlari", icon: Palmtree,      exact: false, roles: ["EMPLOYEE"], k: "w.sb.leaves" },
+      { href: "/dashboard/my-leaves",          label: "So'rovlar",         icon: Inbox,         exact: false, roles: ["EMPLOYEE"], k: "nav.requests" },
       { href: "/dashboard/my-payroll",         label: "Maoshim",           icon: Wallet,        exact: false, roles: ["EMPLOYEE"], k: "pay.title" },
       { href: "/dashboard/my-compensation",    label: "Bonus va avans",    icon: HandCoins,     exact: false, roles: ["EMPLOYEE"], k: "more.comp" },
       { href: "/dashboard/labor-law",          label: "Mehnat huquqi",     icon: BookOpen,      exact: false, roles: ["EMPLOYEE"], k: "labor.title" },
