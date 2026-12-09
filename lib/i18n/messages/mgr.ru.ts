@@ -66,6 +66,8 @@ export const mgrRu: Record<keyof typeof mgrUz, string> = {
   "m.ch.trendSub": "Динамика за последние 14 дней",
   "m.ch.byDept": "Явка по отделениям",
   "m.ch.byDeptSub": "Показатели текущего месяца по отделениям",
+  "m.ch.deptMore": "Показать ещё {n} отделений",
+  "m.ch.deptLess": "Свернуть список отделений",
   "m.ch.pcs": "",
   "m.tl.toAtt": "К табелю",
   "m.tl.none": "Опозданий не зафиксировано",

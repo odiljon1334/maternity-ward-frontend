@@ -69,6 +69,8 @@ export const mgrUz = {
   "m.ch.trendSub": "So‘nggi 14 kunlik dinamika",
   "m.ch.byDept": "Bo‘limlar bo‘yicha davomat",
   "m.ch.byDeptSub": "Joriy oy ko‘rsatkichlari bo‘limlar kesimida",
+  "m.ch.deptMore": "Yana {n} ta bo‘limni ko‘rsatish",
+  "m.ch.deptLess": "Bo‘limlar ro‘yxatini yig‘ish",
   "m.ch.pcs": " ta",
   "m.tl.toAtt": "Davomatga o‘tish",
   "m.tl.none": "Kechikish qayd etilmagan",

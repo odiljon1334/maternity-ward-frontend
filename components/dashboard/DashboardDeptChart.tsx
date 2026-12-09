@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { t, useT } from "@/lib/i18n";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LabelList } from "recharts";
 import { ChartLegend, ChartTooltip } from "./DashboardCharts";
 
@@ -12,6 +15,7 @@ const ORDER = [
 ] as const;
 
 const ROW_H = 34;
+const VISIBLE = 10;
 
 interface Props {
   departments: any[];
@@ -23,6 +27,12 @@ export default function DashboardDeptChart({ departments }: Props) {
     const present = d.present ?? 0, late = d.late ?? 0, absent = d.absent ?? 0;
     return { name: d.department?.name ?? d.name ?? "—", present, late, absent, total: present + late + absent };
   });
+  const [open, setOpen] = useState(false);
+  // Yopilganda qatorlar animatsiya tugagach qisqartiriladi — aks holda parda bo'sh joyni yig'adi
+  const [full, setFull] = useState(false);
+  const extra = deptData.length - VISIBLE;
+  const rows = full ? deptData : deptData.slice(0, VISIBLE);
+  const h = (n: number) => n * ROW_H + 8;
 
   return (
     <section className="card flex min-w-0 flex-col gap-3.5 px-[22px] py-5">
@@ -33,8 +43,11 @@ export default function DashboardDeptChart({ departments }: Props) {
         </div>
         <ChartLegend items={ORDER} />
       </div>
-      <ResponsiveContainer width="100%" height={deptData.length * ROW_H + 8}>
-        <BarChart data={deptData} layout="vertical" barSize={14} margin={{ top: 0, right: 44, left: 0, bottom: 0 }}>
+      <div className="overflow-hidden transition-[height] duration-500 ease-out motion-reduce:transition-none"
+        style={{ height: h(open ? deptData.length : Math.min(VISIBLE, deptData.length)) }}
+        onTransitionEnd={() => { if (!open) setFull(false); }}>
+      <ResponsiveContainer width="100%" height={h(rows.length)}>
+        <BarChart data={rows} layout="vertical" barSize={14} margin={{ top: 0, right: 44, left: 0, bottom: 0 }}>
           <XAxis type="number" hide />
           <YAxis
             type="category" dataKey="name" width={150} tickLine={false} axisLine={false}
@@ -49,6 +62,14 @@ export default function DashboardDeptChart({ departments }: Props) {
           ))}
         </BarChart>
       </ResponsiveContainer>
+      </div>
+      {extra > 0 && (
+        <button type="button" aria-expanded={open} aria-label={open ? t("m.ch.deptLess") : t("m.ch.deptMore", { n: extra })} title={open ? t("m.ch.deptLess") : t("m.ch.deptMore", { n: extra })}
+          onClick={() => { if (!open) setFull(true); setOpen(!open); }}
+          className="mx-auto grid h-8 w-8 place-items-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]">
+          <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", open && "rotate-180")} />
+        </button>
+      )}
     </section>
   );
 }
