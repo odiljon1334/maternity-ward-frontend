@@ -57,7 +57,9 @@ export default function DashboardDeptChart({ departments }: Props) {
           <Tooltip cursor={{ fill: "var(--bg-soft)" }} content={<ChartTooltip suffix={t("m.ch.pcs")} />} />
           {ORDER.map((s, i) => (
             <Bar key={s.key} dataKey={s.key} name={t(s.name)} stackId="d" fill={s.color} stroke="var(--bg-card)" strokeWidth={2} radius={i === ORDER.length - 1 ? [0, 4, 4, 0] : 0}>
-              {i === ORDER.length - 1 && <LabelList dataKey="total" position="right" fill="var(--text-muted)" fontSize={11} />}
+              {/* Jami — qatorning oxirgi nolmas segmenti yonida (0 bo'lgan bar chizilmaydi, label ham yo'qolardi) */}
+              <LabelList position="right" fill="var(--text-muted)" fontSize={11}
+                dataKey={(r: any) => ([...ORDER].reverse().find((o) => r[o.key] > 0)?.key === s.key ? r.total : null)} />
             </Bar>
           ))}
         </BarChart>
