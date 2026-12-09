@@ -1044,6 +1044,29 @@ export const swapApi = {
       .then((r) => r.data.data ?? r.data),
 };
 
+/** EMPLOYEE: kechikish xabari, smena almashish va grafik o'zgarishlari (mobil ilova bilan bir xil endpointlar) */
+const d = (r: any) => r.data.data ?? r.data;
+export const myRequestsApi = {
+  notices: () => api.get("/attendance-notices/my").then(d),
+  createNotice: (data: { reason: string; delayMinutes: number; comment?: string }) => api.post("/attendance-notices", data).then(d),
+  cancelNotice: (id: string) => api.patch(`/attendance-notices/${id}/cancel`).then(d),
+
+  swaps: () => api.get("/shift-swaps/my").then(d),
+  swapDays: () => api.get("/shift-swaps/my-days").then(d),
+  swapCandidates: (date: string) => api.get("/shift-swaps/candidates", { params: { date } }).then(d),
+  createSwap: (data: { type: "SWAP" | "COVER"; requesterDate: string; targetId: string; targetDate?: string; reason?: string }) => api.post("/shift-swaps", data).then(d),
+  respondSwap: (id: string, accept: boolean) => api.patch(`/shift-swaps/${id}/respond`, { accept }).then(d),
+  cancelSwap: (id: string) => api.patch(`/shift-swaps/${id}/cancel`).then(d),
+
+  planningConfig: () => api.get("/schedule-planning/config").then(d),
+  planningChanges: () => api.get("/schedule-planning/changes/my").then(d),
+  planningOptions: (entryId: string) => api.get(`/schedule-planning/changes/options/${entryId}`).then(d),
+  createPlanningChange: (data: { type: "SUBSTITUTION" | "SWAP"; primaryEntryId: string; counterpartEntryId?: string; replacementEmployeeId?: string; absenceEntryType: "DAY_OFF"; reason: string }) =>
+    api.post("/schedule-planning/changes", data).then(d),
+  respondPlanningChange: (id: string, accept: boolean) => api.patch(`/schedule-planning/changes/${id}/respond`, { accept }).then(d),
+  cancelPlanningChange: (id: string) => api.patch(`/schedule-planning/changes/${id}/cancel`).then(d),
+};
+
 export const leaveApi = {
   /** EMPLOYEE: yangi so'rov yaratish */
   create: (data: { type: string; startDate: string; endDate: string; reason?: string }) =>

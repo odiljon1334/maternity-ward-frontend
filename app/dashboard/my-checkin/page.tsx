@@ -32,6 +32,7 @@ import {
   ScanFace, ShieldCheck, Building2, ClipboardList, Camera, AlertTriangle, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NoticeSheet } from "@/components/employee/NoticeSheet";
 import {
   attendanceApi, authApi, notificationsApi, photoUrl, workSitesApi, type MyGeoCenter,
 } from "@/lib/api";
@@ -497,6 +498,7 @@ export default function MyCheckinPage() {
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [showEarlyWarning, setShowEarlyWarning] = useState(false);
+  const [noticeOpen, setNoticeOpen] = useState(false);
   /** Xodim "tasdiqlash"ni bosgan — kamera ochiq, "Suratga olish" kutilmoqda */
   const [cameraOpen, setCameraOpen] = useState(false);
   const [steps, setSteps] = useState<{ photoKb: number | null; uploadedMs: number | null; startedAt: number }>({
@@ -880,11 +882,19 @@ export default function MyCheckinPage() {
                   </>
                 )
               )}
+              {mode === "in" && !cameraOpen && today.state !== "off" && (
+                <button type="button" onClick={() => setNoticeOpen(true)}
+                  className="flex items-center justify-center gap-1.5 py-1.5 text-[13px] font-semibold text-[var(--warning-strong)] active:opacity-60">
+                  <Clock3 className="h-[15px] w-[15px]" />{t("home.lateNotice")}
+                </button>
+              )}
             </div>
             )}
           </>
         )}
       </div>
+
+      <NoticeSheet open={noticeOpen} onClose={() => setNoticeOpen(false)} />
 
       {showEarlyWarning && (
         <EarlyLeaveSheet
