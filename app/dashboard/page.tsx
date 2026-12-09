@@ -152,7 +152,13 @@ export default function DashboardPage() {
   const absent = overview?.todayAbsent ?? 0;
   const upcoming = overview?.todayUpcoming ?? 0;
   const incomplete = overview?.todayIncomplete ?? 0;
-  const scheduled = present + absent + incomplete + upcoming;
+  // Grafiksiz kelganlar "Keldi" (fakt), lekin reja/foizga kirmaydi. Eski backend: maydonlar yo'q → 0.
+  const noPlanCame = overview?.todayNoScheduleCame ?? 0;
+  const noPlan = overview?.todayNoSchedule ?? 0;
+  const presentPlanned = present - noPlanCame;
+  const scheduled = presentPlanned + absent + incomplete + upcoming;
+  // Bugun hech kimda grafik yo'q — kelmagan/kechikkan/foizni aniqlab bo'lmaydi
+  const noPlanAll = overview?.todayScheduled === 0 && (overview?.totalEmployees ?? 0) > 0;
   const attendanceRate = Math.min(overview?.attendanceRate ?? 0, 100);
   const trendRows: any[] = Array.isArray(trend) ? trend : [];
   const series = (k: "present" | "late" | "absent") => trendRows.map((d) => Number(d[k] ?? 0));
@@ -198,13 +204,15 @@ export default function DashboardPage() {
 
         {/* ── 2. KPI kartalar ── */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard delay={60} label={t("m.db.todayAtt")} icon={Users} tone="brand" spark={<Sparkline values={series("present")} color="var(--brand)" />}>
-            <Big value={present} unit={t("m.db.planned", { n: scheduled })} />
+          <StatCard delay={60} label={t("m.db.todayAtt")} icon={Users} tone="brand" spark={<Sparkline values={series("present")} color="var(--brand)" />}
+            footer={noPlan > 0 ? <Foot text={t("m.db.noPlan", { n: noPlan, came: noPlanCame })} href="/dashboard/schedules" link={t("m.att.makeSchedule")} /> : undefined}
+          >
+            <Big value={noPlanAll ? present : presentPlanned} unit={noPlanAll ? t("m.db.people") : t("m.db.planned", { n: scheduled })} />
             <div className="flex items-center gap-2.5">
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-soft)]">
-                <i className="block h-full rounded-full bg-[var(--success)] transition-[width] duration-1000" style={{ width: `${attendanceRate}%` }} />
+                <i className="block h-full rounded-full bg-[var(--success)] transition-[width] duration-1000" style={{ width: `${noPlanAll ? 0 : attendanceRate}%` }} />
               </div>
-              <b className="text-[12.5px] font-semibold text-[var(--success-strong)] tabular-nums">{attendanceRate}%</b>
+              <b className="text-[12.5px] font-semibold text-[var(--success-strong)] tabular-nums">{noPlanAll ? "—" : `${attendanceRate}%`}</b>
             </div>
           </StatCard>
 
@@ -213,7 +221,7 @@ export default function DashboardPage() {
             footer={<Foot text={overview?.todayLunchLate ? t("m.db.lunchLate", { n: overview.todayLunchLate }) : t("m.db.discipline")} href="/dashboard/attendance" link={t("m.db.view")} />}
             spark={<Sparkline values={series("late")} color="var(--warning)" />}
           >
-            <Big value={late} unit={t("m.db.people")} />
+            <Big value={noPlanAll && !late ? "—" : late} unit={t("m.db.people")} />
           </StatCard>
 
           <StatCard delay={180}
@@ -230,7 +238,7 @@ export default function DashboardPage() {
             footer={<Foot text={upcoming > 0 ? t("m.db.absentUpcoming", { n: upcoming }) : t("m.db.absentStarted")} href="/dashboard/attendance" link={t("m.db.list")} />}
             spark={<Sparkline values={series("absent")} color="var(--danger)" />}
           >
-            <Big value={absent} unit={t("m.db.people")} />
+            <Big value={noPlanAll ? "—" : absent} unit={t("m.db.people")} />
           </StatCard>
         </section>
 

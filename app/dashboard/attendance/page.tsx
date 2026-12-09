@@ -6,6 +6,7 @@ import { t, useT } from "@/lib/i18n";
 import { useState, useMemo, useEffect, useRef, useDeferredValue } from "react";
 import { matchesSearch } from "@/lib/search";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { attendanceApi, departmentsApi, photoThumbUrl } from "@/lib/api";
 import { Topbar } from "@/components/layout/Topbar";
@@ -63,6 +64,9 @@ const STATUS_CONFIG: Record<string, { label: string; badgeCls: string }> = {
 
 // Keldi deb hisoblanadigan statuslar
 const PRESENT_STATUSES = new Set(["PRESENT", "LATE", "EARLY_LEAVE", "LATE_EARLY"]);
+
+// Bugun grafigi yo'q xodim — kelgan bo'lsa ham ("Keldi" fakt), "Grafik yo'q" kartasiga kiradi
+const noPlan = (r: any) => r.hasSchedule === false || r.status === "NO_SCHEDULE";
 
 /**
  * Grafigi bor, lekin o'sha kuni ishlamaydigan xodimlar.
@@ -140,15 +144,20 @@ export default function AttendancePage() {
     const upcoming   = all.filter(r => r.status === "SCHEDULED").length;
     const late       = all.filter(r => r.status === "LATE" || r.status === "LATE_EARLY").length;
     const lunchLate  = all.filter(r => (r.lunchLateMin ?? 0) > 0).length;
-    const noSchedule = all.filter(r => r.status === "NO_SCHEDULE").length;
+    const noSchedule = all.filter(noPlan).length;
+    const noScheduleCame = all.filter(r => noPlan(r) && PRESENT_STATUSES.has(r.status)).length;
+    const planned    = total - noSchedule;
     const offDuty    = all.filter(r => OFF_DUTY_STATUSES.has(r.status)).length;
 
     // Rate: bugun ishlashi kerak bo'lganlar = jami − (dam olish/ta'til/kasallik) − grafik yo'q
     // Smenasi hali boshlanmaganlar hozircha kutilmaydi — foizni pasaytirmaydi.
-    const scheduledTotal = all.filter(r => !NOT_EXPECTED_STATUSES.has(r.status) && r.status !== "SCHEDULED").length;
-    const rate = scheduledTotal > 0 ? Math.round((present / scheduledTotal) * 100) : 0;
+    // Grafiksiz kelganlar foizga kirmaydi: ular "kutilgan" emas edi.
+    const scheduledTotal = all.filter(r => !noPlan(r) && !NOT_EXPECTED_STATUSES.has(r.status) && r.status !== "SCHEDULED").length;
+    const presentPlanned = present - noScheduleCame;
+    // null = grafik yo'q, foizni hisoblab bo'lmaydi ("—")
+    const rate = scheduledTotal > 0 ? Math.round((presentPlanned / scheduledTotal) * 100) : null;
 
-    return { total, present, absent, incomplete, upcoming, late, lunchLate, noSchedule, offDuty, scheduledTotal, rate };
+    return { total, present, absent, incomplete, upcoming, late, lunchLate, noSchedule, noScheduleCame, planned, offDuty, scheduledTotal, presentPlanned, rate };
   }, [records]);
 
   // ── Client-side Filtering ─────────────────────────────────────────────────────
@@ -176,7 +185,7 @@ export default function AttendancePage() {
         case "SCHEDULED":   if (r.status !== "SCHEDULED") return false; break;
         case "EARLY_LEAVE": if (r.status !== "EARLY_LEAVE" && r.status !== "LATE_EARLY") return false; break;
         case "OFF_DUTY":    if (!OFF_DUTY_STATUSES.has(r.status)) return false; break;
-        case "NO_SCHEDULE": if (r.status !== "NO_SCHEDULE") return false; break;
+        case "NO_SCHEDULE": if (!noPlan(r)) return false; break;
       }
 
       // Shift filter — ishlamaydigan xodimlarga smena yo'q, DAY/NIGHT filtrdan o'tkazmaymiz
@@ -312,19 +321,28 @@ export default function AttendancePage() {
         </div>
       )}
 
+      {/* Grafik umuman yo'q — kelmagan/kechikkanni aniqlab bo'lmaydi */}
+      {!isLoading && !weekend && summary.total > 0 && summary.planned === 0 && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[13px] font-medium text-[var(--warning-strong)]">
+          <CalendarOff className="h-4 w-4 flex-shrink-0" aria-hidden />
+          <span className="flex-1">{t("m.att.noPlanBanner")}</span>
+          <Link href="/dashboard/schedules" className="rounded-[10px] bg-[var(--bg-card)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:opacity-90">{t("m.att.makeSchedule")}</Link>
+        </div>
+      )}
+
       {/* KPI kartalar — bosilganda shu holat bo'yicha filtrlaydi (dizayn) */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-7">
         <KpiCard label={t("m.att.total")} value={summary.total} total={summary.total} icon={Users} color="var(--brand)" active={statusFilter === "ALL"} onClick={() => setStatusFilter("ALL")} loading={isLoading} />
-        <KpiCard label={t("m.att.present")} value={summary.present} total={summary.total} icon={UserCheck} color="var(--success)" hint={`${summary.rate}%`} active={statusFilter === "PRESENT"} onClick={() => setStatusFilter(statusFilter === "PRESENT" ? "ALL" : "PRESENT")} loading={isLoading} />
-        <KpiCard label={t("m.att.x.absentPl")} value={summary.absent} total={summary.total} icon={UserX} color="var(--danger)" active={statusFilter === "ABSENT"} onClick={() => setStatusFilter(statusFilter === "ABSENT" ? "ALL" : "ABSENT")} loading={isLoading} />
-        <KpiCard label={t("m.att.late")} value={summary.late} total={summary.total} icon={AlertTriangle} color="var(--warning)" active={statusFilter === "LATE"} onClick={() => setStatusFilter(statusFilter === "LATE" ? "ALL" : "LATE")} loading={isLoading} />
+        <KpiCard label={t("m.att.present")} value={summary.present} total={summary.total} icon={UserCheck} color="var(--success)" hint={summary.rate == null ? undefined : `${summary.rate}%`} active={statusFilter === "PRESENT"} onClick={() => setStatusFilter(statusFilter === "PRESENT" ? "ALL" : "PRESENT")} loading={isLoading} />
+        <KpiCard label={t("m.att.x.absentPl")} value={summary.planned === 0 ? null : summary.absent} total={summary.total} icon={UserX} color="var(--danger)" active={statusFilter === "ABSENT"} onClick={() => setStatusFilter(statusFilter === "ABSENT" ? "ALL" : "ABSENT")} loading={isLoading} />
+        <KpiCard label={t("m.att.late")} value={summary.planned === 0 && summary.late === 0 ? null : summary.late} total={summary.total} icon={AlertTriangle} color="var(--warning)" active={statusFilter === "LATE"} onClick={() => setStatusFilter(statusFilter === "LATE" ? "ALL" : "LATE")} loading={isLoading} />
         <KpiCard label={t("m.att.lunchLate")} value={summary.lunchLate} total={summary.total} icon={Coffee} color="var(--warning)" loading={isLoading} />
         <KpiCard label={t("m.att.offDuty")} value={summary.offDuty} total={summary.total} icon={Palmtree} color="var(--cal-vacation)" active={statusFilter === "OFF_DUTY"} onClick={() => setStatusFilter(statusFilter === "OFF_DUTY" ? "ALL" : "OFF_DUTY")} loading={isLoading} />
-        <KpiCard label={t("m.att.noSchedule")} value={summary.noSchedule} total={summary.total} icon={CalendarOff} color="var(--border-strong)" active={statusFilter === "NO_SCHEDULE"} onClick={() => setStatusFilter(statusFilter === "NO_SCHEDULE" ? "ALL" : "NO_SCHEDULE")} loading={isLoading} />
+        <KpiCard label={t("m.att.noSchedule")} value={summary.noSchedule} total={summary.total} hint={summary.noScheduleCame ? t("m.att.noPlanCame", { n: summary.noScheduleCame }) : undefined} icon={CalendarOff} color="var(--border-strong)" active={statusFilter === "NO_SCHEDULE"} onClick={() => setStatusFilter(statusFilter === "NO_SCHEDULE" ? "ALL" : "NO_SCHEDULE")} loading={isLoading} />
       </div>
 
       {/* Kelish oqimi (dizayn) + davomat ko'rsatkichi */}
-      <ArrivalFlow records={records as any[]} rate={summary.rate} present={summary.present} scheduledTotal={summary.scheduledTotal} upcoming={summary.upcoming} />
+      <ArrivalFlow records={records as any[]} rate={summary.rate} present={summary.presentPlanned} scheduledTotal={summary.scheduledTotal} upcoming={summary.upcoming} />
 
       {/* Sana, qidiruv, bo'lim, Excel */}
       <section className="card flex flex-wrap items-center gap-2.5 p-3">
@@ -758,7 +776,7 @@ function KpiCard({
   label, value, total, icon: Icon, color, hint, active, onClick, loading,
 }: {
   label: string;
-  value: number;
+  value: number | null; // null = aniqlab bo'lmaydi
   total: number;
   icon: React.ElementType;
   color: string;
@@ -774,11 +792,11 @@ function KpiCard({
         <Icon className="h-4 w-4" style={{ color }} aria-hidden />
       </span>
       <span className="flex items-baseline justify-between">
-        <b className={cn("text-2xl font-semibold tabular-nums tracking-tight", loading && "animate-pulse opacity-50")}>{loading ? "—" : value}</b>
+        <b className={cn("text-2xl font-semibold tabular-nums tracking-tight", loading && "animate-pulse opacity-50")}>{loading || value == null ? "—" : value}</b>
         {hint && <small className="text-[11.5px] text-[var(--text-muted)]">{hint}</small>}
       </span>
       <span className="h-1 overflow-hidden rounded-full bg-[var(--bg-soft)]" aria-hidden>
-        <i className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${total ? (value / total) * 100 : 0}%`, background: color }} />
+        <i className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${total && value ? (value / total) * 100 : 0}%`, background: color }} />
       </span>
     </>
   );
@@ -795,7 +813,7 @@ function KpiCard({
  * har 10 daqiqada nechta xodim keldi — o'z vaqtida va kechikib.
  */
 function ArrivalFlow({ records, rate, present, scheduledTotal, upcoming }: {
-  records: any[]; rate: number; present: number; scheduledTotal: number; upcoming: number;
+  records: any[]; rate: number | null; present: number; scheduledTotal: number; upcoming: number;
 }) {
   useT();
   const data = useMemo(() => {
@@ -839,7 +857,7 @@ function ArrivalFlow({ records, rate, present, scheduledTotal, upcoming }: {
             <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[var(--warning)]" />{t("m.att.lateShort")}</span>
           </div>
           <span className="rounded-full bg-[var(--success-soft)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--success-strong)]" title={`${t("m.att.rateTip", { a: present, b: scheduledTotal })}${upcoming ? t("m.att.rateTipUp", { n: upcoming }) : ""}`}>
-            {t("m.att.rate", { n: rate })}
+            {rate == null ? t("m.att.rateNone") : t("m.att.rate", { n: rate })}
           </span>
         </div>
       </div>
