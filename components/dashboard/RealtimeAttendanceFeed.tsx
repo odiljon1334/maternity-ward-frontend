@@ -271,7 +271,7 @@ export default function RealtimeAttendanceFeed({
                   className={cn(
                     "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-semibold",
                     !isIn
-                      ? "bg-[var(--bg-soft)] text-[var(--text-muted)]"
+                      ? "bg-[var(--danger-soft)] text-[var(--danger-strong)]"
                       : late
                       ? "bg-[var(--warning-soft)] text-[var(--warning-strong)]"
                       : "bg-[var(--success-soft)] text-[var(--success-strong)]"
