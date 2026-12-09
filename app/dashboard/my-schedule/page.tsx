@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
+import Link from "next/link";
 import { toast } from "sonner";
 import {
   Activity, AlarmClock, ArrowLeftRight, Baby, Briefcase, CalendarDays, ChevronLeft, ChevronRight, CalendarX, CheckCircle2, CircleSlash, Coffee, GraduationCap, Moon, Palmtree,
@@ -196,6 +197,7 @@ export default function MySchedulePage() {
             </div>
             {fut && x.sourceEntryId && (form ? <ChangeForm key={x.sourceEntryId} s={x} onClose={() => setForm(false)} />
               : <button type="button" onClick={() => setForm(true)} className="btn-secondary justify-center"><ArrowLeftRight className="h-4 w-4" />{t("w.sch.requestChange")}</button>)}
+            {fut && !x.sourceEntryId && <Link href="/dashboard/my-swaps/new" className="btn-secondary justify-center"><ArrowLeftRight className="h-4 w-4" />{t("swap.title")}</Link>}
           </>
         ) : x && OFF[x.status] ? (
           <div className="flex items-center gap-3 rounded-[16px] bg-[var(--bg-soft)] p-3.5" style={{ color: OFF[x.status][2] }}>
