@@ -56,7 +56,7 @@ api.interceptors.response.use(
     // Login/parol tiklash so'rovining 401'i — noto'g'ri parol: sahifani qayta
     // yuklamaymiz, aks holda xato xabari ko'rinmay qoladi
     const isAuthAttempt =
-      /\/auth\/(login|forgot-password|reset-password|register)/.test(reqUrl);
+      /\/auth\/(login|totp|forgot-password|reset-password|register)/.test(reqUrl);
     const onLoginPage =
       typeof window !== "undefined" && window.location.pathname.startsWith("/login");
     if (
@@ -93,6 +93,9 @@ api.interceptors.response.use(
 export const authApi = {
   login: (data: { username: string; password: string }) =>
     api.post("/auth/login", data).then((r) => r.data.data),
+  /** SUPER_ADMIN 2-qadami: Authenticator kodi */
+  verifyTotp: (data: { challengeToken: string; code: string }) =>
+    api.post("/auth/totp", data).then((r) => r.data.data),
   migrateLegacySession: (token: string) =>
     api.post("/auth/browser-session", undefined, {
       headers: { Authorization: `Bearer ${token}` },

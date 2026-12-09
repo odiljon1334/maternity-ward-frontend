@@ -23,6 +23,16 @@ async function mockAuthenticatedApi(page: Page) {
         password: "test-password",
       });
 
+      // SUPER_ADMIN: parol to'g'ri — sessiya emas, Authenticator challenge
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({ data: { totp: { challengeToken: "e2e-challenge", setup: null } } }),
+      });
+    }
+
+    if (pathname.endsWith("/auth/totp") && request.method() === "POST") {
+      expect(request.postDataJSON()).toEqual({ challengeToken: "e2e-challenge", code: "123456" });
       return route.fulfill({
         status: 201,
         contentType: "application/json",
@@ -73,7 +83,7 @@ test("sessiyasiz dashboard login sahifasiga qaytaradi", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Tizimga kirish" })).toBeVisible();
 });
 
-test("muvaffaqiyatli login dashboardda qoladi", async ({ page }) => {
+test("SUPER_ADMIN parol + Authenticator kodi bilan kiradi va dashboardda qoladi", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await mockAuthenticatedApi(page);
@@ -97,7 +107,13 @@ test("muvaffaqiyatli login dashboardda qoladi", async ({ page }) => {
     response.url().endsWith("/api/v1/auth/login"),
   );
   await page.getByRole("button", { name: "Kirish", exact: true }).click();
-  const response = await loginResponse;
+  expect((await loginResponse).ok()).toBe(true);
+
+  // 2-qadam: Authenticator kodi (6 raqam kiritilganda o'zi yuboriladi)
+  await expect(page.getByRole("heading", { name: "Ikki bosqichli tasdiqlash" })).toBeVisible();
+  const totpResponse = page.waitForResponse((response) => response.url().endsWith("/api/v1/auth/totp"));
+  await page.getByLabel("Tasdiqlash kodi", { exact: true }).fill("123456");
+  const response = await totpResponse;
   expect(response.ok()).toBe(true);
   await expect(response.json()).resolves.toEqual({ data: { user: testUser } });
   expect(pageErrors).toEqual([]);

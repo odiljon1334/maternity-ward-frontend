@@ -10,6 +10,7 @@ import { AlertCircle, ArrowBigUp, Building2, Eye, EyeOff, LockKeyhole, LogIn, Ph
 import { SUPPORT_OPERATOR_URL, SUPPORT_OPERATOR_USERNAME, SUPPORT_PHONE_LABEL } from "@/lib/contacts";
 import { Dialog } from "@/components/ui/Dialog";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { TotpStep, type TotpChallenge } from "@/components/auth/TotpStep";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,8 @@ export default function LoginPage() {
   // Muassasa admin tomonidan bloklangan: oddiy toast emas, aniq sabab va
   // bog'lanish yo'li ko'rsatilgan modal oyna ochiladi.
   const [blockedContact, setBlockedContact] = useState<BlockedContact | null>(null);
+  // SUPER_ADMIN: parol to'g'ri — endi Authenticator kodi kutiladi
+  const [totp, setTotp] = useState<TotpChallenge | null>(null);
 
   const closeBlocked = () => {
     setBlockedContact(null);
@@ -55,27 +58,32 @@ export default function LoginPage() {
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>();
 
+  const enter = (user: any) => {
+    setAuth(user);
+    toast.success(t("m.h24.1"));
+    // Hard reload Zustand sessiyasi browser storage'dan qayta tiklanishidan
+    // oldin dashboard guardini ishga tushirar edi. Client navigation joriy
+    // setAuth holatini saqlaydi va login sahifasiga qayta qaytishni oldini oladi.
+    router.replace("/dashboard");
+    // Ayrim mobil WebView/PWA holatlarida App Router navigatsiyasi sessiya
+    // cookie'si yangilangan zahoti yutilib qolishi mumkin. Client o'tishiga
+    // vaqt beramiz; faqat login sahifasida qolib ketgan bo'lsa hard fallback
+    // ishlaydi. Zustand persist localStorage'ga sinxron yozadi, dashboard esa
+    // hydration tugaguncha render qilmaydi.
+    window.setTimeout(() => {
+      if (window.location.pathname === "/login") {
+        window.location.replace("/dashboard");
+      }
+    }, 800);
+  };
+
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     setFormErr(null);
     try {
       const res = await authApi.login(data);
-      setAuth(res.user);
-      toast.success(t("m.h24.1"));
-      // Hard reload Zustand sessiyasi browser storage'dan qayta tiklanishidan
-      // oldin dashboard guardini ishga tushirar edi. Client navigation joriy
-      // setAuth holatini saqlaydi va login sahifasiga qayta qaytishni oldini oladi.
-      router.replace("/dashboard");
-      // Ayrim mobil WebView/PWA holatlarida App Router navigatsiyasi sessiya
-      // cookie'si yangilangan zahoti yutilib qolishi mumkin. Client o'tishiga
-      // vaqt beramiz; faqat login sahifasida qolib ketgan bo'lsa hard fallback
-      // ishlaydi. Zustand persist localStorage'ga sinxron yozadi, dashboard esa
-      // hydration tugaguncha render qilmaydi.
-      window.setTimeout(() => {
-        if (window.location.pathname === "/login") {
-          window.location.replace("/dashboard");
-        }
-      }, 800);
+      if (res.totp) return setTotp(res.totp);
+      enter(res.user);
     } catch (err: any) {
       const body = err?.response?.data;
       if (body?.code === "HOSPITAL_BLOCKED") {
@@ -95,6 +103,7 @@ export default function LoginPage() {
   const field = (bad: boolean) => cn("input-field !h-12 !pl-11 text-[15px]", bad && "!border-[var(--danger)]");
   return (
     <AuthShell>
+      {totp ? <TotpStep challenge={totp} onDone={enter} onRestart={(msg) => { setTotp(null); setFormErr(msg ?? null); }} /> : <>
       <div className="oc-row">
         <h1 className="text-[26px] font-semibold tracking-[-.02em]">{t("m.h24.3")}</h1>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{t("m.h24.4")}</p>
@@ -137,6 +146,7 @@ export default function LoginPage() {
           {loading ? t("m.q15.1") : t("m.h24.13")}
         </button>
       </form>
+      </>}
 
       <p className="oc-row text-center text-[12.5px] leading-relaxed text-[var(--text-muted)]" style={{ animationDelay: "120ms" }}>{t("m.h24.14")}<br />{t("m.h24.15")} <a href={SUPPORT_OPERATOR_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-strong)]">@{SUPPORT_OPERATOR_USERNAME}</a>
       </p>
