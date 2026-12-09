@@ -13,7 +13,8 @@ const DEFAULT_CENTER: [number, number] = [40.78214, 72.34418];
 
 // Imperativ Yandex xaritasi: markerlar socket orqali tez-tez yangilanadi — React qayta chizmasdan setCoordinates qilamiz
 function Inner({ points, sites, focus, onSelect }: Props) {
-  const ymaps: any = useYMaps(["Map", "Placemark", "Circle", "templateLayoutFactory", "control.ZoomControl"]);
+  // addon.balloon/hint alohida yuklanmasa Placemark kartasi ochilmaydi va pm.balloon undefined bo'ladi
+  const ymaps: any = useYMaps(["Map", "Placemark", "Circle", "templateLayoutFactory", "control.ZoomControl", "geoObject.addon.balloon", "geoObject.addon.hint"]);
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const layout = useRef<any>(null);
