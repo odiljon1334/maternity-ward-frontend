@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
                   <p className=" text-[var(--text-muted)] text-sm">{t("m.h25.5")}</p>
                 </div>
 
-                <form onSubmit={usernameForm.handleSubmit(onSubmitUsername)} className="space-y-5">
+                <form method="post" onSubmit={usernameForm.handleSubmit(onSubmitUsername)} className="space-y-5">
                   <div>
                     <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h25.6")}</label>
                     <input
@@ -145,7 +145,7 @@ export default function ForgotPasswordPage() {
                   <p className=" text-[var(--text-muted)] text-sm">{t("m.h25.13")}</p>
                 </div>
 
-                <form onSubmit={otpForm.handleSubmit(onSubmitOtp)} className="space-y-5">
+                <form method="post" onSubmit={otpForm.handleSubmit(onSubmitOtp)} className="space-y-5">
                   <div>
                     <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h25.14")}</label>
                     <input

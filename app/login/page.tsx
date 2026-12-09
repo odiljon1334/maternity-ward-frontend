@@ -109,7 +109,7 @@ export default function LoginPage() {
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{t("m.h24.4")}</p>
       </div>
 
-      <form key={shake} onSubmit={handleSubmit(onSubmit)} noValidate className={cn("oc-row flex flex-col gap-3.5", shake > 0 && "auth-shake")} style={{ animationDelay: "60ms" }}>
+      <form key={shake} method="post" onSubmit={handleSubmit(onSubmit)} noValidate className={cn("oc-row flex flex-col gap-3.5", shake > 0 && "auth-shake")} style={{ animationDelay: "60ms" }}>
         {formErr && (
           <div role="alert" className="flex items-start gap-2.5 rounded-[14px] bg-[var(--danger-soft)] px-3.5 py-3 text-[13px] font-medium text-[var(--danger-strong)]">
             <AlertCircle className="mt-px h-[17px] w-[17px] flex-none" />{formErr}

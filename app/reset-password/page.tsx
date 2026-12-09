@@ -71,7 +71,7 @@ function ResetPasswordForm() {
                 <p className=" text-[var(--text-muted)] text-sm">{t("m.h26.8")}</p>
               </div>
 
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+              <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 <div>
                   <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">{t("m.h26.9")}</label>
                   <div className="relative">
