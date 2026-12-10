@@ -43,6 +43,9 @@ ARG SENTRY_AUTH_TOKEN
 ARG POSTHOG_PROJECT_ID=807232
 ENV POSTHOG_PROJECT_ID=$POSTHOG_PROJECT_ID
 ARG POSTHOG_API_KEY
+# Reliz versiyasi (git SHA) — deploy.sh beradi; .git image'ga ko'chirilmaydi
+ARG POSTHOG_RELEASE_VERSION
+ENV POSTHOG_RELEASE_VERSION=$POSTHOG_RELEASE_VERSION
 
 RUN --mount=type=secret,id=sentry_auth_token,required=false \
     --mount=type=secret,id=posthog_api_key,required=false \

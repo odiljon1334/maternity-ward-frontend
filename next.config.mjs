@@ -121,6 +121,8 @@ export default withPostHogConfig(configWithSentry, {
   sourcemaps: {
     enabled: !!(process.env.POSTHOG_API_KEY && process.env.POSTHOG_PROJECT_ID),
     releaseName: "staffplus-frontend",
+    // Docker build'da .git yo'q — deploy.sh git SHA'ni shu env orqali beradi
+    releaseVersion: process.env.POSTHOG_RELEASE_VERSION || undefined,
     failOnError: false,
   },
 });
