@@ -38,12 +38,21 @@ ENV SENTRY_PROJECT=$SENTRY_PROJECT
 #   docker build --secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN ...
 # Orqaga moslik: build-arg ham qabul qilinadi, lekin faqat shu RUN ichida.
 ARG SENTRY_AUTH_TOKEN
+# PostHog source map yuklash — POSTHOG_API_KEY (personal API key) xuddi
+# SENTRY_AUTH_TOKEN kabi faqat build RUN ichida; berilmasa yuklash o'chiq.
+ARG POSTHOG_PROJECT_ID=807232
+ENV POSTHOG_PROJECT_ID=$POSTHOG_PROJECT_ID
+ARG POSTHOG_API_KEY
 
 RUN --mount=type=secret,id=sentry_auth_token,required=false \
+    --mount=type=secret,id=posthog_api_key,required=false \
     if [ -s /run/secrets/sentry_auth_token ]; then \
       SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token)"; \
     fi; \
-    SENTRY_AUTH_TOKEN="$SENTRY_AUTH_TOKEN" npm run build
+    if [ -s /run/secrets/posthog_api_key ]; then \
+      POSTHOG_API_KEY="$(cat /run/secrets/posthog_api_key)"; \
+    fi; \
+    SENTRY_AUTH_TOKEN="$SENTRY_AUTH_TOKEN" POSTHOG_API_KEY="$POSTHOG_API_KEY" npm run build
 
 # devDependencies'ni endi kerak emas — tarmoqsiz, tez tozalash
 # (alohida "npm ci --omit=dev" bosqichidan ancha tezroq)

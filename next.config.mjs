@@ -1,5 +1,6 @@
 import withPWA from "next-pwa";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { withPostHogConfig } from "@posthog/nextjs-config";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -95,7 +96,7 @@ const configWithPWA = withPWA({
 // Sentry — SENTRY_AUTH_TOKEN berilmagan bo'lsa (masalan bu build muhitida)
 // sourcemap yuklash butunlay o'chiriladi, build hech qachon shu sababdan
 // muvaffaqiyatsiz bo'lmaydi.
-export default withSentryConfig(configWithPWA, {
+const configWithSentry = withSentryConfig(configWithPWA, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
@@ -107,5 +108,19 @@ export default withSentryConfig(configWithPWA, {
   },
   sourcemaps: {
     disable: !process.env.SENTRY_AUTH_TOKEN,
+  },
+});
+
+// PostHog — brauzer xatolari uchun source map yuklash. POSTHOG_API_KEY
+// (personal API key, sirli) bo'lmasa butunlay o'chiq: build o'zgarmaydi.
+// withPostHogConfig ENG TASHQI wrapper bo'lishi shart, aks holda hook'lari ishlamaydi.
+// host berilmaydi: NEXT_PUBLIC_POSTHOG_HOST productionda "/spx" (proxy), API emas.
+export default withPostHogConfig(configWithSentry, {
+  personalApiKey: process.env.POSTHOG_API_KEY,
+  projectId: process.env.POSTHOG_PROJECT_ID,
+  sourcemaps: {
+    enabled: !!(process.env.POSTHOG_API_KEY && process.env.POSTHOG_PROJECT_ID),
+    releaseName: "staffplus-frontend",
+    failOnError: false,
   },
 });
