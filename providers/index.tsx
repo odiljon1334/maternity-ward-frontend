@@ -10,6 +10,31 @@ import "dayjs/locale/uz-latn";
 import "dayjs/locale/uz";
 import "dayjs/locale/ru";
 import { getLocale, subscribe } from "@/lib/i18n/store";
+import posthog from "posthog-js";
+
+// PostHog — kalit yo'q bo'lsa jim (prod) yoki baland ovozda (dev) o'tib ketadi
+function initPostHog() {
+  const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  if (!token) {
+    if (process.env.NODE_ENV === "development") {
+      // setTimeout: dev overlay'da ko'rinadi, lekin ErrorBoundary ilovani yopmaydi
+      setTimeout(() => {
+        throw new Error(
+          "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
+        );
+      });
+    }
+    return;
+  }
+  posthog.init(token, {
+    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+    defaults: "2026-08-30",
+    capture_exceptions: true,
+    // Sentry bilan bir xil siyosat: ekranda xodimlarning tibbiy ma'lumoti bor
+    disable_session_recording: true,
+    mask_all_text: true,
+  });
+}
 
 // Butun ilova uchun o'zbek (lotin) oy/kun nomlari. "uz" — kirill, uni ishlatmang.
 dayjs.locale("uz-latn");
@@ -33,6 +58,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
   });
 
   // Til birinchi chizishdan keyin tiklanadi — SSR bilan mos keladi (server har doim uz)
+  useEffect(() => {
+    initPostHog();
+  }, []);
+
   useEffect(() => {
     // dayjs oy/kun nomlari tanlangan tilda: "uz" dayjs'da kirill, lotin — "uz-latn"
     const DAYJS = { uz: "uz-latn", "uz-Cyrl": "uz", ru: "ru" } as const;

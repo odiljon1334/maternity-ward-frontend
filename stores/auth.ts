@@ -2,6 +2,7 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import posthog from "posthog-js";
 
 interface User {
   id: string;
@@ -36,9 +37,14 @@ export const useAuthStore = create<AuthStore>()(
     (set, get) => ({
       user: null,
       selectedHospital: null,
-      setAuth: (user) => set({ user }),
+      setAuth: (user) => {
+        set({ user });
+        // Faqat barqaror id va rol — ism/username shaxsiy ma'lumot, yuborilmaydi
+        posthog.identify(user.id, { role: user.role, hospitalId: user.hospitalId ?? null });
+      },
       logout: () => {
         set({ user: null, selectedHospital: null });
+        posthog.reset();
         if (typeof window !== "undefined") {
           localStorage.removeItem("user");
           // Avval push obunasi (sessiya hali yaroqli) va SW keshi tozalanadi,

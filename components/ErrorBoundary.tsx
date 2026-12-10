@@ -2,6 +2,7 @@
 import { t } from "@/lib/i18n";
 
 import React from 'react';
+import posthog from 'posthog-js';
 
 interface Props {
   children: React.ReactNode;
@@ -25,6 +26,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error("ErrorBoundary caught:", error, info.componentStack);
+    posthog.captureException(error);
   }
 
   render() {
