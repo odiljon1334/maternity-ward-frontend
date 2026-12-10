@@ -27,7 +27,9 @@ function initPostHog() {
     return;
   }
   posthog.init(token, {
+    // Production'da "/spx" (nginx reverse proxy), lokalda to'g'ridan PostHog
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+    ui_host: "https://us.posthog.com",
     defaults: "2026-08-30",
     capture_exceptions: true,
     // Sentry bilan bir xil siyosat: ekranda xodimlarning tibbiy ma'lumoti bor
