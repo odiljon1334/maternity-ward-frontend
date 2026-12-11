@@ -303,9 +303,9 @@ function PushPanel() {
   const denied = permission === "denied";
   const toggle = async () => {
     if (subscribed) { await unsubscribe(); return; }
-    const ok = await subscribe();
+    const { ok, error } = await subscribe();
     if (ok) toast.success(t("m.s1.56"));
-    else toast.error(lastError || t("m.s1.57"));
+    else toast.error(error || t("m.s1.57"));
   };
   const BellI = subscribed ? BellRing : denied ? BellOff : Bell;
   return (

@@ -5,6 +5,9 @@ import { api } from "@/lib/api";
 
 const SUBSCRIBED_KEY = "push_subscribed";
 const STEP_TIMEOUT_MS = 15_000;
+// Android Chrome'da birinchi FCM ro'yxatdan o'tishi sekin tarmoqda 15s dan
+// oshishi mumkin — obuna qadamiga ko'proq vaqt beriladi.
+const SUBSCRIBE_TIMEOUT_MS = 30_000;
 
 function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -52,15 +55,15 @@ function isStandaloneDisplay(): boolean {
 }
 
 class PushTimeoutError extends Error {
-  constructor(step: string) {
-    super(t("m.h16.1", { step, v1: STEP_TIMEOUT_MS / 1000 }));
+  constructor(step: string, ms: number) {
+    super(t("m.h16.1", { step, v1: ms / 1000 }));
     this.name = "PushTimeoutError";
   }
 }
 
-function withTimeout<T>(promise: Promise<T>, step: string): Promise<T> {
+function withTimeout<T>(promise: Promise<T>, step: string, ms = STEP_TIMEOUT_MS): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new PushTimeoutError(step)), STEP_TIMEOUT_MS);
+    const timer = setTimeout(() => reject(new PushTimeoutError(step, ms)), ms);
     promise.then(
       (value) => {
         clearTimeout(timer);
@@ -77,7 +80,36 @@ function withTimeout<T>(promise: Promise<T>, step: string): Promise<T> {
 const MESSAGES = {
   get requiresStandalone() { return t("m.h16.2"); },
   get permissionDenied() { return t("m.h16.3"); },
+  get permissionDismissed() { return t("m.h16.14"); },
+  get pushServiceUnavailable() { return t("m.h16.15"); },
+  get invalidVapidKey() { return t("m.h16.16"); },
 };
+
+/** Mavjud obuna joriy VAPID kaliti bilan yaratilganmi? Bilib bo'lmasa — true. */
+function hasSameServerKey(sub: PushSubscription, key: ArrayBuffer): boolean {
+  const current = sub.options?.applicationServerKey;
+  if (!current) return true;
+  const a = new Uint8Array(current);
+  const b = new Uint8Array(key);
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+/** Brauzer xatosini foydalanuvchiga tushunarli matnga aylantirish */
+function describePushError(err: unknown, step: string): string {
+  if (err instanceof PushTimeoutError) return t("m.h16.12", { step });
+  const name = err instanceof Error ? err.name : "";
+  // Chrome/Edge: "Registration failed - push service not available / error"
+  // (Android'da Google Play xizmatlari yo'q/cheklangan, Windows'da FCM/WNS'ga ulanib bo'lmadi)
+  if (name === "AbortError") return MESSAGES.pushServiceUnavailable;
+  if (name === "NotAllowedError") return MESSAGES.permissionDenied;
+  // Server bergan VAPID kaliti base64url emas yoki P-256 nuqta emas
+  if (name === "InvalidCharacterError" || name === "InvalidAccessError") return MESSAGES.invalidVapidKey;
+  return t("m.h16.17", { step, code: name || "Error" });
+}
+
+export type PushSubscribeResult = { ok: boolean; error: string | null };
 
 export type PushPermission = NotificationPermission;
 
@@ -175,59 +207,85 @@ export function usePushNotification() {
     return activeReg;
   }, []);
 
-  const subscribe = useCallback(async () => {
-    if (!supported || loading) return false;
+  const subscribe = useCallback(async (): Promise<PushSubscribeResult> => {
+    if (!supported || loading) return { ok: false, error: null };
     setLoading(true);
     setLastError(null);
 
+    const fail = (error: string | null): PushSubscribeResult => {
+      setLastError(error);
+      return { ok: false, error };
+    };
+
+    const apple = isApplePlatform();
+
     // 0. Apple WebKit'da standalone bo'lmasa — so'rov umuman yuborilmaydi
     // (WebKit'ning abadiy osilib qolishining oldi shu yerda olinadi).
-    if (isApplePlatform() && !isStandaloneDisplay()) {
+    if (apple && !isStandaloneDisplay()) {
       setLoading(false);
-      setLastError(MESSAGES.requiresStandalone);
-      return false;
+      return fail(MESSAGES.requiresStandalone);
     }
 
     let step = t("m.h16.5");
     try {
-      // 1. Ruxsat so'rash
-      const perm = await withTimeout(Notification.requestPermission(), step);
+      // 1. Ruxsat so'rash.
+      // Chrome/Edge (Android, Windows) ruxsat oynasini foydalanuvchi javob
+      // berguncha ochiq tutadi, "jim" rejimda esa faqat manzil satridagi
+      // qo'ng'iroqcha belgisini ko'rsatadi — promise bir necha daqiqa kutishi
+      // normal holat. Shu sababli timeout faqat Apple'da qoladi (WebKit hang).
+      const permissionRequest = Notification.requestPermission();
+      const perm = apple ? await withTimeout(permissionRequest, step) : await permissionRequest;
       setPermission(perm as PushPermission);
       if (perm !== "granted") {
-        if (perm === "denied") setLastError(MESSAGES.permissionDenied);
-        return false;
+        return fail(perm === "denied" ? MESSAGES.permissionDenied : MESSAGES.permissionDismissed);
       }
 
       // 2. SW registration
       step = t("m.h16.6");
       const reg = await withTimeout(getSwRegistration(), step);
 
-      console.log("🔔 Using SW:", reg.active?.scriptURL);
-      console.log("🔔 SW state:", reg.active?.state);
-
       // 3. VAPID public key
       step = t("m.h16.7");
-      const vapidKey = await withTimeout(getVapidKey(), step);
-      if (!vapidKey) {
-        setLastError(t("m.h16.8"));
-        return false;
-      }
+      const vapidKey = (await withTimeout(getVapidKey(), step)).trim();
+      if (!vapidKey) return fail(t("m.h16.8"));
+      const serverKey = urlBase64ToUint8Array(vapidKey);
 
       // 4. Subscribe
+      step = t("m.h16.10");
+      let existingSub = await withTimeout(reg.pushManager.getSubscription(), step);
+
+      // Eski VAPID kaliti bilan yaratilgan obuna yangi kalit bilan ishlamaydi
+      // (FCM 403 qaytaradi) — uni bekor qilib, qaytadan obuna bo'lamiz.
+      if (existingSub && !hasSameServerKey(existingSub, serverKey)) {
+        const staleEndpoint = existingSub.endpoint;
+        await existingSub.unsubscribe().catch(() => false);
+        await api.delete("/push/unsubscribe", { data: { endpoint: staleEndpoint } }).catch(() => null);
+        existingSub = null;
+      }
+
       step = t("m.h16.9");
-      const existingSub = await withTimeout(
-        reg.pushManager.getSubscription(),
-        t("m.h16.10"),
-      );
-      const pushSub =
-        existingSub ??
-        (await withTimeout(
-          reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(vapidKey),
-          }),
+      const doSubscribe = () =>
+        withTimeout(
+          reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: serverKey }),
           step,
-        ));
+          SUBSCRIBE_TIMEOUT_MS,
+        );
+
+      let pushSub: PushSubscription;
+      if (existingSub) {
+        pushSub = existingSub;
+      } else {
+        try {
+          pushSub = await doSubscribe();
+        } catch (err) {
+          // Chrome: boshqa kalit bilan obuna allaqachon bor (getSubscription uni
+          // ko'rsatmagan bo'lishi mumkin) — eskisini o'chirib bir marta qayta urinamiz.
+          if (!(err instanceof Error && err.name === "InvalidStateError")) throw err;
+          const stale = await reg.pushManager.getSubscription();
+          await stale?.unsubscribe().catch(() => false);
+          pushSub = await doSubscribe();
+        }
+      }
 
       // 5. Backendga yuborish
       step = t("m.h16.11");
@@ -244,16 +302,10 @@ export function usePushNotification() {
       localStorage.setItem(SUBSCRIBED_KEY, "true");
       localStorage.setItem("sw_version", "v2");
       setSubscribed(true);
-      return true;
+      return { ok: true, error: null };
     } catch (err) {
       console.error(`Push subscribe failed at step "${step}":`, err);
-      const isTimeout = err instanceof PushTimeoutError;
-      setLastError(
-        isTimeout
-          ? t("m.h16.12", { step })
-          : t("m.h16.13", { step }),
-      );
-      return false;
+      return fail(describePushError(err, step));
     } finally {
       setLoading(false);
     }
