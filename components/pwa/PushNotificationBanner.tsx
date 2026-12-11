@@ -29,11 +29,11 @@ export function PushNotificationBanner() {
   if (dismissed) return null;
 
   const handleEnable = async () => {
-    const ok = await subscribe();
+    const { ok, error } = await subscribe();
     if (ok) {
       toast.success(t("w.pn.on"));
     } else {
-      toast.error(lastError || t("w.pn.fail"));
+      toast.error(error || t("w.pn.fail"));
     }
   };
 
