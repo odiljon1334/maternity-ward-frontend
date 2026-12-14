@@ -18,7 +18,7 @@ const RC = (): Record<Role, { l: string; d: string; I: React.ElementType; p: [st
     p: [[t("m.pv2.11"), true], [t("m.pv2.12"), true], [t("m.pv2.13"), true], [t("m.pv2.14"), true], [t("m.pv2.15"), false], [t("m.pv2.16"), false]] },
   ADMIN: { l: t("m.pv2.17"), d: t("m.pv2.18"), I: Building2, ph: "muassasa_admin",
     p: [[t("m.pv2.19"), true], [t("m.pv2.20"), true], [t("m.pv2.21"), true], [t("m.pv2.22"), false]] },
-  DIRECTOR: { l: t("m.pv2.23"), d: t("m.pv2.24"), I: Briefcase, ph: "direktor",
+  DIRECTOR: { l: t("m.pv2.23"), d: t("m.pv2.24"), I: Briefcase, ph: "boshvrach",
     p: [[t("m.pv2.25"), true], [t("m.pv2.26"), true], [t("m.pv2.27"), true], [t("m.pv2.22"), false]] },
   DEPARTMENT_HEAD: { l: t("m.pv2.28"), d: t("m.pv2.29"), I: UsersRound, ph: "bolim_boshligi",
     p: [[t("m.pv2.30"), true], [t("m.pv2.31"), true], [t("m.pv2.32"), false]] },

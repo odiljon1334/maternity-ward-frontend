@@ -72,7 +72,7 @@ export default function PanelInvoicesPage() {
           <div className="text-[10px] font-semibold tracking-wider text-indigo-500">MOLIYAVIY BOSHQARUV</div>
           <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-[var(--text-primary)]">Hisob-varaqlar</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Bank o&apos;tkazmasi uchun hisob-varaq yarating, PDF&apos;ni direktorga Telegram orqali yuboring va to&apos;lovni belgilang.
+            Bank o&apos;tkazmasi uchun hisob-varaq yarating, PDF&apos;ni bosh vrachga Telegram orqali yuboring va to&apos;lovni belgilang.
           </p>
         </div>
         <div className="flex gap-2">
@@ -526,7 +526,7 @@ function TelegramInvoices() {
   return (
     <div className="card overflow-hidden">
       <p className="border-b border-[var(--border)] px-5 py-3 text-xs text-[var(--text-muted)]">
-        Direktorlar Telegram bot orqali karta bilan to&apos;lash uchun so&apos;ragan invoyslar. To&apos;langanlari &quot;To&apos;lovlar&quot;ga avtomatik yoziladi.
+        Bosh vrachlar Telegram bot orqali karta bilan to&apos;lash uchun so&apos;ragan invoyslar. To&apos;langanlari &quot;To&apos;lovlar&quot;ga avtomatik yoziladi.
       </p>
       {isLoading ? (
         <Empty text="Yuklanmoqda..." />

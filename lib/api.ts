@@ -1024,6 +1024,12 @@ export const ministryApi = {
     api.get("/ministry/attendance/absent", { params }).then((r) => r.data.data),
   payrollSummary: (params?: { month?: number; year?: number }) =>
     api.get("/ministry/payroll/summary", { params }).then((r) => r.data.data),
+  exportExcel: (hospitalId: string, params: { type: string; period?: string; date?: string }) =>
+    api.get(`/ministry/hospitals/${hospitalId}/export`, { params, responseType: "blob" }),
+  payrollExcel: (params: { month: number; year: number }) =>
+    api.get("/ministry/payroll/export", { params, responseType: "blob" }),
+  hospitalPayrollExcel: (hospitalId: string, params: { month: number; year: number }) =>
+    api.get(`/ministry/hospitals/${hospitalId}/payroll/export`, { params, responseType: "blob" }),
 };
 
 // ─── Leave Requests (Ta'til so'rovlari) ─────────

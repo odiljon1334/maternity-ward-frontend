@@ -11,7 +11,7 @@ export const ROLE: Record<string, [string, string]> = {
   ASSISTANT_ADMIN: ["Yordamchi admin", "bg-[var(--brand-soft)] text-[var(--brand-strong)]"],
   MINISTRY: ["Vazirlik", "bg-[var(--shift-day-soft)] text-[var(--shift-day-strong)]"],
   ADMIN: ["Admin", "bg-[var(--warning-soft)] text-[var(--warning-strong)]"],
-  DIRECTOR: ["Direktor", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
+  DIRECTOR: ["Bosh vrach", "bg-[var(--success-soft)] text-[var(--success-strong)]"],
   DEPARTMENT_HEAD: ["Bo‘lim boshlig‘i", "bg-[var(--bg-soft)] text-[var(--text-primary)]"],
   EMPLOYEE: ["Xodim", "text-[var(--text-muted)] shadow-[inset_0_0_0_1px_var(--border)]"],
 };

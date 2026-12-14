@@ -89,7 +89,7 @@ export default function PanelHospitalsPage() {
   const toggleBlock = async (h: any) => {
     const on = !blocked(h);
     const ok = await confirm(on
-      ? { title: "Muassasani bloklash", description: `«${h.name}» foydalanuvchilari (${h._count?.employees ?? 0} xodim) — direktor, adminlar, bo‘lim boshliqlari va xodimlar tizimdan darhol chiqariladi va kira olmaydi, Telegram xabarlari yuborilmaydi. Terminal orqali davomat yozilishda davom etadi. Ma’lumotlar o‘chirilmaydi.`, confirmLabel: "Bloklash", tone: "danger" }
+      ? { title: "Muassasani bloklash", description: `«${h.name}» foydalanuvchilari (${h._count?.employees ?? 0} xodim) — bosh vrach, adminlar, bo‘lim boshliqlari va xodimlar tizimdan darhol chiqariladi va kira olmaydi, Telegram xabarlari yuborilmaydi. Terminal orqali davomat yozilishda davom etadi. Ma’lumotlar o‘chirilmaydi.`, confirmLabel: "Bloklash", tone: "danger" }
       : { title: "Blokdan chiqarish", description: `«${h.name}» yana to‘liq ishlaydi: foydalanuvchilar tizimga kiradi, Telegram xabarlari qayta yuboriladi.`, confirmLabel: "Blokdan chiqarish" });
     if (ok) block.mutate({ id: h.id, on });
   };
@@ -111,7 +111,7 @@ export default function PanelHospitalsPage() {
       <section className="card oc-row flex flex-wrap items-center gap-2.5 px-3.5 py-3" style={{ animationDelay: "80ms" }}>
         <div className="relative min-w-[200px] flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nomi, kodi yoki direktor..." aria-label="Qidirish" className="input-field !pl-10" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nomi, kodi yoki bosh vrach..." aria-label="Qidirish" className="input-field !pl-10" />
         </div>
         <select value={fp} onChange={(e) => setFp(e.target.value as any)} aria-label="Tarif" className="input-field !w-auto min-w-[150px]">
           <option value="">Barcha tariflar</option><option value="start">Start</option><option value="biznes">Biznes</option><option value="korporativ">Korporativ</option><option value="kelishiladi">Kelishiladi</option>
@@ -127,7 +127,7 @@ export default function PanelHospitalsPage() {
           <table className="w-full min-w-[1000px] text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--text-muted)]">
-                {["Muassasa", "Direktor", "Xodimlar", "Tarif", "Terminallar", "Mas‘ul Assistant Admin’lar", "Holat", ""].map((t, i) => (
+                {["Muassasa", "Bosh vrach", "Xodimlar", "Tarif", "Terminallar", "Mas‘ul Assistant Admin’lar", "Holat", ""].map((t, i) => (
                   <th key={i} className={cn("whitespace-nowrap px-[18px] py-3", i === 2 && "text-right")}>{t}</th>
                 ))}
               </tr>

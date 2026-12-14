@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
-  ArrowLeftRight, CalendarX, CheckCircle2, Clock3, CreditCard, Info, LogIn, LogOut,
+  ArrowLeftRight, Building2, CalendarX, CheckCircle2, Clock3, CreditCard, Info, LogIn, LogOut,
   MapPinOff, Megaphone, Palmtree, Router, ScanFace, ShieldAlert, Wallet, type LucideIcon,
 } from "lucide-react";
 import { t } from "@/lib/i18n";
@@ -26,6 +26,8 @@ const K: Record<string, Kind> = {
   "terminal-connectivity": { icon: Router, tone: "cr", get label() { return t("m.h17.9"); }, group: "tiz", href: () => "/dashboard/settings?tab=terminals" },
   payroll: { icon: Wallet, tone: "ok", get label() { return t("m.h17.10"); }, group: "tiz", href: () => "/dashboard/my-payroll" },
   "checkin-reminder": { icon: LogIn, tone: "in", label: "Check-in", group: "dav", href: () => "/dashboard/my-checkin" },
+  "ministry-digest": { icon: Building2, tone: "in", get label() { return t("m.g10.x.notif"); }, group: "dav", href: () => "/dashboard/ministry" },
+  "ministry-alert": { icon: ShieldAlert, tone: "cr", get label() { return t("m.g10.x.notif"); }, group: "dav", href: (m) => (m.hospitalId ? `/dashboard/ministry?hospital=${m.hospitalId}` : "/dashboard/ministry") },
   "checkout-reminder": { icon: LogOut, tone: "in", label: "Check-out", group: "dav", href: () => "/dashboard/my-checkin" },
 };
 // metadata.kind bo'lmagan eski bildirishnomalar — type bo'yicha

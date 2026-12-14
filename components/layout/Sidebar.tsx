@@ -40,6 +40,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     key: "main", title: null, items: [
       { href: "/dashboard/ministry",           label: "Vazirlik Paneli",   icon: Eye,           exact: true,  roles: ["MINISTRY"], k: "m.nav.ministry" },
+      { href: "/dashboard/notifications",      label: "Bildirishnomalar",  icon: Bell,          exact: false, roles: ["MINISTRY"], k: "m.nav.notifications" },
       { href: "/dashboard/my-checkin",         label: "Check-in",          icon: ScanFace,      exact: true,  roles: ["EMPLOYEE"] },
       { href: "/dashboard/my-attendance",      label: "Mening davomatim",  icon: ClipboardList, exact: false, roles: ["EMPLOYEE"], k: "attendance.title" },
       { href: "/dashboard/my-schedule",        label: "Mening grafigim",   icon: CalendarDays,  exact: false, roles: ["EMPLOYEE"], k: "schedule.title" },

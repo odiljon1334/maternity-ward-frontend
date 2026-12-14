@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   LayoutDashboard, Users, ClipboardList, CalendarDays, DollarSign, Eye, ScanFace,
-  Inbox, LayoutGrid, Check, LogOut,
+  Inbox, LayoutGrid, Check, LogOut, Bell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
@@ -24,6 +24,7 @@ const NAV_ITEMS_DEFAULT = [
 const NAV_ITEMS_MINISTRY = [
   { href: "/dashboard/ministry", get label() { return t("m.f1.6"); },     icon: Eye },
   { href: "/dashboard/cameras",  get label() { return t("m.f1.7"); }, icon: Eye },
+  { href: "/dashboard/notifications", get label() { return t("m.nav.notifications"); }, icon: Bell },
 ];
 
 export function BottomNav() {

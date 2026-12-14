@@ -26,7 +26,7 @@ const PLAN_CLS: Record<string, string> = {
   start: "bg-[var(--bg-soft)] text-[var(--text-primary)]", biznes: "bg-[var(--brand-soft)] text-[var(--brand-strong)]",
   korporativ: "bg-[var(--text-primary)] text-[var(--bg-card)]", kelishiladi: "bg-[var(--warning-soft)] text-[var(--warning-strong)]",
 };
-const ROLES: [string, string][] = [["DIRECTOR", "Direktor"], ["ADMIN", "Admin"], ["DEPARTMENT_HEAD", "Bo‘lim boshlig‘i"], ["ASSISTANT_ADMIN", "Yordamchi admin"], ["MINISTRY", "Vazirlik"], ["SUPER_ADMIN", "Super admin"]];
+const ROLES: [string, string][] = [["DIRECTOR", "Bosh vrach"], ["ADMIN", "Admin"], ["DEPARTMENT_HEAD", "Bo‘lim boshlig‘i"], ["ASSISTANT_ADMIN", "Yordamchi admin"], ["MINISTRY", "Vazirlik"], ["SUPER_ADMIN", "Super admin"]];
 const LOGO_BG = ["oklch(52% .08 200)", "oklch(55% .08 165)", "oklch(60% .1 70)", "oklch(50% .07 250)", "oklch(56% .1 25)", "oklch(45% .04 245)"];
 const HospLogo = ({ code }: { code: string }) => (
   <span className="grid h-[38px] w-[38px] flex-shrink-0 place-items-center rounded-[12px] text-xs font-bold text-white"
