@@ -12,17 +12,15 @@ import "dayjs/locale/ru";
 import { getLocale, subscribe } from "@/lib/i18n/store";
 import posthog from "posthog-js";
 
-// PostHog — kalit yo'q bo'lsa jim (prod) yoki baland ovozda (dev) o'tib ketadi
+// PostHog — kalit yo'q bo'lsa jim (prod) yoki konsolda ogohlantirish bilan (dev) o'tib ketadi.
+// throw emas: E2E dev serverda ishlaydi va sahifadagi har qanday xato testni yiqitadi.
 function initPostHog() {
   const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
   if (!token) {
     if (process.env.NODE_ENV === "development") {
-      // setTimeout: dev overlay'da ko'rinadi, lekin ErrorBoundary ilovani yopmaydi
-      setTimeout(() => {
-        throw new Error(
-          "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
-        );
-      });
+      console.warn(
+        "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This warning stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
+      );
     }
     return;
   }
