@@ -659,3 +659,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 @keyframes emp-grow { from { transform: scaleY(0); } }
 .emp-attn { animation: emp-attn 2.4s ease-in-out 1s 2; }
 @keyframes emp-attn { 50% { box-shadow: 0 0 0 5px oklch(80% .1 75 / .35); } }
+
+@keyframes emp-sheet-in { from { transform: translateX(40px); opacity: 0; } }
+@keyframes lb-rise { from { transform: translateY(14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [class*="emp-sheet-in"], [class*="lb-rise"] { animation: none !important; } }

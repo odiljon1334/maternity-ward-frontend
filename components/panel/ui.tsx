@@ -56,13 +56,13 @@ export const relTime = (v?: string | null) => {
 export const fmtDT = (v?: string | null) => (v ? new Date(v).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
 /** Radix asosidagi dizayn modali: sarlavha, skroll qilinadigan tana, 2 ustunli footer */
-export function Modal({ title, sub, onClose, children, footer, wide }: { title: string; sub?: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode; wide?: boolean }) {
+export function Modal({ title, sub, onClose, children, footer, wide, xl }: { title: string; sub?: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode; wide?: boolean; xl?: boolean }) {
   useT();
   return (
     <DialogPrimitive.Root open onOpenChange={(o) => !o && onClose()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="ui-dialog-backdrop" />
-        <DialogPrimitive.Content className={cn("ui-dialog-panel !flex !max-h-[92vh] !flex-col !p-0", wide ? "!max-w-[600px]" : "!max-w-[440px]")}>
+        <DialogPrimitive.Content className={cn("ui-dialog-panel !flex !max-h-[92vh] !flex-col !p-0", xl ? "!max-w-none sm:!w-[min(1200px,96vw)]" : wide ? "!max-w-[600px]" : "!max-w-[440px]")}>
           <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
             <div><DialogPrimitive.Title className="text-[17px] font-semibold">{title}</DialogPrimitive.Title>{sub && <DialogPrimitive.Description className="text-[12.5px] text-[var(--text-muted)]">{sub}</DialogPrimitive.Description>}</div>
             <DialogPrimitive.Close aria-label={t("m.pv6.8")} className="grid h-9 w-9 place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)]"><X className="h-4 w-4" /></DialogPrimitive.Close>

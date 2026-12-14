@@ -1026,6 +1026,7 @@ export const ministryApi = {
     api.get("/ministry/payroll/summary", { params }).then((r) => r.data.data),
   exportExcel: (hospitalId: string, params: { type: string; period?: string; date?: string }) =>
     api.get(`/ministry/hospitals/${hospitalId}/export`, { params, responseType: "blob" }),
+  employeeProfile: (id: string, params: { date?: string }) => api.get(`/ministry/employees/${id}/profile`, { params }).then((r) => r.data.data),
   payrollExcel: (params: { month: number; year: number }) =>
     api.get("/ministry/payroll/export", { params, responseType: "blob" }),
   hospitalPayrollExcel: (hospitalId: string, params: { month: number; year: number }) =>

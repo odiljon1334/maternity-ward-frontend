@@ -5,13 +5,14 @@ import { monthName } from "@/lib/i18n/format";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Building2, CalendarClock, CalendarOff, MapPin, Phone, Router, Stethoscope, ChevronLeft, ChevronRight, Clock3, Eye, FileSpreadsheet, Hourglass, LayoutGrid, UserCheck, UserX, Users, Wallet } from "lucide-react";
+import { Building2, CalendarClock, CalendarOff, MapPin, Phone, Router, Stethoscope, Flame, Percent, Trophy, ChevronLeft, ChevronRight, Clock3, Eye, FileSpreadsheet, Hourglass, LayoutGrid, UserCheck, UserX, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { downloadBlob, ministryApi } from "@/lib/api";
 import RealtimeAttendanceFeed from "@/components/dashboard/RealtimeAttendanceFeed";
 import { cn, groupThousands } from "@/lib/utils";
 import { Topbar } from "@/components/layout/Topbar";
 import { Ava, HospLogo, Modal } from "@/components/panel/ui";
+import { EmployeeSheet, Photo } from "@/components/ministry/EmployeeSheet";
 
 const fmtN = (v: number) => groupThousands(Math.round(v || 0));
 const mshort = (v: number) => (v >= 1e9 ? `${(v / 1e9).toFixed(2).replace(".", ",")} mlrd` : v >= 1e6 ? `${(v / 1e6).toFixed(1).replace(".", ",")} mln` : fmtN(v));
@@ -29,7 +30,57 @@ function Bars({ parts, h = 12 }: { parts: [number, string][]; h?: number }) {
   return <div className="flex gap-0.5 overflow-hidden rounded-full bg-[var(--bg-soft)]" style={{ height: h }}>{parts.map(([v, c], i) => <i key={i} className="block h-full transition-[width] duration-[900ms] ease-[cubic-bezier(.2,.8,.2,1)]" style={{ width: on ? `${(v / tot) * 100}%` : 0, background: c }} />)}</div>;
 }
 
-function Detail({ id, date, onClose }: { id: string; date: string; onClose: () => void }) {
+const MEDAL = ["oklch(80% .15 85)", "oklch(80% .02 250)", "oklch(68% .12 50)"];
+const minTx = (v: number) => (v < 60 ? t("m.lf3.1", { totalLateMin: v }) : v % 60 ? t("m.g10.x.e.hm", { h: Math.floor(v / 60), m: v % 60 }) : t("m.g10.x.e.h", { h: v / 60 }));
+
+/** Shu oy eng ko'p kechikkanlar: 3 kishilik shohsupa + qolganlari issiqlik chizig'i bilan */
+function LateBoard({ list, onPick }: { list: any[]; onPick: (id: string) => void }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => { const tx = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(tx); }, []);
+  const max = list[0]?.totalLateMin || 1;
+  const total = list.reduce((a, x) => a + x.totalLateMin, 0);
+  return (
+    <section className="overflow-hidden rounded-[20px] border border-[var(--border)]">
+      <div className="flex items-center gap-3 px-4 py-3.5" style={{ background: "linear-gradient(90deg, var(--warning-soft), transparent 75%)" }}>
+        <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-[var(--warning-strong)] text-white shadow-card"><Flame className="h-5 w-5" /></span>
+        <div className="min-w-0"><h4 className="text-[14.5px] font-semibold">{t("m.g10.13")}</h4><p className="text-[12px] text-[var(--text-muted)]">{t("m.g10.x.lb.sub", { total: minTx(total), n: list.length })}</p></div>
+        <Trophy className="ml-auto h-5 w-5 text-[var(--warning-strong)] opacity-60" aria-hidden />
+      </div>
+      <div className="grid grid-cols-3 items-end gap-2.5 px-4 pb-2 pt-4">
+        {list.slice(0, 3).map((x, k) => (
+          <button key={x.employeeId} type="button" onClick={() => onPick(x.employeeId)} aria-label={`${t("m.g10.x.e.open")}: ${x.fullName}`}
+            className={cn("group relative flex min-w-0 flex-col items-center rounded-[18px] border px-2 pb-3 text-center transition hover:-translate-y-0.5 hover:shadow-card [animation:lb-rise_.5s_both]", k === 0 ? "order-2 border-[var(--warning-strong)]/40 bg-[var(--warning-soft)] pt-5" : "border-[var(--border)] pt-3.5", k === 1 && "order-1", k === 2 && "order-3")}
+            style={{ animationDelay: `${[120, 0, 240][k]}ms` }}>
+            <div className="relative">
+              <Photo name={x.fullName} url={x.photoUrl} size={k === 0 ? 72 : 56} ring={MEDAL[k]} />
+              <span className="absolute -bottom-1.5 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full text-[12px] font-bold text-[oklch(25%_.03_60)] shadow-card" style={{ background: MEDAL[k] }}>{k + 1}</span>
+            </div>
+            <b className="mt-3 line-clamp-2 text-[12.5px] font-semibold leading-tight group-hover:underline">{x.fullName}</b>
+            <small className="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)]">{x.position ?? x.department}</small>
+            <b className={cn("mt-1.5 font-bold tabular-nums text-[var(--danger-strong)]", k === 0 ? "text-[20px]" : "text-[16px]")}>{minTx(x.totalLateMin)}</b>
+            <small className="text-[11px] text-[var(--text-muted)]">{tn("m.pl.times", x.lateCount)}</small>
+          </button>
+        ))}
+      </div>
+      {list.length > 3 && (
+        <div className="flex flex-col px-2 pb-2">
+          {list.slice(3).map((x, k) => (
+            <button key={x.employeeId} type="button" onClick={() => onPick(x.employeeId)} aria-label={`${t("m.g10.x.e.open")}: ${x.fullName}`}
+              className="grid grid-cols-[22px_32px_minmax(0,1fr)_minmax(60px,30%)_auto] items-center gap-2.5 rounded-[12px] px-2 py-2 text-left text-[12.5px] hover:bg-[var(--bg-soft)]">
+              <span className="text-center font-bold text-[var(--text-muted)]">{k + 4}</span>
+              <Photo name={x.fullName} url={x.photoUrl} size={32} />
+              <div className="min-w-0"><b className="block truncate font-semibold">{x.fullName}</b><small className="block truncate text-[var(--text-muted)]">{tn("m.pl.times", x.lateCount)} · {x.department}</small></div>
+              <div className="h-2 overflow-hidden rounded-full bg-[var(--bg-soft)]"><i className="block h-full rounded-full transition-[width] duration-700" style={{ width: on ? `${(x.totalLateMin / max) * 100}%` : 0, background: "linear-gradient(90deg, var(--warning-strong), var(--danger-strong))" }} /></div>
+              <b className="whitespace-nowrap text-right tabular-nums">{minTx(x.totalLateMin)}</b>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Detail({ id, date, onClose, onPick }: { id: string; date: string; onClose: () => void; onPick: (id: string) => void }) {
   useT();
   const { data, isLoading } = useQuery({ queryKey: ["ministry-detail", id, date], queryFn: () => ministryApi.hospitalDetail(id, { date }) });
   const d = data as any, s = d?.summary ?? {};
@@ -49,10 +100,11 @@ function Detail({ id, date, onClose }: { id: string; date: string; onClose: () =
   };
   const isToday = date === dayjs().format("YYYY-MM-DD");
   return (
-    <Modal wide title={d?.hospital?.name ?? t("m.g10.1")} sub={d ? t("m.g10.2", { code: d.hospital.code, v1: s.totalEmployees ?? 0, v2: dayjs(date).format("DD.MM.YYYY") }) : undefined} onClose={onClose}
+    <Modal xl title={d?.hospital?.name ?? t("m.g10.1")} sub={d ? t("m.g10.2", { code: d.hospital.code, v1: s.totalEmployees ?? 0, v2: dayjs(date).format("DD.MM.YYYY") }) : undefined} onClose={onClose}
       footer={<button type="button" className="btn-secondary col-span-2 justify-center" onClick={onClose}>{t("m.g10.3")}</button>}>
       {isLoading || !d ? <div className="h-64 animate-pulse rounded-[14px] bg-[var(--bg-soft)]" /> : (
         <>
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="grid gap-3 rounded-[14px] border border-[var(--border)] p-3 text-[13px] sm:grid-cols-3">
             <div className="min-w-0"><small className="flex items-center gap-1.5 text-[11.5px] text-[var(--text-muted)]"><Stethoscope className="h-3.5 w-3.5" />{t("m.g10.x.head")}</small>
               <b className="block truncate font-semibold">{s.headDoctor?.name ?? t("m.g10.x.noHead")}</b><Tel v={s.headDoctor?.phone} /></div>
@@ -61,7 +113,7 @@ function Detail({ id, date, onClose }: { id: string; date: string; onClose: () =
             <div className="min-w-0"><small className="flex items-center gap-1.5 text-[11.5px] text-[var(--text-muted)]"><Router className="h-3.5 w-3.5" />{t("m.g10.x.infra")}</small>
               <span className="block">{meta(s)}</span></div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 rounded-[14px] border border-[var(--border)] p-2">
+          <div className="flex flex-wrap items-center gap-2 self-start rounded-[14px] border border-[var(--border)] p-2 lg:max-w-[420px]">
             <select value={xt} onChange={(e) => setXt(e.target.value)} aria-label={t("m.g10.x.excel")} className="input-field !h-[34px] !w-auto min-w-0 flex-1">
               {EXPORTS.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}
             </select>
@@ -75,13 +127,18 @@ function Detail({ id, date, onClose }: { id: string; date: string; onClose: () =
               <FileSpreadsheet className="h-4 w-4 text-[var(--success-strong)]" aria-hidden />{t("m.g10.x.excel")}
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
-            {([[t("m.g10.4"), `${s.attendanceRate ?? 0}%`], [t("m.g10.5"), s.todayPresent], [t("m.g10.6"), s.todayAbsent], [t("m.g10.7"), s.todayLate], [t("m.g10.x.waitL"), s.todayWaiting], [t("m.g10.x.noschL"), s.todayNoSchedule]] as const).map(([l, v]) => (
-              <div key={l} className="rounded-[14px] border border-[var(--border)] px-3 py-2.5"><small className="text-[11.5px] text-[var(--text-muted)]">{l}</small><b className="block text-base font-semibold tabular-nums">{v ?? 0}</b></div>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            {([[t("m.g10.4"), `${s.attendanceRate ?? 0}%`, Percent, rc(s.attendanceRate ?? 0).replace("text-", "")], [t("m.g10.5"), s.todayPresent, UserCheck, "[var(--success-strong)]"], [t("m.g10.6"), s.todayAbsent, UserX, "[var(--danger-strong)]"], [t("m.g10.7"), s.todayLate, Clock3, "[var(--warning-strong)]"], [t("m.g10.x.waitL"), s.todayWaiting, Hourglass, "[var(--text-muted)]"], [t("m.g10.x.noschL"), s.todayNoSchedule, CalendarOff, "[var(--text-muted)]"]] as const).map(([l, v, I, c]) => (
+              <div key={l} className="flex items-center gap-3 rounded-[16px] border border-[var(--border)] px-3.5 py-3">
+                <span className={`grid h-10 w-10 flex-shrink-0 place-items-center rounded-[12px] bg-[var(--bg-soft)] text-${c}`}><I className="h-5 w-5" /></span>
+                <div className="min-w-0"><small className="block truncate text-[11.5px] text-[var(--text-muted)]">{l}</small><b className={`block text-[20px] font-bold leading-tight tabular-nums text-${c}`}>{v ?? 0}</b></div>
+              </div>
             ))}
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div><h4 className={h4}>{t("m.g10.8")}</h4>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="flex min-w-0 flex-col gap-4">
+            <div className="rounded-[20px] border border-[var(--border)] p-4"><h4 className={h4}>{t("m.g10.8")}</h4>
               <div className="flex flex-col gap-[9px]">
                 {(d.departmentStats ?? []).map((x: any) => (
                   <div key={x.id} className="grid grid-cols-[minmax(0,1fr)_110px_40px] items-center gap-2.5 text-[13px]">
@@ -92,6 +149,10 @@ function Detail({ id, date, onClose }: { id: string; date: string; onClose: () =
                 ))}
               </div>
             </div>
+            {(d.topLate ?? []).length > 0 ? <LateBoard list={d.topLate} onPick={onPick} />
+              : <div className="rounded-[20px] border border-dashed border-[var(--border)] p-5 text-center text-[13px] text-[var(--text-muted)]">{t("m.g10.x.lb.none")}</div>}
+            </div>
+            <div className="min-w-0 lg:sticky lg:top-0 lg:self-start">
             {isToday ? (
               <RealtimeAttendanceFeed hospitalId={id} initialEvents={(d.recentAttendance ?? []).map((r: any) => ({ ...r, employeeName: r.fullName }))} />
             ) : <div><h4 className={h4}>{t("m.g10.9")}</h4>
@@ -105,18 +166,8 @@ function Detail({ id, date, onClose }: { id: string; date: string; onClose: () =
                 )) : <p className="text-[13px] text-[var(--text-muted)]">{t("m.g10.12")}</p>}
               </div>
             </div>}
-          </div>
-          {(d.topLate ?? []).length > 0 && (
-            <div><h4 className={h4}>{t("m.g10.13")}</h4>
-              {d.topLate.slice(0, 5).map((x: any, k: number) => (
-                <div key={x.employeeId} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-2.5 px-1 py-1.5 text-[12.5px]">
-                  <span className="text-center font-bold text-[var(--text-muted)]">{k + 1}</span>
-                  <div className="min-w-0"><b className="block truncate font-semibold">{x.fullName}</b><small className="text-[var(--text-muted)]">{t("m.g10.x.lateDept", { times: tn("m.pl.times", x.lateCount), department: x.department })}</small></div>
-                  <span className="font-semibold tabular-nums">{t("m.lf3.1", { totalLateMin: x.totalLateMin })}</span>
-                </div>
-              ))}
             </div>
-          )}
+          </div>
         </>
       )}
     </Modal>
@@ -130,6 +181,7 @@ export default function MinistryPage() {
   const [date, setDate] = useState(today);
   const [hf, setHf] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [emp, setEmp] = useState<string | null>(null);
   // Bildirishnomadan (?hospital=id) kelganda shu muassasa oynasi ochiladi
   useEffect(() => { const h = new URLSearchParams(window.location.search).get("hospital"); if (h) setOpen(h); }, []);
   const [pm, setPm] = useState(dayjs().month() + 1);
@@ -263,8 +315,9 @@ export default function MinistryPage() {
                     {[...late, ...(wait.length && late.length ? [null] : []), ...wait].map((a, i) => a === null ? (
                       <tr key="sep"><td colSpan={5} className="bg-[var(--bg-soft)] px-[18px] py-2 text-[11.5px] font-bold uppercase tracking-[.06em] text-[var(--text-muted)]">{t("m.g10.49")}</td></tr>
                     ) : (
-                      <tr key={`${a.employeeId}-${i}`} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--bg-soft)]">
-                        <td className="px-[18px] py-2.5"><div className="flex items-center gap-2.5"><Ava name={a.fullName} size={32} /><div><b className="block whitespace-nowrap font-semibold">{a.fullName}</b><small className="whitespace-nowrap text-xs text-[var(--text-muted)]">{a.position}</small></div></div></td>
+                      <tr key={`${a.employeeId}-${i}`} tabIndex={0} aria-label={`${t("m.g10.x.e.open")}: ${a.fullName}`} onClick={() => setEmp(a.employeeId)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setEmp(a.employeeId))}
+                        className="group cursor-pointer border-b border-[var(--border)] outline-none last:border-0 hover:bg-[var(--bg-soft)] focus-visible:bg-[var(--bg-soft)]">
+                        <td className="px-[18px] py-2.5"><div className="flex items-center gap-3"><Photo name={a.fullName} url={a.photoUrl} size={40} ring={started(a) ? "var(--danger-strong)" : "var(--border-strong)"} /><div><b className="block whitespace-nowrap font-semibold group-hover:text-[var(--brand-strong)]">{a.fullName}</b><small className="whitespace-nowrap text-xs text-[var(--text-muted)]">{a.position}</small></div></div></td>
                         <td className="px-[18px] py-2.5"><b className="block whitespace-nowrap font-medium">{a.hospitalName}</b><small className="text-xs text-[var(--text-muted)]">{a.department}</small></td>
                         <td className="hidden whitespace-nowrap px-[18px] py-2.5 tabular-nums md:table-cell">{a.phone ?? "—"}</td>
                         <td className="whitespace-nowrap px-[18px] py-2.5 tabular-nums">{hm(a.expectedCheckIn)}</td>
@@ -338,7 +391,8 @@ export default function MinistryPage() {
 
         <p className="flex items-center justify-center gap-1.5 pb-2 text-xs text-[var(--text-muted)]"><Eye className="h-[13px] w-[13px]" />{t("m.g10.67")}</p>
       </div>
-      {open && <Detail id={open} date={date} onClose={() => setOpen(null)} />}
+      {open && <Detail id={open} date={date} onClose={() => setOpen(null)} onPick={setEmp} />}
+      <EmployeeSheet id={emp} date={date} onClose={() => setEmp(null)} />
     </div>
   );
 }
