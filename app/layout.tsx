@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   creator: APP_NAME,
   publisher: APP_NAME,
   robots: { index: true, follow: true },
+  // Chrome avto-tarjimasi matn tugunlarini almashtirib, React'ni yiqitadi (insertBefore/removeChild)
+  other: { google: "notranslate" },
 
   // ── Open Graph ────────────────────────────────────────────────
   openGraph: {
@@ -83,7 +85,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz" suppressHydrationWarning>
+    <html lang="uz" translate="no" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

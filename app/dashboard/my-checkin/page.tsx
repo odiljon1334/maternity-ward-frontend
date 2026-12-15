@@ -356,15 +356,16 @@ function PrimaryButton({
       )}
     >
       {icon}
-      {children}
+      {/* span shart: ikonka almashganda ochiq matn oldiga insertBefore qilinadi, tarjimon uni almashtirgan bo'lsa React yiqiladi */}
+      <span>{children}</span>
     </button>
   );
 }
 
 function SecondaryButton({ onClick, icon, children, href }: { onClick?: () => void; icon: ReactNode; children: ReactNode; href?: string }) {
   const cls = "flex h-11 w-full items-center justify-center gap-2 rounded-[14px] border border-[var(--ci-border)] bg-[var(--ci-card)] text-sm font-bold text-[var(--ci-ink)] transition active:scale-[0.98]";
-  if (href) return <Link href={href} className={cn(cls, "h-[52px] rounded-2xl text-[15px]")}>{icon}{children}</Link>;
-  return <button type="button" onClick={onClick} className={cls}>{icon}{children}</button>;
+  if (href) return <Link href={href} className={cn(cls, "h-[52px] rounded-2xl text-[15px]")}>{icon}<span>{children}</span></Link>;
+  return <button type="button" onClick={onClick} className={cls}>{icon}<span>{children}</span></button>;
 }
 
 // ─── Sarlavha (mobil) ─────────────────────────────────────────────────────────
