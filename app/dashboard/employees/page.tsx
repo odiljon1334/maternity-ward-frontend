@@ -971,7 +971,7 @@ export default function EmployeesPage() {
   const total      = data?.pages[0]?.meta?.total ?? 0;
 
   const { data: statsRaw, isLoading: statsLoading } = useQuery({
-    queryKey: ["employees-photo-stats", deptFilter, targetHospitalId],
+    queryKey: ["employees", "photo-stats", deptFilter, targetHospitalId],
     queryFn: () => employeesApi.list({
       limit: 2000,
       page: 1,
