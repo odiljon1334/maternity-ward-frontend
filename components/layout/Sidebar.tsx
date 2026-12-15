@@ -11,7 +11,7 @@ import {
   PanelLeftClose, PanelLeftOpen, Building2, Bell, ChevronDown,
   CreditCard, UserPlus, Shield, Send, Eye, X, Video,
   ScanFace, UserCircle, Palmtree, BarChart2, Wallet, Bot, Archive, UserCog,
-  BookOpen, HandCoins, MapPin, Clock3, ArrowLeftRight, ShieldCheck, Inbox,
+  BookOpen, HandCoins, MapPin, Clock3, ArrowLeftRight, ShieldCheck, Inbox, CirclePlay,
 } from "lucide-react";
 import { cn, getInitials, getAvatarColor } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
@@ -99,6 +99,7 @@ const NAV_GROUPS: NavGroup[] = [
 const FOOTER_ITEMS: NavItem[] = [
   { href: "/agent",              label: "AI Agent",      icon: Bot,      exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"], k: "m.nav.agent" },
   { href: "/dashboard/labor-law", label: "Mehnat huquqi", icon: BookOpen, exact: false, roles: STAFF, k: "m.nav.labor" },
+  { href: "/dashboard/qollanma", label: "Qo'llanma",     icon: CirclePlay, exact: false, roles: STAFF, k: "m.nav.guide" },
   { href: "/dashboard/settings", label: "Sozlamalar",    icon: Settings, exact: false, roles: STAFF, k: "m.nav.settings" },
 ];
 

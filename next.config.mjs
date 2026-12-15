@@ -33,6 +33,9 @@ const configWithPWA = withPWA({
     /app-build-manifest\.json$/,
   ],
 
+  // Videolar oldindan yuklanmaydi — aks holda har bir xodim telefoniga hammasi tushadi
+  publicExcludes: ["!media/**/*"],
+
   fallbacks: {
     document: "/offline",
   },
