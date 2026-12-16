@@ -1,73 +1,148 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Lightbulb } from "lucide-react";
+import { ArrowRight, CircleCheck, Lightbulb, RotateCcw } from "lucide-react";
 import { Topbar } from "@/components/layout/Topbar";
 import { useT, type PlainKey } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 /** Faqat videosi tayyor darslar. Havola: /dashboard/qollanma#<id>; fayllar: public/media/qollanma/<id>.{mp4,jpg,vtt} */
-const LESSONS: { id: string; time: string; title: PlainKey; steps: PlainKey[]; tip?: PlainKey; href: string; open: PlainKey }[] = [
+const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; steps: PlainKey[]; tip?: PlainKey; href: string; open: PlainKey }[] = [
   {
-    id: "xodim-qoshish", time: "0:59", title: "m.gd.add.title",
+    id: "xodim-qoshish", group: "m.grp.staff", time: "0:59", title: "m.gd.add.title",
     steps: ["m.gd.add.1", "m.gd.add.2", "m.gd.add.3", "m.gd.add.4", "m.gd.add.5", "m.gd.add.6"],
     tip: "m.gd.add.tip", href: "/dashboard/employees", open: "m.gd.open",
   },
   {
-    id: "rasm-yuklash", time: "1:24", title: "m.gd.ph.title",
+    id: "rasm-yuklash", group: "m.grp.staff", time: "1:24", title: "m.gd.ph.title",
     steps: ["m.gd.ph.1", "m.gd.ph.2", "m.gd.ph.3", "m.gd.ph.4", "m.gd.ph.5"],
     tip: "m.gd.ph.tip", href: "/dashboard/employees", open: "m.gd.open",
   },
   {
-    id: "tahrirlash", time: "0:56", title: "m.gd.ed.title",
+    id: "tahrirlash", group: "m.grp.staff", time: "0:56", title: "m.gd.ed.title",
     steps: ["m.gd.ed.1", "m.gd.ed.2", "m.gd.ed.3", "m.gd.ed.4", "m.gd.ed.5", "m.gd.ed.6"],
     tip: "m.gd.ed.tip", href: "/dashboard/employees", open: "m.gd.open",
   },
   {
-    id: "boshatish", time: "0:57", title: "m.gd.fr.title",
+    id: "boshatish", group: "m.grp.staff", time: "0:57", title: "m.gd.fr.title",
     steps: ["m.gd.fr.1", "m.gd.fr.2", "m.gd.fr.3", "m.gd.fr.4", "m.gd.fr.5", "m.gd.fr.6"],
     tip: "m.gd.fr.tip", href: "/dashboard/employees", open: "m.gd.open",
   },
 ];
 
+const SEEN_KEY = "sp.guide.seen";
+
 export default function GuidePage() {
   const t = useT();
+  const [id, setId] = useState(LESSONS[0].id);
+  const [seen, setSeen] = useState<string[]>([]);
+  const [ended, setEnded] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const fromHash = () => {
+      const h = window.location.hash.slice(1);
+      if (LESSONS.some((l) => l.id === h)) { setId(h); setEnded(false); }
+    };
+    fromHash();
+    try { const s = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]"); if (Array.isArray(s)) setSeen(s); } catch { /* buzuq yoki xususiy rejim */ }
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+
+  const index = LESSONS.findIndex((l) => l.id === id);
+  const lesson = LESSONS[index];
+  const next = LESSONS[index + 1];
+  const file = `/media/qollanma/${lesson.id}`;
+  const groups = Array.from(new Set(LESSONS.map((l) => l.group)));
+
+  const open = (to: string) => {
+    setId(to); setEnded(false);
+    window.history.replaceState(null, "", `#${to}`);
+    top.current?.scrollIntoView({ block: "start" });
+  };
+  const finish = () => {
+    setEnded(true);
+    const all = Array.from(new Set([...seen, lesson.id]));
+    setSeen(all);
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(all)); } catch { /* xususiy rejim */ }
+  };
+
   return (
     <div className="min-h-screen">
       <Topbar title={t("m.gd.title")} subtitle={t("m.gd.subtitle")} />
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 lg:p-6">
-        {LESSONS.map((l, i) => {
-          const file = `/media/qollanma/${l.id}`;
-          return (
-            <section key={l.id} id={l.id} className="card oc-row grid scroll-mt-24 gap-5 !p-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(300px,1fr)] lg:!p-5">
-              <video controls playsInline preload="none" poster={`${file}.jpg`} aria-label={t(l.title)}
-                className="aspect-video w-full self-start rounded-[16px] bg-black">
-                <source src={`${file}.mp4`} type="video/mp4" />
-                <track kind="captions" src={`${file}.vtt`} srcLang="uz" label="O‘zbekcha" default />
-              </video>
-              <div className="flex flex-col gap-3.5">
-                <div>
-                  <small className="text-xs font-semibold text-[var(--brand-strong)]">{t("m.gd.lesson", { n: i + 1, time: l.time })}</small>
-                  <h2 className="text-lg font-semibold text-[var(--text-primary)]">{t(l.title)}</h2>
-                </div>
-                <ol className="flex flex-col gap-2.5">
-                  {l.steps.map((s, k) => (
-                    <li key={s} className="flex gap-3 text-[13.5px] leading-[1.55] text-[var(--text-primary)]">
-                      <span className="grid h-6 w-6 flex-none place-items-center rounded-full bg-[var(--brand-soft)] text-xs font-bold text-[var(--brand-strong)]">{k + 1}</span>
-                      <span>{t(s)}</span>
-                    </li>
-                  ))}
-                </ol>
-                {l.tip && (
-                  <p className="flex gap-2.5 rounded-[14px] bg-[var(--warning-soft)] p-3 text-[13px] leading-normal text-[var(--warning-strong)]">
-                    <Lightbulb className="mt-0.5 h-4 w-4 flex-none" />{t(l.tip)}
-                  </p>
+      <div ref={top} className="mx-auto grid max-w-[1600px] scroll-mt-4 items-start gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_360px] lg:p-6">
+        <section className="card oc-row flex flex-col gap-4 !p-4 lg:!p-5">
+          <div className="relative overflow-hidden rounded-[16px] bg-black">
+            <video key={lesson.id} ref={video} controls playsInline preload="none" poster={`${file}.jpg`} aria-label={t(lesson.title)}
+              onEnded={finish} onPlay={() => setEnded(false)} className="aspect-video w-full">
+              <source src={`${file}.mp4`} type="video/mp4" />
+              <track kind="captions" src={`${file}.vtt`} srcLang="uz" label="O‘zbekcha" default />
+            </video>
+            {ended && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/90 p-4 text-center text-white">
+                {next && (
+                  <>
+                    <b className="text-base font-semibold sm:text-lg">{t(next.title)}</b>
+                    <button type="button" autoFocus onClick={() => open(next.id)} className="inline-flex min-h-[42px] items-center gap-2 rounded-[12px] bg-white px-4 text-sm font-semibold text-[#172028]">
+                      {t("m.gd.next")}<ArrowRight className="h-4 w-4" />
+                    </button>
+                  </>
                 )}
-                <Link href={l.href} className="btn-secondary inline-flex w-fit items-center gap-1.5 px-4 py-2 text-[13px] font-semibold">
-                  {t(l.open)}<ArrowRight className="h-4 w-4" />
-                </Link>
+                <button type="button" onClick={() => void video.current?.play()} className="inline-flex min-h-10 items-center gap-2 px-3 text-[13px] font-medium text-white/85 hover:text-white">
+                  <RotateCcw className="h-4 w-4" />{t("m.gd.again")}
+                </button>
               </div>
-            </section>
-          );
-        })}
+            )}
+          </div>
+          <div>
+            <small className="text-xs font-semibold text-[var(--brand-strong)]">{t("m.gd.lesson", { n: index + 1, time: lesson.time })}</small>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)] lg:text-xl">{t(lesson.title)}</h2>
+          </div>
+          <ol className="flex max-w-[75ch] flex-col gap-2.5">
+            {lesson.steps.map((s, k) => (
+              <li key={s} className="flex gap-3 text-[13.5px] leading-[1.55] text-[var(--text-primary)]">
+                <span className="grid h-6 w-6 flex-none place-items-center rounded-full bg-[var(--brand-soft)] text-xs font-bold text-[var(--brand-strong)]">{k + 1}</span>
+                <span>{t(s)}</span>
+              </li>
+            ))}
+          </ol>
+          {lesson.tip && (
+            <p className="flex max-w-[75ch] gap-2.5 rounded-[14px] bg-[var(--warning-soft)] p-3 text-[13px] leading-normal text-[var(--warning-strong)]">
+              <Lightbulb className="mt-0.5 h-4 w-4 flex-none" />{t(lesson.tip)}
+            </p>
+          )}
+          <Link href={lesson.href} className="btn-secondary w-fit text-[13px]">
+            {t(lesson.open)}<ArrowRight className="h-4 w-4" />
+          </Link>
+        </section>
+
+        <nav aria-label={t("m.gd.list")} className="card oc-row flex flex-col gap-1 !p-3">
+          <div className="flex items-baseline justify-between gap-3 px-2 pb-2 pt-1">
+            <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">{t("m.gd.list")}</h2>
+            <span className="text-xs tabular-nums text-[var(--text-muted)]">{t("m.gd.progress", { n: LESSONS.filter((l) => seen.includes(l.id)).length, m: LESSONS.length })}</span>
+          </div>
+          {groups.map((g) => (
+            <div key={g} className="flex flex-col gap-1">
+              {groups.length > 1 && <h3 className="px-2 pb-1 pt-2.5 text-xs font-semibold text-[var(--text-muted)]">{t(g)}</h3>}
+              {LESSONS.filter((l) => l.group === g).map((l) => (
+                <button key={l.id} type="button" onClick={() => open(l.id)} aria-current={l.id === id || undefined}
+                  className={cn("flex items-center gap-3 rounded-[14px] p-2 text-left transition-colors", l.id === id ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--bg-soft)]")}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/media/qollanma/${l.id}.jpg`} alt="" loading="lazy" className="aspect-video w-[104px] flex-none rounded-[10px] object-cover" />
+                  <span className="min-w-0">
+                    <span className={cn("block text-[13.5px] font-semibold leading-snug", l.id === id ? "text-[var(--brand-strong)]" : "text-[var(--text-primary)]")}>{t(l.title)}</span>
+                    <span className="mt-1 flex items-center gap-2.5 text-xs tabular-nums text-[var(--text-muted)]">
+                      {l.time}
+                      {seen.includes(l.id) && <span className="inline-flex items-center gap-1 text-[var(--success-strong)]"><CircleCheck className="h-3.5 w-3.5" />{t("m.gd.seen")}</span>}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
       </div>
     </div>
   );
