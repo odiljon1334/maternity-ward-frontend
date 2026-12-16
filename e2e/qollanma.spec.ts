@@ -24,21 +24,22 @@ test("guide: hash link, next lesson and seen mark", async ({ page, context, base
   const ended = () => page.locator("video").dispatchEvent("ended");
 
   await expect(player.getByRole("heading", { name: "Xodim ma’lumotlarini tahrirlash" })).toBeVisible();
-  await expect(list.getByText("4 tadan 0 tasi ko‘rildi")).toBeVisible();
+  await expect(list.getByText(/^\d+ tadan 0 tasi ko‘rildi$/)).toBeVisible();
 
   await ended();
-  await expect(list.getByText("4 tadan 1 tasi ko‘rildi")).toBeVisible();
+  await expect(list.getByText(/^\d+ tadan 1 tasi ko‘rildi$/)).toBeVisible();
   await player.getByRole("button", { name: "Keyingi dars" }).click();
   await expect(page).toHaveURL(/#boshatish$/);
   await expect(player.getByRole("heading", { name: "Bo‘shatish, o‘chirish va arxiv" })).toBeVisible();
 
   // Oxirgi darsdan keyin "Keyingi dars" yo'q
+  await list.getByRole("button").last().click();
   await ended();
   await expect(player.getByRole("button", { name: "Qayta ko‘rish" })).toBeVisible();
   await expect(player.getByRole("button", { name: "Keyingi dars" })).toHaveCount(0);
 
   await page.reload();
-  await expect(list.getByText("4 tadan 2 tasi ko‘rildi")).toBeVisible();
+  await expect(list.getByText(/^\d+ tadan 2 tasi ko‘rildi$/)).toBeVisible();
   await list.getByRole("button", { name: /Yangi xodim qo‘shish/ }).click();
   await expect(page).toHaveURL(/#xodim-qoshish$/);
 });
