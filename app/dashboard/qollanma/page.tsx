@@ -38,6 +38,11 @@ const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; ste
     steps: ["m.gd.post.1", "m.gd.post.2", "m.gd.post.3", "m.gd.post.4", "m.gd.post.5", "m.gd.post.6", "m.gd.post.7"],
     tip: "m.gd.post.tip", href: "/dashboard/schedules", open: "m.gd.sch.open",
   },
+  {
+    id: "smena-almashish", group: "m.grp.time", time: "1:00", title: "m.gd.swap.title",
+    steps: ["m.gd.swap.1", "m.gd.swap.2", "m.gd.swap.3", "m.gd.swap.4", "m.gd.swap.5", "m.gd.swap.6", "m.gd.swap.7"],
+    tip: "m.gd.swap.tip", href: "/dashboard/shift-swaps", open: "m.gd.swap.open",
+  },
 ];
 
 const SEEN_KEY = "sp.guide.seen";
