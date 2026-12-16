@@ -291,7 +291,7 @@ export default function AttendancePage() {
         r.employee?.fullName ?? "", r.employee?.department?.name ?? "", r.employee?.position?.name ?? "",
         sh?.startTime ? `${String(sh.startTime).slice(0, 5)}–${String(sh.endTime ?? "").slice(0, 5)}` : "",
         hm(r.checkIn), hm(r.checkOut), String(r.lunchLateMin ?? 0),
-        STATUS_CONFIG[r.status]?.label ?? r.status, String(r.lateMinutes ?? 0), String(r.overtimeMin ?? 0),
+        STATUS_CONFIG[r.status]?.label ?? r.status, String(r.lateMinutes ?? 0), String(r.overtimeMinutes ?? 0),
       ]);
     }
     const csv = "\ufeff" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
