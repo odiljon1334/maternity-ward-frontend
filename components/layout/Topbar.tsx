@@ -180,8 +180,9 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
         </div>
       )}
 
-      <header className="sticky top-0 z-30 flex items-center gap-3 justify-between px-4 lg:px-6 py-3 lg:py-3.5 border-b border-[var(--border)] bg-[var(--bg-card)]/90 backdrop-blur-md">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-3 gap-y-2 justify-between px-4 sm:flex-nowrap lg:px-6 py-3 lg:py-3.5 border-b border-[var(--border)] bg-[var(--bg-card)]/90 backdrop-blur-md">
+        {/* Telefonda sarlavha tugmalar ostida, o'z qatorida: yonma-yon turganda unga ~60px qolib, kesilar edi */}
+        <div className="contents sm:flex sm:items-center sm:gap-3 sm:min-w-0">
           {/* Hamburger — mobile only */}
           <button
             onClick={toggleMenu}
@@ -190,8 +191,8 @@ export function Topbar({ title, subtitle, clock, chip }: TopbarProps) {
           >
             <Menu className="w-4 h-4" />
           </button>
-          <div className="min-w-0">
-            <h1 className="text-lg lg:text-[19px] font-semibold text-[var(--text-primary)] truncate tracking-tight">{title}</h1>
+          <div className="order-last w-full min-w-0 sm:order-none sm:w-auto">
+            <h1 className="text-lg lg:text-[19px] font-semibold text-[var(--text-primary)] break-words sm:truncate tracking-tight">{title}</h1>
             {subtitle && <p className="hidden sm:block text-[12.5px] text-[var(--text-muted)] truncate mt-0.5">{subtitle}</p>}
           </div>
         </div>

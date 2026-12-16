@@ -141,7 +141,7 @@ export default function AgentChat() {
   };
 
   return (
-    <section className="card oc-row flex h-[calc(100vh-130px)] min-h-[520px] flex-col overflow-hidden max-sm:h-[calc(100dvh-180px)]">
+    <section className="card oc-row flex h-[calc(100vh-130px)] min-h-[520px] flex-col overflow-hidden max-sm:h-[calc(100dvh-216px)]">
       <div className="flex items-center gap-3 border-b border-[var(--border)] px-[18px] py-3.5">
         <span className="relative grid h-[42px] w-[42px] flex-shrink-0 place-items-center rounded-[14px] bg-[linear-gradient(135deg,var(--brand),var(--success))] text-white">
           <Bot className="h-5 w-5" />
