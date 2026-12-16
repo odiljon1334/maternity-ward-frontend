@@ -33,6 +33,11 @@ const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; ste
     steps: ["m.gd.sch.1", "m.gd.sch.2", "m.gd.sch.3", "m.gd.sch.4", "m.gd.sch.5", "m.gd.sch.6"],
     tip: "m.gd.sch.tip", href: "/dashboard/schedules", open: "m.gd.sch.open",
   },
+  {
+    id: "post-grafik", group: "m.grp.time", time: "1:28", title: "m.gd.post.title",
+    steps: ["m.gd.post.1", "m.gd.post.2", "m.gd.post.3", "m.gd.post.4", "m.gd.post.5", "m.gd.post.6", "m.gd.post.7"],
+    tip: "m.gd.post.tip", href: "/dashboard/schedules", open: "m.gd.sch.open",
+  },
 ];
 
 const SEEN_KEY = "sp.guide.seen";

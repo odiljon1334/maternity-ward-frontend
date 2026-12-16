@@ -5,7 +5,7 @@ import { t, useT, type PlainKey } from "@/lib/i18n";
 import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Archive, Check, Clock, Download, FileSpreadsheet, Info, Pencil, Plus, RotateCcw, Save, Search, Send, Trash2, TriangleAlert, X } from "lucide-react";
+import { Archive, CalendarSync, Check, Clock, Download, FileSpreadsheet, Info, Pencil, Plus, RotateCcw, Save, Search, Send, Trash2, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   downloadBlob,
@@ -34,6 +34,7 @@ import { ConfirmDialog, PromptDialog } from "@/components/ui/Dialog";
 import { StatePanel } from "@/components/ui/StatePanel";
 import { Surface } from "@/components/ui/Surface";
 import { TableShell } from "@/components/ui/TableShell";
+import { RotationFillDialog } from "./RotationFillDialog";
 
 type Props = {
   targetHospitalId?: string;
@@ -168,6 +169,7 @@ export function PostSchedulePlanner({
   const [rejectPlanReason, setRejectPlanReason] = useState("");
   const [reopenPlanOpen, setReopenPlanOpen] = useState(false);
   const [reopenPlanReason, setReopenPlanReason] = useState("");
+  const [rotationOpen, setRotationOpen] = useState(false);
 
   useEffect(() => {
     if (!departments.length) return;
@@ -826,6 +828,7 @@ export function PostSchedulePlanner({
 
         <div className="flex flex-wrap gap-2">
           {isDraft && canWrite && <Button onClick={() => savePlan.mutate()} loading={savePlan.isPending} size="sm"><Save className="h-4 w-4" />{t("m.ps.53")}</Button>}
+          {isDraft && canWrite && <Button onClick={() => setRotationOpen(true)} variant="secondary" size="sm"><CalendarSync className="h-4 w-4" />{t("m.ps.rot.open")}</Button>}
           {isDraft && canWrite && <Button onClick={() => statusMutation.mutate({ action: "submit" })} loading={statusMutation.isPending} variant="success" size="sm"><Send className="h-4 w-4" />{t("m.ps.73")}</Button>}
           {detail.status === "SUBMITTED" && canApprove && <Button onClick={() => statusMutation.mutate({ action: "approve" })} loading={statusMutation.isPending} variant="success" size="sm"><Check className="h-4 w-4" />{t("m.ps.74")}</Button>}
           {detail.status === "SUBMITTED" && canApprove && <Button onClick={() => setRejectPlanOpen(true)} variant="danger" size="sm">{t("m.ps.75")}</Button>}
@@ -840,7 +843,7 @@ export function PostSchedulePlanner({
               value={employeeSearch}
               onChange={(event) => setEmployeeSearch(event.target.value)}
               placeholder={t("m.ps.78")}
-              className="pl-9"
+              className="!pl-10"
               aria-label={t("m.ps.79")}
             />
           </div>
@@ -950,6 +953,20 @@ export function PostSchedulePlanner({
         tone="danger"
         loading={deletePost.isPending}
       />
+      {rotationOpen && isDraft && canWrite && <RotationFillDialog
+        employees={employees.filter((employee) => !outsidePostEmployeeIds.has(employee.id))}
+        shifts={shifts}
+        cells={cells}
+        carryDate={days[0].date}
+        monthDates={days.slice(1).map((day) => day.date)}
+        canonicalCarryInKeys={canonicalCarryInKeys}
+        onClose={() => setRotationOpen(false)}
+        onFill={(next) => {
+          setCells(next);
+          setRotationOpen(false);
+          toast.success(t("m.ps.rot.done"));
+        }}
+      />}
       <PromptDialog
         open={rejectPlanOpen}
         onClose={() => { setRejectPlanOpen(false); setRejectPlanReason(""); }}
