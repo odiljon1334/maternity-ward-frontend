@@ -495,7 +495,7 @@ const EmployeeSelect = memo(function EmployeeSelect({
 // ─── GenerateModal ────────────────────────────────────────────────────────────
 export function GenerateModal({
   open, onClose, employees, shifts: existingShifts, departments,
-  targetHospitalId, preEmployeeId, onMonthChange,
+  targetHospitalId, preEmployeeId, month, year, onMonthChange,
 }: {
   open: boolean;
   onClose: () => void;
@@ -504,6 +504,8 @@ export function GenerateModal({
   departments: any[];
   targetHospitalId?: string;
   preEmployeeId?: string;
+  month: number;
+  year: number;
   onMonthChange?: (m: number, y: number) => void;
 }) {
   useT();
@@ -511,8 +513,8 @@ export function GenerateModal({
   const apiParams = useMemo(() => targetHospitalId ? { targetHospitalId } : undefined, [targetHospitalId]);
 
   const [mode, setMode]               = useState<"single" | "multi">("single");
-  const [calMonth, setCalMonth]       = useState(() => dayjs().month() + 1);
-  const [calYear, setCalYear]         = useState(() => dayjs().year());
+  const [calMonth, setCalMonth]       = useState(month);
+  const [calYear, setCalYear]         = useState(year);
   const [singleEmpId, setSingleEmpId] = useState(preEmployeeId ?? "");
   const [multiSelected, setMultiSelected] = useState<Set<string>>(new Set());
   const [activeShift, setActiveShift] = useState<ShiftType>("day");
@@ -534,6 +536,11 @@ export function GenerateModal({
   useEffect(() => {
     if (preEmployeeId) { setMode("single"); setSingleEmpId(preEmployeeId); }
   }, [preEmployeeId, open]);
+
+  // Oyna jadvaldagi oyda ochiladi — aks holda boshqa oy grafigi ustidan yozilardi
+  useEffect(() => {
+    if (open) { setCalMonth(month); setCalYear(year); }
+  }, [open, month, year]);
 
   useEffect(() => {
     if (!open) { setDayMap({}); setMultiSelected(new Set()); setErasing(false); }

@@ -1439,6 +1439,8 @@ export default function SchedulesPage() {
         departments={departments}
         targetHospitalId={targetHospitalId}
         preEmployeeId={generateEmpId}
+        month={month}
+        year={year}
         onMonthChange={(m, y) => {
           setMonth(m);
           setYear(y);
