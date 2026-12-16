@@ -12,6 +12,7 @@ import { t, useT } from "@/lib/i18n";
  */
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { X, Download, Share } from "lucide-react";
 
 const DISMISS_KEY = "pwa_install_dismissed_until";
@@ -54,6 +55,7 @@ function saveDismiss() {
 
 export function InstallPrompt() {
   useT();
+  const pathname = usePathname();
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [visible, setVisible]               = useState(false);
   const [platform, setPlatform]             = useState<Platform>(null);
@@ -101,15 +103,15 @@ export function InstallPrompt() {
     setVisible(false);
   };
 
-  if (!visible) return null;
+  // Video darslar sahifasida oyna dars matnini yopib qo'yadi
+  if (!visible || pathname === "/dashboard/qollanma") return null;
 
   return (
     <div className="fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] sm:bottom-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
       <div className="pointer-events-auto w-full max-w-sm bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl shadow-xl shadow-black/20 p-4 flex items-start gap-3 animate-in slide-in-from-bottom-4 duration-300">
         {/* Ilova ikonkasi */}
-        <div className="w-11 h-11 rounded-xl bg-[var(--brand)] flex items-center justify-center flex-shrink-0">
-          <span className="text-white font-bold text-sm">MC</span>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/splus-132.jpg" alt="" className="w-11 h-11 rounded-xl flex-shrink-0" />
 
         {/* Matn */}
         <div className="flex-1 min-w-0">
