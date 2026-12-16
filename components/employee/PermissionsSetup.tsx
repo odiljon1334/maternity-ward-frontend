@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Bell, Camera, Check, ChevronLeft, Info, MapPin } from "lucide-react";
 import { useT, type PlainKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { pushPermissionHelp } from "@/hooks/usePushNotification";
 import { LanguageChip } from "./LanguagePicker";
 
 /** Birinchi kirishda ko'rsatilganini eslab qoladi (mobil ilovadagi kalit bilan bir xil) */
@@ -62,6 +63,7 @@ async function requestPermission(key: PermKey): Promise<void> {
 export function PermissionsSetup({ mode, onDone, onBack }: { mode: "onboarding" | "settings"; onDone?: () => void; onBack?: () => void }) {
   const t = useT();
   const [states, setStates] = useState<Record<PermKey, PermState> | null>(null);
+  const [pushRefused, setPushRefused] = useState(false);
   const refresh = useCallback(() => void readPermissions().then(setStates), []);
 
   useEffect(() => {
@@ -75,6 +77,7 @@ export function PermissionsSetup({ mode, onDone, onBack }: { mode: "onboarding" 
   const items = ITEMS.filter((i) => states?.[i.key] !== "unsupported");
   const press = async (key: PermKey) => {
     await requestPermission(key).catch(() => {});
+    if (key === "notifications") setPushRefused(Notification.permission !== "granted");
     refresh();
   };
   const done = states ? items.filter((i) => states[i.key] === "granted").length : 0;
@@ -107,6 +110,8 @@ export function PermissionsSetup({ mode, onDone, onBack }: { mode: "onboarding" 
           {items.map((it, idx) => {
             const st = states?.[it.key] ?? "ask";
             const granted = st === "granted";
+            const tip = it.key === "notifications" && (st === "blocked" || pushRefused) ? pushPermissionHelp(st === "blocked")
+              : st === "blocked" ? t("w.perm.blocked") : it.tip ? t(it.tip) : null;
             return (
               <div key={it.key} className={cn("emp-up flex flex-col gap-3 px-4 py-[15px]", idx < items.length - 1 && "border-b border-[var(--border)]")} style={{ animationDelay: `${idx * 60}ms` }}>
                 <div className="flex items-start gap-[13px]">
@@ -128,10 +133,10 @@ export function PermissionsSetup({ mode, onDone, onBack }: { mode: "onboarding" 
                 </div>
                 {!granted && (
                   <div className="flex flex-col gap-2.5 pl-[57px]">
-                    {(st === "blocked" || it.tip) && (
+                    {tip && (
                       <p className="flex items-start gap-[7px] text-[12px] leading-[17px] text-[var(--text-muted)]">
                         <Info className="mt-0.5 h-3.5 w-3.5 flex-none" />
-                        {st === "blocked" ? t("w.perm.blocked") : it.tip ? t(it.tip) : null}
+                        {tip}
                       </p>
                     )}
                     {st !== "blocked" && (

@@ -12,7 +12,7 @@ import {
 import { authApi, departmentsApi, hikvisionApi, hospitalsApi, photoUrl, positionsApi } from "@/lib/api";
 import { Topbar } from "@/components/layout/Topbar";
 import { useAuthStore } from "@/stores/auth";
-import { usePushNotification } from "@/hooks/usePushNotification";
+import { pushPermissionHelp, usePushNotification } from "@/hooks/usePushNotification";
 import { cn, formatTerminalConnectivity, getInitials, isSuperLike } from "@/lib/utils";
 import { useConfirmation } from "@/components/ui";
 import { AccountPanel } from "@/components/account/AccountPanel";
@@ -320,7 +320,7 @@ function PushPanel() {
           </span>
           <div className="min-w-0 flex-1">
             <b className="block text-[15px] font-semibold">{subscribed ? t("m.s1.61") : denied ? t("m.s1.62") : t("m.s1.63")}</b>
-            <small className="text-[13px] text-[var(--text-muted)]">{denied ? t("m.s1.64") : lastError || t("m.s1.65")}</small>
+            <small className="text-[13px] text-[var(--text-muted)]">{denied ? pushPermissionHelp(true) : lastError || t("m.s1.65")}</small>
           </div>
           {!denied && (
             <button type="button" role="switch" aria-checked={subscribed} aria-label={t("m.s1.58")} disabled={loading} onClick={() => void toggle()}

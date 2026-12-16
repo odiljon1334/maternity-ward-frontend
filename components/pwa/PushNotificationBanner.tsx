@@ -25,7 +25,7 @@ export function PushNotificationBanner() {
   if (!mounted) return null;
   if (!supported) return null;
   if (subscribed) return null;
-  if (permission === ("denied" as string)) return null;
+  if (permission === "denied" && !lastError) return null;
   if (dismissed) return null;
 
   const handleEnable = async () => {

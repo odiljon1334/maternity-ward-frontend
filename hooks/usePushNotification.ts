@@ -79,11 +79,27 @@ function withTimeout<T>(promise: Promise<T>, step: string, ms = STEP_TIMEOUT_MS)
 
 const MESSAGES = {
   get requiresStandalone() { return t("m.h16.2"); },
-  get permissionDenied() { return t("m.h16.3"); },
-  get permissionDismissed() { return t("m.h16.14"); },
   get pushServiceUnavailable() { return t("m.h16.15"); },
   get invalidVapidKey() { return t("m.h16.16"); },
 };
+
+/**
+ * Ruxsat olinmaganda shu qurilmadagi to'g'ri yo'l.
+ * Android 13+: Chrome'ning O'ZIGA bildirishnoma ruxsati berilmagan bo'lsa, sayt
+ * oynasida «Ruxsat berish» bosilsa ham requestPermission() "default" qaytaradi —
+ * buni faqat telefon sozlamasidan yoqish mumkin, manzil satridan emas.
+ */
+export function pushPermissionHelp(denied: boolean): string {
+  if (isApplePlatform()) return t("m.h16.19");
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) {
+    if (isStandaloneDisplay()) return t("m.h16.18", { app: "StaffPlusPRO" });
+    const app = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /EdgA/.test(ua) ? "Edge"
+      : /YaBrowser/.test(ua) ? "Yandex" : /OPR/.test(ua) ? "Opera" : /Firefox/.test(ua) ? "Firefox" : "Chrome";
+    return t("m.h16.18", { app }) + (denied ? ` ${t("m.h16.20")}` : "");
+  }
+  return t(denied ? "m.s1.64" : "m.h16.14");
+}
 
 /** Mavjud obuna joriy VAPID kaliti bilan yaratilganmi? Bilib bo'lmasa — true. */
 function hasSameServerKey(sub: PushSubscription, key: ArrayBuffer): boolean {
@@ -103,7 +119,7 @@ function describePushError(err: unknown, step: string): string {
   // Chrome/Edge: "Registration failed - push service not available / error"
   // (Android'da Google Play xizmatlari yo'q/cheklangan, Windows'da FCM/WNS'ga ulanib bo'lmadi)
   if (name === "AbortError") return MESSAGES.pushServiceUnavailable;
-  if (name === "NotAllowedError") return MESSAGES.permissionDenied;
+  if (name === "NotAllowedError") return pushPermissionHelp(true);
   // Server bergan VAPID kaliti base64url emas yoki P-256 nuqta emas
   if (name === "InvalidCharacterError" || name === "InvalidAccessError") return MESSAGES.invalidVapidKey;
   return t("m.h16.17", { step, code: name || "Error" });
@@ -164,9 +180,13 @@ export function usePushNotification() {
           });
       };
 
+      // Telefon sozlamasidan ruxsat berib qaytganda holat yangilanadi
+      const refreshPermission = () => setPermission(Notification.permission);
+      document.addEventListener("visibilitychange", refreshPermission);
       navigator.serviceWorker.addEventListener("message", handleSubscriptionChange);
       return () => {
         cancelled = true;
+        document.removeEventListener("visibilitychange", refreshPermission);
         navigator.serviceWorker.removeEventListener("message", handleSubscriptionChange);
       };
     }
@@ -235,10 +255,9 @@ export function usePushNotification() {
       // normal holat. Shu sababli timeout faqat Apple'da qoladi (WebKit hang).
       const permissionRequest = Notification.requestPermission();
       const perm = apple ? await withTimeout(permissionRequest, step) : await permissionRequest;
-      setPermission(perm as PushPermission);
-      if (perm !== "granted") {
-        return fail(perm === "denied" ? MESSAGES.permissionDenied : MESSAGES.permissionDismissed);
-      }
+      // Javob va haqiqiy holat farq qilishi mumkin (Chrome: "default", lekin endi bloklangan)
+      setPermission(Notification.permission);
+      if (perm !== "granted") return fail(pushPermissionHelp(Notification.permission === "denied"));
 
       // 2. SW registration
       step = t("m.h16.6");
