@@ -64,6 +64,7 @@ const KEEP = [
   'Enterprise',
   'Email',
   'email',
+  'Username',
   'Excel',
   'CSV',
   'AI',
