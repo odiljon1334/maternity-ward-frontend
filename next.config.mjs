@@ -20,6 +20,10 @@ const nextConfig = {
   experimental: {
     instrumentationHook: true,
   },
+  // Qisqa havola: /qollanma → dashboard ichidagi video darslar sahifasi
+  async redirects() {
+    return [{ source: "/qollanma", destination: "/dashboard/qollanma", permanent: false }];
+  },
 };
 
 const configWithPWA = withPWA({
