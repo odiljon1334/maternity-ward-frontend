@@ -22,6 +22,7 @@ const PUBLIC_PATHS = [
   "/register",
   "/forgot-password",
   "/reset-password",
+  "/offline",
 ];
 
 export function middleware(request: NextRequest) {
@@ -55,6 +56,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next|favicon.ico|manifest.json|sw.js|workbox-.*|icons|uploads|app-screens|media).*)",
+    // sw-push, fallback-*, worker-* — service worker fayllari: login'ga yo'naltirilsa oflayn rejim ishlamaydi
+    "/((?!api|_next|favicon.ico|favicon.png|apple-touch-icon.png|manifest.json|sw.js|sw-push.js|fallback-.*|worker-.*|workbox-.*|icons|uploads|app-screens|media).*)",
   ],
 };

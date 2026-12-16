@@ -83,6 +83,16 @@ test("sessiyasiz dashboard login sahifasiga qaytaradi", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Tizimga kirish" })).toBeVisible();
 });
 
+test("oflayn sahifa va service worker fayllari sessiyasiz ham ochiq", async ({ request }) => {
+  for (const path of ["/offline", "/sw-push.js", "/favicon.png", "/apple-touch-icon.png"]) {
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
+  }
+  // Nomi build'da yaratiladi: dev'da fayl yo'q, lekin login'ga yo'naltirilmasligi kerak
+  for (const path of ["/fallback-e2e.js", "/worker-e2e.js"]) {
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+  }
+});
+
 test("SUPER_ADMIN parol + Authenticator kodi bilan kiradi va dashboardda qoladi", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
