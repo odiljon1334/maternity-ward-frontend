@@ -5,7 +5,7 @@
   --quote:#c7d3ea; --body:rgba(200,212,234,.78); --muted:rgba(199,211,234,.64);
   --demo:#4f46e5; 
   --ok:#34d399; --late:#fbbf24; --miss:#fb7185;
-  --head:var(--font-spx-head),system-ui,sans-serif; --sans:var(--font-spx-sans),system-ui,sans-serif;
+  --head:var(--font-spx-head-cyr),var(--font-spx-head),system-ui,sans-serif; --sans:var(--font-spx-sans-cyr),var(--font-spx-sans),system-ui,sans-serif;
   --rim:rgba(216,236,248,.2) 0 1px 1px 0 inset, rgba(168,216,245,.06) 0 24px 48px 0 inset;
   --ease:cubic-bezier(.6,.6,0,1);
 }
