@@ -43,6 +43,11 @@ const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; ste
     steps: ["m.gd.swap.1", "m.gd.swap.2", "m.gd.swap.3", "m.gd.swap.4", "m.gd.swap.5", "m.gd.swap.6", "m.gd.swap.7"],
     tip: "m.gd.swap.tip", href: "/dashboard/shift-swaps", open: "m.gd.swap.open",
   },
+  {
+    id: "davomat", group: "m.grp.time", time: "1:03", title: "m.gd.att.title",
+    steps: ["m.gd.att.1", "m.gd.att.2", "m.gd.att.3", "m.gd.att.4", "m.gd.att.5", "m.gd.att.6", "m.gd.att.7"],
+    tip: "m.gd.att.tip", href: "/dashboard/attendance", open: "m.gd.att.open",
+  },
 ];
 
 const SEEN_KEY = "sp.guide.seen";
