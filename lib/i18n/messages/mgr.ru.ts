@@ -683,6 +683,7 @@ export const mgrRu: Record<keyof typeof mgrUz, string> = {
   "m.em.x.total": "Всего сотрудников: {n}",
   "m.em.x.allDepts": "Все отделы",
   "m.em.x.addSuffix": "добавить",
+  "m.em.x.addFull": "Добавить сотрудника",
   "m.em.x.loading": "загрузка...",
   "m.em.x.photoStats": "С фото: {a} ({pct}%) · без фото: {b}",
   "m.em.x.allLoaded": "Загружены все сотрудники: {n} ✓",

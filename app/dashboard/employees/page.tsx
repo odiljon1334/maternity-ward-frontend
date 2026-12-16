@@ -1343,7 +1343,8 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
             <button type="button" onClick={() => { setEditEmp(null); setModalOpen(true); }} className="btn-primary min-h-10 whitespace-nowrap px-3.5 text-[13px]">
               <Plus className="h-4 w-4" aria-hidden />
-              <span className="hidden sm:inline">{t("m.em.81")}</span> {t("m.em.x.addSuffix")}
+              <span className="sm:hidden">{t("m.em.x.addSuffix")}</span>
+              <span className="hidden sm:inline">{t("m.em.x.addFull")}</span>
             </button>
           </div>
         </section>

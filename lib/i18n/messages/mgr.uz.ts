@@ -686,6 +686,7 @@ export const mgrUz = {
   "m.em.x.total": "Jami {n} nafar xodim",
   "m.em.x.allDepts": "Barcha bo‘limlar",
   "m.em.x.addSuffix": "qo‘shish",
+  "m.em.x.addFull": "Xodim qo‘shish",
   "m.em.x.loading": "yuklanmoqda...",
   "m.em.x.photoStats": "{a} ta rasmli ({pct}%) · {b} ta rasmsiz",
   "m.em.x.allLoaded": "Barcha {n} ta xodim yuklandi ✓",
