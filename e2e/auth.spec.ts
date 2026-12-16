@@ -124,3 +124,35 @@ test("SUPER_ADMIN parol + Authenticator kodi bilan kiradi va dashboardda qoladi"
   await expect(page.getByRole("heading", { level: 1, name: "Boshqaruv paneli" })).toBeVisible();
   await expect(page.getByText("Xush kelibsiz 👋", { exact: true })).toHaveCount(0);
 });
+
+for (const [redirect, expected] of [
+  [null, "/dashboard"],
+  ["/dashboard/qollanma", "/dashboard/qollanma"],
+  ["/dashboard/settings?tab=account", "/dashboard/settings?tab=account"],
+  ["/login", "/dashboard"],
+  ["https://evil.example", "/dashboard"],
+  ["//evil.example", "/dashboard"],
+  ["/\\evil.example", "/dashboard"],
+  ["/\t/evil.example", "/dashboard"],
+  ["javascript:alert(1)", "/dashboard"],
+  // Shu domen ichida qoladi (404), tashqariga chiqmaydi
+  ["/.//evil.example", "/evil.example"],
+] as const) {
+  test(`login'dan keyin redirect=${JSON.stringify(redirect)} → ${expected}`, async ({ page, baseURL }) => {
+    await mockAuthenticatedApi(page);
+    await page.route("**/api/v1/auth/login", (route) =>
+      route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ data: { user: testUser } }) }),
+    );
+    await page.goto(`/login${redirect === null ? "" : `?redirect=${encodeURIComponent(redirect)}`}`);
+    await page.context().addCookies([{ name: "access_token", value: "e2e-session", url: baseURL! }]);
+    await page.getByLabel("Login", { exact: true }).fill("superadmin");
+    await page.getByLabel("Parol", { exact: true }).fill("test-password");
+    await page.getByRole("button", { name: "Kirish", exact: true }).click();
+    await expect(page).toHaveURL(`${baseURL}${expected}`, { timeout: 45_000 });
+  });
+}
+
+test("sessiyasiz /qollanma manzili login havolasida saqlanadi", async ({ page }) => {
+  await page.goto("/qollanma");
+  await expect(page).toHaveURL(/\/login\?redirect=%2Fdashboard%2Fqollanma$/);
+});

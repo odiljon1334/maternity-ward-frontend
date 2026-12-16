@@ -27,6 +27,17 @@ const DEFAULT_BLOCKED_CONTACT: BlockedContact = {
   phone: SUPPORT_PHONE_LABEL,
 };
 
+/** Middleware qo'shgan ?redirect= manzili. Faqat shu domen ichida: begona havola foydalanuvchini tashqi saytga olib ketmasin. */
+function redirectTarget(): string {
+  const raw = new URLSearchParams(window.location.search).get("redirect");
+  try {
+    const url = new URL(raw ?? "", window.location.origin);
+    // To'liq href qaytadi: "/.//evil.com" ning pathname'i "//evil.com" — yalang'och yo'l tashqi manzilga aylanardi
+    if (raw?.startsWith("/") && url.origin === window.location.origin && url.pathname !== "/login") return url.href;
+  } catch { /* buzuq manzil */ }
+  return "/dashboard";
+}
+
 export default function LoginPage() {
   useT();
   const router = useRouter();
@@ -59,12 +70,13 @@ export default function LoginPage() {
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>();
 
   const enter = (user: any) => {
+    const target = redirectTarget();
     setAuth(user);
     toast.success(t("m.h24.1"));
     // Hard reload Zustand sessiyasi browser storage'dan qayta tiklanishidan
     // oldin dashboard guardini ishga tushirar edi. Client navigation joriy
     // setAuth holatini saqlaydi va login sahifasiga qayta qaytishni oldini oladi.
-    router.replace("/dashboard");
+    router.replace(target);
     // Ayrim mobil WebView/PWA holatlarida App Router navigatsiyasi sessiya
     // cookie'si yangilangan zahoti yutilib qolishi mumkin. Client o'tishiga
     // vaqt beramiz; faqat login sahifasida qolib ketgan bo'lsa hard fallback
@@ -72,7 +84,7 @@ export default function LoginPage() {
     // hydration tugaguncha render qilmaydi.
     window.setTimeout(() => {
       if (window.location.pathname === "/login") {
-        window.location.replace("/dashboard");
+        window.location.replace(target);
       }
     }, 800);
   };
