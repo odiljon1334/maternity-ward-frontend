@@ -3178,4 +3178,13 @@ export const mgrUz = {
   "m.gd.fr.5": "Arxivda uning ishlagan davri, davomati, oyligi va ta’tillari ko‘rinadi. Ularni o‘zgartirib bo‘lmaydi.",
   "m.gd.fr.6": "O‘chirish (savatcha) tugmasini faqat adashib qo‘shilgan xodim uchun bosing.",
   "m.gd.fr.tip": "O‘chirilgan xodimni va uning davomatini qaytarib bo‘lmaydi. Ishlab ketgan xodimni o‘chirmang, bo‘shating. Oyligi tasdiqlangan xodimni dastur o‘chirmaydi.",
+  "m.gd.sch.open": "Grafik bo‘limini ochish",
+  "m.gd.sch.title": "Oddiy grafik tuzish",
+  "m.gd.sch.1": "«Grafik» bo‘limida «Grafiksiz» tugmasini bosing: kimda hali grafik yo‘qligi ko‘rinadi.",
+  "m.gd.sch.2": "Xodimning ismi ustiga bosing va kunduzgi smenaning boshlanish va tugash vaqtini yozing.",
+  "m.gd.sch.3": "«Du–Ju kunduzgi» tugmasini bosing. Shanba va yakshanba dam olish kuni bo‘ladi.",
+  "m.gd.sch.4": "Bitta kunni o‘zgartirish uchun kerakli turni (masalan, «Dam olish») tanlab, o‘sha kunga bosing. Keyin «Grafik saqlash» tugmasini bosing.",
+  "m.gd.sch.5": "Bir nechta xodimga birdan tuzish uchun «Grafik yaratish» va «Ko‘p xodim» tugmalarini bosib, xodimlarni belgilang. Sutkali smena uchun «Sutka» tugmasi bor.",
+  "m.gd.sch.6": "Keyingi oyga o‘tib, «Nusxa olish» tugmasini bossangiz, oldingi oy grafigi ko‘chadi. Sutkali smenada esa grafikni har oy qaytadan tuzing: nusxa navbatni buzadi.",
+  "m.gd.sch.tip": "Grafigi yo‘q xodimning kechikishi hisoblanmaydi. Saqlashdan oldin oynadagi oy to‘g‘ri tanlanganini tekshiring.",
 } as const;

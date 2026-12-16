@@ -28,6 +28,11 @@ const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; ste
     steps: ["m.gd.fr.1", "m.gd.fr.2", "m.gd.fr.3", "m.gd.fr.4", "m.gd.fr.5", "m.gd.fr.6"],
     tip: "m.gd.fr.tip", href: "/dashboard/employees", open: "m.gd.open",
   },
+  {
+    id: "oddiy-grafik", group: "m.grp.time", time: "1:09", title: "m.gd.sch.title",
+    steps: ["m.gd.sch.1", "m.gd.sch.2", "m.gd.sch.3", "m.gd.sch.4", "m.gd.sch.5", "m.gd.sch.6"],
+    tip: "m.gd.sch.tip", href: "/dashboard/schedules", open: "m.gd.sch.open",
+  },
 ];
 
 const SEEN_KEY = "sp.guide.seen";
