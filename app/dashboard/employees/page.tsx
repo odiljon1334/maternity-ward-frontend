@@ -1335,7 +1335,7 @@ const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
               onTemplate={async () => {
                 try {
                   const res = await employeesApi.csvTemplate();
-                  downloadBlob(res.data, "hodimlar_shablon.csv");
+                  downloadBlob(res.data, "xodimlar_shablon.csv");
                 } catch { toast.error(t("m.em.80")); }
               }}
               onFixNumbers={handleFixNumbers}

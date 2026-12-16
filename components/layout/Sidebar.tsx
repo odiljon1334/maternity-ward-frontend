@@ -56,7 +56,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     key: "staff", title: "m.grp.staff", items: [
       { href: "/dashboard/employees",         label: "Xodimlar",           icon: Users,   exact: true,  roles: STAFF, k: "m.nav.employees" },
-      { href: "/dashboard/admin/users",       label: "Hodimlar hisoblari", icon: UserCog, exact: false, roles: ["ADMIN", "DIRECTOR"], k: "m.nav.accounts" },
+      { href: "/dashboard/admin/users",       label: "Xodimlar hisoblari", icon: UserCog, exact: false, roles: ["ADMIN", "DIRECTOR"], k: "m.nav.accounts" },
       { href: "/dashboard/employees/archive", label: "Xodimlar arxivi",    icon: Archive, exact: false, roles: STAFF, k: "m.nav.archive" },
     ],
   },
