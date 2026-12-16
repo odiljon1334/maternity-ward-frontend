@@ -7,7 +7,7 @@ import { useT, type PlainKey } from "@/lib/i18n";
 /** Faqat videosi tayyor darslar. Havola: /dashboard/qollanma#<id>; fayllar: public/media/qollanma/<id>.{mp4,jpg,vtt} */
 const LESSONS: { id: string; time: string; title: PlainKey; steps: PlainKey[]; tip?: PlainKey; href: string; open: PlainKey }[] = [
   {
-    id: "xodim-qoshish", time: "1:00", title: "m.gd.add.title",
+    id: "xodim-qoshish", time: "0:59", title: "m.gd.add.title",
     steps: ["m.gd.add.1", "m.gd.add.2", "m.gd.add.3", "m.gd.add.4", "m.gd.add.5", "m.gd.add.6"],
     tip: "m.gd.add.tip", href: "/dashboard/employees", open: "m.gd.open",
   },
