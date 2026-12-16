@@ -25,7 +25,7 @@ const PUBLIC_PATHS = [
 ];
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   // HttpOnly session cookie. auth_token faqat oldingi UI uchun bir marta
   // o'tish davrida qabul qilinadi; u client yuklangach o'chiriladi.
@@ -45,8 +45,8 @@ export function middleware(request: NextRequest) {
 
   if (!token) {
     const loginUrl = new URL("/login", request.url);
-    // Qaytish uchun redirect_to saqlash (ixtiyoriy)
-    loginUrl.searchParams.set("redirect", pathname);
+    // Login'dan keyin qaytish manzili, query bilan (?tab=account); login sahifasi uni tekshirib ishlatadi
+    loginUrl.searchParams.set("redirect", pathname + search);
     return NextResponse.redirect(loginUrl);
   }
 

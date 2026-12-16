@@ -152,7 +152,15 @@ for (const [redirect, expected] of [
   });
 }
 
-test("sessiyasiz /qollanma manzili login havolasida saqlanadi", async ({ page }) => {
-  await page.goto("/qollanma");
-  await expect(page).toHaveURL(/\/login\?redirect=%2Fdashboard%2Fqollanma$/);
-});
+for (const [path, redirect] of [
+  ["/qollanma", "/dashboard/qollanma"],
+  ["/dashboard/settings?tab=account", "/dashboard/settings?tab=account"],
+  // Ichki redirect= alohida parametr bo'lib chiqib ketmaydi
+  ["/dashboard/reports?a=1&redirect=https://evil.example", "/dashboard/reports?a=1&redirect=https%3A%2F%2Fevil.example"],
+] as const) {
+  test(`sessiyasiz ${path} manzili login havolasida saqlanadi`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login\?/);
+    expect(new URL(page.url()).searchParams.getAll("redirect")).toEqual([redirect]);
+  });
+}
