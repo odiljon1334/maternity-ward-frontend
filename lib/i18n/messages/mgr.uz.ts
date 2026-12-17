@@ -3249,7 +3249,7 @@ export const mgrUz = {
   "m.gd.leave.open": "Ta’til so‘rovlarini ochish",
   "m.gd.pay.title": "Oylik maosh",
   "m.gd.pay.1": "«Maosh» bo‘limini oching va oyni tanlang. Oy tugagandan keyin hisoblang, aks holda qolgan kunlar ham ishlangandek chiqadi.",
-  "m.gd.pay.2": "«Hisoblash» tugmasini bosing va ochilgan oynada yana bir marta bosing. Hisob «Qoralama» bo‘lib chiqadi, lekin xodimlarga xabar darhol boradi.",
+  "m.gd.pay.2": "«Hisoblash» tugmasini bosing va ochilgan oynada yana bir marta bosing. Hisob «Qoralama» bo‘lib chiqadi, xodimga xabar esa maoshi tasdiqlangandan keyin boradi.",
   "m.gd.pay.3": "Jadvalda har bir xodimning ish kunlari, ushlangan puli, avansi va qo‘lga oladigan maoshi ko‘rinadi.",
   "m.gd.pay.4": "Qator oxiridagi varaqa belgisini bosing: pul nima uchun ushlangani yoziladi. Kechikish uchun pul avtomatik ushlanmaydi.",
   "m.gd.pay.5": "Ro‘yxat tepasida maosh hisoblanmagan xodimlar chiqsa, ularning davomatida kirish qaydi yo‘q kun bor. Sanani bosib, kelgan vaqtini kiriting va qayta hisoblang.",
