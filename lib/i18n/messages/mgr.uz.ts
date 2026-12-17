@@ -1302,7 +1302,7 @@ export const mgrUz = {
   "m.rp.39": "Я — ish · Н — tungi soatlar · НН — sababsiz kelmaslik · В — dam/bayram · ОТ — ta’til · Б — kasallik · Р — tug‘ruq ta’tili · ПК — malaka oshirish ·",
   "m.rp.41": "? — kirish qaydi yo‘q, Davomatda tekshiring",
   "m.rp.43": "Belgilar:",
-  "m.rp.42": "✓ keldi · K kechikdi · – kelmadi · ? kirish qaydi yo‘q · Б kasallik · ОТ ta’til · bo‘sh — dam olish",
+  "m.rp.42": "✓ keldi · K kechikdi · – kelmadi · ? kirish qaydi yo‘q · Б kasallik · ОТ ta’til · ○ dam olish",
   "m.rp.44": "Hisobotlar",
   "m.rp.45": "Excel formatida yuklab olish",
   "m.rp.46": "Filtr parametrlari",
