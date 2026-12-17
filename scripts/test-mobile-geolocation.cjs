@@ -80,8 +80,9 @@ async function run() {
     const received = [];
 
     const geolocation = {
-      getCurrentPosition(success) {
+      getCurrentPosition(success, _error, options) {
         calls.push("current");
+        assert.equal(options.maximumAge, 0, "eski (keshdagi) joylashuv qabul qilinmasligi kerak");
         currentSuccess = success;
       },
       watchPosition(success) {

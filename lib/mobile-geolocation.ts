@@ -175,7 +175,8 @@ export function createAccurateLocationRequest({
     {
       enableHighAccuracy: false,
       timeout: initialTimeoutMs,
-      maximumAge: 30_000,
+      // Keshdagi nuqta emas: endi yetib kelgan xodim hali "tashqarida" ko'rinib qolmasin
+      maximumAge: 0,
     },
   );
 
