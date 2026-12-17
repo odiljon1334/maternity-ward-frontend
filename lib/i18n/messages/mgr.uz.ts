@@ -3277,4 +3277,13 @@ export const mgrUz = {
   "m.gd.ci.6": "Ish tugagach, «Ketishni tasdiqlash» tugmasini bosib, yana suratga tushing. Ketishni kelgandan kamida 2 soat keyin belgilash mumkin.",
   "m.gd.ci.tip": "Ketishni belgilashni unutsangiz, tizim kunni smena tugash vaqti bilan yopadi. Smenadan keyin ishlagan vaqtingiz yozilmaydi.",
   "m.gd.ci.open": "Kelish sahifasini ochish",
+  "m.gd.my.title": "Grafik, davomat va so‘rovlar",
+  "m.gd.my.1": "Pastdagi «Grafik» tugmasini bosing. Yuqorida keyingi smenangiz va unga qancha vaqt qolgani turadi.",
+  "m.gd.my.2": "Taqvimda quyosh kunduzgi smenani, oy tungi smenani bildiradi. Kunni bossangiz, pastda smena vaqti chiqadi.",
+  "m.gd.my.3": "«Davomat» bo‘limida kunni bosing: o‘sha kungi kelish va ketish vaqtingiz ko‘rinadi. Xato bo‘lsa, darrov rahbaringizga ayting.",
+  "m.gd.my.4": "«So‘rovlar» bo‘limini oching. Ta’til uchun «Ta’til» tugmasini bosing, turini va sanalarni tanlang, keyin «So‘rov yuborish» tugmasini bosing.",
+  "m.gd.my.5": "Qaror chiqquncha so‘rovni bekor qilishingiz mumkin. Tasdiqlangan ta’tilni bekor qilish uchun rahbariyatga murojaat qiling.",
+  "m.gd.my.6": "Rahbar javobi shu bo‘limda ko‘rinadi. Ta’til tasdiqlansa, u grafigingizga o‘zi tushadi.",
+  "m.gd.my.tip": "Kechikayotgan bo‘lsangiz, «Kechikaman» tugmasini bosib, sababi va necha daqiqa kechikishingizni yuboring. Rahbariyat kechikishni uzrli deb tasdiqlashi mumkin.",
+  "m.gd.my.open": "Grafigimni ochish",
 } as const;

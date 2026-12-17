@@ -69,6 +69,11 @@ const ALL: { id: string; group: PlainKey; time: string; title: PlainKey; steps: 
     steps: ["m.gd.ci.1", "m.gd.ci.2", "m.gd.ci.3", "m.gd.ci.4", "m.gd.ci.5", "m.gd.ci.6"],
     tip: "m.gd.ci.tip", href: "/dashboard/my-checkin", open: "m.gd.ci.open",
   },
+  {
+    id: "grafik-sorovlar", group: "m.gd.ci.group", time: "1:00", title: "m.gd.my.title",
+    steps: ["m.gd.my.1", "m.gd.my.2", "m.gd.my.3", "m.gd.my.4", "m.gd.my.5", "m.gd.my.6"],
+    tip: "m.gd.my.tip", href: "/dashboard/my-schedule", open: "m.gd.my.open",
+  },
 ];
 
 const SEEN_KEY = "sp.guide.seen";
