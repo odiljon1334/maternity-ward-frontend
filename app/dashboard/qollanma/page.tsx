@@ -50,7 +50,7 @@ const ALL: { id: string; group: PlainKey; time: string; title: PlainKey; steps: 
     tip: "m.gd.att.tip", href: "/dashboard/attendance", open: "m.gd.att.open",
   },
   {
-    id: "tatil", group: "m.grp.time", time: "0:56", title: "m.gd.leave.title",
+    id: "tatil", group: "m.grp.time", time: "0:57", title: "m.gd.leave.title",
     steps: ["m.gd.leave.1", "m.gd.leave.2", "m.gd.leave.3", "m.gd.leave.4", "m.gd.leave.5", "m.gd.leave.6", "m.gd.leave.7"],
     tip: "m.gd.leave.tip", href: "/dashboard/leaves", open: "m.gd.leave.open",
   },
