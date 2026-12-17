@@ -5,9 +5,10 @@ import { ArrowRight, CircleCheck, Lightbulb, RotateCcw } from "lucide-react";
 import { Topbar } from "@/components/layout/Topbar";
 import { useT, type PlainKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth";
 
 /** Faqat videosi tayyor darslar. Havola: /dashboard/qollanma#<id>; fayllar: public/media/qollanma/<id>.{mp4,jpg,vtt} */
-const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; steps: PlainKey[]; tip?: PlainKey; href: string; open: PlainKey }[] = [
+const ALL: { id: string; group: PlainKey; time: string; title: PlainKey; steps: PlainKey[]; tip?: PlainKey; href: string; open: PlainKey }[] = [
   {
     id: "xodim-qoshish", group: "m.grp.staff", time: "0:59", title: "m.gd.add.title",
     steps: ["m.gd.add.1", "m.gd.add.2", "m.gd.add.3", "m.gd.add.4", "m.gd.add.5", "m.gd.add.6"],
@@ -63,12 +64,20 @@ const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; ste
     steps: ["m.gd.rep.1", "m.gd.rep.2", "m.gd.rep.3", "m.gd.rep.4", "m.gd.rep.5", "m.gd.rep.6", "m.gd.rep.7"],
     tip: "m.gd.rep.tip", href: "/dashboard/reports", open: "m.gd.rep.open",
   },
+  {
+    id: "kelish-ketish", group: "m.gd.ci.group", time: "1:01", title: "m.gd.ci.title",
+    steps: ["m.gd.ci.1", "m.gd.ci.2", "m.gd.ci.3", "m.gd.ci.4", "m.gd.ci.5", "m.gd.ci.6"],
+    tip: "m.gd.ci.tip", href: "/dashboard/my-checkin", open: "m.gd.ci.open",
+  },
 ];
 
 const SEEN_KEY = "sp.guide.seen";
 
 export default function GuidePage() {
   const t = useT();
+  const isEmployee = useAuthStore((s) => s.user?.role === "EMPLOYEE");
+  // Xodim faqat o'ziga tegishli darslarni ko'radi
+  const LESSONS = isEmployee ? ALL.filter((l) => l.group === "m.gd.ci.group") : ALL;
   const [id, setId] = useState(LESSONS[0].id);
   const [seen, setSeen] = useState<string[]>([]);
   const [ended, setEnded] = useState(false);
@@ -78,7 +87,7 @@ export default function GuidePage() {
   useEffect(() => {
     const fromHash = () => {
       const h = window.location.hash.slice(1);
-      if (LESSONS.some((l) => l.id === h)) { setId(h); setEnded(false); }
+      if (ALL.some((l) => l.id === h)) { setId(h); setEnded(false); }
     };
     fromHash();
     try { const s = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]"); if (Array.isArray(s)) setSeen(s); } catch { /* buzuq yoki xususiy rejim */ }
@@ -86,7 +95,7 @@ export default function GuidePage() {
     return () => window.removeEventListener("hashchange", fromHash);
   }, []);
 
-  const index = LESSONS.findIndex((l) => l.id === id);
+  const index = Math.max(0, LESSONS.findIndex((l) => l.id === id));
   const lesson = LESSONS[index];
   const next = LESSONS[index + 1];
   const file = `/media/qollanma/${lesson.id}`;
@@ -148,9 +157,11 @@ export default function GuidePage() {
               <Lightbulb className="mt-0.5 h-4 w-4 flex-none" />{t(lesson.tip)}
             </p>
           )}
-          <Link href={lesson.href} className="btn-secondary w-fit text-[13px]">
-            {t(lesson.open)}<ArrowRight className="h-4 w-4" />
-          </Link>
+          {isEmployee === (lesson.group === "m.gd.ci.group") && (
+            <Link href={lesson.href} className="btn-secondary w-fit text-[13px]">
+              {t(lesson.open)}<ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
         </section>
 
         <nav aria-label={t("m.gd.list")} className="card oc-row flex flex-col gap-1 !p-3">
@@ -162,12 +173,12 @@ export default function GuidePage() {
             <div key={g} className="flex flex-col gap-1">
               {groups.length > 1 && <h3 className="px-2 pb-1 pt-2.5 text-xs font-semibold text-[var(--text-muted)]">{t(g)}</h3>}
               {LESSONS.filter((l) => l.group === g).map((l) => (
-                <button key={l.id} type="button" onClick={() => open(l.id)} aria-current={l.id === id || undefined}
-                  className={cn("flex items-center gap-3 rounded-[14px] p-2 text-left transition-colors", l.id === id ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--bg-soft)]")}>
+                <button key={l.id} type="button" onClick={() => open(l.id)} aria-current={l.id === lesson.id || undefined}
+                  className={cn("flex items-center gap-3 rounded-[14px] p-2 text-left transition-colors", l.id === lesson.id ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--bg-soft)]")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/media/qollanma/${l.id}.jpg`} alt="" loading="lazy" className="aspect-video w-[104px] flex-none rounded-[10px] object-cover" />
                   <span className="min-w-0">
-                    <span className={cn("block text-[13.5px] font-semibold leading-snug", l.id === id ? "text-[var(--brand-strong)]" : "text-[var(--text-primary)]")}>{t(l.title)}</span>
+                    <span className={cn("block text-[13.5px] font-semibold leading-snug", l.id === lesson.id ? "text-[var(--brand-strong)]" : "text-[var(--text-primary)]")}>{t(l.title)}</span>
                     <span className="mt-1 flex items-center gap-2.5 text-xs tabular-nums text-[var(--text-muted)]">
                       {l.time}
                       {seen.includes(l.id) && <span className="inline-flex items-center gap-1 text-[var(--success-strong)]"><CircleCheck className="h-3.5 w-3.5" />{t("m.gd.seen")}</span>}

@@ -99,7 +99,7 @@ const NAV_GROUPS: NavGroup[] = [
 const FOOTER_ITEMS: NavItem[] = [
   { href: "/agent",              label: "AI Agent",      icon: Bot,      exact: false, roles: ["SUPER_ADMIN", "ASSISTANT_ADMIN", "ADMIN", "DIRECTOR"], k: "m.nav.agent" },
   { href: "/dashboard/labor-law", label: "Mehnat huquqi", icon: BookOpen, exact: false, roles: STAFF, k: "m.nav.labor" },
-  { href: "/dashboard/qollanma", label: "Qo'llanma",     icon: CirclePlay, exact: false, roles: STAFF, k: "m.nav.guide" },
+  { href: "/dashboard/qollanma", label: "Qo'llanma",     icon: CirclePlay, exact: false, roles: [...STAFF, "EMPLOYEE"], k: "m.nav.guide" },
   { href: "/dashboard/settings", label: "Sozlamalar",    icon: Settings, exact: false, roles: STAFF, k: "m.nav.settings" },
 ];
 

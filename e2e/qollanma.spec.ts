@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 const user = {
   id: "e2e-director", username: "direktor", role: "DIRECTOR", lang: "uz",
@@ -6,17 +6,35 @@ const user = {
   email: "director@example.test", emailVerifiedAt: "2026-10-03T00:00:00.000Z",
 };
 
-test("guide: hash link, next lesson and seen mark", async ({ page, context, baseURL }) => {
+async function open({ page, context, baseURL }: { page: Page; context: BrowserContext; baseURL?: string }, as: object) {
   await page.route("**/api/v1/**", (route) => {
     const path = new URL(route.request().url()).pathname;
-    const data = path.endsWith("/auth/profile") ? user : path.endsWith("unread-count") ? 0 : [];
+    const data = path.endsWith("/auth/profile") ? as : path.endsWith("unread-count") ? 0 : [];
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data }) });
   });
   await context.addCookies([{ name: "access_token", value: "e2e-session", url: baseURL! }]);
   await page.addInitScript((u) => {
     localStorage.setItem("auth-storage", JSON.stringify({ state: { user: u, selectedHospital: null }, version: 2 }));
     localStorage.setItem("sp.lang", "uz");
-  }, user);
+    localStorage.setItem("sp.setup.v1", "1");
+  }, as);
+}
+
+test("guide: employee sees only employee lessons", async ({ page, context, baseURL }) => {
+  await open({ page, context, baseURL }, { ...user, role: "EMPLOYEE" });
+  await page.goto("/dashboard/more");
+  await page.getByRole("link", { name: /Qo‘llanma Dasturda/ }).click();
+  await expect(page.getByRole("heading", { name: "Kelish va ketishni belgilash" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Darslar" }).getByRole("button", { name: /Yangi xodim qo‘shish/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Kelish sahifasini ochish" })).toBeVisible();
+
+  // Rahbar darsining havolasi ham xodimda o'z darsini ochadi
+  await page.goto("/dashboard/qollanma#tabel");
+  await expect(page.getByRole("heading", { name: "Kelish va ketishni belgilash" })).toBeVisible();
+});
+
+test("guide: hash link, next lesson and seen mark", async ({ page, context, baseURL }) => {
+  await open({ page, context, baseURL }, user);
 
   await page.goto("/dashboard/qollanma#tahrirlash");
   const player = page.locator("section", { has: page.locator("video") });

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
-import { BookOpen, ChevronRight, Gift, Headset, MessageCircle, Moon, Power, Send, ShieldCheck, Sun, UserCircle, Wallet } from "lucide-react";
+import { BookOpen, ChevronRight, Gift, Headset, CirclePlay, MessageCircle, Moon, Power, Send, ShieldCheck, Sun, UserCircle, Wallet } from "lucide-react";
 import { authApi, telegramApi } from "@/lib/api";
 import { useT, type PlainKey } from "@/lib/i18n";
 import { meView } from "@/lib/me";
@@ -119,6 +119,7 @@ export default function MorePage() {
       </div>
 
       <Group>
+        <Row icon={<CirclePlay />} tone="warning" label={t("m.nav.guide")} sub={t("m.gd.subtitle")} href="/dashboard/qollanma" />
         <Row icon={<ShieldCheck />} tone="sky" label={t("more.permissions")} sub={t("more.permissionsSub")} href="/dashboard/permissions" />
         <Row icon={<MessageCircle />} tone="brand" label={t("more.bot")} sub={t("more.botSub")} href={SUPPORT_BOT_URL} />
         <Row icon={<Headset />} tone="success" label={t("more.operator")} sub={t("more.operatorSub", { username: SUPPORT_OPERATOR_USERNAME })} href={SUPPORT_OPERATOR_URL} />

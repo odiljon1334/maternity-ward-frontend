@@ -62,7 +62,7 @@ const CHECKIN_HREF = "/dashboard/my-checkin";
 
 /** "Ko'proq" ekranidan ochiladigan sahifalar — ular ochiqligida "Ko'proq" faol */
 const MORE_PATHS = ["/dashboard/more", "/dashboard/my-payroll", "/dashboard/my-compensation", "/dashboard/labor-law",
-  "/dashboard/profile", "/dashboard/my-telegram", "/dashboard/permissions"];
+  "/dashboard/profile", "/dashboard/my-telegram", "/dashboard/permissions", "/dashboard/qollanma"];
 
 /** Markaziy tugma ko'rinishi bugungi holatga qarab */
 const FAB: Record<TodayState, { bg: string; shadow: string; text: string; icon: string; label: PlainKey }> = {
