@@ -53,6 +53,11 @@ const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; ste
     steps: ["m.gd.leave.1", "m.gd.leave.2", "m.gd.leave.3", "m.gd.leave.4", "m.gd.leave.5", "m.gd.leave.6", "m.gd.leave.7"],
     tip: "m.gd.leave.tip", href: "/dashboard/leaves", open: "m.gd.leave.open",
   },
+  {
+    id: "maosh", group: "m.grp.finance", time: "1:00", title: "m.gd.pay.title",
+    steps: ["m.gd.pay.1", "m.gd.pay.2", "m.gd.pay.3", "m.gd.pay.4", "m.gd.pay.5", "m.gd.pay.6", "m.gd.pay.7"],
+    tip: "m.gd.pay.tip", href: "/dashboard/payroll", open: "m.gd.pay.open",
+  },
 ];
 
 const SEEN_KEY = "sp.guide.seen";
