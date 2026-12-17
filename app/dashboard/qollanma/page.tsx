@@ -40,7 +40,7 @@ const ALL: { id: string; group: PlainKey; time: string; title: PlainKey; steps: 
     tip: "m.gd.post.tip", href: "/dashboard/schedules", open: "m.gd.sch.open",
   },
   {
-    id: "smena-almashish", group: "m.grp.time", time: "1:00", title: "m.gd.swap.title",
+    id: "smena-almashish", group: "m.grp.time", time: "0:58", title: "m.gd.swap.title",
     steps: ["m.gd.swap.1", "m.gd.swap.2", "m.gd.swap.3", "m.gd.swap.4", "m.gd.swap.5", "m.gd.swap.6", "m.gd.swap.7"],
     tip: "m.gd.swap.tip", href: "/dashboard/shift-swaps", open: "m.gd.swap.open",
   },

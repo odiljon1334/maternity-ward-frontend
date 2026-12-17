@@ -3227,7 +3227,7 @@ export const mgrUz = {
   "m.gd.swap.title": "Grafikni o‘zgartirish va smena almashish",
   "m.gd.swap.1": "«Grafik» bo‘limida o‘zgartirmoqchi bo‘lgan kunning katagiga bosing.",
   "m.gd.swap.2": "«Ish kuni» yoki «Dam olish»ni tanlang. Ish kuni bo‘lsa, smenani ham belgilab, «Saqlash» tugmasini bosing.",
-  "m.gd.swap.3": "Bu o‘zgarish haqida xodimga xabar bormaydi: unga o‘zingiz ayting.",
+  "m.gd.swap.3": "Saqlaganingizdan keyin xodimga bu o‘zgarish haqida xabar boradi. O‘tgan kunlar uchun xabar yuborilmaydi.",
   "m.gd.swap.4": "Smena almashish so‘rovini xodimning o‘zi yuboradi. Hamkasbi rozi bo‘lgach, so‘rov «Smena almashish» bo‘limida, «Tasdiqlash kutilmoqda» ro‘yxatida ko‘rinadi.",
   "m.gd.swap.5": "«O‘zaro almashish»da ikki xodim ish kunlarini almashadi. «O‘rniga chiqish»da hamkasbi uning o‘rniga ishlaydi, o‘zi esa dam oladi.",
   "m.gd.swap.6": "Rozi bo‘lsangiz, «Tasdiqlash» tugmasini bosing, oynada kim qaysi kuni ishlashini tekshirib, yana tasdiqlang. Grafik o‘zi yangilanadi, ikkala xodimga ham xabar boradi.",

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
-  ArrowLeftRight, Building2, CalendarX, CheckCircle2, Clock3, CreditCard, Info, LogIn, LogOut,
+  ArrowLeftRight, Building2, CalendarClock, CalendarX, CheckCircle2, Clock3, CreditCard, Info, LogIn, LogOut,
   MapPinOff, Megaphone, Palmtree, Router, ScanFace, ShieldAlert, Wallet, type LucideIcon,
 } from "lucide-react";
 import { t } from "@/lib/i18n";
@@ -23,6 +23,7 @@ const K: Record<string, Kind> = {
   "face-recheck-failed": { icon: ScanFace, tone: "cr", get label() { return t("m.h17.7"); }, group: "dav", href: () => "/dashboard/attendance" },
   "face-recheck-expired": { icon: ScanFace, tone: "al", get label() { return t("m.h17.7"); }, group: "dav", href: () => "/dashboard/attendance" },
   "schedule-missing": { icon: CalendarX, tone: "al", get label() { return t("m.h17.8"); }, group: "tiz", href: () => "/dashboard/schedules" },
+  "schedule-changed": { icon: CalendarClock, tone: "al", get label() { return t("m.h17.8"); }, group: "tiz", href: () => "/dashboard/my-schedule" },
   "terminal-connectivity": { icon: Router, tone: "cr", get label() { return t("m.h17.9"); }, group: "tiz", href: () => "/dashboard/settings?tab=terminals" },
   payroll: { icon: Wallet, tone: "ok", get label() { return t("m.h17.10"); }, group: "tiz", href: () => "/dashboard/my-payroll" },
   "checkin-reminder": { icon: LogIn, tone: "in", label: "Check-in", group: "dav", href: () => "/dashboard/my-checkin" },
