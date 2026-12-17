@@ -48,6 +48,11 @@ const LESSONS: { id: string; group: PlainKey; time: string; title: PlainKey; ste
     steps: ["m.gd.att.1", "m.gd.att.2", "m.gd.att.3", "m.gd.att.4", "m.gd.att.5", "m.gd.att.6", "m.gd.att.7"],
     tip: "m.gd.att.tip", href: "/dashboard/attendance", open: "m.gd.att.open",
   },
+  {
+    id: "tatil", group: "m.grp.time", time: "0:56", title: "m.gd.leave.title",
+    steps: ["m.gd.leave.1", "m.gd.leave.2", "m.gd.leave.3", "m.gd.leave.4", "m.gd.leave.5", "m.gd.leave.6", "m.gd.leave.7"],
+    tip: "m.gd.leave.tip", href: "/dashboard/leaves", open: "m.gd.leave.open",
+  },
 ];
 
 const SEEN_KEY = "sp.guide.seen";
