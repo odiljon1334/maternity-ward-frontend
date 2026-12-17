@@ -493,6 +493,7 @@ export const payrollApi = {
   save: (employeeId: string, data: any) =>
     api.post(`/payroll/save/${employeeId}`, data).then((r) => r.data.data),
   approve: (id: string) => api.put(`/payroll/approve/${id}`).then((r) => r.data.data),
+  markPaid: (id: string) => api.put(`/payroll/pay/${id}`).then((r) => r.data.data),
   exportExcel: (params?: any) =>
     api.get("/payroll/export/excel", { params, responseType: "blob" }),
   downloadPayslip: (employeeId: string, params?: { month?: number; year?: number }) =>

@@ -56,7 +56,7 @@ const ALL: { id: string; group: PlainKey; time: string; title: PlainKey; steps: 
   },
   {
     id: "maosh", group: "m.grp.finance", time: "1:01", title: "m.gd.pay.title",
-    steps: ["m.gd.pay.1", "m.gd.pay.2", "m.gd.pay.3", "m.gd.pay.4", "m.gd.pay.5", "m.gd.pay.6", "m.gd.pay.7"],
+    steps: ["m.gd.pay.1", "m.gd.pay.2", "m.gd.pay.3", "m.gd.pay.4", "m.gd.pay.5", "m.gd.pay.6", "m.gd.pay.7", "m.gd.pay.8"],
     tip: "m.gd.pay.tip", href: "/dashboard/payroll", open: "m.gd.pay.open",
   },
   {

@@ -10,13 +10,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { toast } from "sonner";
 import {
-  AlertTriangle, Calculator, Check, CheckCircle2, DollarSign, Download, FileSpreadsheet, FileText,
+  AlertTriangle, Banknote, Calculator, Check, CheckCircle2, DollarSign, Download, FileSpreadsheet, FileText,
   Info, Search, TrendingDown, TrendingUp, Users, Wallet, X,
 } from "lucide-react";
 import dayjs from "dayjs";
 import { departmentsApi, downloadBlob, payrollApi, photoThumbUrl } from "@/lib/api";
 import { Topbar } from "@/components/layout/Topbar";
-import { Button, StatePanel } from "@/components/ui";
+import { Button, StatePanel, useConfirmation } from "@/components/ui";
 import { cn, getAvatarColor, getInitials, groupThousands, isSuperLike } from "@/lib/utils";
 import { matchesSearch } from "@/lib/search";
 import { useAuthStore } from "@/stores/auth";
@@ -134,6 +134,7 @@ function SlipModal({ r, period, onClose, onPdf, pdfLoading }: { r: any; period: 
 export default function PayrollPage() {
   useT();
   const qc = useQueryClient();
+  const { confirm } = useConfirmation();
   const { user, selectedHospital } = useAuthStore();
   const targetHospitalId = isSuperLike(user?.role) ? (selectedHospital?.id || undefined) : undefined;
   const params = targetHospitalId ? { targetHospitalId } : undefined;
@@ -192,6 +193,26 @@ export default function PayrollPage() {
       toast.success(t("m.py.x.approved", { ok }) + (fail ? t("m.py.x.skipped", { fail }) : ""));
     },
   });
+  // To'langan deb belgilash: faqat tasdiqlanganlar, qaytarib bo'lmaydi
+  const payMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const res = await Promise.allSettled(ids.map((id) => payrollApi.markPaid(id)));
+      return { ok: res.filter((r) => r.status === "fulfilled").length, fail: res.filter((r) => r.status === "rejected").length };
+    },
+    onSuccess: ({ ok, fail }) => {
+      qc.invalidateQueries({ queryKey: ["payroll"] });
+      if (ok) toast.success(t("m.py.pay.ok", { ok }));
+      if (fail) toast.error(t("m.py.pay.fail", { fail }));
+    },
+  });
+  const pay = async (rows: any[]) => {
+    const ok = await confirm({
+      title: t("m.py.pay.q"),
+      description: t("m.py.pay.body", { who: rows.length === 1 ? rows[0].employee?.fullName ?? "" : t("m.py.pay.n", { n: rows.length }), sum: money(rows.reduce((a, r) => a + n(r.netSalary), 0)) }),
+      confirmLabel: t("m.py.pay.btn"), cancelLabel: t("m.py.67"), tone: "primary",
+    });
+    if (ok) payMutation.mutate(rows.map((r) => r.id));
+  };
 
   const handleExcel = async () => {
     try {
@@ -231,6 +252,7 @@ export default function PayrollPage() {
 
   const count = (s: string) => records.filter((r) => !s || r.status === s).length;
   const drafts = records.filter((r) => r.status === "DRAFT");
+  const approved = records.filter((r) => r.status === "APPROVED");
   const list = records.filter((r) => (!status || r.status === status) && (!q.trim() || matchesSearch(q, [r.employee?.fullName])));
   const years = [dayjs().year(), dayjs().year() - 1, dayjs().year() - 2];
 
@@ -332,10 +354,16 @@ export default function PayrollPage() {
               </button>
             ))}
           </div>
-          {drafts.length > 0 && (
-            <Button size="sm" variant="secondary" loading={bulkMutation.isPending} onClick={() => bulkMutation.mutate(drafts.map((r) => r.id))}>
-              <Check className="h-4 w-4" />{t("m.py.55", { length: drafts.length })}</Button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {drafts.length > 0 && (
+              <Button size="sm" variant="secondary" loading={bulkMutation.isPending} onClick={() => bulkMutation.mutate(drafts.map((r) => r.id))}>
+                <Check className="h-4 w-4" />{t("m.py.55", { length: drafts.length })}</Button>
+            )}
+            {approved.length > 0 && (
+              <Button size="sm" variant="secondary" loading={payMutation.isPending} onClick={() => void pay(approved)}>
+                <Banknote className="h-4 w-4" />{t("m.py.pay.all", { n: approved.length })}</Button>
+            )}
+          </div>
         </section>
 
         {isError ? (
@@ -388,6 +416,12 @@ export default function PayrollPage() {
                               <button type="button" title={t("m.py.64")} aria-label={t("m.py.64")} disabled={approveMutation.isPending} onClick={() => approveMutation.mutate(r.id)}
                                 className="grid h-[34px] w-[34px] place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--success-strong)] disabled:opacity-40">
                                 <CheckCircle2 className="h-4 w-4" />
+                              </button>
+                            )}
+                            {r.status === "APPROVED" && (
+                              <button type="button" title={t("m.py.pay.btn")} aria-label={t("m.py.pay.btn")} disabled={payMutation.isPending} onClick={() => void pay([r])}
+                                className="grid h-[34px] w-[34px] place-items-center rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--success-strong)] disabled:opacity-40">
+                                <Banknote className="h-4 w-4" />
                               </button>
                             )}
                             <button type="button" title={t("m.py.6")} aria-label={t("m.py.6")} onClick={() => setSlip(r)}
