@@ -7,7 +7,8 @@ import { useState, useMemo, useEffect, useRef, useDeferredValue } from "react";
 import { matchesSearch } from "@/lib/search";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { attendanceApi, departmentsApi, photoThumbUrl } from "@/lib/api";
 import { Topbar } from "@/components/layout/Topbar";
 import { useAuthStore } from "@/stores/auth";
@@ -30,7 +31,7 @@ import {
 } from "lucide-react";
 import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
-import { Button, Input, Select, StatePanel, TableShell } from "@/components/ui";
+import { Button, Input, PromptDialog, Select, StatePanel, TableShell } from "@/components/ui";
 
 dayjs.extend(isoWeek);
 
@@ -104,6 +105,38 @@ export default function AttendancePage() {
   const [shiftFilter, setShiftFilter]   = useState<ShiftFilter>("ALL");
 
   const weekend = isWeekend(date);
+
+  // Maosh sahifasidan havola: ?date=2026-11-12&q=Ism
+  useEffect(() => {
+    const url = new URLSearchParams(window.location.search);
+    const d = url.get("date");
+    if (d && dayjs(d).isValid()) setDate(d);
+    setSearchQuery(url.get("q") ?? "");
+  }, []);
+
+  // Kirish qaydi yo'q kun: kelgan vaqtni rahbar kiritadi (backend ham shu rollarga ruxsat beradi)
+  const qc = useQueryClient();
+  const canFix = ["SUPER_ADMIN", "ADMIN", "DIRECTOR"].includes(user?.role ?? "");
+  const [fix, setFix] = useState<any | null>(null);
+  const [fixTime, setFixTime] = useState("");
+  const fixMutation = useMutation({
+    mutationFn: (time: string) => {
+      const workDate = dayjs(fix.workDate).format("YYYY-MM-DD");
+      let at = dayjs(`${workDate}T${time}`);
+      // Tungi smena: 20:00 o'rniga 00:30 da kelgan — bu ertangi kunning 00:30 i
+      if (fix.schedule && dayjs(fix.expectedCheckIn).diff(at, "hour", true) > 12) at = at.add(1, "day");
+      return attendanceApi.manualCheckin({ employeeId: fix.employee.id, checkInTime: at.toISOString(), workDate });
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["attendance-daily"] });
+      toast.success(t("m.att.fix.done"));
+      setFix(null);
+    },
+    onError: (e: any) => toast.error(e?.response?.data?.message || t("m.att.fix.fail")),
+  });
+  const fixButton = (r: any, className?: string) => (
+    <Button variant="secondary" size="sm" className={className} onClick={(e) => { e.stopPropagation(); setFixTime(""); setFix(r); }}>{t("m.att.fix.btn")}</Button>
+  );
 
   // ── Queries ──────────────────────────────────────────────────────────────────
 
@@ -571,7 +604,7 @@ export default function AttendancePage() {
 
                     {/* Check In */}
                     <td className="px-4 py-3 whitespace-nowrap tabular-nums font-semibold text-[var(--text-primary)]">
-                      {r.checkIn ? dayjs(r.checkIn).format("HH:mm") : <span className="text-[var(--text-muted)] font-normal">—</span>}
+                      {r.checkIn ? dayjs(r.checkIn).format("HH:mm") : canFix && r.status === "INCOMPLETE" ? fixButton(r) : <span className="text-[var(--text-muted)] font-normal">—</span>}
                     </td>
 
                     {/* Check Out */}
@@ -735,6 +768,8 @@ export default function AttendancePage() {
                   </div>
                 </div>
 
+                {canFix && r.status === "INCOMPLETE" && fixButton(r, "mt-3 w-full")}
+
                 {(r.lateMinutes ?? 0) > 0 && (
                   <p className="mt-2 text-[11px] text-[var(--warning-strong)] font-medium">{t("m.f4.2", { lateMinutes: r.lateMinutes })}</p>
                 )}
@@ -766,6 +801,21 @@ export default function AttendancePage() {
         </div>
       </TableShell>}
       </div>
+
+      {fix && (
+        <PromptDialog
+          open
+          onClose={() => setFix(null)}
+          title={t("m.att.fix.title")}
+          description={`${fix.employee?.fullName} · ${dayjs(fix.workDate).format("DD.MM.YYYY")} · ${t("m.att.fix.left", { time: fix.checkOut ? dayjs(fix.checkOut).format("HH:mm") : "—" })}`}
+          label={t("m.att.fix.label")}
+          inputType="time"
+          value={fixTime}
+          onValueChange={setFixTime}
+          onConfirm={(v) => fixMutation.mutate(v)}
+          loading={fixMutation.isPending}
+        />
+      )}
     </div>
   );
 }

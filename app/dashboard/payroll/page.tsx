@@ -148,6 +148,8 @@ export default function PayrollPage() {
   const [slip, setSlip] = useState<any | null>(null);
   const [pdfLoading, setPdfLoading] = useState<string | null>(null);
   const period = monthYear(month, year);
+  // Oxirgi hisoblashda maosh hisoblanmagan xodimlar
+  const [skipped, setSkipped] = useState<{ period: string; list: any[] } | null>(null);
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["payroll", month, year, deptFilter, targetHospitalId],
@@ -164,9 +166,12 @@ export default function PayrollPage() {
 
   const generateMutation = useMutation({
     mutationFn: () => payrollApi.generate({ month, year, departmentId: deptFilter || undefined }, params),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       qc.invalidateQueries({ queryKey: ["payroll"] });
-      toast.success(t("m.py.25"));
+      const list = (res?.results ?? []).filter((r: any) => r.status === "error");
+      setSkipped({ period, list });
+      if (list.length) toast.warning(t("m.py.skip.toast", { n: list.length }));
+      else toast.success(t("m.py.25"));
       setShowCalc(false);
     },
     onError: (e: any) => toast.error(e?.response?.data?.message || t("m.py.26")),
@@ -252,6 +257,25 @@ export default function PayrollPage() {
           <Button variant="secondary" size="sm" onClick={handleExcel}><FileSpreadsheet className="h-4 w-4 text-[var(--success-strong)]" />Excel</Button>
           <Button size="sm" onClick={() => setShowCalc(true)}><Calculator className="h-4 w-4" />{t("m.py.45")}</Button>
         </section>
+
+        {skipped?.period === period && skipped.list.length > 0 && (
+          <section role="alert" className="rounded-[14px] bg-[var(--warning-soft)] px-4 py-3 text-[13px] text-[var(--warning-strong)]">
+            <b className="flex items-center gap-2 font-semibold"><AlertTriangle className="h-4 w-4 flex-shrink-0" aria-hidden />{t("m.py.skip.title", { n: skipped.list.length })}</b>
+            <p className="mt-1">{t("m.py.skip.how")}</p>
+            <ul className="mt-2 flex max-h-60 flex-col gap-1.5 overflow-y-auto">
+              {skipped.list.map((r) => (
+                <li key={r.employeeId} className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-[var(--text-primary)]">{r.fullName ?? r.employeeId}</span>
+                  {r.incompleteDates?.length
+                    ? r.incompleteDates.map((d: string) => (
+                        <Link key={d} href={`/dashboard/attendance?date=${d}&q=${encodeURIComponent(r.fullName)}`} className="rounded-[9px] bg-[var(--bg-card)] px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-[var(--text-primary)] hover:opacity-90">{dayjs(d).format("DD.MM")}</Link>
+                      ))
+                    : <span>{r.error}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {kpi.map(({ l, v, Icon, tone }) => (
